@@ -57,6 +57,25 @@ test('pack writes plugin.lock.json: the files\' hashes and each model\'s clip da
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('pack writes Spine clip data for a content plugin that supplies its own operator model', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-pack-content-'));
+  try {
+    const plugin = writePlugin(path.join(dir, 'data-demo'), {
+      ...cosmetic(), class: 'content', scope: ['room'], permissions: ['data.add', 'assets.add'], operators: ['guard.json'],
+      assets: { chars: { char_x_data_demo_guard: { spine: { front: { skel: 'm/guard.skel' } } } } },
+    }, {
+      'guard.json': fs.readFileSync(path.join(ROOT, 'plugins/_template/content/operators/guard.json')),
+      'm/guard.skel': skel({ animations: { Idle: [['OnStart', 1]] } }),
+      'm/guard.atlas': atlas(['guard.png']), 'm/guard.png': png(),
+    });
+    const result = await quiet(['pack', plugin, '--root', ROOT]);
+    assert.equal(result.code, 0, result.out);
+    const loaded = readPluginFolder(plugin, { vanilla: readVanillaAssets(path.join(ROOT, 'data')) });
+    assert.deepEqual(loaded.problems, []);
+    assert.equal(loaded.plugin.visual.ops.find(op => op.spine).spine.meta.anims.idle, 'Idle');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('pack refuses an atlas page the model does not list, a skeleton the client cannot read, and a folder without plugin.json', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-pack-'));
   try {

@@ -1,0 +1,135 @@
+{
+  "lock": 1,
+  "id": "hsr-march-test",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "92278e8d08f4fd23662c0fcc96bfd09a13d84a36fedc49339b77ef74218608a4",
+      "bytes": 1723
+    },
+    "assets/art/march7/avatar.png": {
+      "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
+      "bytes": 175368
+    },
+    "assets/art/march7/illust.png": {
+      "sha256": "2ac8968bec26bd80687a06cfb84602d01f14d66ea38a100d16470072694133d6",
+      "bytes": 2032603
+    },
+    "assets/art/march7/portrait.png": {
+      "sha256": "3171eb2c398809fb07c072f6e936732a0c79a7680c96c35f100f56e72d2ad4bc",
+      "bytes": 691564
+    },
+    "assets/spine/march7/march7.atlas": {
+      "sha256": "8094645f74904e57be21f8ff86ff5e78a2183be967af09ff4cd11539feca4431",
+      "bytes": 5357
+    },
+    "assets/spine/march7/march7.png": {
+      "sha256": "06a62bc4eb42df5d09470404d76aa9169c74c4a534a18130d0fbb50bf2ad4138",
+      "bytes": 301307
+    },
+    "assets/spine/march7/march7.skel": {
+      "sha256": "fbdada2ce5735dcb74067310396451ef5df86d3bf72128b66868a93d6cfa8c40",
+      "bytes": 280586
+    },
+    "data/bond.json": {
+      "sha256": "f5ce0f47c13734fde6dca62af1defcc9221a3db3c90a9e9a79dfacb97cc1adae",
+      "bytes": 358
+    },
+    "data/operator.json": {
+      "sha256": "5ecfe6a1b52dc05633114b1ddb5208cfc1fe8eb6bc00ff715afcb69575fb8a12",
+      "bytes": 3684
+    },
+    "fx/ice-hit-muted.png": {
+      "sha256": "bdb79a7a66f6689fcebe381e8f807eac951bfdab1becc8c387c1dd8a8e914372",
+      "bytes": 20921
+    },
+    "fx/ice-hit.png": {
+      "sha256": "cdbbff24a6ce2d67906c8d29890c38b5f3dff47c7293c017db22a9a02b2d64dd",
+      "bytes": 112824
+    },
+    "fx/ice-shard.png": {
+      "sha256": "6c0b2b198ab06ff5e66d25ba064fcef36a5f8089c82406541e84e14c3a43d177",
+      "bytes": 22100
+    },
+    "plugin.json": {
+      "sha256": "22d3e2c257806811fbcd3fef4e716fafd19be9064f60cf5c4fcc4553fb028cb2",
+      "bytes": 1699
+    }
+  },
+  "spine": {
+    "assets/spine/march7/march7.skel": {
+      "sha256": "fbdada2ce5735dcb74067310396451ef5df86d3bf72128b66868a93d6cfa8c40",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "emoji_0": 3.333,
+        "emoji_1": 3.333,
+        "emoji_2": 3.333,
+        "emoji_3": 3.333,
+        "emoji_4": 3.333,
+        "emoji_5": 3.333,
+        "Idle": 3.333,
+        "Attack": 0.6,
+        "Skill_1": 0.833
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.267
+        ]
+      },
+      "bounds": {
+        "x": -136.1,
+        "y": -53.49,
+        "width": 252.07,
+        "height": 349.68
+      }
+    }
+  }
+}

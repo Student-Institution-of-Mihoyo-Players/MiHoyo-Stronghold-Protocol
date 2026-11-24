@@ -1,0 +1,81 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": {
+    "zh": "星穹铁道 · 三月七测试",
+    "en": "HSR · March 7th Test"
+  },
+  "version": "1.0.0",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "scope": [
+    "room"
+  ],
+  "versions": [
+    "act2autochess",
+    "act2autochess@V2_1",
+    "act1autochess",
+    "act1autochess@V1_1",
+    "act3autochess@V3_1"
+  ],
+  "permissions": [
+    "data.add",
+    "dsl",
+    "assets.add"
+  ],
+  "assets": {
+    "chars": {
+      "char_x_hsr_march_test_one": {
+        "avatar": "assets/art/march7/avatar.png",
+        "portrait": "assets/art/march7/portrait.png",
+        "illust": "assets/art/march7/illust.png",
+        "spine": {
+          "front": {
+            "skel": "assets/spine/march7/march7.skel",
+            "atlas": "assets/spine/march7/march7.atlas",
+            "textures": ["assets/spine/march7/march7.png"]
+          }
+        }
+      }
+    },
+    "fx": {
+      "flipbooks": {
+        "ice_shard": {
+          "image": "fx/ice-shard.png",
+          "frames": 1,
+          "cols": 1,
+          "fps": 24,
+          "scale": 0.48,
+          "blend": "add"
+        },
+        "ice_hit": {
+          "image": "fx/ice-hit.png",
+          "frames": 8,
+          "cols": 4,
+          "fps": 24,
+          "scale": 0.95,
+          "blend": "add"
+        }
+      },
+      "bind": {
+        "char_x_hsr_march_test_one": {
+          "0": {
+            "projectile": "ice_shard",
+            "hit": "ice_hit"
+          }
+        }
+      }
+    }
+  },
+  "data": [
+    "data/bond.json"
+  ],
+  "operators": [
+    "data/operator.json"
+  ],
+  "id": "hsr-march-test",
+  "description": {
+    "zh": "test"
+  }
+}

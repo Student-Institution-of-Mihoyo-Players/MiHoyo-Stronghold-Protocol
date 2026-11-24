@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "board3d": {
+    "concrete":      { "src": "D", "rect": [8, 8, 496, 496] },
+    "concreteRailTL": { "src": "D", "rect": [520, 8, 496, 496] },
+    "concreteRailT":  { "src": "D", "rect": [520, 8, 496, 496] },
+    "concreteRailL":  { "src": "D", "rect": [520, 8, 496, 496], "rot": 90 },
+    "concreteStripe": { "src": "D", "rect": [1032, 8, 496, 496] },
+    "concreteArrow":  { "src": "D", "rect": [520, 1544, 496, 496], "rot": 180 },
+    "concreteRed":    { "src": "D", "rect": [1032, 8, 496, 496] },
+    "hatch":         { "src": "D", "rect": [520, 520, 496, 496] },
+    "lift":          { "src": "D", "rect": [520, 1032, 496, 496] },
+    "ringHatch":     { "src": "D", "rect": [1032, 1544, 496, 496] },
+    "slats":         { "src": "D", "rect": [1032, 1032, 496, 496] },
+    "mech":          { "src": "D", "rect": [520, 1032, 496, 496] },
+    "steel":         { "src": "D", "rect": [8, 8, 496, 496] },
+    "plateL":        { "src": "D", "rect": [1544, 8, 496, 496] },
+    "plateM":        { "src": "D", "rect": [1544, 8, 496, 496] },
+    "plateR":        { "src": "D", "rect": [1544, 8, 496, 496] },
+    "plateS":        { "src": "D", "rect": [1544, 8, 496, 496] },
+    "padReinf":      { "src": "D", "rect": [1544, 520, 496, 496] },
+    "padEquip":      { "src": "D", "rect": [8, 1032, 496, 496] },
+    "goldSide":      { "src": "D", "rect": [8, 520, 496, 496] },
+    "graySide":      { "src": "D", "rect": [1032, 520, 496, 496] },
+    "benchRail":     { "src": "D", "rect": [1544, 1696, 496, 344] },
+    "restPanel":     { "src": "D", "rect": [1544, 1648, 496, 392] },
+    "evacPanel":     { "src": "D", "rect": [1544, 1648, 496, 392] },
+    "pipePanel":     { "src": "D", "rect": [1544, 1656, 496, 384] },
+    "crateSide":     { "src": "D", "rect": [8, 1544, 496, 496] },
+    "crateTop":      { "src": "D", "rect": [1544, 1032, 496, 496] }
+  }
+}

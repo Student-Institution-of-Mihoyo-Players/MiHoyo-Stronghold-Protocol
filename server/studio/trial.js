@@ -56,8 +56,11 @@ export function createTrialBench({ registry, files, spawn = fork, limits = TRIAL
         timer = setTimeout(() => finish(new StudioError('PLUGIN_STUDIO_TRIAL_TIMEOUT', 504)), limits.timeoutMs);
         child.once('error', () => finish(new StudioError('PLUGIN_STUDIO_TRIAL_FAILED', 500)));
         child.once('exit', () => { exited = true; finish(new StudioError('PLUGIN_STUDIO_TRIAL_FAILED', 500)); });
-        child.once('message', message => {
+        child.on('message', message => {
+          if (done) return;
           if (!message || Buffer.byteLength(JSON.stringify(message)) > limits.resultBytes) return finish(new StudioError('PLUGIN_STUDIO_TRIAL_LIMIT', 413));
+          // `node --watch` sends dependency notifications over the same IPC channel as the trial result.
+          if (typeof message.ok !== 'boolean') return;
           finish(null, message);
         });
         child.send({ dirs: registry.contentDirs, request, allowedScripts, temporary, heapMb: limits.heapMb });

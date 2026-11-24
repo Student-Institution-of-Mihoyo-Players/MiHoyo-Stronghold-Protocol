@@ -268,13 +268,16 @@ export class TileField {
     this.focus = null;
     this.boxMeshes = new Set();    // live BoxMesh instances (re-textured on art swaps)
     this.external = false;         // true: the 3D board layer draws the board (see header)
+    this.externalGateFallback = false;
   }
 
-  /** Let an external (3D) board layer draw the board: only highlights / airflow / grid queries stay here. */
-  setExternal(on) {
+  /** Hand the board to the 3D layer. Keep the wire boxes when the board pack has no gate art. */
+  setExternal(on, gateFallback = false) {
     const next = !!on;
-    if (next === this.external) return;
+    const drawGateBoxes = next && gateFallback;
+    if (next === this.external && drawGateBoxes === this.externalGateFallback) return;
     this.external = next;
+    this.externalGateFallback = drawGateBoxes;
     if (this.stage) this._rebuild();
     else if (next) this._freeBoard();
   }
@@ -354,6 +357,7 @@ export class TileField {
     this._buildDevices();
     if (this.external) {
       this._freeBoard();
+      if (this.externalGateFallback) this._buildBoxes();
       this.camVersion = -1;
       return;
     }

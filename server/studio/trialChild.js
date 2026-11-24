@@ -92,7 +92,10 @@ process.once('message', async ({ dirs, request, allowedScripts, temporary, heapM
       ...options, serialization: 'json', stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     });
     const result = await new Promise((resolve, reject) => {
-      runner.once('message', resolve);
+      runner.on('message', message => {
+        // The runner inherits watch-mode dependency reporting from the Studio process.
+        if (typeof message?.ok === 'boolean') resolve(message);
+      });
       runner.once('error', reject);
       runner.once('exit', () => reject(new StudioError('PLUGIN_STUDIO_TRIAL_FAILED', 500)));
       runner.send({ base, set, baseScene, modScene, original, op, request, wizard: wizard ? { ...wizard, id: request.id } : null });
