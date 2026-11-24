@@ -72,11 +72,10 @@ These are offline review renders, not evidence of browser or native OS installat
 ## Running
 
 ```bash
-npm install          # also vendors pixi / pixi-spine / preact / three (tools/vendor.mjs)
+npm install          # also vendors pixi / pixi-spine / preact / three (tools/vendor.mjs; three.js is fetched by
+                     # browsers only when data/local-assets.json lists the board atlas — the 3D board, DESIGN §15)
 npm run assets       # = node tools/vendor.mjs && node tools/fetch-assets.mjs
 ```
-
-The club's 3D board color atlas ships under `public/club-art/board/`. To change the tile artwork, edit `station-board.png` and keep the 4 × 4 grid. Edit `tiles.json` if you move or crop a surface. Its rectangles use the renderer's 2048 × 2048 coordinate space, scaled proportionally to the PNG. An installed local-client atlas takes precedence. A WebGL2 browser can use the club atlas without installing the local-client art.
 
 | Option | Effect |
 |---|---|

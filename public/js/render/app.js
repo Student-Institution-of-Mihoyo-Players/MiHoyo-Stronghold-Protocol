@@ -158,7 +158,7 @@ import { TILE_H, TIER_COLORS, COLORS } from './style.js';
 import { loadBoardArt } from './boardArt.js';
 import { ImpostorAtlas } from './impostor.js';
 import { stepClipBounds } from './spine.js';
-import { loadThree, boardArtListed, loadBoardPack, loadScenePack, loadStationBoardPack, webgl2Available } from './board3d/load.js';
+import { loadThree, loadBoardPack, loadScenePack, webgl2Available, boardArtListed } from './board3d/load.js';
 import { BoardScene } from './board3d/scene.js';
 import { layoutPen, penSignature } from './pen.js';
 import { IDENTITY, bossPrepField, tilesToDisp, leaderStand } from './prepfield.js';
@@ -206,15 +206,13 @@ export async function createFieldView(host, options = {}) {
   // 设置「显示其他玩家的皮肤」 (docs/SKINS.md), on unless the caller said off: kept out of the literal above so the shape
   // the other settings the units read every frame are pinned by stays one line (test/ui/ammo-count.test.js)
   settings.otherSkins = settings.otherSkins !== false;
-  // The 3D board loads in parallel with everything else on WebGL2-capable browsers.
+  // the 3D board (three.js + the official art) loads in parallel with everything else
   const boardPref = boardPreference(opts.board);
   const want3d = boardPref !== '2d' && webgl2Available(boardPref === '3d');
-  const loadFieldBoardPack = async () => {
-    const extracted = await boardArtListed(assets) ? await loadBoardPack(assets) : null;
-    return extracted || loadStationBoardPack(assets);
-  };
-  const threePromise = want3d ? loadThree() : Promise.resolve(null);
-  const packPromise = want3d ? loadFieldBoardPack().catch(() => null) : Promise.resolve(null);
+  // three.js (~2 MB) is fetched only when the local-art manifest lists the board atlas (in parallel with the art)
+  const artListed = want3d ? boardArtListed(assets).catch(() => false) : Promise.resolve(false);
+  const threePromise = artListed.then((ok) => (ok ? loadThree() : null)).catch(() => null);
+  const packPromise = artListed.then((ok) => (ok ? Promise.resolve(assets.ready ? assets.ready() : null).catch(() => null).then(() => loadBoardPack(assets)) : null)).catch(() => null);
   // the manifest, and the optional local-art manifest in parallel: unit views pick an enemy's local-client model by it
   // (assets.js spineEntry, DESIGN §13 — 灼热源石虫 / 炽焰源石虫); absent or slow, they draw the web models
   await withTimeout(Promise.all([assets.ready ? assets.ready() : null, assets.local ? assets.local() : null]
@@ -492,7 +490,7 @@ export async function createFieldView(host, options = {}) {
   /** The stage's official scene, once loaded (the procedural board shows meanwhile and when there is none). */
   function useOfficialScene(st) {
     const id = st && typeof st.id === 'string' ? st.id : '';
-    if (!id || !board3d || recover.pack?.source === 'station') return;
+    if (!id || !board3d) return;
     loadScenePack(assets, id).then((scene) => {
       if (scene && !destroyed && board3d && stageRec && stageRec.id === id) board3d.setScenePack(id, scene);
     }).catch(() => {});
@@ -513,7 +511,7 @@ export async function createFieldView(host, options = {}) {
       const sz = size();
       b.resize(sz.width, sz.height, boardDpr());
       board3d = b;
-      tiles.setExternal(true, !pack.images.gate);
+      tiles.setExternal(true);
       backdrop.visible = false;
       b.setArea(boardArea(viewKind(camKind, camOpts)));
       if (stageRec) { b.setStage(stageRec); useOfficialScene(stageRec); }
@@ -573,7 +571,7 @@ export async function createFieldView(host, options = {}) {
   let boardRetry = null;
   function retryBoard() {
     if (!want3d || destroyed || board3d || recover.off || recover.timer || boardRetry) return;
-    boardRetry = Promise.all([loadThree(), loadFieldBoardPack()])
+    boardRetry = Promise.all([loadThree(), loadBoardPack(assets)])
       .then(([THREE, pack]) => enable3d(THREE, pack), () => false)
       .finally(() => { boardRetry = null; });
   }
@@ -2315,7 +2313,7 @@ export async function createFieldView(host, options = {}) {
       recover.off = false; recover.tries = 0;
       if (board3d) return true;
       if (!webgl2Available(true)) return false; // an explicit request: a slow GPU is the caller's choice
-      const [THREE, pack] = await Promise.all([loadThree(), loadFieldBoardPack()]);
+      const [THREE, pack] = await Promise.all([loadThree(), loadBoardPack(assets)]);
       return enable3d(THREE, pack);
     },
     destroy() {

@@ -1,4 +1,4 @@
-// render/board3d/load.js — loading of three.js, the club's board atlas and optional local-client board art.
+// render/board3d/load.js — loading of three.js and the official board art (local-client extraction, DESIGN §13/§15).
 //
 //   const THREE = await loadThree()            // '/vendor/three.module.js' (tools/vendor.mjs), null when missing
 //   const pack = await loadBoardPack(assets)   // null when the board art is not installed (→ 2D board)
@@ -10,8 +10,8 @@
 //       groups: { name: [x0, y0, x1, y1] }, images: { tex: { name: img }, lm: [img|null] } }     null when not extracted
 //
 // Everything is optional except the diffuse atlas: a missing map or mesh only drops that feature (e.g. no normal
-// map → flat shading of the atlas; no crate mesh → a procedural box). Extracted art URLs come from
-// data/local-assets.json (assets.localUrl). Results are cached per page.
+// map → flat shading of the atlas; no crate mesh → a procedural box). URLs come from data/local-assets.json only
+// (assets.localUrl) — nothing is guessed. Results are cached per page.
 
 import { resolveUvTable } from './atlas.js';
 import { parseObj } from './obj.js';
@@ -88,7 +88,10 @@ export const GATE_NODES = Object.freeze({
 
 let cached = null;
 
-/** Does the local-art manifest list an extracted board atlas? This checks the manifest without loading images. */
+/**
+ * Does the local-art manifest list the board atlas? Reads the manifest only (no images): decides whether the
+ * ~2 MB three.js build is worth downloading at all (most hosts have no local-client art → 2D board, no three).
+ */
 export async function boardArtListed(assets) {
   if (!assets || typeof assets.local !== 'function' || typeof assets.localUrl !== 'function') return false;
   try { await assets.local(); } catch { return false; }
@@ -101,28 +104,6 @@ async function fetchText(url) {
 }
 async function fetchJson(url) {
   try { const r = await fetch(url, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; }
-}
-
-const STATION_BOARD_DIR = '/club-art/board';
-let stationBoardPromise = null;
-
-/** Load the bundled maintenance deck without depending on optional local-client files. */
-export function loadStationBoardPack(assets) {
-  if (stationBoardPromise) return stationBoardPromise;
-  if (typeof assets?.image !== 'function') return Promise.resolve(null);
-  const url = `${STATION_BOARD_DIR}/station-board.png`;
-  const pending = Promise.all([
-    Promise.resolve().then(() => assets.image(url, { retry: true })).catch(() => null),
-    fetchJson(`${STATION_BOARD_DIR}/tiles.json`),
-  ]).then(([D, tiles]) => {
-    if (!(D && (D.width || D.naturalWidth) > 0 && isObj(tiles?.board3d))) {
-      if (stationBoardPromise === pending) stationBoardPromise = null;
-      return null;
-    }
-    return { key: `${url}#${tiles.version || 0}`, source: 'station', images: { D }, meshes: {}, tiles, uv: resolveUvTable(tiles) };
-  });
-  stationBoardPromise = pending;
-  return pending;
 }
 
 /**
@@ -381,4 +362,4 @@ export function loadScenePack(assets, stageId) {
 }
 
 /** Forget the cached pack and the three.js import attempt (tests / hot reload). */
-export function resetBoardPack() { cached = null; stationBoardPromise = null; threePromise = null; threeFailures = 0; sceneCache.clear(); }
+export function resetBoardPack() { cached = null; threePromise = null; threeFailures = 0; sceneCache.clear(); }
