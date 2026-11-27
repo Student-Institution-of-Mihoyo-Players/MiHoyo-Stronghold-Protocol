@@ -50,6 +50,7 @@ plugins/*
 plugins/hsr-march-test/.*
 
 # --- tests & logs ----------------------------------------------------------------------------------
+/test-timings.xml
 test/e2e/out/
 logs/
 *.log

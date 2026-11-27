@@ -2,7 +2,7 @@
 
 分片只分配测试文件，不减少全量测试集合。#835 和 #836 一起落地；`.github/workflows/ci.yml` 的配置为：
 
-- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试，超时 20 分钟。
+- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试。main 和 PR #1 的 Windows 片 1–3 均触发原有的 20 分钟上限，采集新计时期间上限设为 35 分钟。
 - `node24`：Ubuntu / Node 24，只跑 `npm run test:guards`（分片、工作流接线、测试运行器），超时 15 分钟。维护者 #833 接受此范围，不代表 Node 24 全量套件已验证。
 - `tooling`：Ubuntu / Node 22 跑 lint、导入边界和类型检查；lint 警告不失败。
 - `golden`：独立 Ubuntu / Node 22，全量 `npm run golden`，有差异则失败，绝不更新期望。
@@ -28,7 +28,7 @@ node tools/ci-shards.mjs --run 0
 SHARD=2 npm test
 ```
 
-`npm test` 未设 `SHARD` 时仍跑全量；手动设置才跑指定片。`JUNIT=report.xml npm test` 可额外输出 JUnit，reporter 参数必须位于测试文件之前。CI 没有启用 JUnit 上传。
+`npm test` 未设 `SHARD` 时仍跑全量；手动设置才跑指定片。`JUNIT=report.xml npm test` 可额外输出 JUnit，reporter 参数必须位于测试文件之前。CI 用 `TEST_TIMINGS` 记录 Node 22 每个文件的测试耗时，通过 `test-timings-<os>-shard-<n>` artifact 下载。文件耗时不含安装、setup 和冒烟检查。
 
 ## 权重来源与更新
 
@@ -41,7 +41,7 @@ node tools/test-timings.mjs report.xml
 node tools/ci-shards.mjs --write --timings report.xml
 ```
 
-解析器只接受 `<testcase file="…" time="…">`，没有 `file` 的报告拒绝计权，不从用例名猜路径。部分 Node 版本的 JUnit 不提供 `file`；应先取得带文件信息的报告，路径按 test/ 或 plugins/ 归一到仓库。多个报告取每个文件的下中位数；未出现的文件保留原权重。每次改表后重新检查最慢任务墙钟，再决定超时；20 分钟保留 runner 机型差异和负载余量。
+解析器只接受 `<testcase file="…" time="…">`，没有 `file` 的报告拒绝计权，不从用例名猜路径。CI 的逐文件报告可以直接用于计权。多个报告取每个文件的下中位数；未出现的文件保留原权重。用超时平台的完整报告更新权重，重新检查两平台最慢任务的墙钟，再决定正式上限并保留 runner 负载余量。
 
 ## 改工作流
 

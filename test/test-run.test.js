@@ -4,9 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { ROOT, TEST_FILES } from '../tools/ci.mjs';
 import { SHARD_COUNT, shardsOf } from '../tools/ci-shards.mjs';
 import { runArgs } from '../tools/test-run.mjs';
+import { perFileMs } from '../tools/test-timings.mjs';
 
 test('SHARD unset: node --test over TEST_FILES, the globs the runner expands itself', () => {
   assert.deepEqual(runArgs({}), ['--test', ...TEST_FILES]);
@@ -57,4 +61,20 @@ test('the command line: --list prints the files of the run, and a bad SHARD exit
   const bad = run('9');
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /SHARD=9/);
+});
+
+test('TEST_TIMINGS writes one duration per file alongside TAP', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-test-timings-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const report = path.join(dir, 'timings.xml');
+  const file = 'test/ci-shards.test.js';
+  const args = runArgs({ TEST_TIMINGS: report });
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(process.execPath, [...args.slice(0, 5), file], { cwd: ROOT, env, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /TAP version/);
+  const timings = perFileMs(fs.readFileSync(report, 'utf8'));
+  assert.deepEqual(Object.keys(timings), [file]);
+  assert.ok(timings[file] > 0);
 });

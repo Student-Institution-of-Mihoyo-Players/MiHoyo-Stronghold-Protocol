@@ -44,6 +44,7 @@ export const CI_TEST_ENV = { SP_E2E: '0', SP_REAL_E2E: '0', RENDER_E2E: '0', NO_
  */
 export const CI_SHARD_ENV = {
   SHARD: '${{ matrix.shard }}',
+  TEST_TIMINGS: 'test-timings.xml',
 };
 
 /** The paths the smoke step requests (the curl URLs of ci.yml's smoke step; test/ci.test.js compares them). */
@@ -62,6 +63,7 @@ export const TEST_FILES = ['test/**/*.test.js', 'test/e2e/coop.e2e.mjs', 'plugin
 export const SKIPPED_CI_STEPS = [
   { uses: 'actions/checkout', why: 'GitHub runner: the checkout is this folder' },
   { uses: 'actions/setup-node', why: 'GitHub runner: the Node.js of this machine is used' },
+  { job: 'test', uses: 'actions/upload-artifact', why: 'GitHub runner: keep per-shard timing reports' },
   { name: 'Install (npm ci → postinstall copies public/vendor)', why: 'run `npm ci` yourself; it is not a check' },
   { job: 'golden', name: 'Full Golden regression check', run: 'npm run golden', why: 'run `npm run golden` separately for the full corpus' },
 ];
@@ -270,7 +272,7 @@ export function selectSteps(only) {
 export function stepEnv(step, base = process.env) {
   const env = { ...base };
   // Local CI always runs the full suite, irrespective of an earlier shard/report command in this shell.
-  if (step.id === 'test') { delete env.SHARD; delete env.JUNIT; }
+  if (step.id === 'test') { delete env.SHARD; delete env.JUNIT; delete env.TEST_TIMINGS; }
   if (step.ci.job === 'test') for (const [k, v] of Object.entries(CI_TEST_ENV)) if (env[k] === undefined) env[k] = v;
   return env;
 }
