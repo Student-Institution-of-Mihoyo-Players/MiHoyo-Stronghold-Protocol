@@ -5,6 +5,7 @@ import { data } from '../../../js/data.js';
 import { createAssets } from '../../../js/assets.js';
 import { createFieldView } from '../../../js/render/app.js';
 import { t } from '../../../../shared/i18n.js';
+import { applyOps, getPath } from '../../../../shared/plugins/visual.js';
 
 export function TrialReplay({ replay, playing, speed, reset, board = '3d', effects = 'lite' }) {
   const host = useRef(null);
@@ -17,7 +18,12 @@ export function TrialReplay({ replay, playing, speed, reset, board = '3d', effec
     host.current.dataset.ready = 'false';
     (async () => {
       const assets = createAssets();
-      assets.seed(replay.fxAssets ? { ...data.getRaw('assets'), fx: replay.fxAssets } : data.getRaw('assets'));
+      const base = data.getRaw('assets');
+      const manifest = applyOps(base, (replay.characterAssetOps || []).map(op => ({
+        at: op.at,
+        value: op.from ? getPath(base, op.from) : op.clear ? undefined : op.value,
+      })));
+      assets.seed(replay.fxAssets ? { ...manifest, fx: replay.fxAssets } : manifest);
       const source = { get: file => file === 'stages' ? { ...data.get('stages'), [replay.field.stageId]: replay.stage }
         : file === 'backups' && replay.renderRecords ? { ...data.get('backups'), units: { ...data.get('backups')?.units, ...replay.renderRecords.backups.units } }
           : replay.renderRecords?.[file] ? { ...data.get(file), ...replay.renderRecords[file] } : data.get(file),
