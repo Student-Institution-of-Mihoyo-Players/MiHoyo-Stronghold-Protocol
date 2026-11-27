@@ -1,11 +1,13 @@
 # CI（持续集成）
 
-分片只分配测试文件，不减少全量测试集合。#835 和 #836 一起落地；`.github/workflows/ci.yml` 的配置为：
+分片只分配测试文件，不减少全量测试集合。主 CI 在 PR 更新、推送到 `main` 和手动运行时触发。开发分支的普通 push 不触发主 CI。
 
-- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试。main 和 PR #1 的 Windows 片 1–3 均触发原有的 20 分钟上限，重新计权前最慢的已完成 Windows 作业29 分 36 秒（run 45998283062），因此作业上限为 35 分钟，留出 runner 负载余量。
+- `test (os, node, shard)`：自动运行使用 Ubuntu × Node 22 × 片 0–3，共 4 个任务。手动运行额外覆盖 Windows 的全部 4 片。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试。main 和 PR #1 的 Windows 片 1–3 均触发原有的 20 分钟上限，重新计权前最慢的已完成 Windows 作业用时 29 分 36 秒（run 45998283062），因此作业上限为 35 分钟，留出 runner 负载余量。
 - `node24`：Ubuntu / Node 24，只跑 `npm run test:guards`（分片、工作流接线、测试运行器），超时 15 分钟。维护者 #833 接受此范围，不代表 Node 24 全量套件已验证。
 - `tooling`：Ubuntu / Node 22 跑 lint、导入边界和类型检查；lint 警告不失败。
-- `golden`：独立 Ubuntu / Node 22，全量 `npm run golden`，有差异则失败，绝不更新期望。
+- `golden`：仅手动运行，独立 Ubuntu / Node 22，全量 `npm run golden`，有差异则失败，绝不更新期望。
+
+发布前可在 Actions → CI → Run workflow 选择待发布分支，运行 Windows 全量和 Golden。Python 3.8 语法检查只在 PR 或 `main` push 改动 `tools/local-extract/**` 或其工作流文件时触发。
 
 本机 `npm run ci`（`node tools/ci.mjs`）依次复跑 setup、全量测试、冒烟、CI 守卫、lint、导入边界和类型检查。
 `--only`、`--keep-going`、`--list` 见 [CONTRIBUTING.md](../CONTRIBUTING.md)。本地测试步骤清除继承的 `SHARD` 和 `JUNIT`，保证全量且不意外写报告；全量黄金另跑 `npm run golden`。本地不复制 CI 的系统或 Node 版本矩阵。

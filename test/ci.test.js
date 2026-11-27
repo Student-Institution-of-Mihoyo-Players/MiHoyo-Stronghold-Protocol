@@ -95,7 +95,8 @@ test('the full Golden check runs independently once on Ubuntu / Node 22 and cann
   assert.match(jobText, /^    timeout-minutes: 15$/m);
   assert.match(jobText, /^          node-version: 22$/m);
   assert.match(jobText, /^          cache: npm$/m);
-  assert.doesNotMatch(jobText, /^\s*(strategy|needs|if|continue-on-error|defaults|env):/m);
+  assert.match(jobText, /^    if: github\.event_name == 'workflow_dispatch'$/m);
+  assert.doesNotMatch(jobText, /^\s*(strategy|needs|continue-on-error|defaults|env):/m);
   assert.equal(pkg.scripts.golden, 'node tools/golden.mjs');
   assert.deepEqual(STEPS.map((s) => s.id), ['setup', 'test', 'smoke', 'guards', 'lint', 'imports', 'typecheck']);
 });
@@ -133,14 +134,17 @@ test('npm test runs every test file and nothing else under test/: no helper, no 
   }
 });
 
-test('the test matrix runs every shard exactly once, on both systems, for node 22', () => {
+test('the test matrix covers every Node 22 shard on Ubuntu and adds Windows on manual runs', () => {
+  assert.match(workflowText, /^on:\n  push:\n    branches: \[main\]\n  pull_request:\n  workflow_dispatch:$/m);
   const matrix = parseMatrix(workflowText);
   assert.deepEqual(Object.keys(matrix), ['test'], 'only the test job is a matrix');
   const m = matrix.test;
   // The shard numbers, not the count: a matrix that listed [0, 1, 3] would run three quarters of the suite and stay
   // green — the table's own guard (test/ci-shards.test.js) only proves the partition inside ci-shards.json.
   assert.deepEqual((m.shard ?? []).map(Number), [...Array(SHARD_COUNT).keys()], 'matrix.shard must list 0..SHARD_COUNT-1 once each');
-  assert.deepEqual(m.os, ['ubuntu-latest', 'windows-latest']);
+  assert.deepEqual(m.os, [
+    `\${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}`,
+  ]);
   assert.deepEqual((m.node ?? []).map(Number), [22], 'the full suite runs on node 22; node 24 has its own lane');
   // the job hands its shard to tools/test-run.mjs, which is what turns the number into files
   assert.equal(workflow.jobs.test.env.SHARD, '${{ matrix.shard }}');

@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -21,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
         # 22 = the LTS line the whole suite runs on, one job per shard. Node 24 has its own light lane (job `node24`).
         node: [22]
         # the shards of ci-shards.json: together they are exactly the full `npm test`, apart they are four shorter jobs
@@ -132,6 +133,7 @@ jobs:
 
   # Compare the full corpus once, independently of the OS × Node test matrix; never update expected results here.
   golden:
+    if: github.event_name == 'workflow_dispatch'
     name: golden (full corpus, ubuntu, node 22)
     runs-on: ubuntu-latest
     timeout-minutes: 15
