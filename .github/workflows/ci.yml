@@ -16,7 +16,7 @@ jobs:
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }}, shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
-    # The previous 20-minute cap cut off three Windows shards on main and PR #1. Collect complete timings.
+    # Windows jobs took nearly 30 minutes before rebalancing (run 45998283062). Allow for runner variance.
     timeout-minutes: 35
     strategy:
       fail-fast: false

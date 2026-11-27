@@ -2,7 +2,7 @@
 
 分片只分配测试文件，不减少全量测试集合。#835 和 #836 一起落地；`.github/workflows/ci.yml` 的配置为：
 
-- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试。main 和 PR #1 的 Windows 片 1–3 均触发原有的 20 分钟上限，采集新计时期间上限设为 35 分钟。
+- `test (os, node, shard)`：Ubuntu / Windows × Node 22 × 片 0–3，共 8 个任务。每个任务做 setup 检查、自己一片的测试和服务器冒烟测试。main 和 PR #1 的 Windows 片 1–3 均触发原有的 20 分钟上限，重新计权前最慢的已完成 Windows 作业29 分 36 秒（run 45998283062），因此作业上限为 35 分钟，留出 runner 负载余量。
 - `node24`：Ubuntu / Node 24，只跑 `npm run test:guards`（分片、工作流接线、测试运行器），超时 15 分钟。维护者 #833 接受此范围，不代表 Node 24 全量套件已验证。
 - `tooling`：Ubuntu / Node 22 跑 lint、导入边界和类型检查；lint 警告不失败。
 - `golden`：独立 Ubuntu / Node 22，全量 `npm run golden`，有差异则失败，绝不更新期望。
@@ -32,7 +32,7 @@ SHARD=2 npm test
 
 ## 权重来源与更新
 
-采用 #836 的表，不使用 #835 的旧表。来源是作者评论所报的 CI run **39617468541**：`fullmatch-coop.test.js` 中位数 **235132 ms**，Windows 片 0 墙钟 **397 s**。本轮未独立复核 GitHub run；这些是计权出处，不是本机重新测出的性能结论。文件耗时相加是估计工作量，因文件并行而不等于任务墙钟；不要拿本机耗时替换 CI 权重。
+当前权重来自 fork 的 [CI run 45998278378](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/actions/runs/45998278378) 四份完整的 Windows / Node 22 逐文件报告，覆盖全部 1149 个测试文件。按该次运行的计时，最轻和最重分片的估计工作量之比从约 1.43 降到 1.00。用独立的 PR run 45998283062 的 Windows 计时回算，同一比值从约 2.85 降到 1.18。此前 #836 的权重来自 run 39617468541。文件耗时相加是估计工作量，因文件并行而不等于任务墙钟；不要拿本机耗时替换 CI 权重。
 
 新增文件通常无需重新计权；某文件明显变慢后，从可归属到文件的 CI 报告更新：
 
