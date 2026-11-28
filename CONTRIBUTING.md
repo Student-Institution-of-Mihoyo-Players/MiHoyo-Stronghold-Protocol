@@ -84,6 +84,8 @@ SIM_E2E=1 node --test 'test/sim/*.browser.test.js'               # 浏览器里�
 
 ## 4. 提交与 PR
 
+- 分支名用 `[author]/[work-done-by-branch]`。
+- PR 标题用 `[PR-type]: [work done by PR]`，例如 `feat: add March7th plugin`。
 - 一个 PR 只做一件事；干员的 kit 一个 PR 只放一名，便于审阅。
 - 提交信息一行写清改了什么（中文或英文都可以），相关的 Issue 写上编号，例如 `余 S2 casts with an enemy on its x-1 (#32)`。
   只写改动本身，不加 `Co-Authored-By:`、`Generated with …` 这类署名尾行（维护者的约定）。合并的 PR 会在 CHANGELOG
