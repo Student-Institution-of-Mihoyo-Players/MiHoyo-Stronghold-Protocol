@@ -137,7 +137,7 @@
         {
           "skillId": "skx_hsr_march_test_frostguard",
           "name": "Frostguard",
-          "desc": "Automatically shields the lowest-HP injured ally in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
+          "desc": "Automatically shields the injured ally with the lowest remaining HP percentage in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
           "skillType": "AUTO",
           "spCost": 10,
           "initSp": 5,
@@ -153,7 +153,7 @@
     {
       "skillId": "skx_hsr_march_test_frostguard",
       "name": "Frostguard",
-      "desc": "Automatically shields the lowest-HP injured ally in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
+      "desc": "Automatically shields the injured ally with the lowest remaining HP percentage in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
       "skillType": "AUTO",
       "spCost": 10,
       "initSp": 5,
@@ -204,7 +204,8 @@
       "avatarGolden": "char_x_hsr_march_test_one",
       "portrait": "char_x_hsr_march_test_one",
       "portraitGolden": "char_x_hsr_march_test_one",
-      "spine": "char_x_hsr_march_test_one"
+      "spine": "char_x_hsr_march_test_one",
+      "voice": "char_x_hsr_march_test_one"
     }
   }
 }

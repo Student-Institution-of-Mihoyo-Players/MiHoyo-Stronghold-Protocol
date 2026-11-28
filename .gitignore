@@ -48,6 +48,7 @@ plugins/*
 !plugins/_template/
 !plugins/hsr-march-test/
 plugins/hsr-march-test/.*
+plugins/hsr-march-test/voice/
 
 # --- tests & logs ----------------------------------------------------------------------------------
 /test-timings.xml

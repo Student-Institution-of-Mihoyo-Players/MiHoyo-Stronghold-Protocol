@@ -48,6 +48,19 @@ const clips = [
       '1发带2': [0, -2, -10, 14, 6, -5, 0],
     },
   },
+  {
+    name: 'Die',
+    frames: [0, 3, 8, 14, 19, 24],
+    rotations: {
+      '1身体': [0, 6, -28, -75, -67, -70],
+      '1身体2': [0, 8, -13, -19, -11, -13],
+      '1左大臂': [0, -12, 34, 54, 40, 43],
+      '1右大臂': [0, 14, -18, -41, -31, -33],
+      '1领子脖子9': [0, -7, 11, 21, 13, 15],
+      '1相机': [0, 5, -9, 14, 8, 8],
+      '1后发3': [0, -4, 8, 22, 12, 14],
+    },
+  },
 ];
 
 function varint(value) {
@@ -144,10 +157,11 @@ const result = Buffer.concat([
 
 const original = parseSkel(base);
 const built = parseSkel(result);
-assert.deepEqual(built.animations, [...original.animations, 'Attack', 'Skill_1']);
+assert.deepEqual(built.animations, [...original.animations, ...clips.map(clip => clip.name)]);
 for (const name of original.animations) assert.equal(built.durations[name], original.durations[name]);
 assert.deepEqual(built.hits, { Attack: [0.267] });
 assert.equal(built.durations.Attack, 0.6);
 assert.equal(built.durations.Skill_1, 0.833);
+assert.equal(built.durations.Die, 0.8);
 writeFileSync(output, result);
-console.log('Seated idle, six emotes, Attack 0.600 s (release 0.267 s), Frostguard 0.833 s.');
+console.log('Seated idle, six emotes, Attack 0.600 s (release 0.267 s), Frostguard 0.833 s, Die 0.800 s.');
