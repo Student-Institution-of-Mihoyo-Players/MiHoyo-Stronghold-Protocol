@@ -267,6 +267,10 @@ export function PwaInstallButton({ class: cls = '', size = 'sm', square = false 
 }
 
 export function updateRotateHintPwaI18n(doc = globalThis.document) {
+  const title = doc?.getElementById?.('rotate-hint-title');
+  if (title) title.textContent = t('请将设备横屏');
+  const body = doc?.getElementById?.('rotate-hint-body');
+  if (body) body.textContent = t('卫戍协议：盟约 需要横屏显示以获得完整体验');
   const btn = doc?.getElementById?.('rotate-hint-pwa');
   if (btn) btn.textContent = t('添加到桌面');
 }

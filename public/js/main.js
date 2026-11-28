@@ -68,7 +68,7 @@ import { installRehearsal } from './battle/rehearsal.js';
 import { recordResult, installStatsRecorder } from './ui/stats.js';
 import { installLoadoutSync, installOwnershipSync, installDiySync, installSkinsSync, installCardSync, installSettingsViews, loadoutStore } from './ui/loadoutSync.js';
 import { startBuildGuard } from './ui/buildGuard.js';
-import { initLang, useLang, tickerText } from './ui/lang.js';
+import { initLang, useLang, tickerText, LangPickerOverlay, needsLangPicker } from './ui/lang.js';
 import { t, N_, translateWire } from '../../shared/i18n.js';
 import { recordError, installTrafficMeter } from './diag.js';
 import { installContent, installContentSet } from './content.js';
@@ -375,6 +375,7 @@ function App() {
     <${LoadoutHost} />
     <${StatsHost} />
     <${VoteOverOverlays} />
+    <${LangPickerOverlay} />
   </div>`;
 }
 
@@ -497,7 +498,7 @@ async function boot() {
   // past it before their first click: test/e2e/client.mjs passEntryFilm)
   const entryFilm = import('./ui/entryFilm.js')
     .then((m) => m.playEntryFilm({
-      skip: () => selectRoute(store.get()) === 'game',
+      skip: () => selectRoute(store.get()) === 'game' || needsLangPicker(),
       regulation: () => seasonOf(startupVersion(store.get())) === REGULATION_SEASON,
     }))
     .catch((err) => console.warn('[app] entry film unavailable', err));

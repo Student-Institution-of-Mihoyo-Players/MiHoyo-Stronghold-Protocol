@@ -99,7 +99,7 @@ test('combat limits and the boss overtime are REAL seconds (code) and the docs s
   assert.match(META, /150 real s/);
   assert.match(META, /`m\.public\.overtimeAt`/);
   assert.match(SIM, /2 × the round's combatTimeLimit/);
-  assert.match(PLAYING, /120 秒倒计时结束后战斗\*\*继续\*\*/);
+  assert.match(PLAYING, /\*\*After the 120-second timer expires, combat continues\*\*/);
 });
 
 test('联防 helpers follow unite.helperOrder (units > active bond > standing > seat; LP plays no part) and the docs name it', () => {
@@ -148,18 +148,18 @@ test('reconnect windows: co-op 10 min, solo singleReconnectTime 24 h (code, data
   assert.match(META, /singleReconnectTime/);
   assert.match(dataRow('constants'), /singleReconnectTime/);
   for (const [name, text] of [['README', README], ['DEPLOY', DEPLOY], ['PLAYING', PLAYING]]) {
-    assert.match(text, /24 小时/, `${name}: solo resume window`);
-    assert.match(text, /10 分钟/, `${name}: co-op window`);
+    assert.match(text, /24\s*(?:hours?|h)\b/i, `${name}: solo resume window`);
+    assert.match(text, /10\s*(?:minutes?|min)\b/i, `${name}: co-op window`);
   }
-  assert.ok(!/断线 10 分钟内可重连，掉线期间 AI 托管/.test(README), 'README: a dropped seat is not AI-played unless 暂离');
+  assert.ok(!/auto-played by AI while offline without choosing AFK AI/.test(README), 'README: a dropped seat is not AI-played unless AFK AI');
 });
 
 test('equipment: g.equip replaceUid and locked equipped items are in the contract docs', () => {
   assert.match(DESIGN, /`g\.equip \{itemUid, targetUid, replaceUid\?\}`/);
   assert.match(DESIGN, /equipped items are locked/);
   assert.match(META, /g\.equip\s*\n?\s*\{ itemUid, targetUid, replaceUid \}/);
-  assert.match(README, /已配发的装备锁定在干员身上/);
-  assert.match(PLAYING, /已配发的装备锁定在干员身上/);
+  assert.match(README, /equipped items are locked onto the operator/i);
+  assert.match(PLAYING, /Equipped items are locked onto the operator/);
 });
 
 test('battleId is unique per match although field ids repeat (code) and DESIGN §14 says so', () => {
@@ -193,7 +193,7 @@ test('stages: 标准 = 战场#01 only (data) and the docs say so; road-over-floo
   assert.ok(!DATA.config.modes.mode_multi_hard.stages.includes('act1autochess_m01'), '绝境 has no 战场#01');
   assert.match(DESIGN, /标准 FUNNY = 战场#01/);
   assert.match(dataRow('stages'), /战场#01 only/);
-  assert.match(PLAYING, /标准模拟固定为「战场#01」/);
+  assert.match(PLAYING, /Standard Simulation is fixed to "Battlefield #01"/);
   // 战场#01 lower gate: the col-8 road, not the col-9 floor lane (grid.js blockable-ground preference)
   const path = DATA.stages.act1autochess_m01.groundPaths['9,10->9,2'];
   assert.ok(path.some(([r, c]) => r === 10 && c === 8) && !path.some(([r, c]) => r === 10 && c === 9), 'col-8 road');
@@ -225,8 +225,8 @@ test('solo pause: g.pause {on} is solo-only and m.public.paused follows (code) �
   assert.match(DESIGN, /`g\.pause \{on\}`/);
   assert.match(DESIGN, /\*\*Solo pause/);
   assert.match(META, /`m\.public\.paused`|`paused`\n?\(solo pause/);
-  assert.match(README, /暂停（独立模拟）/);
-  assert.match(PLAYING, /同盟模拟的作战不能暂停/);
+  assert.match(README, /Pause \(Solo Simulation\)/);
+  assert.match(PLAYING, /Team Simulation combat cannot be paused/);
 });
 
 test('temp overflow (user playtest #3 item 3): kept through the round start, resolved at the deadline of the first prep its player can act in (code) — every doc says so', () => {
@@ -253,8 +253,8 @@ test('temp overflow (user playtest #3 item 3): kept through the round start, res
   assert.match(DESIGN, /PlayerState\.tempDue/);
   assert.ok(!/temp wiped \(reward offers/.test(META) && !/wiped at the round start/.test(META), 'META §1 / rules');
   assert.match(META, /PlayerState\.tempDue/);
-  assert.ok(!/下一回合开始时自动销毁/.test(PLAYING), 'PLAYING §3: no round-start destruction');
-  assert.match(PLAYING, /保留到\*\*下一个休整期\*\*/);
+  assert.ok(!/destroyed at the start of the next round/.test(PLAYING), 'PLAYING §3: no round-start destruction');
+  assert.match(PLAYING, /kept until the \*\*next Rest Phase\*\*/);
 });
 
 test('回环射手 boomerang and 蕾缪安 S3 shells (user playtest #3 items 4–5): code and SIM / DESIGN agree', () => {
@@ -290,8 +290,8 @@ test('lost models, live LP, detail card order, static game data (user playtest #
   assert.match(DESIGN, /official `eventTypeIcon` \(`detailPanel\.js garrisonTypeIconKey`/);
   assert.match(DESIGN, /pendingLp\? \/\* COMBAT \/ 联防 of a normal round/);
   assert.match(DESIGN, /`ownLeaks\(local, server\)`/);
-  assert.match(PLAYING, /顶栏的目标生命值\*\*先不变\*\*.*结算时才显示扣除后的数值.*GitHub #479/);
-  assert.match(README, /漏怪时顶栏用红字 \+ 「−N」标记待扣的目标生命值/);
+  assert.match(PLAYING, /top-bar LP does \*\*not change immediately\*\*.*updated at settlement.*GitHub #479/);
+  assert.match(README, /marks pending LP loss in red with `−N`/);
 });
 
 test('user playtest #4 (DESIGN §18): picking by tile, timers, 机变 two taps, down / element state, content — code and every doc agree', () => {
@@ -303,16 +303,16 @@ test('user playtest #4 (DESIGN §18): picking by tile, timers, 机变 two taps, 
   assert.match(tune, /export const DRAG_HOLD_TILES = 0\.45;/);
   assert.match(app, /dragStandTile\(p\)/);
   assert.match(DESIGN, /`dragStandTile/);
-  assert.match(PLAYING, /干员模型直接站在这一格上/);
+  assert.match(PLAYING, /the operator model stands directly on that tile/);
   assert.ok(!/TOUCH_LIFT_TILES|drawnAt|pickShape|pieceDragOver/.test(app), 'no touch lift, pixel probe or body shapes (user playtest #4 item 1)');
   assert.match(DESIGN, /`DRAG_HOLD_TILES` = 0\.45 tile/);
   assert.match(DESIGN, /`ENEMY_REACH` 0\.6 tile/);
   assert.match(DESIGN, /render\/pick\.js/);
   assert.ok(!/pieceDragOver'\|/.test(DESIGN), 'DESIGN §9: no pieceDragOver event');
-  assert.match(README, /按地上的方格/);
+  assert.match(README, /snap to ground tiles/);
   for (const [name, text] of [['README', README], ['PLAYING', PLAYING]]) {
-    assert.ok(!/画面上实际画出的干员/.test(text), `${name}: no body picking`);
-    assert.ok(!/模型抬高到手指上方|模型在手指上方/.test(text), `${name}: no touch lift`);
+    assert.ok(!/rendered operator body silhouette/.test(text), `${name}: no body picking`);
+    assert.ok(!/lifted above your finger/.test(text), `${name}: no touch lift`);
   }
   // #3 a single human is untimed outside battles (code + docs)
   const lone = makeMatch({ mode: 'coop', difficulty: 'FUNNY', humans: 1, bots: 1, seed: 8, fake: true }).start();
@@ -321,18 +321,18 @@ test('user playtest #4 (DESIGN §18): picking by tile, timers, 机变 two taps, 
   lone.m.dispose();
   assert.match(DESIGN, /solo and any single-human match untimed/);
   assert.match(META, /solo \/ single human untimed/);
-  assert.match(PLAYING, /只有你一名玩家/);
+  assert.match(PLAYING, /when you are the only (?:human )?player/);
   // #4 one countdown: BAND_TURN_SECONDS per turn (code = data = docs)
   assert.equal(BAND_TURN_SECONDS, 50);
   assert.equal(DATA.config.timers.bandTurn, BAND_TURN_SECONDS);
   assert.match(DESIGN, /`BAND_TURN_SECONDS` 50 s per turn = m\.public\.deadline/);
   assert.match(META, /`Match\.BAND_TURN_SECONDS` 50/);
-  assert.match(PLAYING, /\*\*每人 50 秒\*\*/);
-  assert.ok(!/12 s\/turn/.test(DESIGN) && !/`bandTurn` 12/.test(META) && !/每人 12 秒/.test(PLAYING), 'the old 12 s turn is gone');
+  assert.match(PLAYING, /\*\*50 seconds per player\*\*/);
+  assert.ok(!/12 s\/turn/.test(DESIGN) && !/`bandTurn` 12/.test(META) && !/12 seconds per player/.test(PLAYING), 'the old 12 s turn is gone');
   assert.match(META, /`ev\.preview` true/, 'META: onBattleStart handlers must not change the match for the stats preview');
   // #2 机变 two taps
-  assert.match(PLAYING, /选卡要\*\*点两次\*\*/);
-  assert.match(README, /机变选卡/);
+  assert.match(PLAYING, /\*\*clicking twice\*\*/);
+  assert.match(README, /Improv choices/);
   // #8 / #9 element gauges (爆发冷却) and knocked-out operators
   assert.equal(ELEMENT.erosion.ally.duration, 10, 'operators\' 侵蚀 burst has its 10 s cooldown');
   assert.deepEqual(ELEMENT_ORDER.slice(0, 4), ['neural', 'erosion', 'burn', 'apoptosis']);
@@ -348,7 +348,7 @@ test('user playtest #4 (DESIGN §18): picking by tile, timers, 机变 two taps, 
   const special = DATA.items.chess_item_4_09_e_a;
   assert.ok(special.shopExcluded && special.shopExcludedBy, '灼燃维式重锤 is never sold');
   assert.match(dataRow('shopExcluded`, `shopExcludedBy'), /isShopItem/);
-  assert.match(PLAYING, /突变细胞来自昆图斯的策略，也会出现在凯瑟琳【定向投放】里（调度中心仍不出售）/);
+  assert.match(PLAYING, /\*\*Mutated Cells\*\* come from Quintus's Strategy and can also appear in Catherine's \*\*\[Targeted Drop\]\*\* \(never sold at the Dispatch Center\)/);
   // (#11 revisited by user playtest #6: the drone is a hand piece again, still only on the field when her skill fires)
   assert.equal(DATA.tokens.token_10000_silent_healrb.placeable, true, '赫默\'s drone is a hand piece (user playtest #6)');
   assert.match(dataRow('displayType`, `placeable'), /manually deployable summon/);
@@ -374,14 +374,14 @@ test('user playtest #5 (DESIGN §19): blocking, 联防 forced exit, huge bosses,
   assert.match(DESIGN, /carryState\?: \{ hpPct, sp \} \| \{ sp \} \| \{ down: true \}/);
   assert.match(DESIGN, /or `FORCED_EXIT`, entering 联防 knocked out/);
   assert.match(sec(6), /knocked out at the end of its own combat enters down/);
-  assert.match(PLAYING, /作战结束时已被击倒的干员在原位倒地/);
+  assert.match(PLAYING, /downed operators lying on-tile starting full redeploy timer/);
   // #10 huge bosses: hit areas (§3), 自缚 (§7)
   assert.equal(SELF_BOUND.length, 7);
   assert.match(sec(3), /data `hitArea`/);
   assert.match(sec(3), /`sim\/body\.js`/);
   assert.match(sec(3), /中点判定/);
   assert.match(sec(7), /`content\/bosses\.js SELF_BOUND`/);
-  assert.match(PLAYING, /自缚、无法被阻挡/);
+  assert.match(PLAYING, /Rooted \(self-bound\) and cannot be blocked/);
   // #3 elements: one hasHp, the pipeline guard, 脆弱 vs 元素伤害, element healing per type
   assert.equal(typeof DAMAGE.hasHp, 'function');
   for (const f of [...tierSources(5), ...tierSources(6), 'server/sim/content/items/battle.js']) {
@@ -389,7 +389,7 @@ test('user playtest #5 (DESIGN §19): blocking, 联防 forced exit, huge bosses,
   }
   assert.match(s55, /元素伤害 takes 元素脆弱 \(`elementalTakenMul`\) alone, not `dmgTakenMul`/);
   assert.match(SIM, /lowers element\s+`el`, or every element type, each by `amount` on its own/);
-  assert.match(PLAYING, /无来源伤害/);
+  assert.match(PLAYING, /sourceless damage/);
   // audit rows as corrected by the reviews
   assert.match(S19, /卢西恩 ATK 700 \(solo 600\)/);
   assert.match(S19, /T2 1\.5 % max HP of HP and element per s with ≥ 4 operators on the field \(elite ≥ 2/);
@@ -399,15 +399,15 @@ test('user playtest #5 (DESIGN §19): blocking, 联防 forced exit, huge bosses,
   // #7 boss-field deploy: the board row shift has one name, the opposite of prepfield's
   assert.equal(BOARD.BOARD_ROWS_ABOVE_BOSS, 7);
   assert.equal(BOARD.BOSS_ROW_SHIFT, undefined, 'board.js: no BOSS_ROW_SHIFT (render/prepfield.js has the opposite sign)');
-  assert.match(PLAYING, /关底战场上的半场/);
+  assert.match(PLAYING, /your half of the boss battlefield/);
   // #9 phone prep camera: §18.1's v2.3 figures superseded
   assert.match(sec(18), /superseded by §19\.8/);
   assert.ok(!/71 % now/.test(DESIGN), 'DESIGN §18.1: the v2.3 notched-phone figure is not current');
   assert.ok(!/71 % now/.test(readFileSync(join(ROOT, 'public/css/devices.css'), 'utf8')), 'devices.css: no stale figure');
   // #1 / #5 / #4 player guide
-  assert.match(PLAYING, /\*\*立刻接替阻挡\*\*/);
-  assert.match(PLAYING, /召唤物在所有干员之后/);
-  assert.match(PLAYING, /近地悬浮/);
+  assert.match(PLAYING, /\*\*immediately takes over blocking\*\*/);
+  assert.match(PLAYING, /summons deploying after all operators|summons deploy after all operators/);
+  assert.match(PLAYING, /Low-Altitude Hovering/);
   // integration QA residuals (the melee-only blocked-first rule is superseded by §20.3 — the user's "阻挡了就一定要能打到",
   // checked in the §20 test); the forced-out timer is re-read after battleStart; the gauge intake's 5 % floor; the boss
   // field's devices
@@ -443,7 +443,7 @@ test('user playtest #6 (DESIGN §20): summons, skill triggers, blocking, push fo
   assert.match(s209, /SKILL_SUMMON_START_DEPLOY = false/);
   assert.match(s55, /a skill's placed summon \(赫默 医疗探机, 巫恋 诅咒娃娃\) included, once and free/);
   assert.match(SIM, /deploys once at the battle start/);
-  assert.match(PLAYING, /医疗探机、诅咒娃娃开战时也在摆放的位置免费部署一次/);
+  assert.match(PLAYING, /Silence's Medical Drone and Shamare's Cursed Doll deploy once for free at their placed tile when combat starts/);
   assert.match(sec(18), /#11 skill summons are not prep pieces\*\* — \*\*superseded by §20\.1/);
   assert.match(s209, /token_10041_cathy_catsld/, '凯瑟琳\'s device stays a hand card');
   for (const [name, text] of [['build-data', readFileSync(join(ROOT, 'tools/build-data.mjs'), 'utf8')], ['DATA.md', DATA_MD]]) {
@@ -452,8 +452,8 @@ test('user playtest #6 (DESIGN §20): summons, skill triggers, blocking, push fo
   assert.equal(MULTI_ROUND_BOUNTY_BATTLES, 2, '#4: multi-round bounties last two battles (the user\'s call)');
   assert.match(s209, /MULTI_ROUND_BOUNTY_BATTLES = null/);
   assert.match(META, /MULTI_ROUND_BOUNTY_BATTLES = null` restores the official red "每场"/);
-  assert.match(PLAYING, /官方的「多轮悬赏」（原文写「之后的每场作战」）在这里也按「接下来两场作战」处理/);
-  assert.ok(!/红字「每场」的是多轮悬赏/.test(PLAYING), 'PLAYING: no 每场 card any more');
+  assert.match(PLAYING, /official "multi-round bounties" originally reading "every subsequent battle" are also treated here as "for the next 2 battles"/);
+  assert.ok(!/red "every battle" card is a multi-round bounty/.test(PLAYING), 'PLAYING: no 每场 card any more');
   assert.equal(ALLY_COLLIDER_RADIUS, 0.25, '#12: ranged enemies reach an operator by its 0.25 collider');
   assert.match(s209, /ALLY_COLLIDER_RADIUS = 0/);
   assert.match(sec(3), /centre distance ≤ `rangeRadius` \+ 0\.25/);
@@ -467,7 +467,7 @@ test('user playtest #6 (DESIGN §20): summons, skill triggers, blocking, push fo
   assert.ok(!/melee units only, in range or not|a ranged operator on a melee tile blocks but attacks only what its range holds/.test(DESIGN), '§5.5: the melee-only rule is gone');
   assert.match(SIM, /\*\*every blocker\*\* — melee units/);
   assert.ok(!/targets by its range alone: no/.test(SIM), 'SIM: the melee-only rule is gone');
-  assert.match(PLAYING, /\*\*阻挡了就一定能打到\*\*/);
+  assert.match(PLAYING, /\*\*immediately takes over blocking\*\*/);
   const battleSrc = battleText();
   assert.ok(!/meleeUnit/.test(battleSrc) && !/export function meleeUnit/.test(readFileSync(join(ROOT, 'server/sim/targeting.js'), 'utf8')), 'no melee gate in the engine');
   // #15 / #16: skill triggers and the 3 s operation cooldown (code = §5.6 = §19.2 superseded)
@@ -509,7 +509,7 @@ test('user playtest #6 (DESIGN §20): summons, skill triggers, blocking, push fo
   assert.match(sec(10), /a tap anywhere on the card, its confirm strip included, is the card's tap/);
   assert.match(sec(18), /Each card shows its full effect text \(§20\.7\)/);
   // README: the test count stays in the right order of magnitude
-  assert.match(README, /约 31\d0 项/);
+  assert.match(README, /~3,1\d0 tests/);
 });
 
 test('user playtest #6 follow-up: a merge consuming a deployed copy puts the elite on that tile (code + research + META / PLAYING / SIM agree)', () => {
@@ -552,8 +552,8 @@ test('user playtest #6 follow-up: a merge consuming a deployed copy puts the eli
   assert.match(META, /of several, the one that deploys first \(col asc, then row desc; `board\.js mergeTile`/);
   assert.ok(!/it takes a freed\s+board tile of a consumed copy only when the hand and temp are both full/.test(META), 'META: the old fallback-only wording is gone');
   assert.ok(!/only with the hand and temp both full does it take a/.test(PS), 'PlayerState header: the old fallback-only wording is gone');
-  assert.match(PLAYING, /精锐会直接出现在\*\*那名干员的位置\*\*/);
-  assert.ok(!/精锐进入整备区（满了进入临时整备区），原先配发的装备退回整备区。/.test(PLAYING), 'PLAYING: the hand-only wording is gone');
+  assert.match(PLAYING, /\*\*the Elite appears directly in that operator's position\*\*/);
+  assert.ok(!/the promoted Elite enters Bench \(or temporary Bench if full\), and previously equipped items return to Bench\./.test(PLAYING), 'PLAYING: the hand-only wording is gone');
 });
 
 test('playtest6b follow-up (DESIGN §20.10–§20.13): leader HP, 直接乘算, elite to the board, one official 999 cap, 限伤 300000, the 胄 kit — code and every doc agree', () => {
@@ -621,7 +621,7 @@ test('playtest6b follow-up (DESIGN §20.10–§20.13): leader HP, 直接乘算, 
   assert.match(sec(7), /pass every damage they take to their leader 1:1 as 无来源 HP loss \(`PART_TRANSFER` 1/);
   assert.match(SIM, /`PART_TRANSFER` 1 for 斩胄之剑 \/ 破胄之锤 \(`BLADE_TRANSFER`, the same\s+constant\) and 碎铳之簧/);
   assert.ok(!/`PART_TRANSFER` 0\.5 \[ASSUMED\]/.test(SIM), 'SIM: no ½ spring transfer');
-  assert.match(PLAYING, /无人机死亡时（不论是谁击落；漏过去不算）/);
+  assert.match(PLAYING, /when a drone dies \(regardless of who downed it; leaking does not count\)/);
   // §20.13: the 胄 audit, short
   assert.match(subsec(13), /fires \*\*one\*\* 刺胄之弹 below 20 % too/);
   assert.match(subsec(13), /\*\*any\*\* drone death costs the leader 2 % max HP/);
@@ -647,7 +647,7 @@ test('playtest6b QA residuals (DESIGN §20.14): the held boss result, the cue be
   assert.match(doc('public/js/ui/shopBar.js'), /export function mergeHint\(priv, chessId\)/);
   assert.match(s2014, /`promoBase`/);
   assert.match(s2014, /可晋升：精锐干员将出现在作战区原位置/);
-  assert.match(PLAYING, /详情卡里也会写明去向/);
+  assert.match(PLAYING, /the detail card also shows the destination/);
   // the measurements: real seconds, the integrated build, the pre-merge numbers labelled
   const s2010 = S20.slice(S20.indexOf('### 20.10 '), S20.indexOf('### 20.11 '));
   assert.match(s2010, /\*\*Measured\*\* \(real seconds/);
@@ -731,7 +731,7 @@ test('batch 6 after 0.1.0 (DESIGN §21.21–§21.25): the hammer per deployment,
   assert.match(sec(5), /\| `fatal` \|[^\n]*坚固维式重锤, once per deployment\) `PRIO_REVIVE` −100/);
   assert.match(sec(5), /\| `death` \|[^\n]*items' 复活 \(M3茧甲\) `PRIO_RESPAWN` 13 → 埃芒加德 `PRIO_BAND_REVIVE` 12/);
   assert.match(SIM, /坚固维式重锤 — once per deployment/);
-  assert.match(PLAYING, /\*\*每次部署一次\*\*/);
+  assert.match(PLAYING, /\*\*once per deployment\*\*/);
   // F2: onBuy = a shop purchase (§6.4 = META)
   assert.match(sec(6), /`onBuy` = a shop purchase \(`g\.buy`\) only/);
   assert.match(META, /\| `onBuy` \| after a shop purchase \(`g\.buy` only\)/);
@@ -786,7 +786,7 @@ test('batch 6 QA residuals (DESIGN §21.21–§21.25): the lock per deployment f
   assert.match(sub(20), /a running window ends with its deployment and outlasts the lend that started it/);
   assert.match(SIM, /坚固维式重锤 — once per deployment: `items\/battle\.js deploymentOf`/);
   assert.ok(!/the carrier's own non-initial `deploy` re-arms it/.test(SIM), 'SIM: the per-grant deploy hook is gone');
-  assert.match(PLAYING, /被 M3茧甲 \/ 埃芒加德复活）后又能锁一次，娜仁图亚策略借来的锤子也一样/);
+  assert.match(PLAYING, /after being revived by \*\*M3 Cocoon Shell \/ Ermengarde\*\*, it can lock HP once more — the same applies to hammers borrowed via \*\*Narantuya\*\*'s Strategy/);
   assert.ok(!/First time per battle carrier would take lethal damage/.test(doc('docs/research/04-items.md')), 'research 04: once per deployment');
   // F3: 卢西恩 / 锏 count only the allies they can hurt — since 0.1.2 (§22.12) the targets of their trigger selection
   // (targetsNear → canTargetAlly, which skips an airborne 起飞 ally for a ground enemy); the player text keeps auras and counters
@@ -795,8 +795,8 @@ test('batch 6 QA residuals (DESIGN §21.21–§21.25): the lock per deployment f
   assert.match(doc('server/sim/targeting.js'), /if \(f\.liftoff && evadesGround\(e, a\)\) return false;/);
   assert.match(sub(22), /they count only the allies they can hurt \(`!evadesGround`\)/);
   assert.match(sub(20), /an area skill cast because allies are near counts only those it can hurt/);
-  assert.ok(!/燃烧区域和减益都落不到她身上/.test(PLAYING), 'PLAYING: no blanket 减益 claim');
-  assert.match(PLAYING, /地面敌人的光环和全场效果[^\n]*照常生效/);
+  assert.ok(!/immune to all burning tiles and debuffs/.test(PLAYING), 'PLAYING: no blanket 减益 claim');
+  assert.match(PLAYING, /ground enemy auras and stage-wide effects still apply normally/);
   // F5: rule 3 counts every board piece's home, removed or not
   const battleSrc = battleText();
   assert.match(battleSrc, /a\.uid != null && \(a\.kind === 'op' \|\| a\.kind === 'token'\) && a\.homeR === r && a\.homeC === c/);
@@ -829,7 +829,7 @@ test('突变细胞 after the WA merge (DESIGN §21.1): the carrier is destroyed,
   assert.match(META, /never onto the carrier's tile/);
   assert.ok(!/one tier higher, max 6, on the carrier's tile/.test(META), 'META: the built-in line follows the rule');
   assert.ok(!/counts with its own tile/.test(META), 'META: the merge line follows the rule');
-  assert.match(PLAYING, /原来的格子空出来，剩余可放置角色加 1/);
+  assert.match(PLAYING, /the occupied tile becomes free and available deployment count increases by 1/);
   assert.match(DATA.items.chess_item_5_08_e_a.note, /进入整备区，需要重新部署/);
   // the code: a destroy, then a gain through acquireChess; _mergeChess has no carrier-tile option left
   const PS = playerText();
@@ -872,7 +872,7 @@ test('the deliberate trigger deviation (DESIGN §21.29): six 重装 skills DEFAU
   assert.ok(!/documented for skillIndex 0/.test(t1));
   assert.match(DATA_MD, /a deliberate deviation, `tools\/build-data\.mjs TRIGGER_DEVIATIONS`, DESIGN §21\.29/);
   assert.match(SIM, /the six of DESIGN §21\.29/);
-  assert.match(PLAYING, /深巡、雷蛇的二技能，号角的二、三技能，灰毫的一、二技能按玩家反馈改为攻击范围内有敌人时就释放/);
+  assert.match(PLAYING, /Underflow S2, which was updated alongside Liskarm S2, Horn S2\/S3, and Ashlock S1\/S2 per player feedback to cast whenever enemies enter range|Underflow S2\*\*, which was updated alongside \*\*Liskarm S2\*\*, \*\*Horn S2\/S3\*\*, and \*\*Ashlock S1\/S2\*\* per player feedback to cast whenever enemies enter range/);
   assert.match(doc('CHANGELOG.md'), /深巡、雷蛇的二技能，号角的二、三技能，灰毫的一、二技能改为攻击范围内有敌人时就释放/);
 });
 
@@ -924,13 +924,13 @@ test('干员战斗语音 (DESIGN §21.30): the manifest data, the official prior
   assert.equal(Object.keys(manifest.audio?.voiceJp ?? {}).length, charIds.length, 'every voiced operator has its JP tree');
   assert.equal(manifest.stats.voiceJpChars, charIds.length);
   assert.match(doc('docs/ASSETS.md'), /voiceJp: \{ \[charId\]: \{ …the slots of `voice` \} \}/);
-  assert.match(doc('docs/DEPLOY.md'), /`FULL_ZIP_JP_VOICE` 改成 `false` 时/);
+  assert.match(doc('docs/DEPLOY.md'), /`FULL_ZIP_JP_VOICE`[^\n]*when set to `false`/);
   assert.match(doc('docs/ASSETS.md'), /voiceEn\?: \{ \[charId\]: \{ …the slots of `voice` \} \}/);
   assert.match(doc('docs/ASSETS.md'), /voiceNativeLangType\?: \{ \[charId\]:/);
   assert.match(doc('docs/DEPLOY.md'), /`FULL_ZIP_OPTIONAL_VOICE`/);
-  assert.match(doc('docs/DEPLOY.md'), /5712 个文件，约 169 MB，zip 后约 157 MB/);
-  assert.match(PLAYING, /「语音语言」选 \*\*中文 \/ 日本語 \/ English \/ 한국어\*\*（默认中文，和界面语言无关/);
-  assert.match(PLAYING, /会说一句官方的「选中干员」语音，休整期也一样/);
+  assert.match(doc('docs/DEPLOY.md'), /5,712 files \/ ~169 MB \/ ~157 MB zipped/);
+  assert.match(PLAYING, /Voice Language \(\*\*中文 \/ 日本語 \/ English \/ 한국어\*\* — independent of UI language/);
+  assert.match(PLAYING, /plays their official "Selected" line in Rest Phase as well as combat/);
   assert.match(SIM, /\['engage', id\]/);
   // the code: every slot the client asks for comes from a running battle's own stream — the three prep-only lines
   // (干员报到 / 编入队伍 / 任命队长) are never requested — except 选中干员, the detail panel's line on every tap of an

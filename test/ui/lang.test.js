@@ -220,3 +220,34 @@ test('timed-out startup cannot overwrite a newer default selection', async (ctx)
   await turn();
   h.state('zh');
 });
+
+test('first visit without saved preference defaults to English and opens the startup language picker until chosen', async (ctx) => {
+  const h = await setup(ctx);
+  ctx.mock.method(globalThis, 'setTimeout', () => 0);
+  assert.equal(h.hasStoredLang(), false);
+  assert.deepEqual(h.initialLang(), { lang: 'en', fromUrl: false });
+  const boot = h.initLang();
+  h.finishIndex();
+  await turn();
+  assert.equal(h.needsLangPicker(), true);
+  h.finish('en');
+  assert.equal(await boot, 'en');
+  h.state('en', null);
+  assert.equal(h.needsLangPicker(), true, 'picker remains open until the player chooses');
+  await h.switchLang('en');
+  assert.equal(h.needsLangPicker(), false);
+  h.state('en', 'en');
+  assert.equal(h.hasStoredLang(), true);
+});
+
+test('saved preference or URL param suppresses the startup language picker', async (ctx) => {
+  const h = await setup(ctx, 'zh-TW');
+  ctx.mock.method(globalThis, 'setTimeout', () => 0);
+  assert.equal(h.hasStoredLang(), true);
+  const boot = h.initLang();
+  h.finishIndex();
+  await turn();
+  h.finish('zh-TW');
+  assert.equal(await boot, 'zh-TW');
+  assert.equal(h.needsLangPicker(), false);
+});

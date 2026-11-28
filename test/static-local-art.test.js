@@ -90,13 +90,13 @@ test('docs and messages say what falls back without the local art and how a serv
   assert.ok(noClientRow && noClientRow.includes('LOCAL_ART_FALLBACK') && noClientRow.includes('DEPLOY.md 第 6 节') && !noClientRow.includes('LOCAL_ART_COPY_HINT'), noClientRow);
   assert.match(read('tools/doctor.mjs'), /未提取：\$\{LOCAL_ART_FALLBACK\}（\$\{LOCAL_ART_COPY_HINT\}）/);
   const deploy = read('docs/DEPLOY.md');
-  const s6 = deploy.slice(deploy.indexOf('## 6. 本地客户端素材'));
-  assert.ok(deploy.includes('## 6. 本地客户端素材') && s6.length > 200, 'DEPLOY §6');
-  for (const re of [/同一版本/, /public\/assets\/local\//, /data\/local-assets\.json/, /3D 棋盘/, /源石虫/, /表情/, /玩法说明/]) assert.match(s6, re);
+  const s6 = deploy.slice(deploy.indexOf('## 6. Local Client Assets'));
+  assert.ok(deploy.includes('## 6. Local Client Assets') && s6.length > 200, 'DEPLOY §6');
+  for (const re of [/exact matching version/i, /public\/assets\/local\//, /data\/local-assets\.json/, /3D board/i, /Originium Slug/i, /Emotes/i, /Guide/]) assert.match(s6, re);
   // 0.2.0: the summon models of the local client (extract.py TOKEN_SPINES) — named in the fallbacks, DEPLOY §6 and README,
   // and an extraction made before them is reported by setup as lacking them (re-extract with --local)
   assert.match(LOCAL_ART_FALLBACK, /召唤物/);
-  assert.match(s6, /召唤物/);
+  assert.match(s6, /summon models/i);
   assert.match(s6, /--only spine\/token/);
   const { localGaps } = await import('../tools/setup.mjs');
   assert.equal(localGaps({ enemySpines: true, tokenSpines: true }), '');
@@ -108,8 +108,8 @@ test('docs and messages say what falls back without the local art and how a serv
   // a non-empty gap already names --local; the fresh-extract hint is not glued on after it
   assert.match(setupSrc, /\$\{gap\}\$\{gap \? '' : again\}/);
   const readme = read('README.md');
-  assert.match(readme, /召唤物/);
-  assert.match(readme, /表情和「玩法说明」的教程图随上面的素材一起从公开镜像下载/);
-  assert.match(readme, /\*\*同一版本\*\*的整合包/);
-  assert.ok(!/需本地提取/.test(read('docs/PLAYING.md')), 'PLAYING: the 玩法说明 pages come with the download');
+  assert.match(readme, /summon models/i);
+  assert.match(readme, /downloads art, Spine models, audio, fonts, emotes, and tutorial images/i);
+  assert.match(readme, /matching Full Bundle/i);
+  assert.ok(!/tutorial.*local client/i.test(read('docs/PLAYING.md')), 'PLAYING: the tutorial pages come with the download');
 });

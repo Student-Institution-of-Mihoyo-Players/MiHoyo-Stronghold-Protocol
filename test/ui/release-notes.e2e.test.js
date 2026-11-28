@@ -21,6 +21,9 @@ test('release notes: fresh install, dismiss/reload, history, update overlay and 
     assert.match(await response.text(), /## 0\.3\.3/);
     assert.equal((await page.goto(`${base}/package.json`)).status(), 404);
     await page.goto(base);
+    await page.waitForSelector('[data-testid="lang-picker"]');
+    await page.click('[data-testid="lang-picker"] button[data-lang="zh"]');
+    await page.waitForSelector('[data-testid="lang-picker"]', { hidden: true });
     await page.waitForSelector('.release-notes');
     assert.match(await page.$eval('.release-notes', (e) => e.textContent), new RegExp(APP_VERSION.replaceAll('.', '\\.')));
     assert.ok(await page.$('.release-notes-body li a'));

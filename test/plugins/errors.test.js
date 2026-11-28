@@ -197,8 +197,8 @@ test('the checks report coded issues — one per problem and warning — whose e
   assert.deepEqual(unfilled, []);
 });
 
-test('the symptom tables of docs/PLUGINS.md (English) and docs/PLUGIN-GUIDE.md (Chinese) are the catalogue\'s', () => {
-  for (const [file, lang] of [['docs/PLUGINS.md', 'en'], ['docs/PLUGIN-GUIDE.md', 'zh']]) {
+test('the symptom tables of docs/PLUGINS.md and docs/PLUGIN-GUIDE.md are the catalogue\'s', () => {
+  for (const [file, lang] of [['docs/PLUGINS.md', 'en'], ['docs/PLUGIN-GUIDE.md', 'en']]) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const a = text.indexOf(TABLE_MARKERS.start);
     const b = text.indexOf(TABLE_MARKERS.end);

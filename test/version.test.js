@@ -54,8 +54,8 @@ test('the English title is the official one: Stronghold Protocol: Alliance (as i
   // EN client data, activity_table basicInfo.act2autochess.name = "Stronghold Protocol: Alliance" (CN 卫戍协议:盟约);
   // the project used to call it "Covenant". The Chinese title stays 卫戍协议：盟约; the repository keeps its name.
   const readme = read('README.md');
-  assert.match(readme.split('\n')[0], /^# 卫戍协议：盟约 · Stronghold Protocol: Alliance$/, 'README title');
-  assert.match(readme, /mode \*Stronghold Protocol: Alliance\*/, 'README English summary');
+  assert.match(readme.split('\n')[0], /^# Stronghold Protocol: Alliance · 卫戍协议：盟约$/, 'README title');
+  assert.match(readme, /mode \*Stronghold Protocol: Alliance\*/, 'README overview');
   assert.match(read('server/http/boot.js'), /卫戍协议：盟约 · Stronghold Protocol: Alliance v/, 'boot banner');
   assert.equal(pkg.name, 'stronghold-protocol-alliance');
   assert.equal(lock.name, pkg.name);
@@ -77,7 +77,7 @@ test('GPL-3.0-or-later: LICENSE, package metadata and notices', () => {
   }
   const notice = read('NOTICE.md');
   assert.match(notice, /GPL-3\.0-or-later/);
-  assert.match(notice, /非商业/);
+  assert.match(notice, /non-commercial/i);
   assert.match(notice, /section 7/, 'the Spine Runtimes linking permission');
   const aklz4 = read('tools/local-extract/aklz4.py');
   assert.match(aklz4, /SPDX-License-Identifier: BSD-3-Clause/);

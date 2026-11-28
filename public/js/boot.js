@@ -9,8 +9,8 @@
       var im;
       try { im = !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap')); } catch (_x) { im = false; }
       e.textContent = why === 'old' || !im
-        ? '当前浏览器版本过旧，无法运行本游戏。请升级到 iOS / iPadOS 16.4+（Safari 16.4+）、Chrome / Edge 90+ 或 Firefox 108+ 后刷新。'
-        : '游戏脚本加载失败，请检查网络连接后刷新页面。';
+        ? 'Your browser version is too old to run this game. Please upgrade to iOS / iPadOS 16.4+ (Safari 16.4+), Chrome / Edge 90+, or Firefox 108+ and refresh.'
+        : 'Failed to load game scripts. Please check your network connection and refresh the page.';
       e.setAttribute('data-final', '1');
     };
     // a module graph that fails to link (bare specifier without import-map support) reports here, not on the <script>
@@ -23,7 +23,7 @@
 // If modules never boot (very old browser / blocked script), explain instead of spinning forever.
     setTimeout(function () {
       var b = document.getElementById('boot'), e = document.getElementById('boot-err');
-      if (b && !b.classList.contains('is-done') && e && !e.textContent) e.textContent = '加载时间较长…如长时间无响应，请使用最新版 Chrome / Edge / Safari / Firefox 并刷新页面。';
+      if (b && !b.classList.contains('is-done') && e && !e.textContent) e.textContent = 'Taking longer than expected to load… If it remains unresponsive, please use the latest Chrome / Edge / Safari / Firefox and refresh.';
     }, 9000);
   
 document.addEventListener('error', function (event) {

@@ -1,55 +1,55 @@
 > [!IMPORTANT]
-> 选择一种改动类型，并填写以下内容。没有相关内容填“无”，不适用填“不适用”。
+> Select a change type and fill out the sections below. Write "None" if empty or "N/A" if not applicable. Chinese PRs and issues remain welcome (`欢迎使用中文或英文提交 PR`).
 
-## 改动类型
+## Change Type
 
-- [ ] fix: 修复
-- [ ] feature: 功能
-- [ ] docs: 文档
-- [ ] refactor: 重构
-- [ ] test: 测试
-- [ ] chore: 维护
+- [ ] fix: bug fix
+- [ ] feature: new feature
+- [ ] docs: documentation
+- [ ] refactor: refactoring
+- [ ] test: tests
+- [ ] chore: maintenance
 
-## 改动说明
-
-> [!NOTE]
-> 写清问题、原因和范围。
-
-- 改动说明：
-- 期望效果：
-- 关联 Issue / PR：
-
-## 依据与假设
+## Summary
 
 > [!NOTE]
-> 涉及规则时附官方数据字段、PRTS 或实测；未确认细节及处理方式写入 [ASSUMED]，代码中同步标注。
+> Clearly state the problem, motivation, and scope.
 
-- 来源依据：
-- [ASSUMED]：
+- Description:
+- Expected effect:
+- Related Issue / PR:
 
-## 验证结果
+## Sources & Assumptions
 
 > [!NOTE]
-> 运行相关测试、npm run ci 和 npm run golden，如实记录结果及未运行或跳过原因。Golden 变化说明场景及原因；重构不得改变结果，预期结果有意变化时运行 npm run golden:update 并同提交。界面改动附截图。
+> For gameplay/rule changes, cite official data fields, PRTS / official game wikis, or in-game verification; list any unconfirmed details and how they were handled under `[ASSUMED]` here and in code comments.
 
-- 验证方法：
-- 相关测试：
-- npm run ci：
-- npm run golden：
-- Golden 变化：
-- 截图/录屏：
+- Sources:
+- `[ASSUMED]`:
 
-## 适用性说明
+## Verification
 
-- 不适用项：
-- 原因：
+> [!NOTE]
+> Run targeted tests, `npm run ci`, and `npm run golden`, and record exact results (and why anything was skipped or not run). Explain any golden changes and scenarios; refactors must not change golden results, and intentional gameplay changes must run `npm run golden:update` in the same commit. Attach screenshots for UI changes.
 
-## 检查清单
+- Verification method:
+- Targeted tests:
+- `npm run ci`:
+- `npm run golden`:
+- Golden changes:
+- Screenshots / recordings:
+
+## Applicability
+
+- Not applicable:
+- Reason:
+
+## Checklist
 
 > [!IMPORTANT]
-> 最后一步：回顾回答，仅勾选已完成的项目。
+> Final check: review your changes and only tick completed items.
 
-- [ ] 本 PR 只处理一个主题
-- [ ] 已运行相关测试、npm run ci 和 npm run golden，并如实填写结果
-- [ ] 涉及规则时，已同步文档并运行文档检查
-- [ ] 涉及干员 kit 时，仅一名干员，并附上逐项勾选的 Fidelity checklist
+- [ ] This PR covers a single topic
+- [ ] Ran targeted tests, `npm run ci`, and `npm run golden`, and recorded exact results
+- [ ] Updated docs alongside any rule changes and ran docs checks
+- [ ] If touching an operator/character kit, only one character is changed and a checked Fidelity checklist is included
