@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/test-run.mjs — run the whole suite or select a Full CI or automatic CI shard.
 //
-//   npm test                         every test file, in one runner (TEST_FILES, as package.json always passed them)
+//   npm test                         every test file, with the local boss benchmark run separately
 //   SHARD=2 npm test                 shard 2 of Full CI
 //   PR_SHARD=2 npm test              shard 2 of automatic CI
 //   node tools/test-run.mjs --list   the files a run here would execute, and run nothing
@@ -57,6 +57,18 @@ export function runArgs(env = process.env, root = ROOT) {
   return ['--test', ...reporters, ...(shardFiles(env, root) ?? TEST_FILES)];
 }
 
+/** @param {Record<string, string | undefined>} env */
+export function testBatches(env = process.env) {
+  const args = runArgs(env);
+  if (env.CI || env.SHARD || env.PR_SHARD || env.JUNIT || env.TEST_TIMINGS) return [args];
+
+  const bossBenchmark = '^performance: heavy 2-player boss field';
+  return [
+    ['--test', `--test-skip-pattern=${bossBenchmark}`, ...TEST_FILES],
+    ['--test', `--test-name-pattern=${bossBenchmark}`, 'test/sim/robustness.test.js'],
+  ];
+}
+
 function main() {
   if (process.argv.includes('--list')) {
     const files = shardFiles(process.env, ROOT) ?? testFileList(ROOT);
@@ -67,8 +79,13 @@ function main() {
   if (process.env.JUNIT && Number(process.versions.node.split('.')[0]) < 24) {
     console.error(`JUNIT=${process.env.JUNIT}: node ${process.versions.node}'s JUnit reporter writes no file attribute, so tools/test-timings.mjs cannot weigh this report (node 24 does)`);
   }
-  const r = spawnSync(process.execPath, runArgs(), { cwd: ROOT, stdio: 'inherit' });
-  return r.status ?? 1;
+  let status = 0;
+  for (const args of testBatches()) {
+    const result = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' });
+    if (result.signal || result.error) return 1;
+    status ||= result.status ?? 1;
+  }
+  return status;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -41,6 +41,8 @@ PR_SHARD=2 node tools/test-run.mjs --list
 
 `npm test` 在两个分片变量都未设置时跑全量，两者同时设置会报错。`JUNIT=report.xml npm test` 可额外输出 JUnit，reporter 参数必须位于测试文件之前。CI 用 `TEST_TIMINGS` 记录 Node 22 每个文件的测试耗时。自动 CI 的 artifact 名为 `pr-test-timings-shard-<n>-attempt-<attempt>`，保留 3 天。Full CI 的 artifact 名为 `test-timings-<os>-shard-<n>-attempt-<attempt>`。文件耗时不含安装、setup 和冒烟检查。
 
+本地默认的 `npm test` 在并行测试结束后单独运行双人首领战性能基准，避免同次运行的测试争用 CPU。任一阶段失败都会让命令失败。CI、指定分片和显式输出报告的运行使用一次测试进程。
+
 ## 权重来源与更新
 
 当前权重来自 fork 的 [CI run 45998278378](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/actions/runs/45998278378) 四份完整的 Windows / Node 22 逐文件报告，覆盖全部 1149 个测试文件。按该次运行的计时，最轻和最重分片的估计工作量之比从约 1.43 降到 1.00。用独立的 PR run 45998283062 的 Windows 计时回算，同一比值从约 2.85 降到 1.18。此前 #836 的权重来自 run 39617468541。文件耗时相加是估计工作量，因文件并行而不等于任务墙钟；不要拿本机耗时替换 CI 权重。

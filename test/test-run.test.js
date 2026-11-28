@@ -9,12 +9,24 @@ import os from 'node:os';
 import path from 'node:path';
 import { ROOT, TEST_FILES } from '../tools/ci.mjs';
 import { PR_SHARD_COUNT, SHARD_COUNT, prShardsOf, shardsOf } from '../tools/ci-shards.mjs';
-import { runArgs } from '../tools/test-run.mjs';
+import { runArgs, testBatches } from '../tools/test-run.mjs';
 import { perFileMs } from '../tools/test-timings.mjs';
 
 test('SHARD unset: node --test over TEST_FILES, the globs the runner expands itself', () => {
   assert.deepEqual(runArgs({}), ['--test', ...TEST_FILES]);
   assert.deepEqual(runArgs({ SHARD: '' }), ['--test', ...TEST_FILES], 'an empty SHARD is no shard');
+});
+
+test('local npm test runs the boss benchmark after the parallel suite', () => {
+  const [parallel, benchmark] = testBatches({});
+  assert.deepEqual(parallel.slice(2), TEST_FILES);
+  assert.match(parallel[1], /^--test-skip-pattern=/);
+  assert.deepEqual(benchmark, [
+    '--test', parallel[1].replace('skip-pattern', 'name-pattern'), 'test/sim/robustness.test.js',
+  ]);
+  for (const env of [{ CI: 'true' }, { PR_SHARD: '15' }, { SHARD: '0' }, { JUNIT: 'out.xml' }, { TEST_TIMINGS: 'times.xml' }]) {
+    assert.deepEqual(testBatches(env), [runArgs(env)]);
+  }
 });
 
 test("SHARD=n: exactly that shard's files, and the shards together are the whole suite", () => {
