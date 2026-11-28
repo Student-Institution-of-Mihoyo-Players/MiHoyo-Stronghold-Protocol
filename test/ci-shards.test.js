@@ -9,7 +9,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { ROOT, TEST_FILES } from '../tools/ci.mjs';
-import { MAX_IMBALANCE, SHARD_COUNT, TABLE, assignShards, loadTable, shardsOf, testFileList } from '../tools/ci-shards.mjs';
+import {
+  MAX_IMBALANCE, PR_GOLDEN_TEST, PR_SHARD_COUNT, SHARD_COUNT, TABLE,
+  assignShards, loadTable, prShardsOf, shardsOf, testFileList,
+} from '../tools/ci-shards.mjs';
 import { perFileMs, perFileMsOf } from '../tools/test-timings.mjs';
 
 const files = testFileList();
@@ -39,6 +42,14 @@ test('the shards are balanced by the measured weights, and most files are measur
   // a stale key is a renamed or deleted test: it hides the file's weight in the table while the split ignores it
   const stale = Object.keys(table.measured).filter((f) => !files.includes(f));
   assert.deepEqual(stale, [], `${TABLE} weighs files that are not test files`);
+});
+
+test('PR shards and the dedicated Golden job cover every test file exactly once', () => {
+  const pr = prShardsOf();
+  assert.equal(pr.files.length, PR_SHARD_COUNT);
+  assert.ok(pr.files.every((shard) => shard.length));
+  assert.deepEqual([...pr.files.flat(), PR_GOLDEN_TEST].sort(), files);
+  assert.ok(pr.imbalance <= MAX_IMBALANCE, `PR shard imbalance ${pr.imbalance.toFixed(2)} exceeds ${MAX_IMBALANCE}`);
 });
 
 test('the split is a function of the weights only: same table, same shards, whatever order the files come in', () => {

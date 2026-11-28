@@ -1,20 +1,39 @@
 #!/usr/bin/env node
-// tools/test-run.mjs — what `npm test` runs: the whole suite, or one shard of it when CI sets SHARD.
+// tools/test-run.mjs — run the whole suite or select a Full CI or automatic CI shard.
 //
 //   npm test                         every test file, in one runner (TEST_FILES, as package.json always passed them)
-//   SHARD=2 npm test                 only shard 2's files (ci.yml runs 0..3 on each OS and Node version)
+//   SHARD=2 npm test                 shard 2 of Full CI
+//   PR_SHARD=2 npm test              shard 2 of automatic CI
 //   node tools/test-run.mjs --list   the files a run here would execute, and run nothing
 //
-// One shard is a subset of the full run, never a different set: the files come from tools/ci-shards.mjs, whose table
-// test/ci-shards.test.js proves is a partition of exactly what `npm test` runs. The full run passes TEST_FILES on to
-// node --test (which expands the globs itself, as before); a shard passes the concrete paths, because a shard is a list
-// of files and not a glob. SHARD unset (or empty) means the full run: that is what `npm run ci` and a local `npm test` do.
+// Full CI shards partition the whole suite. Automatic CI runs Golden in a dedicated job alongside its shards.
+// A shard passes concrete paths to node --test. With both shard variables unset or empty, the runner passes
+// TEST_FILES as globs so node --test runs the full suite.
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, TEST_FILES } from './ci.mjs';
-import { SHARD_COUNT, shardsOf, testFileList } from './ci-shards.mjs';
+import { PR_SHARD_COUNT, SHARD_COUNT, prShardsOf, shardsOf, testFileList } from './ci-shards.mjs';
+
+/**
+ * @param {Record<string, string | undefined>} env
+ * @param {string} root
+ */
+function shardFiles(env, root) {
+  if (env.SHARD && env.PR_SHARD) throw new Error('Set only one of SHARD and PR_SHARD');
+  const key = env.PR_SHARD ? 'PR_SHARD' : 'SHARD';
+  const shard = env[key];
+  if (!shard) return null;
+  const count = key === 'PR_SHARD' ? PR_SHARD_COUNT : SHARD_COUNT;
+  if (!/^\d+$/.test(shard) || Number(shard) >= count) {
+    throw new Error(`${key}=${shard}: expected 0..${count - 1} (or unset for the whole suite)`);
+  }
+  const split = key === 'PR_SHARD' ? prShardsOf(root) : shardsOf(root);
+  const files = split.files[Number(shard)];
+  if (!files.length) throw new Error(`${key}=${shard}: no tests assigned`);
+  return files;
+}
 
 /**
  * The arguments `node` is started with: `--test` and the files of the run.
@@ -27,7 +46,6 @@ import { SHARD_COUNT, shardsOf, testFileList } from './ci-shards.mjs';
  * @returns {string[]}
  */
 export function runArgs(env = process.env, root = ROOT) {
-  const shard = env.SHARD;
   // the reporters must come before the file list: node ignores a --test-reporter after a positional test file
   const reporters = env.JUNIT || env.TEST_TIMINGS ? [
     `--test-reporter=${env.TEST_TIMINGS ? 'tap' : 'spec'}`, '--test-reporter-destination=stdout',
@@ -36,29 +54,28 @@ export function runArgs(env = process.env, root = ROOT) {
   if (env.TEST_TIMINGS) reporters.push(
     '--test-reporter=./tools/test-timing-reporter.mjs', `--test-reporter-destination=${env.TEST_TIMINGS}`,
   );
-  if (shard === undefined || shard === '') return ['--test', ...reporters, ...TEST_FILES];
-  if (!/^\d+$/.test(shard) || Number(shard) >= SHARD_COUNT) {
-    throw new Error(`SHARD=${shard}: expected 0..${SHARD_COUNT - 1} (or unset for the whole suite)`);
-  }
-  return ['--test', ...reporters, ...shardsOf(root).files[Number(shard)]];
+  return ['--test', ...reporters, ...(shardFiles(env, root) ?? TEST_FILES)];
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const shard = process.env.SHARD;
-  const isShard = shard !== undefined && shard !== '';
-  if (isShard && (!/^\d+$/.test(shard) || Number(shard) >= SHARD_COUNT)) {
-    console.error(`SHARD=${shard}: expected 0..${SHARD_COUNT - 1} (or unset for the whole suite)`);
-    process.exit(2);
-  }
+function main() {
   if (process.argv.includes('--list')) {
-    const files = isShard ? shardsOf(ROOT).files[Number(shard)] : testFileList(ROOT);
+    const files = shardFiles(process.env, ROOT) ?? testFileList(ROOT);
     process.stdout.write(files.map((f) => `${f}\n`).join(''));
-    process.exit(0);
+    return 0;
   }
   // A report that weighs nothing is worse than no report: on node 22 the JUnit reporter writes no file attribute.
   if (process.env.JUNIT && Number(process.versions.node.split('.')[0]) < 24) {
     console.error(`JUNIT=${process.env.JUNIT}: node ${process.versions.node}'s JUnit reporter writes no file attribute, so tools/test-timings.mjs cannot weigh this report (node 24 does)`);
   }
   const r = spawnSync(process.execPath, runArgs(), { cwd: ROOT, stdio: 'inherit' });
-  process.exit(r.status ?? 1);
+  return r.status ?? 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    process.exitCode = main();
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 2;
+  }
 }

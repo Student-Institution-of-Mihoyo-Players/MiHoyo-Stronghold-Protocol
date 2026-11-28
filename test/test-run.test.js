@@ -1,5 +1,5 @@
 // test/test-run.test.js — tools/test-run.mjs, which is `npm test`: the whole suite when SHARD is unset (a local run,
-// `npm run ci`), one shard of it when CI's matrix sets SHARD. Nothing here runs a test file: the arguments are.
+// `npm run ci`), one shard of the chosen suite when a matrix sets SHARD or PR_SHARD.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT, TEST_FILES } from '../tools/ci.mjs';
-import { SHARD_COUNT, shardsOf } from '../tools/ci-shards.mjs';
+import { PR_SHARD_COUNT, SHARD_COUNT, prShardsOf, shardsOf } from '../tools/ci-shards.mjs';
 import { runArgs } from '../tools/test-run.mjs';
 import { perFileMs } from '../tools/test-timings.mjs';
 
@@ -30,6 +30,15 @@ test("SHARD=n: exactly that shard's files, and the shards together are the whole
 
 test('a shard outside the matrix is refused, not silently run as the whole suite', () => {
   for (const bad of ['4', '9', '-1', '1.5', 'two']) assert.throws(() => runArgs({ SHARD: bad }), /SHARD=/);
+  for (const bad of [String(PR_SHARD_COUNT), '-1', '1.5', 'two']) assert.throws(() => runArgs({ PR_SHARD: bad }), /PR_SHARD=/);
+  assert.throws(() => runArgs({ SHARD: '0', PR_SHARD: '0' }), /Set only one/);
+});
+
+test('PR_SHARD=n selects exactly that shard of automatic CI', () => {
+  const pr = prShardsOf();
+  for (let n = 0; n < PR_SHARD_COUNT; n++) {
+    assert.deepEqual(runArgs({ PR_SHARD: String(n) }), ['--test', ...pr.files[n]]);
+  }
 });
 
 test('JUNIT: a report beside the normal output, and nothing extra without it', () => {
@@ -44,21 +53,24 @@ test('JUNIT: a report beside the normal output, and nothing extra without it', (
   assert.deepEqual(runArgs({}), ['--test', ...TEST_FILES], 'no JUNIT, no reporter arguments');
 });
 
-test('the command line: --list prints the files of the run, and a bad SHARD exits 2', () => {
-  const run = (shard) => {
+test('the command line: --list prints the selected files, and a bad shard exits 2', () => {
+  const run = (shardEnv = {}) => {
     const env = { ...process.env };
     delete env.SHARD;
-    if (shard !== undefined) env.SHARD = shard;
-    return spawnSync(process.execPath, ['tools/test-run.mjs', '--list'], { cwd: ROOT, env, encoding: 'utf8' });
+    delete env.PR_SHARD;
+    return spawnSync(process.execPath, ['tools/test-run.mjs', '--list'], { cwd: ROOT, env: { ...env, ...shardEnv }, encoding: 'utf8' });
   };
   const split = shardsOf();
   const full = run();
   assert.equal(full.status, 0, full.stderr);
   assert.deepEqual(full.stdout.trim().split('\n'), split.files.flat().sort(), 'no SHARD lists the whole suite');
-  const two = run('2');
+  const two = run({ SHARD: '2' });
   assert.equal(two.status, 0, two.stderr);
   assert.deepEqual(two.stdout.trim().split('\n'), split.files[2]);
-  const bad = run('9');
+  const pr = run({ PR_SHARD: '15' });
+  assert.equal(pr.status, 0, pr.stderr);
+  assert.deepEqual(pr.stdout.trim().split('\n'), prShardsOf().files[15]);
+  const bad = run({ SHARD: '9' });
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /SHARD=9/);
 });

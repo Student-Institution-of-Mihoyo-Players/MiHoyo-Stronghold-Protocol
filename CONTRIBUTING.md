@@ -35,17 +35,17 @@ npm run lint && npm run check:imports && npm run typecheck       # 代码检查�
 依次是 setup 检查、`npm test`、服务器冒烟测试（在空闲端口启动、请求 `/healthz` 和首页、运行 doctor，然后关掉）、CI 守卫、lint、导入边界、
 类型；第一步失败就停下并打印每步结果和耗时。`--keep-going` 失败后继续，`--only lint,test` 只跑指定步骤，`--list` 列出步骤。
 不包含 `npm ci`（依赖请自己装），也不跑 Node 版本 × 系统的矩阵。
-全量 Golden 在手动 Full CI 的独立 Ubuntu / Node 22 job 中运行，本地另跑 `npm run golden`。发现差异直接失败并列出场景和字段，CI 不更新期望结果。
+自动 CI 和手动 Full CI 均在独立的 Ubuntu / Node 22 作业中比较全量 Golden，本地另跑 `npm run golden`。发现差异直接失败并列出场景和字段。
 
 另有独立检查 `local-extract (Python 3.8 syntax)`（`.github/workflows/local-extract-python.yml`）：用 setup 接受的最低 Python 3.8 执行 `python -m compileall -q -f tools/local-extract`，不安装提取依赖、不需要官方素材。
 
-`ci-shards.json` 是把 `npm test` 的全量切成 4 片的权重表，每个测试文件恰好属于一片，按测到的耗时均衡：`npm run shards -- --check`
-打印每片的负载和偏差，`--print 0` 列出某片的文件，`--run 0` 只跑那一片。新增测试文件不用重新测量，按默认权重落进最轻的一片；
+自动 CI 的 16 片和 Full CI 的 4 片共用 `ci-shards.json` 的权重。`npm run shards -- --check` 打印两套分片的估计负载和偏差，
+`--print 0` 与 `--run 0` 分别列出、执行 Full CI 的第 0 片。新增测试文件按默认权重加入两套 CI。
 一个文件明显变慢之后用 `node tools/ci-shards.mjs --write --timings report.xml` 重新计权（report 由
 `node --test --test-reporter=junit --test-reporter-destination=report.xml …` 生成）。`test/ci-shards.test.js` 守着
 「每个文件恰好一片」和「偏差不超过 1.3×」。权重来源、超时口径与测量上的坑见 [docs/CI.md](docs/CI.md)。
 
-PR 和 `main` push 自动运行 Node 24 的 `test:guards` 和 Node 22 的 lint、导入边界、类型检查和少量战斗冒烟测试。手动运行 Full CI 可验证 Ubuntu 和 Windows 各四片、服务器冒烟和 Golden。本地 `npm run ci` 的测试步骤清掉继承的 `SHARD`/`JUNIT`，仍跑全量；`SHARD=2 npm test` 可手动复现一片。
+PR 和 `main` push 自动运行 Ubuntu / Node 22 的 16 个测试分片、全量 Golden、工具链、setup 和服务器冒烟，以及 Node 24 的 `test:guards`。手动 Full CI 在 Ubuntu 和 Windows 上各跑四片，加上全量 Golden。本地用 `PR_SHARD=2 npm test` 复现自动 CI 的一片，用 `SHARD=2 npm test` 复现 Full CI 的一片。`npm run ci` 清除继承的分片与报告变量，跑全量。
 
 浏览器测试默认不跑，需要本机 Chrome（路径不标准时设置 `CHROME_PATH`），用环境变量打开：
 
@@ -131,8 +131,8 @@ SIM_E2E=1 node --test 'test/sim/*.browser.test.js'               # 浏览器里�
   `npm run golden` before a pull request (a bare `node --test` also runs the helpers and fixtures under test/);
   `npm run lint`, `npm run check:imports`, `npm run typecheck`.
   `npm run ci` (or `node tools/ci.mjs`) runs the Full CI test checks and automatic CI tooling and guards, stopping at the first
-  failure (`--keep-going`, `--only <steps>`, `--list`); it does not run `npm ci`. The full Golden corpus runs in a separate Ubuntu / Node 22 job
-  in the manually dispatched Full CI workflow; run `npm run golden` separately locally. Differences fail with scenario and field details;
+  failure (`--keep-going`, `--only <steps>`, `--list`); it does not run `npm ci`. Both CI workflows check the full Golden corpus in a separate Ubuntu / Node 22 job.
+  Run `npm run golden` separately locally. Differences fail with scenario and field details;
   CI never updates expected results. Browser suites
   are opt-in: `SP_E2E=1`, `SP_REAL_E2E=1` (needs downloaded art), `RENDER_E2E=1`, `SIM_E2E=1` (a local Chrome,
   `CHROME_PATH`). A refactor never changes `test/golden/*.json`; an intended gameplay change runs
