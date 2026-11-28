@@ -26,7 +26,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node tools/test-run.mjs",
-    "test:guards": "node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js",
+    "test:guards": "node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js test/local-extract-python-ci.test.js",
     "golden": "node tools/golden.mjs",
     "golden:update": "node tools/golden.mjs --update",
     "vendor": "node tools/vendor.mjs",
@@ -62,6 +62,7 @@
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
     "puppeteer-core": "^25.12.0",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "yaml": "^2.9.1"
   }
 }

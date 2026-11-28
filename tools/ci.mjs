@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// tools/ci.mjs — run the checks of .github/workflows/ci.yml locally, one after another (CONTRIBUTING.md §2).
+// tools/ci.mjs — run the checks of CI and Full CI locally, one after another (CONTRIBUTING.md §2).
 //
 //   node tools/ci.mjs                    every step; stops at the first failing one (exit 1)
 //   node tools/ci.mjs --keep-going       run every step even after a failure (exit 1 when any failed)
 //   node tools/ci.mjs --only lint,test   only the named steps (in the workflow's order)
-//   node tools/ci.mjs --list             print the steps and the ci.yml step each one mirrors
+//   node tools/ci.mjs --list             print the steps and the workflow step each one mirrors
 //   npm run ci                           the same as the first line
 //
-// Steps, in the order of ci.yml (job `test`, then job `node24`, then job `tooling`):
+// Steps run the Full CI matrix checks, then the automatic CI guards and tooling:
 //   setup      node tools/setup.mjs --check --no-local
 //   test       npm test: node --test over TEST_FILES (package.json "test")
 //   smoke      the server on a free port on 127.0.0.1: GET /healthz, / (must contain <html) and /vendor/pixi.min.js,
@@ -17,14 +17,14 @@
 //   lint       eslint .                                   (npm run lint; warnings do not fail it)
 //   imports    node tools/check-imports.mjs               (npm run check:imports)
 //   typecheck  tsc --noEmit --checkJs -p jsconfig.json    (npm run typecheck)
-// The job `test` steps get ci.yml's env (SP_E2E=0, SP_REAL_E2E=0, RENDER_E2E=0, NO_COLOR=1) unless already set.
+// The job `test` steps get full-ci.yml's env (SP_E2E=0, SP_REAL_E2E=0, RENDER_E2E=0, NO_COLOR=1) unless already set.
 //
 // Not mirrored: actions/checkout and actions/setup-node (GitHub runner setup) and `npm ci` (the install — run it
 // yourself; replacing node_modules is not a check). The OS × Node matrix is whatever this machine has.
 // The independent `golden` job is run locally with `npm run golden`, separately from these seven steps.
 // Every child is `process.execPath` with a script path (eslint and tsc from node_modules/<pkg>/package.json `bin`),
 // never npm or a shell, so the run does not depend on PATH or on the shell npm uses for scripts.
-// test/ci.test.js keeps this list and ci.yml in step: a ci.yml step this file does not know fails it.
+// test/ci.test.js keeps this list aligned with both workflows.
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -34,11 +34,11 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The env of ci.yml's job `test` (test/ci.test.js compares it with the workflow). */
+/** The env of full-ci.yml's job `test` (test/ci.test.js compares it with the workflow). */
 export const CI_TEST_ENV = { SP_E2E: '0', SP_REAL_E2E: '0', RENDER_E2E: '0', NO_COLOR: '1' };
 
 /**
- * What ci.yml's job `test` adds on top of CI_TEST_ENV: the shard of the matrix this job runs. tools/test-run.mjs turns
+ * What full-ci.yml's job `test` adds on top of CI_TEST_ENV: the shard of the matrix this job runs. tools/test-run.mjs turns
  * SHARD into that shard's test files (unset means the whole suite, which is what this machine runs — tools/ci.mjs sets
  * no shard and clears inherited SHARD/JUNIT, so `npm run ci` still runs everything). In GitHub Actions the matrix
  * runs only on manual dispatch: four Ubuntu jobs and four Windows jobs, all on Node 22.
@@ -60,12 +60,21 @@ export const SMOKE_PATHS = ['/healthz', '/', '/vendor/pixi.min.js'];
  */
 export const TEST_FILES = ['test/**/*.test.js', 'test/e2e/coop.e2e.mjs', 'plugins/_template/**/*.test.js'];
 
+const GUARD_TEST_FILES = [
+  'test/ci.test.js',
+  'test/ci-shards.test.js',
+  'test/test-run.test.js',
+  'test/local-extract-python-ci.test.js',
+];
+
 /** Runner setup / install steps, and the full Golden check run separately (scoped to its job and command). */
 export const SKIPPED_CI_STEPS = [
   { uses: 'actions/checkout', why: 'GitHub runner: the checkout is this folder' },
   { uses: 'actions/setup-node', why: 'GitHub runner: the Node.js of this machine is used' },
   { job: 'test', uses: 'actions/upload-artifact', why: 'GitHub runner: keep per-shard timing reports' },
   { name: 'Install (npm ci → postinstall copies public/vendor)', why: 'run `npm ci` yourself; it is not a check' },
+  { job: 'tooling', name: 'Battle smoke tests', run: 'node --test test/sim/battle.test.js test/sim/detmath.test.js',
+    why: '`npm test` already runs both battle smoke files' },
   { job: 'golden', name: 'Full Golden regression check', run: 'npm run golden', why: 'run `npm run golden` separately for the full corpus' },
 ];
 
@@ -84,7 +93,7 @@ export const STEPS = [
   // The node 24 lane runs the CI guards and nothing heavy: the full suite on 24 is exactly the 20-minute job the shards
   // replaced, and the guards are what would notice a 24-only break in the tooling they run on (node:test, glob, fs).
   { id: 'guards', ci: { job: 'node24', name: 'CI guard tests (sharding and workflow wiring)' }, npm: 'test:guards',
-    describe: 'node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js' },
+    describe: `node --test ${GUARD_TEST_FILES.join(' ')}` },
   { id: 'lint', ci: { job: 'tooling', name: 'Lint (warnings allowed)' }, npm: 'lint', describe: 'eslint .' },
   { id: 'imports', ci: { job: 'tooling', name: 'Import boundaries' }, npm: 'check:imports', describe: 'node tools/check-imports.mjs' },
   { id: 'typecheck', ci: { job: 'tooling', name: 'Typecheck' }, npm: 'typecheck', describe: 'tsc --noEmit --checkJs -p jsconfig.json' },
@@ -353,7 +362,7 @@ function stopServer(child) {
   });
 }
 
-/** The smoke step of ci.yml's job `test`, on a free port instead of 3000 (a running game server must not clash). */
+/** The smoke step of full-ci.yml's job `test`, on a free port instead of 3000 (a running game server must not clash). */
 async function smoke(env) {
   const port = await freePort();
   // [ASSUMED] HOST=127.0.0.1 instead of the unset-HOST default (::): the requests go to 127.0.0.1 either way, and
@@ -407,7 +416,7 @@ export function runStep(step, env, runNode = node) {
   switch (step.id) {
     case 'setup': return runNode(['tools/setup.mjs', '--check', '--no-local'], env);
     case 'test': return runNode(['tools/test-run.mjs'], env);
-    case 'guards': return runNode(['--test', 'test/ci.test.js', 'test/ci-shards.test.js', 'test/test-run.test.js'], env);
+    case 'guards': return runNode(['--test', ...GUARD_TEST_FILES], env);
     case 'smoke': return smoke(env);
     case 'lint': return runNode([binPath('eslint', 'eslint'), '.'], env);
     case 'imports': return runNode(['tools/check-imports.mjs'], env);
@@ -420,7 +429,7 @@ export async function main(argv = process.argv.slice(2)) {
   let opts;
   try { opts = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
   if (opts.help) {
-    console.log('node tools/ci.mjs [--keep-going] [--only <step,…>] [--list]  — the checks of .github/workflows/ci.yml');
+    console.log('node tools/ci.mjs [--keep-going] [--only <step,…>] [--list]  — the checks of CI and Full CI');
     console.log('steps: ' + STEPS.map((s) => s.id).join(', '));
     return 0;
   }

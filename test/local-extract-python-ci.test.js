@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { parse as parseYaml } from 'yaml';
 import { parseWorkflow } from '../tools/ci.mjs';
 
 test('local extractor CI compiles every Python source with setup\'s minimum version and no extraction dependencies', () => {
@@ -15,18 +16,18 @@ test('local extractor CI compiles every Python source with setup\'s minimum vers
   assert.match(src, /^    runs-on: ubuntu-24\.04$/m);
   assert.match(src, /^permissions:\n  contents: read\n/m);
   assert.doesNotMatch(src, /write|continue-on-error|pip install|npm |pull_request_target/);
-  const triggers = src.match(/^on:\n((?: +[^\n]+\n)+)/m)?.[1].trimEnd();
-  assert.equal(triggers, [
-    '  push:',
-    '    branches: [main]',
-    '    paths:',
-    "      - 'tools/local-extract/**'",
-    "      - '.github/workflows/local-extract-python.yml'",
-    '  pull_request:',
-    '    paths:',
-    "      - 'tools/local-extract/**'",
-    "      - '.github/workflows/local-extract-python.yml'",
-  ].join('\n'));
+  const { on: triggers } = parseYaml(src);
+  assert.deepEqual(Object.keys(triggers).sort(), ['pull_request', 'push', 'workflow_dispatch']);
+  assert.equal(triggers.workflow_dispatch, null);
+  assert.deepEqual(triggers.push.branches, ['main']);
+  const paths = [
+    '.github/workflows/local-extract-python.yml',
+    'test/local-extract-python-ci.test.js',
+    'tools/local-extract/**',
+    'tools/setup.mjs',
+  ];
+  assert.deepEqual([...triggers.push.paths].sort(), paths);
+  assert.deepEqual([...triggers.pull_request.paths].sort(), paths);
   assert.ok(Number(src.match(/timeout-minutes: (\d+)/)?.[1]) <= 5);
   const steps = parseWorkflow(src).jobs.compile.steps;
   assert.equal(steps[0].uses, main.match(/uses: (actions\/checkout@v\d+)/)?.[1]);
