@@ -1,0 +1,210 @@
+# Playing Guide
+
+*Stronghold Protocol: Alliance* combines auto-chess and tower defense: during the Rest Phase, recruit operators at the Dispatch Center, build your formation, and equip items; during combat, operators auto-deploy to hold back enemy waves emerging from Red Gates while leaked enemies cost Objective LP (LP). In Team Simulation, 1–4 players work **co-op** (no PvP) — survive through Round 14 and defeat the enemy Leader to win.
+
+Figures in this guide come from official data tables (`data/config.json`, etc.) and [research notes](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/00-INDEX.md); the in-game 📖 Guide (bottom-left) contains official tutorial pages (downloaded with assets, with text fallbacks if assets are absent). For basic controls see [README · Controls](../README.md#controls); for hotkeys and remapping see [§11](#11-hotkeys).
+
+Core rules for historical versions are supported (`§35.22.7–§35.22.9`), with the lobby **Version** selector appearing whenever multiple versions are enabled on the server (`§35.23`). Season 1 Part 1 (incl. Nov 18 hotfix), Season 1 Part 2, and Season 2 Part 1 have no Ultimate difficulty. Season 1 Solo Simulation uses official timers (300s Rest Phase, 150s Improv Phase; Briefing & Strategy Draft use Team timers), with an optional **Untimed** room toggle; Team mode retains convenience features like untimed timers when only 1 human player is seated. Season 1 also deploys bottom-to-top row by row, disallows equipping items directly onto Bench units, and disallows swapping with deployed operators when the Bench is full; Alliances, items, and Strategies follow that version's rules. Season 2 Part 2 (*Covenant*) and *Regulation: Sequence I* share the modern defaults (see [release history](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2.md#35227-historical-core-rules-m2)).
+
+**Interface Languages**: **English** is the default UI language, and **first-time visitors** are prompted on startup with a language picker (`English` / `中文` / `日本語` / `한국어` / `繁體中文` and community packs), saved in browser `localStorage` and switchable anytime via Settings or the Title header without reloading. EN/ZH/JP/KR/TW game data uses official client tables (`data/i18n/en.json` covers 100% of game texts including CN-only operators/modules via Arknights-accurate fallbacks). Player names (including AI teammate names like `AI·Warfarin`), custom server-reworded multi-round bounty text, and Chinese tutorial page scans stay in their source form (see [docs/I18N.md](I18N.md)).
+
+**Operator Voices (Official Voicelines)**: adjust volume in **Settings -> Operator Voices** and pick Voice Language (**中文 / 日本語 / English / 한국어** — independent of UI language; falls back to Chinese if a line is missing in that language), plus the **Native/Regional Voice** toggle for operators with regional dialects. Per-operator voice overrides can also be chosen and previewed under Operator Deployment and Custom Squad details without being overwritten by global switches. Selecting an operator (on board, Bench, shop cards, or Promotion Rewards) plays their official "Selected" line in Rest Phase as well as combat; battle start ("Departure"), skill, contact, and mission-complete lines play during combat. Stand-in and Prototype operators (Reserve Ops, Sharp, Mechanist, etc.), Assist Operators, and summons have no voicelines.
+
+## 1. Match Flow
+
+```
+Match Briefing (Team 25s) -> Strategy Draft (snake/turn draft) -> Protocol Init
+-> Each Round: [Improv Phase] -> Rest Phase -> Combat -> [Unite] -> Settlement
+-> Round 14: Final Assault -> (if unlocked) Round 15: Hidden Core -> Ending Titles
+```
+
+On your turn in Strategy Draft, an official-style banner ("Select a Strategy", ~1.7s) plays with your turn chime (matching Team Simulation in Solo mode too per maintainer decision 2026-10-21). Assets preload in the room; if unavailable within 5s the turn still proceeds cleanly without the banner animation (likewise skipped if "Reduce Motion" is enabled). On the Strategy Wall, **3 successful clears** (matching official `victorCount`, excluding Entry Protocol, Test rooms, and early abandons) unlock the Strategy's orange Mastery emblem in this browser, synced with local Stats & Achievements.
+
+Once everyone drafts, the server enters the official 3-second **Protocol Init** (`BATTLE_CHECK`) sequence showing selected Strategies briefly before playing the Rhodes Island terminal startup splash (~2.3s minimum) seamlessly into Round 1's popup.
+
+| Phase | Details |
+|---|---|
+| Match Briefing | Displays battlefield map (**Standard Simulation is fixed to "Battlefield #01"**; Perilous picks randomly from all 8 maps; Dire/Ultimate picks from the 7 maps excluding #01), 3 featured enemy factions (3 of 15 round slots each, including R14/R15, leaving remaining R1–R13 waves "Special"; hover/focus/long-press faction icons for tooltips), **banned Alliances and banned operators**, and the upcoming Leader. Proceeds once all players confirm (max 25s in Team mode; untimed when you are the only human player, except Season 1 Solo unless Untimed is toggled). |
+| Strategy Draft | Pick from 40 Strategies (Squad Captains) that set starting **Initial LP (20–45)** and a permanent passive rule. Team mode drafts in random turn order, **50 seconds per player** (countdown top-right; turn status left); each player can **Skip once** to defer to the end of remaining human players, or host can enable **"AI teammates pick last"** in Team Settings. On timeout, your currently highlighted Strategy is auto-picked (falling back to Warfarin if already taken). Untimed when you are the only human player (except timed Season 1 Solo). Click **Match Info** near the difficulty badge anytime to review Leaders, map, enemy factions, bans, and current turn timer. |
+| Improv Phase | Triggers before key rounds: Team shares 6 cards picked in turn order (30s first picker, 16s others; untimed when you are the only player); Solo chooses 1 of 3 (untimed in Season 2+). Cards grant equipment, Funds, operators, Alliance stacks, or Bounties. **Bounty Decisions** add bonus enemy spawns marked with duration in blue ("Next Battle" vs "Next 2 Battles"; official "multi-round bounties" originally reading "every subsequent battle" are also treated here as "for the next 2 battles", e.g. *Arts Master A2/Multi-Round Tactical Training*). Defeating a bounty target (including teammates during Unite) awards its Funds. **Secret Shop** offers 6 free equipment items (duplicates possible; Dire/Ultimate R11 offers 2 Tier VI + at least 1 Tier V + 1 Alliance Coin). **Tactical Decisions** offer buff cards (duplicate cards possible; R11 Dire/Ultimate offers only buff cards). Picking any Improv card requires **clicking twice** to confirm (click to highlight + "Confirm Pick · Click Again", click again or top-right button to take). |
+| Rest Phase | Recruit, position operators, equip items, freeze/refresh shop, upgrade Dispatch Center. Team timers run 65–215s scaling by round; Season 2+ Solo and single-human Team rooms are untimed (Season 1 Solo 300s). Clicking **Ready** starts combat early once all human players are ready and collapses the shop to expand the board view (toggled manually via Collapse/Expand Shop or configured under Settings -> "Collapse Shop While Deploying": Full / Shrink 70% / Off). |
+| Special Terrain & Devices | Click **Active Originium**, **Mire**, **Exhaust Grilles**, **Deep Water Zone**, or **Red/Blue Gates / Warp Points** in either Rest or Combat to inspect per-stage values. Clickable devices include **Roadblocks** (reroute ground enemies unless fully blocked, showing live HP in combat), **Turrets** (auto Arts attacks inflicting Fragile, scaled by your highest-stack Alliance once enabled), **Firing Platforms** (deployable high-ground tiles), and **Originium Flow Generators** (airstream direction + ATK/ASPD/MSPD buffs/debuffs) (GitHub #228, PR #229). |
+| Combat | Simulates independently on your own field at 2× speed. Deployed operators enter automatically **column-by-column left to right, top to bottom within each column**, costing DP (starts at 10, +1/s). Timer lasts 45–115s; surviving enemies at timeout count as leaks. The top capsule shows defeated+leaked / total base enemies (`0/3` -> `3/3`; spawned splits/summons do not change denominator/numerator when killed inside Unite, though leaked spawns still cost LP and break Flawless!). When enemies enter a Blue Gate, top-bar LP does **not change immediately** (marked in red with `−N`, capped at 10 per normal round) and is only updated at settlement once Unite resolves (GitHub #479). Defeated operators (plus forced-exit skills like Surtr S3 / Nearl TRK S2) **lie downed on their tile** without occupying the tile (`Ulpianus` S3 returns to his anchor deployment tile per maintainer decision 2026-10-07) with a green redeploy ring (yellow `DP` if waiting for cost). Below HP bars sits **Elemental Injury** (elemental icon + white bar depleting right-to-left until **Elemental Burst**, then colored bar regenerating during Burst cooldown: Burn/Neural/Erosion 10s, enemy Erosion 8s, Necrosis 15s — Burst deals **sourceless damage** unscaled by ATK/RES shred or items, e.g. Underflow dealing fixed 7,000 Burn burst to Sea Terror; Elemental Fragility boosts Elemental damage without speeding bar fill, and normal Fragile does not boost Elemental damage). |
+| Unite | See Section 5. |
+| Settlement | Deducts LP, pays bounty Funds, settles stack effects, and eliminates players at LP <= 0 (returning their operators to the shared pool). Shows the official **"Battle over"** toast (~3s): **"All unharmed!"** when 0 LP is lost globally, or **"HP loss −N"** for your own losses (suppressed on Final Assault / Hidden Core, eliminated players, and spectators). |
+
+**Disconnects & Leaving**: Team Simulation holds seats for **10 minutes** on disconnect (auto-battling with existing formation and auto-confirming timed Improv/Ready without spending Funds; choose **AFK (AI Takeover)** from Leave Simulation if you want AI to buy/build without discarding items). Solo Simulation persists in the same browser for **24 hours** ([ASSUMED] carried over convenience window). **Team Simulation combat cannot be paused**, whereas Solo combat (including Final Assault & Hidden Core) can be paused via **Pause** or `Space` (disconnecting while paused auto-resumes server-side). **Abandon Simulation** ends Solo immediately or eliminates you in Team mode (returning units to pool); server restarts end all in-memory matches.
+
+**Rounds & Improv Schedule**
+
+| Difficulty | Team Rounds / Improv | Solo Rounds / Improv |
+|---|---|---|
+| Standard | 14 / R3, R9 | 9 (R9 Boss) / None |
+| Perilous | 14 (+15) / R3, R6, R9 | 14 (+15) / R6, R9 |
+| Dire · Ultimate | 14 (+15) / R3, R9, R11 | 14 (+15) / R3, R9, R11 |
+
+Higher difficulties raise enemy ATK/HP multipliers, spawn more Elite/dangerous enemies, and raise Leader HP.
+
+## 2. Economy
+
+| Item | Rule |
+|---|---|
+| Round Income | Round `r` grants `min(3 + r, 12)` Funds (4, 5, 6, 7 … capped at 12 from R9 onward) |
+| Leftover Funds | **Cleared at the end of Rest Phase** (except Strategy *Cannot*); clicking Ready with unspent Funds asks for confirmation |
+| Recruitment Cost (Tier I–VI) | 2 / 3 / 3 / 3 / 4 / 4 Funds |
+| Selling Operators | Any operator (including Elites) refunds **1** Fund |
+| Equipment / Arts | Dispatch Center sells standard equipment; the 4 special Victorian Hammers (*Tremor / Durable / Haste / Scorch*) come only from Victoria Alliance (every 25 stacks) or Rockrock's custom drops, and **Mutated Cells** come from Quintus's Strategy and can also appear in Catherine's **[Targeted Drop]** (never sold at the Dispatch Center). Items cannot be sold (Bench items can only be discarded). **Equipped items are locked onto the operator** (replaced via prompt when equipping a 3rd item, which destroys the replaced item; self-consuming items like Alliance Coin or Doctor Projection also prompt if both slots are full without consuming on cancelled Elites), returning to Bench when the holder is sold or promoted to Elite. **Mutated Cells** are never consumed: after battle, the holder is destroyed (the occupied tile becomes free and available deployment count increases by 1), Mutated Cells and any other equipped item return to Bench, and you gain 1 random normal operator one tier higher (up to VI) in Bench/temporary Bench. **Durable Victorian Hammer** locks lethal damage for 8s **once per deployment**: after falling and redeploying, or after being revived by **M3 Cocoon Shell / Ermengarde**, it can lock HP once more — the same applies to hammers borrowed via **Narantuya**'s Strategy (including self-drain or Abyssal Hunters devour). **Whip** (Dobermann Strategy every 2 rounds) consumes on field drop to offer 3 personal *Tactical Training* bounties (double-click to pick; blocks Ready until chosen). |
+| Freeze | Free; keeps all unbought shop slots into next round while still permitting manual refreshes. Strategy *Orchid* auto-freezes only its bonus matching operator on manual refresh |
+| Upgrade Dispatch Center (1->2 … 5->6) | Perilous+: `5 / 8 / 11 / 12 / 13`; Team Standard: `5 / 8 / 10 / 11 / 11`; Solo Standard: `1 / 1 / 5 / 8 / 10`. **Cost drops by 1 each round** (min 0). Unlocking extra shop slots (2/4/6) opens empty slots immediately; new cards populate on the next refresh |
+| Other Income | Bounty enemies, Alliances (*Foresight*, *Marvel*), *Knight's Piggy Bank*, Strategies, and Attributes |
+
+Dispatch Center level determines max shop Tier and shop slot count (Perilous+: 3/4/4/5/5/5 operator slots + 1 equipment slot).
+
+## 3. Recruitment, Bench & Promotion
+
+- **Click Twice to Buy**: first click highlights card + opens details ("Confirm Purchase · Click Again"); second click buys. Special free picks (*Targeted Drop*, *Passing Down the Profit*, Paging Module, Promotion Rewards) use the same strip, queuing cleanly with count indicators (`+1`).
+- **Refresh Guard**: Refresh locks briefly until server response settles so rapid R/clicks at high latency never double-charge (GitHub #501).
+- **Shared Operator Pool**: Solo base copies for Tiers I–VI are `12 / 14 / 18 / 16 / 8 / 5` (with a few exceptions); Team doubles both public copies and private Custom Squad copies. Normal/Elite held copies count as `1 / 3` copies; shop previews don't reserve copies. Over-cap rewards still deduct from pool counts until returned/eliminated.
+- **Equipment Stock**: Normal/Enhanced items usually share `1 / 2` stock counts; fixed Trait gifts (Muelsyse, Kjera, etc.) ignore empty stock caps while temporarily counting against restock until counts drop.
+- **Capacity Caps**: Max **8** deployed on board; **10** Bench slots. When Bench is full, you **cannot buy or claim** from the shop (even a 3rd copy that would promote into an Elite) until making space; overflow from Elite promotions, battle rewards, or returned items enters the expandable **temporary Bench** (showing the first **5** slots while queuing extras behind them). You cannot mark Ready with items/units waiting in the temporary Bench. Items entering temporary Bench mid-Rest discard at **Rest Phase end**; items entering during combat/settlement or after Ready are kept until the **next Rest Phase**.
+- **Elite Promotion**: 3 identical copies promote automatically into an **Elite** (Kazemaru needs only 2). If one or more copies are on the field, **the Elite appears directly in that operator's position** (picking the earliest deployed copy column-leftmost/topmost, keeping facing without consuming extra deploy slots); otherwise it enters Bench (or temporary Bench). Equipped items return to Bench and previous summons clear/move to Bench. Hovering/selecting a promotable shop card highlights the target board tile in gold, and **the detail card also shows the destination**.
+- **Promotion Reward**: Each Elite promotion grants a free pick from 3 distinct random operators **1 tier higher** (up to Tier VI, backfilled downward if scarce). Cannot be refreshed/frozen and persists ("Later") across rounds until claimed.
+- **Operator Deployment (Skills, Modules, Potential & Promotion)**: 3 tabs in Lobby/Room/Briefing (**Loadout**, **Ownership**, **Custom Squad**). Set carried skill, Elite module (`None` option first; active only on Elites), **Potential** (1–6), and **Promotion** (E0 / E1 / E2 / E2 Lv.60 — default Pot 6 E2-60 per maintainer decision 2026-10-08; E1 = +5% ATK/DEF, E2 = +10% ATK / +5% DEF&HP, E2-60 = +10% all three multiplicative). Supports Table View and official Card View (`Squad Allocation`) with Import/Export and pre-match lock once Briefing ends.
+- **Operator Skins**: Loaded per player from host-installed cosmetic plugins enabled in **Settings -> Cosmetic Plugins**; shown locally and synced to teammates who also hold the plugin and keep "Show other players' skins" enabled. Purely visual (`cs` unaffected).
+- **Operator Ownership (Stand-ins)**: Untick owned operators among the 55 non-preset shop chesses (74 low-tier presets stay fixed) to field their official **Stand-in Reserve/Elite Operator** (e.g., SilverAsh -> Sharp using fixed kit/stats/range, while keeping original Alliances, Attributes, Tiers, prices, and merge identities). Persists for future matches; teammates see your Stand-ins when inspecting.
+- **Custom Squad**: 4 private slots (two Tier 5, two Tier 6) holding any implemented owned 6★ operator (`skill` + `module` + `Pot/Promotion`) or Prototype operator (Sharp, Mechanist, 4★ Reserve Ops). Cannot share non-IS/RA exclusive modules (`ISW-A`, `SO-A/B`, `RA-A`). Appears exclusively in your own Dispatch Center once reaching Level 5/6 (or 1 level earlier via Tier V/VI Promotion Rewards and random-operator cards); private pool holds 8 Tier-5 / 5 Tier-6 in Solo (doubled to 16 / 10 in Team), never sent via Beacons, and excluded if all its non-Assist Alliances are banned that match.
+- **"First active refresh this round" per copy** (Lappland): tracked per operator instance (including Bench) — buying Lappland after a refresh still procs on the next manual refresh, and newly promoted Elites reset as fresh instances (+8 stacks).
+
+## 4. Placement & Facing
+
+- **Deploy & High Ground**: Drag from Bench onto valid ground/high-ground tiles. Melee operators with *"Can be deployed on Ranged Tiles"* (Hookmasters & Push Strokers: Gladiia, Cliffheart, Enforcer, Custom Squad Weedy) can deploy onto high ground normally (attacking without blocking). **Deep Water Zone** (Battlefield #08 center channel) blocks all manual/random deployments (tactical points/Raid redeploy pick dry shore tiles). Release to open the **Facing Wheel** (swipe up/right/down/left to preview orange range stripes; release center or click cancel to abort).
+- **Rotate**: Drag an already-deployed operator onto its own tile to change facing.
+- **Tile Picking**: Clicking selects whatever unit occupies that ground tile; when clicking/dragging operators or items, **the operator model stands directly on that tile** whenever hovered over a valid drop target (ground-tile snapping).
+- **Round Popup & Entry Animations**: Shows `Round NN · +N Funds` for ~2s (`N rounds left` in red when <= 3 rounds remain before Final Assault). Starting `0.2.6` (PR #416), Round Start replays board entry animations left-to-right/top-to-bottom (with summons deploying after all operators) and drop SFX on your own board. When a blocker falls in combat, another contacting operator **immediately takes over blocking**. Silence's Medical Drone and Shamare's Cursed Doll deploy once for free at their placed tile when combat starts (then re-appear on that tile on skill casts), while Tactician reinforcements (Pack, Flowing Shape) appear on a Tactical Point when unplaced.
+- **Detail Panel & Live Stats**: Live combat refreshes 4×/sec; Rest Phase previews start-of-combat buffed values (green buffs, red debuffs vs Potential/Promotion/E0-trust base). Clicking a deployed ally (including teammates' during spectate) draws its active live attack range on the board.
+- **Enemies & Stealth**: Enemy range adds +0.25 operator collision radius cleanly. **Stealthed** enemies only become targetable while blocked or revealed (AoE/splash ignores unblocked stealth), staying exposed for 3s after unblock unless noted (`0s`/`1s`); **Dublinn Flamechaser Soldiers** revive into stealth Embers (5 hits; Guards' *Ashes* take 10 hits) unless cleared within 10s; **Decode Basis α** ignores first 3 hits or switches on block after 2s. Operators taking off (`liftoff`, e.g. Contrail) evade ground enemy attacks, though ground enemy auras and stage-wide effects still apply normally.
+- **Revives** (Strategy *Ermengarde* first 3× / *M3 Cocoon Shell*): counts as defeat + instant free redeploy at original tile, triggering defeat & deploy effects while resetting SP/buffs.
+- **Duck Lord ("Mystery Shopper")**: From Round 5 onward (including Final Assault & Hidden Core, not Unite), swaps `0–2` lower-lane ground enemies into Duck Lord, Gopnik, Crying Thief (re-stealths after 1s per maintainer decision 2026-10-07; stuns blockers for 3.5s bypassing block), or Fatty (+80% frontal Phys/Arts reduction), rewarding `+1 Fund` on kill and costing `-1 LP` on leak (#839).
+- **Preview Zone**: Upper-right battlefield preview shows next wave spawns in Rest Phase (`🔍▶▶` pans camera directly to inspect enemies; `🔍◀◀` returns).
+
+## 5. Unite (Team Simulation)
+
+Triggers whenever **at least 1 player leaks** AND **at least 1 teammate achieved a Flawless clear**: up to **2 flawless teammates** deploy their end-of-combat squad (preserving HP%, post-skill SP, disabled active skills, downed operators lying on-tile starting full redeploy timer with Combat-start reductions applied) onto **the current round's battlefield** (both halves active; first helper shifts +8 right if two assist) to intercept all leaked enemies (#1 priority: most deployed units > active Alliance > most standing units > lower seat index; tie-break by total active Alliance stacks).
+
+- Alliances retain their combat-end stack counts and **do not gain new stacks during Unite**.
+- **"Battle over" box** summarizes actual team outcome: cyan (*All unharmed!*) only if 0 LP was lost team-wide; orange (*Battle over*) if Unite leaked elsewhere while costing you 0 LP; red (*HP loss −N*) if you took LP damage. Top-bar orange `×N` tracks remaining leaked enemies belonging specifically to you (splits/summons created during Unite belong to nobody's LP, whereas splits leaked during your own combat each count).
+- Any enemy entering a Blue Gate plays official `ON_ENEMY_REACHED_EXIT` audio (debounced 1.5s across rapid leaks). Normal rounds cap LP loss at **10 per player**.
+
+## 6. Alliances & Stacks
+
+Operators belong to 1–2 Alliances, activating when distinct board operators reach threshold counts (*Foresight*, *Marvel*, *Investor* count Bench too — temporary Bench excluded). Click **Collapse** on the left strip to hide/restore Alliance badges during board editing.
+
+- **Core Alliances (8 Factions)**: Yan, Sargon, Victoria, Kjerag, Laterano, Ægir, Siracusa, Kazimierz (activate at 3 / 6).
+- **Add-on Alliances (15)**: Precision, Swift, Agile, Arcane, Durable, Aid, Foresight, Marvel, Investor, Raid, Resilient, Harmony, Assist Operator, Solo (requires **exact count 1**), Elite (counts deployed Elites). **Standard Simulation** bans 10 Alliances per official rules, flagging banned badges with gray `✕`.
+- **Harmony**: When active, adds +1 (flat max +1 total) to every Core Alliance already present on board (e.g. Muelsyse; shown as "includes Harmony +1" in Alliance details).
+- **Yan's Aid (Yanyou)**: Summoned at 6+ Yan operators (two at 9), airborne, targets highest-taunt foe with continuous *Purifying Flame* Arts AoE + Burn, carries official **Isolation** (cannot be healed/buffed/targeted by allies), and avoids "ground-only" enemy effects (*High-Energy/Glacial Infused Slugs*, *Sarkaz Wither Tank* excluded/grounded checks, etc.).
+- **Stacks (Cap 999)**: Stacks persist all match and activate retroactively as soon as an Alliance turns on (granting retroactive *Victorian Hammers* / Funds tiers once per tier). Above 999, further stacks are discarded and tier rewards stop. Four non-stacking Alliances (*Harmony*, *Assist Operator*, *Solo*, *Elite*) hide stack counters while still receiving Attribute/Strategy/item stacks (included in team stack totals; Strategy *Yu*'s *Slow Simmer* excludes them per owner decision 2026-10-08).
+- **Attribute Activation**: Rest-Phase Attributes activate only while deployed unless text specifies Bench (*Lappland*, *Perfumer*, *Podenco*, *Swire the Elegant Wit* while Yan/Investor active). *"When gained / sold"* triggers anywhere.
+- **Stat vs. Multiplier Stacking**: All `+X%` ATK/DEF/HP bonuses from Alliances, Strategies, Items, Improv, and Attributes **add together (`直接乘算`)** with skill `%` buffs; damage multipliers (*Victoria*, *Kjerag*, *Arcane*, Fragile) multiply across distinct debuffs while same-named debuffs take only the **strongest single instance** across teammates.
+
+## 7. Final Assault & Hidden Core
+
+- **Final Assault** (Round 14; R9 in Solo Standard): Players pair randomly onto shared boss fields (locked Rest -> Combat; re-rolled for Hidden Core per #845) with mirrored right halves, sharing **one global Leader HP pool** (`mode base boss HP × alive players` incl. bots/AFK per PR #209; Solo = ×1) and pooling all remaining Team LP with no 10-LP cap. **After the 120-second timer expires, combat continues** rather than auto-losing: after 120s (150s if starting combat with AI teammates), the team loses **1 LP per second** until either Boss HP hits 0 (Victory) or Team LP hits 0 (Defeat). No Alliance stacks accumulate in boss rounds.
+- **Hit Cap (`300,000`)**: Single hits dealing **>= 300,000 damage against a Leader are cancelled cleanly to 0** (hits <= 299,999 apply normally). Applies only to Leaders (and mirrored boss partner), never parts, guards, drones, or normal waves; 1:1 transferred damage from parts *is* checked against the hit cap, whereas drone death 2% pool loss is exempt ([ASSUMED]).
+- **Shared Boss Field Preparation**: During Rest Phase before R14/R15, both paired players build live on **your half of the boss battlefield** (right-half player mirrored symmetrically, green border on left team portraits). Valid special deployment tiles (e.g. inside the 1×3 orange pipe zone on Originium Flow maps) highlight dynamically and carry units directly into Hidden Core.
+- **Leader Parts**: *OpFor: Armor* drones cost **2% max Boss pool** **when a drone dies (regardless of who downed it; leaking does not count)**. In Hidden Core, `'Armor Cleaver' / 'Armor Crusher'` and `'Gunshatter'` transfer 100% damage taken 1:1 as sourceless HP loss (15 hits mid-dive inflicts **Paralyze**: 10s stun, grounded, ×1.3 damage taken; replaces at remaining HP afterward). *Calamity* fires **1** *Armor Piercer* shot even below 20% HP against the highest-ATK operator in range.
+- **Giant Leaders** (*OpFor: Armor/Pipe*, *Sal Viento Bishop Quintus*, *Alistair*, *'Samivilinn'*) span ~5×3 hitboxes (attackable on any touched tile) and are **Rooted (self-bound) and cannot be blocked**; splash radius checks enemy centers so splashing nearby minions misses giant Leaders.
+- **Hidden Core** (Round 15, Perilous+): Unlocks if total active Alliance stacks **> 1200** (Solo **> 350**) and **LP > 1** after defeating Final Assault. Losing Hidden Core still counts as clearing the match.
+
+## 8. Emotes & Spectating
+
+- In Team rooms, toggle **To Spectate** / **Take Seat** pre-match (Host yields Host when leaving; disabled once full or started).
+- Click bottom-left **Comms** for 6×6 Emote packs (swipe/arrows to switch, 1s cooldown, 3s bubble).
+- During Rest Phase or after finishing combat, click any teammate portrait -> **Spectate** (toggle Left / Full / Right with `< >` in Unite & Boss rounds).
+- **Protocol Failed**: if your LP drops to 0 while teammates survive, shows the official failure overlay with **Continue Spectating** or **Leave Simulation**; auto-follows your selected (or first alive) teammate smoothly across rounds and updates the left Alliance bar dynamically (amber `👁 Player` badge) showing that player's active Alliances/stacks!
+- **Dedicated Spectator Seats (Remake Addition)**: 2 extra spectator slots per room via **Team Simulation -> Spectate** with Alliance Key (`👁 N` pill top bar lets Host kick).
+
+## 9. Settlement & Titles
+
+Post-match awards up to 1 unique title per player: **Bastion Star** (highest Leader damage, Victory only), **Undying Alliance** (highest active stack total), **Rock Solid** (least LP lost), **Hall of Elites** (most Elite promotions), **Fully Geared** (most items equipped), **Big Spender** (most Funds spent).
+
+Displays 3 official screens: 1.5s radar reveal -> Personal Report (*Simulation Complete* / *Simulation Interrupted*, rounds cleared, defeated Leaders, 10-slot final formation, Alliances, trophies, and **Stronghold Certification** level toward official Lv.60 + **Daily Defense Target** `+300` at 200 daily points resetting 04:00 local time) -> Team Summary & full Data Details (excluding Gameplay-Plugin matches marked **Unofficial**).
+
+## 10. Tips
+
+- Activate an early Alliance before chasing isolated high-tier units; triples promote cleanly and grant free higher-tier picks.
+- Unspent Funds reset at Rest end — roll or upgrade, and **Freeze** targets you want next turn. Upgrade cost drops by 1 every round.
+- Check the top-right Wave Preview before combat: bring anti-air operators for flyers and **Low-Altitude Hovering** foes (*Skimming Sea Drifter*, *Lucky Flyfin*), which ignore melee/ground-only ops until stunned/frozen/slept.
+- Avoid contesting the same Alliance as teammates in Team mode so everyone completes tiers faster from the shared pool.
+- On your Room seat card, click **Change Art** to display any pool or Custom Squad operator (with your selected cosmetic skin).
+- Watch the `300,000` Boss **Hit Cap**: stacking extra damage multipliers (*Arcane* on top of 999 *Kjerag* stacks) can push ultimates over 300k and deal 0!
+- **Orange Fence Tiles** block neither ground enemies nor pulled/pushed units — deployed Defenders inside won't take melee hits to trigger `TAKE_DAMAGE` manual skills (except **Underflow S2**, which was updated alongside **Liskarm S2**, **Horn S2/S3**, and **Ashlock S1/S2** per player feedback to cast whenever enemies enter range).
+- Open **S.W.E.E.P.** in Lobby for full Alliance, Strategy, Leader, and Enemy Codex stats (official E–SS grades + raw values).
+
+## 11. Hotkeys
+
+Default keyboard shortcuts (disabled while typing in inputs or inside modals/Guide; only `Esc` works inside Match Info):
+
+| Key | Action |
+|---|---|
+| `W` | Buy hovered shop card (operator or item without clicking) |
+| `R` | Refresh shop |
+| `F` | Freeze / Unfreeze shop |
+| `D` | Upgrade Dispatch Center |
+| `Q` | Retreat selected (or else hovered) deployed operator to Bench |
+| `X` | Sell selected (or else hovered) operator |
+| `Space` | Ready / Unready; Pause / Resume combat in Solo Simulation |
+| `Esc` | Cancel / close top overlay step-by-step (fixed, not remappable) |
+
+Remappable anytime under **Settings -> Keybindings** (swaps cleanly if assigning an in-use key; legacy saves keep custom `W` bindings and pick a free key for Buy).
+
+**Other Settings & Features**:
+- **Damage Numbers** & **Official Crit Numbers** (red critical numbers >= 1.5× expected damage + yellow MISS per [PRTS Combat Mechanics](https://prts.wiki/w/作战机制)).
+- **Show Ammo & Energy Counts**: displays remaining ammo and Mystics' stored charges below HP bars on friendly operators (excl. self-gauge ops like Ebenholz).
+- **Combat Stats**: optional toggle opening a real-time damage/healing DPS/HPS breakdown panel (vanilla/cosmetic rooms only; hidden in Worker gameplay-plugin matches).
+- **Official Battle VFX**: Off / Lite / Full (renders locally extracted 3D Unity ParticleSystems when server provides `data/local-fx.json`).
+- **Screen Margins & UI Scale**: four-edge 0–100 inset sliders (`50` = neutral, ±100px max) plus `75%–100%` UI Scale (at Small font size) for notched/curved phones.
+- **Plugins & UI Themes**: Host enables server plugins per room (`Vanilla / Plugins ×N`); players toggle personal Cosmetic/UI plugins and import `.zip` or folder **UI Themes** (`terminal` default, Ursus, or separately distributed "Almighty" Closure theme pack; see [THEME-GUIDE.md](THEME-GUIDE.md) / [THEMES.md](THEMES.md)).
+
+## 12. Reporting Bugs
+
+Open **Settings -> Report Bug -> Copy Diagnostics** to copy version, content hashes (`cs` / `vs`), device/browser info, phase/round, transfer totals, recent errors (max 40), and optional battle spec (with player names & room codes anonymized as `<me>`, `<player2>`, `<room>`) and paste into a [GitHub Issue](https://github.com/Student-Institution-of-Mihoyo-Players/MiHoYo-Stronghold-Protocol/issues).
+
+## 13. Local Stats
+
+Stored strictly in your browser `localStorage` (accessible via **Stats** on Title/Room or **Achievement Stats -> Full Stats** in Lobby; supports **Version** filtering and JSON **Export / Import** across devices):
+- **Overview**: `Dr. Nickname`, Trophies, Solo/Team summaries, Titles, Win rate, Hidden Core clears, records, Difficulty breakdown.
+- **Alliances & Strategies**: per-Alliance & per-Strategy stats (plugin matches excluded unless **Include Plugin Matches** is enabled).
+- **Combat Totals**: accumulated kills, Leader damage, total damage/healing across settled matches.
+- **Match History**: latest 1,000 matches (~0.8 MB budget; full board/teammates kept for last 30 + highest-stack run; clickable to replay Result screen). Matches abandoned before clearing Round 1, Test rooms, and Spectating are excluded from stats.
+
+### Convenience & Match Features (0.2.3+)
+
+- **Font Size**: Small (default) / Medium / Large / Extra Large; per-operator voice language (`CN / JP / Follow Global`).
+- **Resume Local Match**: recover orphaned seats across tabs safely without stealing live seats.
+- **Add to Desktop / Download Manager**: pre-cache assets or import local packs/zips over HTTPS / `localhost`; clean obsolete asset caches under Settings -> Asset Storage.
+- **Reroll Match Setup**: vote in Briefing (`30s` cooldown per player; unanimous human agreement pauses timer and re-rolls map/factions/bans/Leader).
+- **Lobby Background & Music**: choose 4 procedural scenes (*Night Patrol / Frostfield / Emberwild / Silence*) or upload local image (`<= 20 MB`), video (`<= 60 MB` / `<= 1080p`), or music (`<= 20 MB` / `<= 6m`), stored strictly locally.
+- **Spectator AI Takeover**: opt-in Team Setting allowing a spectator to request taking over an AI seat during Rest Phase (requires majority online non-AFK human approval; excludes personal stats/titles/certifications `[ASSUMED]`).
+
+## 14. Test Rooms
+
+Disabled unless server runs with `SP_TEST_MODE=1` (`force` required for public binds). Only Host can check **Test Room** on creation and use the in-match **Test** panel (`` ` `` toggle) to edit Funds, grant units/items/summons, set LP/Boss HP, skip phases/rounds, rig next shop, pause timers, add bonus Alliance count/stacks, swap Strategy, upgrade Dispatch Center, add bounties, or pick Improv. Test rooms mark every card/HUD/result as **Test** and never award local stats, titles, trophies, or Certifications.
+
+## 15. Game Versions
+
+Servers enable five versions by default (customizable via `SP_VERSIONS`, see [DEPLOY.md](DEPLOY.md); hides switcher if restricted to `act2autochess`):
+
+| Version | Official Event | Period (UTC+8) |
+|---|---|---|
+| Season 1 Part 1 | *Stronghold Protocol: Alliance* V1_1 (incl. 11-18 hotfix) | `2025-11-14 – 2025-11-25` |
+| Season 1 Part 2 | Season 1 Final V1_2 | `2025-11-25 – 2025-12-12` |
+| Season 2 Part 1 | Season 2 V2_1 | `2026-03-14 – 2026-03-27` |
+| Season 2 Part 2 | Season 2 V2_2 (*Covenant*, default core data) | `2026-03-27 – 2026-04-25` |
+| Regulation: Sequence I | *Stronghold Protocol: Regulation* V3_1 (Lobby default in `0.4.0+`) | `2026-11-08+` |
+
+Players choose personal lobby versions freely (saved per browser), while Room Host initiates unanimous human room version votes (`60s` timeout; instant if solo). Loadout & Ownership settings persist per operator across all versions; Custom Squad persists per version. Multi-language UI strings apply across all versions while historical version game-data texts display in their shipped data language.
+
+- **Alliance Strip Scroll**: supports horizontal swipe, arrow keys when focused, and side arrows without collapsing overflow into `+N`.
+- **Release Notes**: opens automatically once per version update on fresh load and can be reopened anytime from the Title footer.
+- **Download Manager -> Operator Voices**: lets players selectively check/uncheck voice languages per operator (at least one language retained per voiced operator), download remaining assets, import local archives/folders offline, or run **Check Assets** without triggering downloads.

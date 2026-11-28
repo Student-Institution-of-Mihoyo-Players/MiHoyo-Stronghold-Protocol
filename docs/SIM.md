@@ -56,8 +56,8 @@ const b = new Battle({
   seed, kind: 'normal' | 'unite' | 'boss' | 'hidden', modeId, round,
   stageId | stage,              // data/stages.json id or entry
   rect,                         // optional; defaults: normal rows 9–12 × cols 0–10, unite cols 0–20, boss rows 0–5 × cols 0–20
-  timeLimit,                    // game seconds (the match passes 2 × the round's combatTimeLimit, which data gives in
-                                // real seconds of the forced-2× battle — DESIGN §4); boss/hidden default Infinity (match force-ends)
+  timeLimit,                    // game seconds (see Simulation time and match deadlines below)
+                                // boss/hidden default Infinity (match force-ends)
   players: [PlayerBattleInput], // DESIGN §5.1
   spawns: [SpawnSpec], routes: [RouteSpec],
   sharedBoss,                   // { hp, maxHp, damage(playerId, amount) } or null
@@ -123,7 +123,27 @@ by the operator's own effect that plays its death animation: 史尔特尔's 余�
 切换<替身>与<本体>时": a hit redeploys it at once, free, where it lies; addon/battle.js); only the 突袭 retreat (`'raid'`,
 redeployed at once on its landing tile — no 不屈 roll) and permanent removals leave nothing.
 
+### Simulation time and match deadlines
+
+`Battle.step()` advances one tick (1/30 game second). The host runs live combat at 2× by default
+(`config.combatTimeScale`), so the sim receives 2 × the round's combatTimeLimit in game seconds
+at the default speed. The configured combat limit is in real seconds. The server-run field sends snapshots every three ticks, about 20 Hz at 2×
+(`server/match/fields.js`). The match owns preparation and draft deadlines, which clients receive as
+wall-clock milliseconds with `serverNow`. In solo combat, pausing suspends the field clock and the
+match shifts affected deadlines on resume. See [PROTOCOL.md](PROTOCOL.md) for deadline and snapshot messages.
+
 ### 1.1 Coordinates (PlayerBattleInput units)
+
+The standard stage grid has 19 rows and 21 columns (`shared/constants.js GEO`). Row 0 is at the bottom
+and column 0 is at the left. The centre of tile `(row, col)` is world position `(x = col, y = row)`.
+One world unit is one tile, and moving units can have fractional positions.
+
+The ordinary bench occupies row 7, columns 0–9, and temporary bench slots occupy row 8, columns 4–8.
+They are outside the normal and Unite simulation rectangles. A boss rectangle includes the mapped bench rows
+0–1, while combat deployment uses rows 2–5. Use `battle.onFieldBoard` for queries that need an occupied
+player board, since a point inside the simulation rectangle can be on a bench row or an empty half.
+Preparation placement derives legality from terrain and devices. See [board.js](../server/match/board.js)
+and the [historical field layout](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/geometry-time.md).
 
 `units[].row/col` are **board coordinates** (rows 9–12, cols 2–10) unless `abs: true` (or player
 `coords: 'field'`). Mapping:
@@ -635,6 +655,12 @@ that died, became hidden / uncarryable or cannot path to the next cabin position
 returns their current `weight` (including modifiers). The same tick's count and weight limits use that cleaned
 list and budget (DESIGN §28.27); this is local to the kit, not a change to general displacement.
 
+**Enemy passengers.** [The shared carrier kit](../server/sim/content/enemies/passengers.js) keeps
+boarded enemies as hidden units with their identity, HP and bounty intact. Removing a carrier by
+death or leak releases its surviving passengers. The battle timeout counts each remaining unit once
+without releasing passengers into a second leak. See the kit for boarding eligibility, placement and
+route handling.
+
 **Hit areas (`body.js`, user playtest #5 item 10).** A regular enemy is a point with a collider: in an operator-side
 grid range (an attack range, a skill's or trait's range grid, the skill-range trigger, an aura over a range, a strike
 area) when its circle of radius 0.1 (`ENEMY_COLLIDER_RADIUS`, the client's CircleCollider2D; PRTS 作战机制 "索敌抬手等均使用
@@ -729,7 +755,7 @@ damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPrio
   `shieldType` ('phys' | 'arts' | 'true' | 'elemental') = a 屏障 that absorbs that damage type only (夜莺 S2 法术护盾 "能吸收…
   法术伤害"), or a list of them = those types only (机械师's 屏障 `['phys', 'arts']`: BlockDamage PHYSICAL_AND_MAGICAL — true
   damage passes); none = every type (PRTS 术语释义 屏障 "若无特殊说明，屏障可吸收全种类伤害"). Shields are spent oldest first.
-- The injury fields (伤判效果, `attack/effects.js injuryEffects`; DESIGN §35.32, design/engine.md §5.5) run on the
+- The injury fields (伤判效果, `attack/effects.js injuryEffects`. See §4) run on the
   target after 限伤, in `injuryPriority` order (higher first, default 0; 斥罪's barrier −1000), then acquisition order:
   - `damageReduction` = `{ phys, arts, true, elemental }`: a fixed amount subtracted from that HP type (PRTS 伤害减免).
     Reductions of one name keep only the strongest per HP type; differently named ones stack. The name is
@@ -759,7 +785,7 @@ damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPrio
 artsAttackAddition defIgnoreFlat defIgnorePct resIgnoreFlat resIgnorePct dodgePhys dodgeArts spRecoveryFlat maxTargets taunt hpRegen
 hpRegenRatio spCostFlat moveFlat massFlat blockRadiusScale` (重量 levels: 失重 = `massFlat: −1`; never edit `base.massLevel`;
 `blockRadiusScale` = 阻挡半径倍率 − 1, the air-block radius of §1.2; `artsAttackAddition` = 法术攻击加算, added to an arts
-hit's attack at the target's calculation, design/engine.md §5.5);
+hit's attack at the target's calculation, see §4);
 multiplicative: `atkMul defMul hpMul resMul moveMul dmgDealtMul dmgTakenMul physTakenMul artsTakenMul trueTakenMul
 elemTakenMul elementalTakenMul healingDealtMul healingTakenMul spRecoveryMul redeployMul atkScaleMul physDealtMul artsDealtMul`.
 A `rangeExtend` on a `persist` never-expiring buff is **permanent**: it also widens the initial range (§7.1). It widens
@@ -1004,7 +1030,7 @@ removes no HP and never does.
 
 ---
 
-Content-specific rules, references and remaining assumptions: [DESIGN §5](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/engine.md#settlement-consumers-and-evidence).
+Historical settlement examples, source evidence and assumptions: [settlement consumers](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/engine.md#settlement-consumers-and-evidence).
 
 ## 5. Hook bus
 
@@ -1936,7 +1962,7 @@ server's digests (DESIGN §32.14.16). The match adds phase credits into its sing
 
 维什戴尔's `shadowTile` requires `Battle.onFieldBoard` before ranking summon candidates: a board of this field (a
 teammate's half), never a boss field's hand / 临时整备区 rows or an empty half (§31.10). `grid.inRect` alone also admits
-those bench rows. See [DESIGN §3](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/geometry-time.md#3-coordinates-fields-and-geometry) for the deployment boundary.
+those bench rows. See [§1.1](#11-coordinates-playerbattleinput-units) for the deployment boundary.
 
 
 ### Browser simulation hosts (DESIGN §32.11)

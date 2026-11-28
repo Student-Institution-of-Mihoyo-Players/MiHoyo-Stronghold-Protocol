@@ -186,7 +186,7 @@ General notes:
 | Local Stats | Top-right **Stats** on Title/Room, or **Achievement Stats -> Full Stats** in Lobby: win rate, strategy clears, titles, combat totals, and clickable match history (matches abandoned before clearing Round 1 are excluded) |
 | Profile Portrait Operator | Click **Change Art** on your Room seat card to pick an operator displayed to teammates |
 
-Use the in-game Guide for rules and controls.
+See the [Playing Guide](docs/PLAYING.md) for match rules and controls. The in-game Guide includes tutorial pages.
 
 ## Documentation
 

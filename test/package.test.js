@@ -86,7 +86,7 @@ test('the real tracked tree: runtime in, the rest out; every shipped import, npm
   assert.deepEqual(p.problems, []);
   const got = new Set(p.files);
   for (const f of ['server/index.js', 'tools/setup.mjs', 'tools/fetch-assets.mjs', 'scripts/start.sh', 'docs/PLUGIN-DSL.md', 'docs/DEPLOY.md',
-    'docs/PROTOCOL.md', 'docs/RENDER.md', 'docs/VFX-FORMAT.md',
+    'docs/PLAYING.md', 'docs/PROTOCOL.md', 'docs/RENDER.md', 'docs/VFX-FORMAT.md',
     'package-lock.json', 'NOTICE.md', ...RUNTIME_RESEARCH]) assert.ok(got.has(f), f);
   for (const f of ['tools/golden.mjs', 'tools/package.mjs', 'scripts/make-windows-bundle.mjs', 'docs/ARCHITECTURE.md', 'eslint.config.js', 'Dockerfile']) {
     assert.ok(!got.has(f), f);
