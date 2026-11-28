@@ -42,8 +42,10 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
   (`node tools/i18n.mjs check --all --strict`). The UI defaults to English on first visit and prompts players to choose a language via the startup language picker.
 - **Docs follow the code.** A rule change updates `docs/design/`, the current `docs/history/` file and the reference
   docs; run `node --test test/docs-consistency.test.js test/docs-paths.test.js`.
-- **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]`. Use `[PR-type]: [work done by PR]`
-  for PR titles, for example `feat: add March7th plugin`.
+- **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]` using the current user's chosen ID as
+  the author. Ask once per user if their ID is unknown. Keep the ID in conversation context or in the Git-ignored
+  `.work/branch-author` file for that user. Never commit the ID as a branching preference or use the agent or harness
+  name as the author. Use `[PR-type]: [work done by PR]` for PR titles, for example `feat: add March7th plugin`.
 - **Commits and PRs**: one topic per PR; a one-line message of what changed (Chinese or English) with the issue number;
   no attribution trailers (`Co-Authored-By:`, `Generated with …`). Follow the [PR template](.github/pull_request_template.md)
   for every PR description, including drafts prepared in chat. The PR description states what, why, the sources,
