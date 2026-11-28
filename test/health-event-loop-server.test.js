@@ -17,15 +17,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('a real server samples the loop with no worker pool and leaves /healthz alone', async () => {
   const lines = [];
-  const log = { info: (...a) => lines.push(a.join(' ')), warn: () => {}, error: () => {}, debug: () => {} };
+  const log = {
+    info: (...a) => {
+      const line = a.join(' ');
+      if (line.startsWith('[loop]')) lines.push(line);
+    },
+    warn: () => {}, error: () => {}, debug: () => {},
+  };
   const srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true, log, loopSample: { windowMs: 40 } });
   try {
     assert.ok(srv.eventLoop, 'the explicitly enabled sampler exists');
     assert.equal(srv.eventLoop.stats().pools, 0, 'and it needs no worker pool');
-    await sleep(140);
-    const loopLines = lines.filter((l) => l.startsWith('[loop]'));
-    assert.ok(loopLines.length >= 2, `the window line is printed (${loopLines.length})`);
-    const [line] = loopLines;
+    // A busy runner can delay setInterval callbacks without replaying missed windows.
+    const deadline = performance.now() + 5000;
+    while (lines.length < 2 && performance.now() < deadline) await sleep(40);
+    assert.ok(lines.length >= 2, `the window line is printed (${lines.length})`);
+    const [line] = lines;
     for (const field of ['p50=', 'p95=', 'p99=', 'max=', 'cpu=', 'mem=', 'rooms=', 'humans=', 'matches=', 'spectators=']) {
       assert.ok(line.includes(field), `the line carries ${field}: ${line}`);
     }

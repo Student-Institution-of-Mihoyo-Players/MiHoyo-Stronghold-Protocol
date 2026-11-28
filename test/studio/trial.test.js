@@ -61,6 +61,25 @@ test('trial watchdog, concurrency limit, crash, cleanup and script gate', async 
   const r = await real.run({ id: 'disabled-script' }); assert.equal(r.ok, false); assert.equal(r.issues[0].code, 'PLUGIN_SCRIPTS_DISABLED');
 });
 
+test('trial waits for the result after Node watch dependency messages', { timeout: 30000 }, async t => {
+  const { fork } = await import('node:child_process');
+  const f = fixture(t); const id = plugin(f);
+  let reportedDependency = false;
+  const b = bench(f, { spawn: (entry, args, options) => {
+    const child = fork(entry, args, { ...options, env: { ...process.env, WATCH_REPORT_DEPENDENCIES: '1' } });
+    child.on('message', message => {
+      if (Array.isArray(message?.['watch:import'])) reportedDependency = true;
+    });
+    return child;
+  } });
+  t.after(() => b.close());
+  const result = await b.run({ id, seconds: 1 });
+  assert.equal(reportedDependency, true);
+  assert.equal(result.ok, true);
+  assert.ok(result.plugin.frames.length > 1);
+  assert.equal(b.active(), 0);
+});
+
 async function request(studio, route, { body = {}, key, method = 'POST', ip = '127.0.0.1', host = 'localhost:3000', origin } = {}) {
   const req = Readable.from([Buffer.from(JSON.stringify(body))]);
   req.method = method; req.url = `/studio/api/${route}`; req.socket = { remoteAddress: ip };

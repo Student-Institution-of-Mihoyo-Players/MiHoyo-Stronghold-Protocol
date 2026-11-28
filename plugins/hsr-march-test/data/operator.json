@@ -1,0 +1,211 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_march_test_one",
+  "name": "三月七 / March 7th",
+  "profession": "SNIPER",
+  "subProfessionId": "fastshot",
+  "position": "RANGED",
+  "rarity": 4,
+  "as": "chess",
+  "chess": {
+    "tier": 2,
+    "bonds": [
+      "bond_x_hsr_march_test_express"
+    ]
+  },
+  "forms": {
+    "normal": {
+      "stats": {
+        "maxHp": 1000,
+        "atk": 280,
+        "def": 120,
+        "bat": 1,
+        "cost": 10,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          -1,
+          3
+        ]
+      ]
+    },
+    "elite": {
+      "stats": {
+        "maxHp": 1250,
+        "atk": 370,
+        "def": 160,
+        "bat": 1,
+        "cost": 10,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          -1,
+          3
+        ]
+      ],
+      "skills": [
+        {
+          "skillId": "skx_hsr_march_test_frostguard",
+          "name": "Frostguard",
+          "desc": "Automatically shields the injured ally with the lowest remaining HP percentage in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
+          "skillType": "AUTO",
+          "spCost": 10,
+          "initSp": 5,
+          "bb": {
+            "shield": 0.4
+          },
+          "default": true
+        }
+      ]
+    }
+  },
+  "skills": [
+    {
+      "skillId": "skx_hsr_march_test_frostguard",
+      "name": "Frostguard",
+      "desc": "Automatically shields the injured ally with the lowest remaining HP percentage in range for {shield:0%} of March's max HP. The shield lasts up to 6 seconds.",
+      "skillType": "AUTO",
+      "spCost": 10,
+      "initSp": 5,
+      "bb": {
+        "shield": 0.3
+      },
+      "default": true
+    }
+  ],
+  "kit": {
+    "dsl": {
+      "dsl": 1,
+      "pluginId": "hsr-march-test",
+      "skill": {
+        "kind": "instant",
+        "trigger": {
+          "rule": "SKILL_RANGE",
+          "allies": true
+        },
+        "on": {
+          "start": [
+            {
+              "shield": {
+                "target": "lowestHpAlly",
+                "amount": {
+                  "mul": [
+                    {
+                      "bb": "shield"
+                    },
+                    {
+                      "stat": "maxHp",
+                      "of": "self"
+                    }
+                  ]
+                },
+                "duration": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "art": {
+    "ref": "char_126_shotst",
+    "assets": {
+      "avatar": "char_x_hsr_march_test_one",
+      "avatarGolden": "char_x_hsr_march_test_one",
+      "portrait": "char_x_hsr_march_test_one",
+      "portraitGolden": "char_x_hsr_march_test_one",
+      "spine": "char_x_hsr_march_test_one",
+      "voice": "char_x_hsr_march_test_one"
+    }
+  }
+}

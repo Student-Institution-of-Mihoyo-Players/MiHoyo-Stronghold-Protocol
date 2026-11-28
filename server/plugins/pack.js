@@ -235,7 +235,7 @@ export function readOverlayOf(dir, manifest, { vanilla, has } = {}) {
 
 /**
  * The lock file of a plugin folder (see the header): every file's SHA-256 and size (not the lock's own, no dot file),
- * and — for a cosmetic plugin — the clip data of each Spine model its overlay names. A problem of the overlay (with
+ * and the clip data of each Spine model the plugin's asset overlay names. A problem of the overlay (with
  * `vanilla`: its references and permissions too) leaves the lock unwritten.
  * @param {string} dir
  * @param {{ vanilla?: VanillaAssets }} [opts] the art manifest references must name
@@ -263,7 +263,7 @@ export function buildPluginLock(dir, { vanilla } = {}) {
   for (const f of listed) files[f.rel] = { sha256: sha256(fs.readFileSync(abs(dir, f.rel))), bytes: f.bytes };
   /** @type {Record<string, any>} */
   const spine = {};
-  if (manifest.class === 'cosmetic' && manifest.parts.assets) {
+  if (manifest.parts.assets) {
     const ov = readOverlayOf(dir, manifest, { vanilla, has: (rel) => Object.hasOwn(files, rel) });
     if (ov) list.take(ov, { warningsToo: false });
     /** @type {Map<string, Set<string>>} skeleton → the containers of the entries that use it */

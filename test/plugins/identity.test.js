@@ -200,14 +200,20 @@ describe('the wire: welcome, room.state, the match, /healthz, /cs/, BattleSpec, 
     constructor(o) { super(o); RecordingStub.last = o; }
   }
   let srv;
+  let pluginsDir;
   const clients = [];
   before(async () => {
     const { startServer } = await import('../../server/index.js');
-    srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true, MatchClass: RecordingStub });
+    pluginsDir = tmpdir('wire-plugins');
+    srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true, MatchClass: RecordingStub, pluginsDir });
   });
   after(async () => {
     await Promise.all(clients.map((c) => c.terminate().catch(() => {})));
-    await srv.close();
+    try {
+      await srv?.close();
+    } finally {
+      if (pluginsDir) fs.rmSync(pluginsDir, { recursive: true, force: true });
+    }
   });
 
   test('welcome.content, room.state.content (always the vanilla set) and the match\'s opts.cs', async () => {

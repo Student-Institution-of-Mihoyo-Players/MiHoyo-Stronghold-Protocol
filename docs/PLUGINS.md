@@ -638,7 +638,8 @@ procedural phase flash; model form changes remain. Empty lists produce nothing; 
 At most 128 identifier-like names [ASSUMED].
 
 Review saved files in `/studio/`: **试一场 → 单干员对木桩 → 优先使用插件的新干员 → 开始对照**. Effect replays carry
-actual plugin render records and hashed preview assets. **画面** switches 3d/2d; **官方特效** switches off/lite/full
+actual plugin render records and hashed preview assets. The plugin-side replay also applies saved character art and
+Spine models from the Studio preview. **画面** switches 3d/2d; **官方特效** switches off/lite/full
 (switching restarts playback). Check skill start/loop/end, attacks, moving projectiles/hits, pause/replay and removal.
 Official mappings need local extraction. `/studio/console.html` stays vanilla-only: use the borrowed official
 operator there as a reference. API names are in [PLUGIN-API.md](PLUGIN-API.md).
