@@ -41,6 +41,12 @@ Rooms and matches reside strictly in memory (no database or disk match saves). R
 
 Equivalent manual steps: `npm ci`, `node tools/setup.mjs`, `npm start`.
 
+The March 7th plugin's portraits, Spine model, effects and Chinese battle voices ship in a separate
+`hsr-march-test-<plugin-version>-assets.zip` attachment on the matching game release. Setup caches the ZIP in
+`.cache/plugin-assets/`, verifies each file against the plugin lock, and installs the media under
+`plugins/hsr-march-test/`. To install just this archive from disk, run
+`npm run setup -- --no-assets --no-local --no-scenes --march7-assets <zip-path>`.
+
 **Official Tables Needed for Plugins (0.3.1):** Neither Full nor Lite bundles ship the cached Excel data tables. Only when Forge import resolves out-of-roster official operators, or setup detects an installed plugin referencing one, does setup fetch `character_table.json`, `skill_table.json`, `range_table.json`, `uniequip_table.json`, `battle_equip_table.json`, and `activity_table.json` into `.cache/gamedata/excel/` (~50 MB uncompressed, sourced from `Kengxxiao/ArknightsGameData` zh_CN via direct/jsDelivr/configured mirror). Existing tables are cached unless `--refresh-index` is passed; `--check`, `--no-assets`, and `--offline` / `--no-network` skip network requests completely. Failed downloads never block setup/import cleanly. See [§34.33](history/0.3.1.md#3433-official-tables-for-plugin-operators-outside-the-roster-downloaded-when-needed) (owner decision 2026-10-17).
 
 #### GitHub Mirror / Proxy Option (Mainland China)
@@ -331,6 +337,13 @@ npm run package -- --update --from <old-full.zip>[,<…>] --out <dir>
 node tools/package.mjs --assets --out <dir>
 node tools/package.mjs --theme-packs --out <dir>
 ```
+
+Full, lite and update builds also write the March 7th media ZIP to the same output directory. For the first build,
+use a checkout with the locked media installed or place the verified ZIP in `.cache/plugin-assets/`. Run
+`npm run package:march7 -- <dir>` to build or copy just the attachment. Upload the attachment with the game ZIPs
+on the [fork's GitHub Releases](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/releases)
+using the game version tag, such as `v0.4.0`. Bump the plugin version and regenerate its lock when the media changes.
+
 
 - **Included**: git-tracked `server/`, `shared/`, `data/`, `public/` (excluding `public/dev/`), tracked `packs/`, `plugins/{README.md,AGENTS.md,_template/}`, launch scripts, player tools (`setup`, `vendor`, `fetch-assets`, `tools/assets/`, `doctor`, `tools/local-extract/`, `crop-board-atlas.mjs`, `plugin.mjs`), `schemas/`, plugin author docs (`PLUGINS.md`, `PLUGIN-GUIDE.md`, `PLUGIN-DSL.md`, `PLUGIN-API.md`), `test/helpers/battleHarness.js`, 4 runtime research JSONs, `package.json`/`package-lock.json`, notices, `docs/PLAYING.md`, `docs/DEPLOY.md`, generated `packs/index.json`, production `node_modules` (`npm ci --omit=dev`), and `public/vendor`. Full zips add `data/assets.json` art, `public/fonts`, `public/assets/local/`, and `data/local-assets.json`. Japanese operator voices (`audio.voiceJp`, 2,674 files / ~85 MB / ~76 MB zipped) are controlled by `FULL_ZIP_JP_VOICE` in `tools/package.mjs` (default `true`; when set to `false`, Lite setup downloads them on demand and players fall back to CN voices beforehand). EN/KR/Regional voices (`audio.voiceEn` / `audio.voiceKr` / `audio.voiceNative`, 5,712 files / ~169 MB / ~157 MB zipped) are controlled by `FULL_ZIP_OPTIONAL_VOICE` (default `true`).
 - **Excluded**: dev tests, build/check tools, `make-windows-bundle.mjs`, `docs/img/`, `handoff/`, `.github/`, `types/`, Docker/lint configs, personal host paths, untracked plugins, and unstaged tracked edits.

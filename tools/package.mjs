@@ -103,6 +103,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSpecifiers } from './check-imports.mjs';
 import { rewriteManifest } from '../server/http/assetViews.js';
 import { mergeLocalManifests, planFromManifests } from '../public/js/assetPack.js';
+import { MARCH7_LOCK, packageMarch7 } from './assets/march7.mjs';
 import { writePackIndex } from './packs.mjs';
 import { OFFICIAL_PACK_EXT, OFFICIAL_PACK_LIMITS, THEME_LIMITS, officialThemeById } from '../shared/uiTheme.js';
 import { compareVersions, diffBases, manifestText, readBase, updateText } from './package-update.mjs';
@@ -130,8 +131,11 @@ export const PLAYER_DOCS = ['docs/PLAYING.md', 'docs/DEPLOY.md', 'docs/PLUGINS.m
 export const PLAYER_DOC_DIRS = ['docs/examples/ui-theme-demo/'];
 /** The author harness has no test-only dependencies; the rest of test/ stays out. */
 export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js'];
-/** Only these repository-owned plugin resources ship, even if an owner's plugin was accidentally tracked. */
-export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md' || rel.startsWith('plugins/_template/');
+const MARCH7_FILES = [MARCH7_LOCK, ...['README.md', 'plugin.json', 'data/bond.json', 'data/operator.json']
+  .map((file) => `plugins/hsr-march-test/${file}`)];
+/** Only these repository-owned plugin resources ship. March's media is a separate release attachment. */
+export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md'
+  || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel);
 /** Research tables read at run time: server/sim/nodeData.js (the Node sim's fallback) and tools/fetch-assets.mjs. */
 export const RUNTIME_RESEARCH = ['docs/research/03-operators.json', 'docs/research/05-enemies.json', 'docs/research/05-maps.json', 'docs/research/07-assets.json'];
 /** The start scripts (scripts/make-windows-bundle.mjs is the maintainer's Windows pack, docs/WINDOWS.md). */
@@ -153,7 +157,7 @@ const NOT_TRACKED_SHIP = ['public/dev/', 'public/assets/', 'public/fonts/', 'pub
 /** The npm scripts a player runs: each `node <file>` of them must ship. */
 export const PLAYER_NPM_SCRIPTS = ['start', 'setup', 'doctor', 'launch', 'postinstall', 'vendor', 'assets'];
 /** Markdown copied into the zip. Relative links to anything else are rewritten at stage time. */
-export const PLAYER_MARKDOWN = [...ROOT_FILES, ...PLAYER_DOCS, 'plugins/README.md', 'plugins/AGENTS.md'].filter((f) => f.endsWith('.md'));
+export const PLAYER_MARKDOWN = [...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, 'plugins/README.md', 'plugins/AGENTS.md'].filter((f) => f.endsWith('.md'));
 /** Where a packaged doc link points when the file itself is not in the zip. */
 export const GITHUB_REPO = 'https://github.com/sganggs/Stronghold-Protocol';
 
@@ -1450,6 +1454,10 @@ async function main(argv) {
   }
   const opts = { out: o.out || path.join(os.tmpdir(), 'stronghold-protocol-release'), install: o.install, force: o.force, keepStage: o.keepStage };
   try {
+    if (p.tracked.includes(MARCH7_LOCK)) {
+      if (packageOutIsUnsafe(opts.out, o.root)) throw new Error('output directory must be outside the repository');
+      console.log(`release attachment: ${packageMarch7(o.root, opts.out, { force: o.force })}`);
+    }
     if (o.update) {
       const r = buildUpdate(o.root, p, bases, opts);
       for (let i = 0; i < bases.length; i++) {

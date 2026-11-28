@@ -14,11 +14,14 @@ const REQUIRED = ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas/
   'schemas/overlay.schema.json', 'schemas/records.schema.json', 'schemas/dsl.schema.json', 'schemas/ui.schema.json',
   'schemas/catalog.schema.json', 'plugins/README.md', 'plugins/AGENTS.md', 'plugins/_template/ui/ui/index.html',
   'plugins/_template/script/test/guard.test.js', 'docs/PLUGINS.md', 'docs/PLUGIN-GUIDE.md', 'docs/PLUGIN-DSL.md',
-  'docs/PLUGIN-API.md', 'docs/plugin-catalog.example.json'];
+  'docs/PLUGIN-API.md', 'docs/plugin-catalog.example.json', 'plugins/hsr-march-test/plugin.json',
+  'plugins/hsr-march-test/plugin.lock.json', 'plugins/hsr-march-test/README.md', 'plugins/hsr-march-test/data/operator.json',
+  'plugins/hsr-march-test/data/bond.json'];
 const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.studio-key', 'plugins/_dist/mine.zip',
   'plugins/_moved/mine/file.js', 'plugins/_incoming/mine/plugin.json', 'plugins/_replaced/mine/plugin.json',
   'handoff/notes.md', 'pv/movie.mp4', '3，9，11回合情况/notes.txt', 'docs/research/10-networking-hosting.md',
-  'test/helpers/other.js', 'test/helpers/battleHarness.js/extra', 'test/e2e/out/private.png'];
+  'test/helpers/other.js', 'test/helpers/battleHarness.js/extra', 'test/e2e/out/private.png',
+  'plugins/hsr-march-test/assets/art/march7/avatar.png', 'plugins/hsr-march-test/fx/ice-hit.png', 'plugins/hsr-march-test/voice/local.ogg'];
 
 test('full and lite include author resources, refuse even tracked private plugins and all other tests', () => {
   assert.deepEqual(selectTracked([...REQUIRED, ...PRIVATE]).keep, [...REQUIRED].sort());

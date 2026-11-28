@@ -34,7 +34,9 @@
           "front": {
             "skel": "assets/spine/march7/march7.skel",
             "atlas": "assets/spine/march7/march7.atlas",
-            "textures": ["assets/spine/march7/march7.png"]
+            "textures": [
+              "assets/spine/march7/march7.png"
+            ]
           }
         }
       }
@@ -63,6 +65,35 @@
           "0": {
             "projectile": "ice_shard",
             "hit": "ice_hit"
+          }
+        }
+      }
+    },
+    "audio": {
+      "voice": {
+        "char_x_hsr_march_test_one": {
+          "select": [
+            "voice/VO_ZH_Archive_March_7th_6.ogg"
+          ],
+          "place": [
+            "voice/VO_ZH_Archive_March_7th_1.ogg"
+          ],
+          "start": [
+            "voice/VO_ZH_March_7th_Battle_Begins_-_Danger_Alert_01.ogg"
+          ],
+          "faceEnemy": [
+            "voice/VO_ZH_March_7th_Battle_Begins_-_Weakness_Break_01.ogg"
+          ],
+          "skill1": [
+            "voice/VO_ZH_March_7th_Skill_01.ogg",
+            "voice/VO_ZH_March_7th_Skill_02.ogg"
+          ]
+        }
+      },
+      "sfx": {
+        "units": {
+          "char_x_hsr_march_test_one": {
+            "die": "voice/VO_ZH_March_7th_Downed_01.ogg"
           }
         }
       }

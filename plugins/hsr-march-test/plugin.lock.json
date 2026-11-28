@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "4014b82e3b85b5b0fa83e14e92d09af8b4e853aecd55ca7941316aa605266623",
-      "bytes": 2845
+      "sha256": "677202126ee0ca317f7bdaa903e365a7e62e85260919e630622e674deb32f332",
+      "bytes": 2902
     },
     "assets/art/march7/avatar.png": {
       "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
@@ -53,8 +53,36 @@
       "bytes": 22100
     },
     "plugin.json": {
-      "sha256": "22d3e2c257806811fbcd3fef4e716fafd19be9064f60cf5c4fcc4553fb028cb2",
-      "bytes": 1699
+      "sha256": "bb910ee5a4de0ecb68702c70907cc8a8b63411164448b90887dde36d1d18f836",
+      "bytes": 2506
+    },
+    "voice/VO_ZH_Archive_March_7th_1.ogg": {
+      "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",
+      "bytes": 472569
+    },
+    "voice/VO_ZH_Archive_March_7th_6.ogg": {
+      "sha256": "728c42302c85624c7e93700b022cf964c59737bbcec92f2f11b1e3f2573572f5",
+      "bytes": 154505
+    },
+    "voice/VO_ZH_March_7th_Battle_Begins_-_Danger_Alert_01.ogg": {
+      "sha256": "6f2c9ca470533760e07e8789a36be6431baa0178b43a38102b6658c44a94f7e1",
+      "bytes": 81064
+    },
+    "voice/VO_ZH_March_7th_Battle_Begins_-_Weakness_Break_01.ogg": {
+      "sha256": "1124f804c2ac0ce8ef1c58314164952eb853405de035dfd4fd25a5b7754b6e33",
+      "bytes": 42206
+    },
+    "voice/VO_ZH_March_7th_Downed_01.ogg": {
+      "sha256": "aa64eb3c4f1375f9fd50416513b216f44aac7ad8f9132b5d5fdfed4f5e789674",
+      "bytes": 59984
+    },
+    "voice/VO_ZH_March_7th_Skill_01.ogg": {
+      "sha256": "c29d1cfeeee1d7c44c609f8bef571c3e8b14267e4107a84776a3a370e3391d41",
+      "bytes": 78355
+    },
+    "voice/VO_ZH_March_7th_Skill_02.ogg": {
+      "sha256": "18114a81660beafe2c648ec253db58009c7b8d1b9819c53d8fb170b585792784",
+      "bytes": 76161
     }
   },
   "spine": {

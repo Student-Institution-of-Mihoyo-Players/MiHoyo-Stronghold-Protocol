@@ -42,7 +42,8 @@
     "ci": "node tools/ci.mjs",
     "shards": "node tools/ci-shards.mjs",
     "package": "node tools/package.mjs",
-    "package:lite": "node tools/package.mjs --lite"
+    "package:lite": "node tools/package.mjs --lite",
+    "package:march7": "node tools/assets/march7.mjs"
   },
   "engines": {
     "node": ">=22"
