@@ -43,7 +43,8 @@ rooms) and a deterministic battle sim shared by the server and the browser. It a
 - **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]`. Use `[PR-type]: [work done by PR]`
   for PR titles, for example `feat: add March7th plugin`.
 - **Commits and PRs**: one topic per PR; a one-line message of what changed (Chinese or English) with the issue number;
-  no attribution trailers (`Co-Authored-By:`, `Generated with …`). The PR description states what, why, the sources,
+  no attribution trailers (`Co-Authored-By:`, `Generated with …`). Follow the [PR template](.github/pull_request_template.md)
+  for every PR description, including drafts prepared in chat. The PR description states what, why, the sources,
   the `[ASSUMED]` points, the tests you ran (paste the summary lines) and the golden moves. No ads, payments or other
   monetisation — the project stays non-commercial.
 
