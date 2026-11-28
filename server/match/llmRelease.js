@@ -32,7 +32,6 @@ export const LLM_RELEASE_EXCLUDE = Object.freeze([
   'server/ai/cycle-candidates.js',
   'server/ai/cycles.js',
   // strategy docs (not player docs today; listed so a later allowlist cannot ship them)
-  'docs/AI-STRATEGY.md',
   'docs/EXTERNAL_AI.md',
   'docs/EXTERNAL_AI_ZH.md',
   // example LLM agent and its knowledge / context / plan / playbook tools

@@ -1,6 +1,6 @@
 # Assets: sources, layout, manifest, credits
 
-Owner: `tools/fetch-assets.mjs` and `tools/assets/*`. Research background: `docs/research/07-assets.md`.
+Owner: `tools/fetch-assets.mjs` and `tools/assets/*`.
 
 All official game art, Spine models and audio are **downloaded at install time**. They are never committed; `public/assets/` is git-ignored.
 
@@ -208,7 +208,7 @@ Upstream indexes are cached under `.cache/`. They are downloaded when missing:
 - `.cache/gamedata/excel/audio_data.json`, from `Kengxxiao/ArknightsGameData` (zh_CN).
 - `.cache/ark-models/models_data.json`, from `isHarryh/Ark-Models`.
 
-The research JSONs in `docs/research/` (03, 05, 07) define **which** ids are needed.
+The research JSONs in `sources/arknights/` (03, 05, 07) define **which** ids are needed.
 
 ## What is downloaded
 
@@ -482,7 +482,7 @@ exporter. Coverage reports that icon and those ten scene gaps explicitly; it als
     the resolver's "Skill_n = slot n−1" swapped 大潮 / 崩坍 and gave 死亡集群 `Skill_2` for `Skill_3` (0.3.2, history
     §35.19). The same table covers 泥岩 (its two slots swapped), “自在” (CrossAttack `Skill_01_02`), “斩胄之剑” / “破胄之锤”
     (`Launch_Begin` / `Back_End`), 锏 (`A_Skill2` / `B_Skill2`) and, as `strike` slots (an attack-class skill whose
-    attack plays the clip, design/client.md §9), 杰斯顿·威廉姆斯 (`C1_Skill` / `C2_Skill`) and “碎铳之簧” (`Skill_b` /
+    attack plays the clip, RENDER.md §9), 杰斯顿·威廉姆斯 (`C1_Skill` / `C2_Skill`) and “碎铳之簧” (`Skill_b` /
     `Skill_c`) (history §35.48). 后兽 (the tail 矩兽 summons) maps Blink to `Skill_B`, Punishment to `Skill_A` and
     GlobalDoom to `Skill_2_A`; its switch names `Translate`, which is not a skeleton clip, so slot 0 keeps `Idle_A`
     [ASSUMED]. A single numbered clip is still a slot map: 无畏掷弹兵 and 马特奥的近卫 each name `Skill_1`.
@@ -614,7 +614,7 @@ different banks sharing a file remain separate. `sounds` keys are lower-case pat
 not download URLs; the actual selected alternative supplies its pitch range and delay (seconds). Only
 `data/assets.json` grows; no game media is added. The client uses the selected normal/mode reference, draws the
 pitch in that range and schedules the delay on Web Audio's clock. Limits/takeover and the retained [ASSUMED]
-remake anti-spam rules are specified in [design/client.md](design/client.md#skill-mode-sound-and-delayed-models-2817-2822).
+remake anti-spam rules are specified in [RENDER.md](RENDER.md#skill-mode-sound-and-delayed-models-2817-2822).
 
 `AudioManager` keeps pending generic battle cues on the same field generation as the bank pools. A decode that
 finishes after field replacement, return to preparation or screen cleanup releases its voice without starting the

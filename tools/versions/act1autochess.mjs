@@ -12,7 +12,7 @@
 // 自选 modules and 10 bond texts (DATA.md pins row), and changed three battle templates the build does not read. A split
 // at 12-05 is open for the maintainer (DESIGN §35.22).
 // M2 reads these rules and the per-version research. Other missing research still falls back to 第二期 [ASSUMED];
-// the later measured draft/stock tables remain excluded. See docs/history/0.3.2.md §35.22.7.
+// the later measured draft/stock tables remain excluded. See historical history/0.3.2.md §35.22.7.
 
 export default Object.freeze({
   id: 'act1autochess',
@@ -24,7 +24,7 @@ export default Object.freeze({
   // 上半's bondInfoDict has activeType / isActiveInDeck instead of activeCondition; its 盟约·辅助干员 is a NORMAL row that
   // backs itself up (tools/versions/adapters.mjs)
   adapters: Object.freeze(['bondActiveType', 'selfBackupPreset']),
-  research: 'docs/research/versions/act1autochess/',
+  research: 'sources/arknights/versions/act1autochess/',
   // the 下半-measured tables (shop stock overrides, the measured draft weights) are left out: uniform draws [ASSUMED]
   tables: Object.freeze({ stock: null, shopDraft: null, tacticDraft: null, bountyDrafts: null }),
   // 歌蕾蒂娅's garrison_39 names 斯卡蒂、幽灵鲨或安哲拉 here (下半: 深巡); 安哲拉 is shop chess chess_char_3_10

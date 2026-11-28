@@ -48,12 +48,12 @@ test('selection: runtime files in; tests, maintainer tools, other docs, dev page
     'tools/crop-board-atlas.mjs', 'tools/assets/plan.mjs', 'tools/assets/local-enemy-spines.json', 'tools/assets/local-token-spines.json',
     'tools/local-extract/extract.py',
     'tools/local-extract/LICENSE-Ark-Unpacker.txt', 'scripts/start.sh', 'scripts/start-windows.bat', 'scripts/start-windows-sandbox.bat', 'scripts/launch.mjs',
-    'scripts/install-service-windows.ps1', 'docs/PLAYING.md', 'docs/DEPLOY.md', ...RUNTIME_RESEARCH, 'package.json',
+    'scripts/install-service-windows.ps1', 'docs/PLUGIN-DSL.md', 'docs/DEPLOY.md', ...RUNTIME_RESEARCH, 'package.json',
     'package-lock.json', 'LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md', 'README.md', 'CHANGELOG.md',
     // out
     'test/version.test.js', 'tools/golden.mjs', 'tools/build-data.mjs', 'tools/check-imports.mjs', 'tools/package.mjs',
-    'tools/i18n/fallback-remake.json', 'scripts/make-windows-bundle.mjs', 'docs/DESIGN.md', 'docs/WINDOWS.md', 'docs/ASSETS.md',
-    'docs/img/combat.jpg', 'docs/research/00-INDEX.md', 'docs/research/01-core-data.json', 'docs/research/03-operators.md',
+    'tools/i18n/fallback-remake.json', 'scripts/make-windows-bundle.mjs', 'docs/ARCHITECTURE.md', 'docs/WINDOWS.md', 'docs/ASSETS.md',
+    'docs/img/asset-download-title.png', 'docs/DATA.md', 'sources/arknights/01-core-data.json', 'docs/SIM.md',
     'docs/research/10-networking-hosting.md', 'public/dev/game-mock.html', 'public/assets/x.png', 'public/fonts/fonts.css',
     'public/vendor/pixi.min.js', 'data/local-assets.json', 'handoff/HANDOFF.md', '.github/workflows/ci.yml', 'types/core.js',
     'eslint.config.js', 'jsconfig.json', 'Dockerfile', '.dockerignore', '.gitignore', '.gitattributes', 'AGENTS.md', '.env',
@@ -62,7 +62,7 @@ test('selection: runtime files in; tests, maintainer tools, other docs, dev page
   ]);
   for (const f of ['server/index.js', 'public/i18n/en.json', 'data/i18n/en.json', 'tools/assets/local-enemy-spines.json',
     'tools/assets/local-token-spines.json', 'tools/local-extract/LICENSE-Ark-Unpacker.txt', 'scripts/install-service-windows.ps1', 'scripts/start-windows-sandbox.bat',
-    'docs/research/07-assets.json', 'CHANGELOG.md']) {
+    'sources/arknights/07-assets.json', 'CHANGELOG.md']) {
     assert.ok(keep.includes(f), `keeps ${f}`);
   }
   assert.equal(keep.length, 36, keep.join(' '));
@@ -78,25 +78,26 @@ test('refusal list: 0.1.x\'s entries and what 0.2.0 leaves out, at the path or u
     assert.ok(isRefused(`${r}/x`), `${r}/x`);
   }
   for (const p of ['data/.env', 'server/.env.local', '.venv-extract/lib/a.py', 'tools/.venv/x']) assert.ok(isRefused(p), p);
-  for (const p of ['server/index.js', 'docs/research/03-operators.json', 'testing.md', 'public/js/review.js']) assert.ok(!isRefused(p), p);
+  for (const p of ['server/index.js', 'sources/arknights/03-operators.json', 'testing.md', 'public/js/review.js']) assert.ok(!isRefused(p), p);
 });
 
 test('the real tracked tree: runtime in, the rest out; every shipped import, npm entry point, research table and spawned tool ships', () => {
   const p = plan(ROOT, { lite: true, allowDirty: true, scan: false, measure: false });
   assert.deepEqual(p.problems, []);
   const got = new Set(p.files);
-  for (const f of ['server/index.js', 'tools/setup.mjs', 'tools/fetch-assets.mjs', 'scripts/start.sh', 'docs/PLAYING.md', 'docs/DEPLOY.md',
+  for (const f of ['server/index.js', 'tools/setup.mjs', 'tools/fetch-assets.mjs', 'scripts/start.sh', 'docs/PLUGIN-DSL.md', 'docs/DEPLOY.md',
+    'docs/PROTOCOL.md', 'docs/RENDER.md', 'docs/VFX-FORMAT.md',
     'package-lock.json', 'NOTICE.md', ...RUNTIME_RESEARCH]) assert.ok(got.has(f), f);
-  for (const f of ['tools/golden.mjs', 'tools/package.mjs', 'scripts/make-windows-bundle.mjs', 'docs/DESIGN.md', 'eslint.config.js', 'Dockerfile']) {
+  for (const f of ['tools/golden.mjs', 'tools/package.mjs', 'scripts/make-windows-bundle.mjs', 'docs/ARCHITECTURE.md', 'eslint.config.js', 'Dockerfile']) {
     assert.ok(!got.has(f), f);
   }
-  // the design document (the index docs/DESIGN.md and its parts in docs/design/, docs/history/) stays out too
+  // the design document (the index docs/ARCHITECTURE.md and its parts in docs/design/, docs/history/) stays out too
   for (const f of got) if (!AUTHOR_TEST_FILES.includes(f)) assert.ok(!/^(?:test|handoff|\.github|types|public\/dev|docs\/img|docs\/design|docs\/history)\//.test(f), f);
   const code = [...got].filter((f) => /\.(?:m?js|py)$/.test(f));
   for (const f of code) {
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     // research tables named in shipped code (nodeData.js, fetch-assets.mjs, plan.mjs …)
-    for (const m of src.matchAll(/\b(\d\d-[a-z-]+\.json)\b/g)) assert.ok(got.has(`docs/research/${m[1]}`), `${f} names ${m[1]}`);
+    for (const m of src.matchAll(/\b(\d\d-[a-z-]+\.json)\b/g)) assert.ok(got.has(`sources/arknights/${m[1]}`), `${f} names ${m[1]}`);
     // files a shipped script starts or reads by path.join(ROOT, 'dir', …, 'file.ext') — setup's tools, launch's setup
     for (const m of src.matchAll(/path\.join\(ROOT,\s*((?:'[^']+',\s*)*'[^']+\.[a-z]+')\)/g)) {
       const rel = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).join('/');
@@ -156,11 +157,11 @@ function fakeCheckout() {
   for (const f of ['tools/assets/network.mjs', 'tools/vendor.mjs', 'tools/fetch-assets.mjs', 'tools/doctor.mjs', 'tools/crop-board-atlas.mjs',
     'tools/local-extract/extract.py', 'tools/golden.mjs', 'tools/build-data.mjs', 'tools/package.mjs', 'scripts/launch.mjs',
     'scripts/make-windows-bundle.mjs', 'test/a.test.js', 'handoff/HANDOFF.md', '.github/workflows/ci.yml', 'types/core.js', 'eslint.config.js',
-    'Dockerfile', 'AGENTS.md', 'review/notes.md', 'docs/DESIGN.md', 'docs/research/00-INDEX.md', 'docs/research/10-networking-hosting.md']) put(f);
+    'Dockerfile', 'AGENTS.md', 'review/notes.md', 'docs/ARCHITECTURE.md', 'docs/DATA.md', 'docs/research/10-networking-hosting.md']) put(f);
   put('scripts/start.sh', '#!/usr/bin/env bash\nexec node scripts/launch.mjs\n');
   fs.chmodSync(path.join(dir, 'scripts/start.sh'), 0o755);
-  for (const f of ['README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md', 'docs/PLAYING.md', 'docs/DEPLOY.md']) put(f, `# ${f}\n`);
-  for (const f of [...RUNTIME_RESEARCH, 'docs/research/01-core-data.json']) put(f, '{}\n');
+  for (const f of ['README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md', 'docs/PLUGIN-DSL.md', 'docs/DEPLOY.md']) put(f, `# ${f}\n`);
+  for (const f of [...RUNTIME_RESEARCH, 'sources/arknights/01-core-data.json']) put(f, '{}\n');
   put('docs/img/x.jpg', PNG);
   put('.gitignore', 'public/assets/\npublic/fonts/\npublic/vendor/\ndata/local-assets.json\n.cache/\npv/\n');
   // git-ignored: the art, the local extraction, fonts, caches, the promo folder
@@ -187,7 +188,7 @@ const runTool = (args) => spawnSync(process.execPath, [TOOL, ...args], { encodin
 const listed = (stdout) => stdout.split('\n').filter((l) => l.startsWith('file ')).map((l) => l.slice(5));
 
 const SHIPPED_TRACKED = ['CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'README.md', 'THIRD-PARTY-NOTICES.md', 'data/assets.json', 'data/chess.json',
-  'docs/DEPLOY.md', 'docs/PLAYING.md', ...RUNTIME_RESEARCH, 'package-lock.json', 'package.json', 'public/index.html', 'public/js/main.js',
+  'docs/DEPLOY.md', 'docs/PLUGIN-DSL.md', ...RUNTIME_RESEARCH, 'package-lock.json', 'package.json', 'public/index.html', 'public/js/main.js',
   'public/js/util.js', 'scripts/launch.mjs', 'scripts/start.sh', 'server/index.js', 'server/sim/rng.js', 'shared/constants.js',
   'tools/assets/network.mjs', 'tools/crop-board-atlas.mjs', 'tools/doctor.mjs', 'tools/fetch-assets.mjs', 'tools/local-extract/extract.py',
   'tools/setup.mjs', 'tools/vendor.mjs', 'server/release-without-llm'].sort();
@@ -320,10 +321,10 @@ test('content packs ship: every committed pack of both layouts, never one only o
 test('the stage drops dishonest npm scripts and rewrites unshipped doc links', { skip: !hasZipTool && 'no zip / tar' }, () => {
   const { dir, put } = fakeCheckout();
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-package-out-'));
-  const readme = '# r\n\n[design](docs/DESIGN.md)\n[play](docs/PLAYING.md)\n[rel](../../releases/latest)\n![shot](docs/img/x.jpg)\n';
+  const readme = '# r\n\n[architecture](docs/ARCHITECTURE.md)\n[dsl](docs/PLUGIN-DSL.md)\n[rel](../../releases/latest)\n![shot](docs/img/x.jpg)\n';
   try {
     put('README.md', readme);
-    put('docs/PLAYING.md', '# p\n\n[idx](research/00-INDEX.md)\n[home](../README.md#操作)\n');
+    put('docs/PLUGIN-DSL.md', '# p\n\n[data](DATA.md)\n[home](../README.md#操作)\n');
     put('docs/DEPLOY.md', '# d\n\n[packs](PACKS.md)\n[win](WINDOWS.md)\n[notice](../NOTICE.md)\n');
     const r = runTool(['--root', dir, '--out', out, '--no-install', '--allow-dirty', '--lite', '--keep-stage']);
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -333,11 +334,11 @@ test('the stage drops dishonest npm scripts and rewrites unshipped doc links', {
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).scripts.test, 'node --test');
     const host = 'https://github.com/sganggs/Stronghold-Protocol';
     const got = fs.readFileSync(path.join(stage, 'README.md'), 'utf8');
-    assert.equal(got, `# r\n\n[design](${host}/blob/v9.9.9/docs/DESIGN.md)\n[play](docs/PLAYING.md)\n[rel](${host}/releases/latest)\n![shot](${host}/raw/v9.9.9/docs/img/x.jpg)\n`);
+    assert.equal(got, `# r\n\n[architecture](${host}/blob/v9.9.9/docs/ARCHITECTURE.md)\n[dsl](docs/PLUGIN-DSL.md)\n[rel](${host}/releases/latest)\n![shot](${host}/raw/v9.9.9/docs/img/x.jpg)\n`);
     assert.equal(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'), readme, 'the git checkout keeps its relative links');
-    const playing = fs.readFileSync(path.join(stage, 'docs/PLAYING.md'), 'utf8');
-    assert.match(playing, new RegExp(`\\(${host}/blob/v9.9.9/docs/research/00-INDEX.md\\)`));
-    assert.match(playing, /\(\.\.\/README\.md#操作\)/);
+    const dsl = fs.readFileSync(path.join(stage, 'docs/PLUGIN-DSL.md'), 'utf8');
+    assert.match(dsl, new RegExp(`\\(${host}/blob/v9.9.9/docs/DATA.md\\)`));
+    assert.match(dsl, /\(\.\.\/README\.md#操作\)/);
     const deploy = fs.readFileSync(path.join(stage, 'docs/DEPLOY.md'), 'utf8');
     assert.match(deploy, new RegExp(`\\(${host}/blob/v9.9.9/docs/PACKS.md\\)`));
     assert.match(deploy, new RegExp(`\\(${host}/blob/v9.9.9/docs/WINDOWS.md\\)`));
@@ -366,7 +367,7 @@ test('the personal scan reads bytes, never reports the matched text, and skips f
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// --assets: the example asset pack for the title screen's 导入素材包 (docs/history/0.3.0.md §32.14.39). The selection is
+// --assets: the example asset pack for the title screen's 导入素材包 (historical history/0.3.0.md §32.14.39). The selection is
 // the importer's own plan of the served manifests; the built zip goes through the real importer (assetPack.js) below.
 
 test('importableArt: what the import checks — files, whole Spine models with their default page, local groups and effects; nothing it skips', () => {

@@ -218,7 +218,7 @@ const combined = {
 ```
 
 The registered `ioleta` strategy selects procurement alone; measurements are in the
-[strategy summary](research/bot-strategies-summary.md).
+[strategy summary](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/bot-strategies-summary.md).
 
 ## #673 compatibility audit (2026-10-18)
 
@@ -284,7 +284,7 @@ the game UI is not part of it.
 end under the engine audit (联防 helpers, shared pool and equipment stock, AI 托管, boss round, Final Assault) and
 through a gameplay-plugin room, whose rehearsal stays on the server. Measured strength and compute cost, with the
 configuration, seeds, version and commands to reproduce them, are in the
-[strategy summary](research/bot-strategies-summary.md).
+[strategy summary](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/bot-strategies-summary.md).
 
 Legacy and adaptive prep retain §35.63 `spendDown` between advisor spending and freezing, without another yield.
 [ASSUMED] Ioleta procurement owns its refresh budget and omits that legacy sweep. Framework by @HankDUMPLINGZhong; strategies by @Lidong1793.

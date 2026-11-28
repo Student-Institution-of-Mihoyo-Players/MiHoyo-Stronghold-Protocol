@@ -610,7 +610,7 @@ events retain their normal handling. Owner/target death cancels pending arrival 
 
 Compiled effects add `"index":"fx/index.json"`. This version-3 `fx-index` fragment contains `units`, `skills`,
 `prefabs` and `textures: {"sheet":{"file":"fx/sheet.png"}}`. Prefabs are version-1 `fx-prefab` JSON under `fx/`,
-following [the extracted format](design/vfx-format.md), with this validated subset:
+following [the extracted format](VFX-FORMAT.md), with this validated subset:
 
 - Units: `kind:"char"`, skills, modes, optional startEffect/deadEffect. Skill copies match index.skills.
 - Skills: uses (`keys`, role, from, optional ability/oneshot), optional mode/rootClass. Roles: start/loop/end/hit/cast.
@@ -978,7 +978,7 @@ and the test journal / replay). `setDiy` checks a human's 自选 picks against i
 accepted is still there when the match starts. A vanilla match omits the key and stays on `KITTED_CHARS`, so its journal
 stays byte-identical. [ASSUMED] Bots still send no 自选 picks; they read a human's composed piece once the pick is kept.
 Each human seat and spectator carries `content: 'loading' | 'ready' | 'failed'`, only in such a room. The
-protocol increments are listed in `docs/design/network.md` §8.
+protocol increments are listed in `docs/PROTOCOL.md` §8.
 
 **Download and check** (`public/js/content.js`). `/cs/<cs16>/index.json` is the set's manifest (§10): enough to
 recompute `cs`. The page fetches it and every file it lists: an unchanged one at its plain `/data/<file>?v=<8 hex>` URL
@@ -1339,7 +1339,7 @@ a Worker escape. Node 22 permissions do not restrict network and are not a malic
 escape can probe the server's network or read its allowed install tree and targets of links inside it.
 Do not put links pointing outside inside the installation root; use a network namespace/container to restrict network. Prefer a low-privilege account/container
 with outbound-network and OS resource limits. Chrome regression coverage includes CSP and sandbox behavior;
-Firefox and Safari have not had dedicated sandbox verification. See [DESIGN §32.11](history/0.3.0.md#3211-p3b--worker-simulation-ses-and-csp)
+Firefox and Safari have not had dedicated sandbox verification. See [DESIGN §32.11](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.0.md#3211-p3b--worker-simulation-ses-and-csp)
 and [deployment](DEPLOY.md).
 
 

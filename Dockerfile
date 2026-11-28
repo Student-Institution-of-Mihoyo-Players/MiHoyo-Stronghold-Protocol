@@ -35,8 +35,8 @@ COPY public ./public
 COPY plugins ./plugin-resources
 COPY schemas ./schemas
 COPY test/helpers/battleHarness.js ./test/helpers/battleHarness.js
-COPY docs/PLUGIN*.md docs/plugin-catalog.example.json ./docs/
-COPY docs/research ./docs/research
+COPY docs/PLUGIN*.md docs/PROTOCOL.md docs/RENDER.md docs/VFX-FORMAT.md docs/plugin-catalog.example.json ./docs/
+COPY sources/arknights ./sources/arknights
 RUN node tools/vendor.mjs \
  && if [ "$FETCH_ASSETS" = "1" ]; then \
       node tools/fetch-assets.mjs || echo "WARNING: art download incomplete; the image falls back to placeholder art"; \
@@ -65,12 +65,12 @@ COPY --from=build /app/tools/assets ./tools/assets
 COPY --from=build /app/tools/plugin.mjs ./tools/plugin.mjs
 COPY --from=build /app/test/helpers/battleHarness.js ./test/helpers/battleHarness.js
 COPY --from=build /app/schemas ./schemas
-COPY --from=build /app/docs/PLUGIN*.md /app/docs/plugin-catalog.example.json ./docs/
+COPY --from=build /app/docs/PLUGIN*.md /app/docs/PROTOCOL.md /app/docs/RENDER.md /app/docs/VFX-FORMAT.md /app/docs/plugin-catalog.example.json ./docs/
 # Root-owned templates and author guides remain visible when /app/plugins is a bind mount or named volume.
 COPY --from=build /app/plugin-resources ./plugin-resources
 RUN mkdir -p /app/plugins && chown node:node /app/plugins
 # research tables: read by server/sim/nodeData.js as a fallback
-COPY --from=build /app/docs/research ./docs/research
+COPY --from=build /app/sources/arknights ./sources/arknights
 
 USER node
 EXPOSE 3000

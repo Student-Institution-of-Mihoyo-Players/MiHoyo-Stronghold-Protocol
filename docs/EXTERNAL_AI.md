@@ -14,7 +14,7 @@ PR #673 by **@HankDUMPLINGZhong**. `legacy` remains the default. Nothing connect
 operator selects `external` and supplies its configuration. Room clients cannot select a URL, command or token.
 
 This is an extension of the remake, not an official AI protocol. Existing game rules and their sources remain
-in [DESIGN §6](design/match.md), [META](META.md) and [PRTS help](https://prts.wiki/w/卫戍协议/帮助).
+in [DESIGN §6](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/match.md), [META](META.md) and [PRTS help](https://prts.wiki/w/卫戍协议/帮助).
 No economy, pool, placement, timer, draft-order or battle rule changes. All wire format, limits, action scope,
 transport lifecycle and example-policy choices below are **[ASSUMED] engineering policy**. The observation /
 human-validation / fallback requirements themselves are the maintainer's decision.
@@ -284,7 +284,7 @@ The metrics `late`, `lateSteered`, `lateCarried` and `superseded` count them, al
 
 ## Journals, security and tests
 
-Test mode's [§34.8 journal](history/0.3.1.md) records external replies (including produced/rejected intents),
+Test mode's [§34.8 journal](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.1.md) records external replies (including produced/rejected intents),
 transport failure outcomes and ordinary scheduler execution/slice counts. Init records only non-secret policy
 limits and seat indices, never URL, argv or token. Replay builds pending decisions but performs no IO: recorded
 inputs drive the same validators and legacy fallback. It does not need the original program, credentials or
@@ -421,8 +421,7 @@ Replay rebuilds short IDs from the recorded state and applies the same plan with
 ### Knowledge handshake
 
 `server/ai/knowledge.js` generates an immutable `sp-knowledge/1` pack from the active room data, room rule
-switches and authored plugin offers, with SHA-256 `version`. It contains the PLAYING §1–§7 rules summary and
-source digest, bonds/thresholds/effects, normal and elite operator costs/classes/skills/traits (§37.32: also catalogue
+switches and authored plugin offers, with SHA-256 `version`. It contains a rules summary, a mode-specific economy table and source digest, bonds/thresholds/effects, normal and elite operator costs/classes/skills/traits (§37.32: also catalogue
 `stats` {hp, atk, def, res, block, attackInterval, aspd}, `dmgType`, `hitsAir` and `range`, the attack tiles as
 [dRow, dCol] facing RIGHT with dCol forward and UP = +row, rotated for other facings), item effects,
 bands, enemy notes/stats, boss HP by difficulty and difficulty scaling. The cache is keyed by immutable content,
@@ -432,7 +431,7 @@ overlays localize available game text; missing translations retain Chinese. Ever
 Sources: local official `activity_table.json` (`autoChessData`, `activity.AUTOCHESS_SEASON.act2autochess`:
 `bandDataListDict`, `shopLevelDataDict`, `charChessDataDict`, `trapChessDataDict`, `bondInfoDict`, `bossInfoDict`),
 `character_table.json`, `skill_table.json`, `enemy_handbook_table.json`, the generated `data/*.json`, and
-[PLAYING](PLAYING.md) / [DATA](DATA.md). Economy follows the existing implementation and its recorded evidence:
+[DATA](DATA.md). Economy follows the existing implementation and its recorded evidence:
 no EXP; base upgrade costs from the selected mode, −1 per round; normally funds expire. `band_cannot`'s
 `aceffect_band_34` / `coin_carry_over` has capital 5, interest 1, max 1. Shop odds are **copy-weighted**, not a
 fixed tier table: per-level eligibility/slot counts and pristine-catalogue tier shares are given, explicitly
@@ -491,7 +490,7 @@ sends the full pack, and `strategyCandidates` still reads the full local playboo
 no EXP, carry/interest per band, normal/elite sale values, freeze consumption at next round start, and manual
 refresh cancellation. Its playbook contains a recommended data-cost schedule and a labeled measured legacy
 reference; candidate curves state stage-key tiers, inaccessible keys and public copy shares. See
-[advisor economy](AI-STRATEGY.md#advisor-economy-3513) for sources, assumptions and the offline benchmark.
+[advisor economy](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/AI-STRATEGY.md#advisor-economy-3513) for sources, assumptions and the offline benchmark.
 §35.11 adds own LP, operator base IDs/bonds and `stars` (1 normal, 2 elite), public factions/bans, and, in
 plan mode only, `context.matchId` (opaque, unrelated to game RNG) and `digest.feedback`. Feedback retains the
 last 256 own successful buy/sell/merge events with monotonic `seq`, `through`, the last battle's round/LP/
@@ -548,7 +547,7 @@ requests (four seats plus requests the host abandoned that are still finishing).
 usage, so abandoned replies still show their tokens. Catalogue effect summaries retain at most 500 characters each. Tests use a loopback mock; no real API
 is used for repository validation.
 
-**Adapter v2 (round 65, §37.73; [AI-STRATEGY](AI-STRATEGY.md#example-llm-adapter-v2-round-65)).** The built-in bot is the
+**Adapter v2 (round 65, §37.73; [AI-STRATEGY](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/AI-STRATEGY.md#example-llm-adapter-v2-round-65)).** The built-in bot is the
 floor: an empty plan plays like it and the model only overrides. Band turns are choice-only calls: a table of the
 offered bands with LP, the bot's share (`digest.bot.bands` when the host sends it, else LP³ × the §37.46 strength
 table), the 职业队 bond and the bot's rule pick (`forced`, first); no leader. `{"choice":"bot"}` (or
@@ -678,7 +677,7 @@ switch is `thinking:{type:"disabled"}`. These are provider facts, not portable p
 The small round54 probe found lower latency with low effort, but non-thinking made worse spending choices;
 the first replay and A/B attempt were blocked by HTTP 402 (insufficient balance). Cycle 5 below completed
 the comparison on OpenCode Go. See
-[the measurement and limitations](history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development).
+[the measurement and limitations](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development).
 
 Optional local diagnostics (never enabled by default):
 
@@ -720,7 +719,7 @@ from this run.
 Adaptive effort is an explicit next experiment: keep default when the budget permits, use low only for short
 co-op budgets. It has no real-match result yet. This is a descriptive small sample, not a win-rate or causal
 claim; outages and sequential service conditions affect latency. The release target remains unmet. See
-[§37.23](history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5) for counts, costs, selection and limits.
+[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5) for counts, costs, selection and limits.
 
 #### Adaptive effort (experimental opt-in, cycle 5)
 
@@ -784,7 +783,7 @@ interrupted default co-op batch. Ordinary slow/invalid replies stayed in the com
 
 The example also receives a versioned, data-derived playbook (§35.12). Round 65 replaced the candidate lists: the
 band draft is the choice-only table above and prep calls carry no candidates. `strategyCandidates` remains the offline
-audit (`tools/ai/playbook.mjs --observation`), its draft ranked by the same measured prior. See [AI strategy method and regeneration](AI-STRATEGY.md) for
+audit (`tools/ai/playbook.mjs --observation`), its draft ranked by the same measured prior. See [AI strategy method and regeneration](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/AI-STRATEGY.md) for
 official field sources, the maintainer's 2026-10-19 community guidance, band implications, stage keys,
 public teammate contention, enemy coverage and [ASSUMED] score/timing formulas. `knowledge.playbook` is static;
 prep calls carry no `strategy.candidates` (round 65), and a plan's bond targets still pass the held/reachable

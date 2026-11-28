@@ -3,7 +3,7 @@
 // server/sim/** is shared with browsers (served read-only at /sim/), so every Node API lives here. simdata.js imports
 // this module dynamically — and only under Node — to build its default DataSource:
 //   * generated data: `server/data.js → getData()` (data/*.json, tools/build-data.mjs),
-//   * research fallback: docs/research/03-operators.json, 05-enemies.json, 05-maps.json (sim tests before/without data).
+//   * research fallback: sources/arknights/03-operators.json, 05-enemies.json, 05-maps.json (sim tests before/without data).
 // Browsers never load this file: they inject the fetched /data/*.json with simdata.js setSimData(data).
 //
 // This module must not import simdata.js (simdata awaits this module at its top level; a cycle would deadlock).
@@ -42,7 +42,7 @@ export async function reloadGenerated() {
  */
 export function loadResearch() {
   const read = (f) => {
-    try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'research', f), 'utf8')); } catch { return null; }
+    try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'sources', 'arknights', f), 'utf8')); } catch { return null; }
   };
   const ops = read('03-operators.json');
   const en = read('05-enemies.json');

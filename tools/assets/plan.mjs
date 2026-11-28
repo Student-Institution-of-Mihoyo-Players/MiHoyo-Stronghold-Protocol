@@ -7,7 +7,7 @@
 //        same file, or other sounds of the same bank);
 //   { model: '<key>' }  a Spine model (skel + atlas + page PNGs) from plan.models;
 //   literal(value)  a value emitted as it is (no files: enemies[id] / tokens[id].spineLocal).
-// Inputs are the research JSONs (docs/research/03, 05, 07), the official
+// Inputs are the research JSONs (sources/arknights/03, 05, 07), the official
 // audio_data.json and Ark-Models' models_data.json.
 //
 // Scope (research 07 §1, DESIGN §0): all 138 pool charIds (incl. backup
@@ -257,7 +257,7 @@ export function patternOperator(id, x = {}) {
 
 /**
  * Per-charId skill indices used by the pool (0-based; primary first).
- * @param {any} ops03 docs/research/03-operators.json
+ * @param {any} ops03 sources/arknights/03-operators.json
  * @returns {Map<string, number[]>}
  */
 /**
@@ -359,10 +359,10 @@ export function collectEnemyIds({ assets07, enemies05, maps05, ops03 }) {
 /**
  * Build the asset plan.
  * @param {object} p
- * @param {any} p.assets07 docs/research/07-assets.json
- * @param {any} p.ops03 docs/research/03-operators.json
- * @param {any} p.enemies05 docs/research/05-enemies.json
- * @param {any} p.maps05 docs/research/05-maps.json
+ * @param {any} p.assets07 sources/arknights/07-assets.json
+ * @param {any} p.ops03 sources/arknights/03-operators.json
+ * @param {any} p.enemies05 sources/arknights/05-enemies.json
+ * @param {any} p.maps05 sources/arknights/05-maps.json
  * @param {ReturnType<import('./audio.mjs').indexAudio>} p.audio indexed audio_data.json
  * @param {any} p.modelsData Ark-Models models_data.json
  * @param {any} [p.charword] parsed excel/charword_table.json — the operators' official voice slots (voice, voiceJp)

@@ -1,5 +1,5 @@
 // §35.12: public, reproducible advisor catalogue. No match object, RNG or live pool input.
-// Rules: activity_table autoChessData + act2autochess, character/skill tables; docs/AI-STRATEGY.md.
+// Rules: activity_table autoChessData + act2autochess, character/skill tables.
 // [ASSUMED] All classifications, text-derived capability hints, graph weights and timing estimates are advisory.
 import { GameData } from '../match/gamedata.js';
 import { bandBondIds } from '../../shared/bandBonds.js';
@@ -215,7 +215,7 @@ export function buildPlaybook(data, { modeId, community = data?.config?.version 
       available: e.status !== 'unresolved' && e.bonds.every(validBond) && coreGroups.every(g => g.options.length) };
   });
   return { schema: 'sp-playbook/1', policy: '[ASSUMED] advisory estimates and scores; no guaranteed timing, stock or combat outcome',
-    sources: ['docs/AI-STRATEGY.md', source, 'data/chess.json: bonds/tier/price/profession/canHitFly/dmgType/trait/skill/talents/garrisonIds',
+    sources: [source, 'data/chess.json: bonds/tier/price/profession/canHitFly/dmgType/trait/skill/talents/garrisonIds',
       'data/config.json modes/economy; server/match/pool.js; shared/constants.js BOSS_HIT_LIMIT'],
     modeId: gd.modeId, difficulty: gd.difficulty, maxShopLevel: gd.maxShopLevel, inactiveBonds: gd.mode.inactiveBondIds || [], operators, bonds, graph, bands,
     cycles: deriveCycles(data, operators, community.builds || []),
@@ -224,7 +224,7 @@ export function buildPlaybook(data, { modeId, community = data?.config?.version 
     // [ASSUMED] Historical measurement, not an official deadline or a prediction for different content/modes.
     // No-plan bot from 1ca3921c; botbench solo:HARD,coop4:HARD --seeds 3 --seed 1 --rehearsal 0 --jobs 1.
     legacyReference: ['mode_single_hard', 'mode_multi_hard'].includes(gd.modeId) ? {
-      source: 'docs/AI-STRATEGY.md § Advisor economy; measured 2026-10-19, legacy 1ca3921c, seeds 1–3, rehearsal 0',
+      source: 'Measured 2026-10-19, legacy 1ca3921c, seeds 1–3, rehearsal 0',
       config: gd.modeId === 'mode_single_hard' ? 'solo:HARD' : 'coop4:HARD',
       checkpoints: [4, 7, 10, 13].map((round, i) => ({ round,
         meanLevel: (gd.modeId === 'mode_single_hard' ? [2, 3.6667, 5, 6] : [2, 3.9167, 5, 6])[i] })),

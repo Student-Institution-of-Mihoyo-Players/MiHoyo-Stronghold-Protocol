@@ -29,7 +29,7 @@ export default Object.freeze({
     character: 'ea164ef70736ca2d1a356b3bf7b1cd7540960dc1',
   }),
   adapters: Object.freeze(['bondActiveType', 'selfBackupPreset', 'launchMilestones']),
-  research: 'docs/research/versions/act1autochess-v1_1/',
+  research: 'sources/arknights/versions/act1autochess-v1_1/',
   tables: Object.freeze({ stock: null, shopDraft: null, tacticDraft: null, bountyDrafts: null }),
   pools: Object.freeze({ pool_chess_glady: Object.freeze(['char_263_skadi', 'char_143_ghost', 'char_218_cuttle']) }),
   config: Object.freeze({

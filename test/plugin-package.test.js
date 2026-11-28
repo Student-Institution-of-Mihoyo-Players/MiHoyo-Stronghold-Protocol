@@ -125,5 +125,5 @@ test('Docker copies real production dependencies and separate author resources w
   assert.match(docker, /chown node:node \/app\/plugins/);
   for (const file of ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas']) assert.ok(docker.includes(`COPY --from=build /app/${file} ./${file}`), file);
   for (const rule of ['node_modules', 'public/vendor', 'plugins/*', '!plugins/_template/', '!plugins/README.md', '!plugins/AGENTS.md',
-    'test/*', '!test/helpers/', 'test/helpers/*', '!test/helpers/battleHarness.js', 'handoff', 'pv', '3，9，11回合情况', 'docs/research/*.md']) assert.ok(ignore.includes(rule), rule);
+    'test/*', '!test/helpers/', 'test/helpers/*', '!test/helpers/battleHarness.js', 'handoff', 'pv', '3，9，11回合情况']) assert.ok(ignore.includes(rule), rule);
 });

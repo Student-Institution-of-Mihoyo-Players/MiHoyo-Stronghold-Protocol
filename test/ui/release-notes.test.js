@@ -16,5 +16,5 @@ test('release sections start at the running version, excluding future notes and 
 test('release links reject active content and resolve repository docs', () => {
   for (const url of ['javascript:alert(1)', 'data:text/html,x', '//evil.test', '#anchor']) assert.equal(releaseLink(url), null);
   assert.equal(releaseLink('https://prts.wiki/w/机制'), 'https://prts.wiki/w/%E6%9C%BA%E5%88%B6');
-  assert.equal(releaseLink('docs/PLAYING.md'), 'https://github.com/sganggs/Stronghold-Protocol/blob/master/docs/PLAYING.md');
+  assert.equal(releaseLink('docs/PLUGINS.md'), 'https://github.com/sganggs/Stronghold-Protocol/blob/master/docs/PLUGINS.md');
 });

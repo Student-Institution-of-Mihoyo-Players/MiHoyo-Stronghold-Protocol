@@ -2,8 +2,7 @@
 
 Audience: **content authors** writing prep-side ("SERVER_*") effects in `server/sim/content/*.js → registerMeta(registry)`,
 the **UI owner** consuming `m.public` / `m.private` / `m.result`, and anyone driving matches in tests or tools.
-Normative contracts stay in DESIGN.md §6 and §8 ([design/match.md](design/match.md),
-[design/network.md](design/network.md)); this file documents the implementation and every assumption it makes.
+The [network protocol reference](PROTOCOL.md) documents the client and server message interfaces.
 
 ```
 server/match/
@@ -265,8 +264,8 @@ Reconnect uses the same snapshot, and test-input replay records the choice as an
 `GameData.bondsExclude` implements the regulation rule (all of an operator's core bonds grey; all its add-ons only
 without a core bond — a lit core never loses a member) for both preset and 自选 operators;
 `Match.chessExcluded` also gates named grants/rewards and transformations. Bots use the resulting pool availability.
-Counts, evidence and assumptions are in [design/match.md §6.5](design/match.md#65-waves-wavesjs).
-The [official 初雪 counterexample](research/regulation-core-ban-video-20261114.md) confirms that a lit add-on cannot retain an operator whose core is grey.
+Counts, evidence and assumptions are in [design/match.md §6.5](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/match.md#65-waves-wavesjs).
+The [official 初雪 counterexample](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/regulation-core-ban-video-20261114.md), with [timestamped observations](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/regulation-core-ban-video-20261114.json), confirms that a lit add-on cannot retain an operator whose core is grey.
 
 ### 1.4 Watching fields
 Client-side combat (the default, DESIGN §14 Spectating; `Match._watchClient`): `g.watch` answers with the field's
@@ -347,7 +346,7 @@ before the level-up it refreshes up to 4 more times while one refresh shows a mi
 more; its sell steps keep the last copy of a member (a temp one goes before a copy of a pair only when nothing else
 can; the Final Assault's bench sale, §37.67, still sells an unfielded one).
 Buys toward a full board first (the cap is 8 from R1; leftover funds are lost), completes the merges it can afford,
-then levels on a curve (L2 ≈ R3, L3 ≈ R5, L4 ≈ R7, L5 ≈ R10, L6 ≈ R12 — the competent curve of docs/BALANCE.md; free
+then levels on a curve (L2 ≈ R3, L3 ≈ R5, L4 ≈ R7, L5 ≈ R10, L6 ≈ R12 — the competent curve in `tools/balance.mjs`; free
 levels always), then spends the rest (a band that keeps its leftover funds — 坎诺特 利滚利 — holds its interest capital
 of 5 back from refreshes, full-board buys that complete nothing, items and spare level-ups). It builds around a
 **focus core bond** (owned members × 10 + reachable members capped at 4 + banked layers / 10 capped at 6; last
@@ -519,7 +518,7 @@ and only while the task is still waiting. Late, repeated and forged answers are 
 The browser uses one same-origin module Worker (`/js/battle/rehearsalWorker.js`, no `blob:` URL and no `eval`)
 without rendering, and posts the official data the page already loaded. A spec that names a content set is answered
 `error` and is not simulated there. It clears tasks when leaving the match or losing its connection. Message
-details: DESIGN §14 ([design/network.md](design/network.md)).
+See [PROTOCOL.md §14](PROTOCOL.md).
 
 ---
 
@@ -919,7 +918,7 @@ Any `choice:` handler whose EffectRef reuses its own key must guard like this (o
   hand and at the deploy cap. This applies to all four official versions. **INTENTIONAL DEVIATION (有意偏差):**
   after reviewing [official news 5114](https://ak.hypergryph.com/news/5114), the maintainer decided on 2026-10-25
   that 第一期上／下半 also allow this swap; the official first period did not, and the second period added it
-  ([§36.2](history/0.3.3.md)). Other phase/ready, terrain, summon,
+  ([§36.2](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.3.md)). Other phase/ready, terrain, summon,
   purchase, reward and actual-addition limits still apply. The legend's `buildable` is the effective deploy type: the
   深水区 (`tile_deepsea`, 战场#08's pool — level buildableType ALL) refuses deployment (PRTS 深水区 地形信息
   "拒绝部署（待补充）"; a 特制水上平台 device makes its tile deployable for any unit; player report #3 after 0.1.0). A
@@ -989,7 +988,7 @@ Any `choice:` handler whose EffectRef reuses its own key must guard like this (o
 * **Combat time limit**: data `combatTimeLimit` (the level's `maxPlayTime`) counts REAL seconds of the forced 2×
   battle; the Battle / 联防 limit is `gd.combatTimeLimit(r)` = 2 × that in game seconds (`config.combatTimeScale`,
   default 2). Read as game seconds the rounds' own spawn schedules would not fit (R2's last flyer spawns at 43 s of
-  45 s, R3's at 62 s of 55 s); × 2 every limit ≈ last spawn + one flyer crossing. docs/BALANCE.md §2.1.
+  45 s, R3's at 62 s of 55 s); × 2 every limit ≈ last spawn + one flyer crossing.
 * **SETTLE**: LP −min(counted leaks, 10) (after 联防: survivors attributed to their source, same cap); IN_BATTLE layer
   gains applied, each bond up to `BOND_LAYER_CAP` (999, `layerGainRoom`, as `PlayerState.addLayers`); kill-bounty coins (paid by the Battle to the killer — a 联防 helper included; a death no operator caused pays the card's owner, in 联防 the helper whose half it fell on: `Battle._bountyPayee`) and perfect-bounty coins
   (own phase perfect) go to pending funds; bounty rounds decrement; LP ≤ 0 ⇒ eliminated (all copies back to the pool).
@@ -1051,7 +1050,7 @@ keeps just the result-title rules:
 The former `enemyHpMul` / `enemyAtkMul` / `enemySpeedMul` / `bossHpMul` / `flyPlaceholders` knobs were removed; a
 tuning file that still carries them is ignored (`gd.bossHpMul()` always returns 1). `tools/balance.mjs --tuning off`
 drops the file (titles only, so the numbers are the same). Titles: `rule: 'min'` ranks the players still alive by the
-smallest stat (坚若磐石 "目标生命值损失最少" = least `lpLost`). docs/BALANCE.md has the balance measurements.
+smallest stat (坚若磐石 "目标生命值损失最少" = least `lpLost`). Run `node tools/balance.mjs` to measure difficulty.
 
 ---
 
@@ -1232,7 +1231,7 @@ See [BOT_STRATEGIES](BOT_STRATEGIES.md) for composition and lifecycle details.
   snapshots therefore include those gains. Combat gains are recorded only when banked at settlement, never from
   rehearsal. The legacy trade label inspects the Node call site (`tradeOnce`) for diagnostics only. Timings with
   tracing include its overhead. See history §37.24 for the 40-seed layer audit and withdrawn procurement trials.
-* `node tools/balance.mjs --mode multi --difficulty NORMAL` — the competent-board difficulty model (docs/BALANCE.md):
+* `node tools/balance.mjs --mode multi --difficulty NORMAL` — the competent-board difficulty model:
   per round leaks / LP after 联防 / clear time of representative boards against the real waves, boss damage by 150 s
   and kill time; `--tuning off` (research numbers), `--legacy-time`, `--profile weak|strong`, `--bots N`, `--json`.
   Tests: `test/match/balance.test.js` (tuning layer, model), `test/match/followups.test.js`.
@@ -1347,7 +1346,7 @@ existing draw sequence.
 
 ## Host test matches (DESIGN §34.8)
 
-`server/testMode.js` gates immutable test rooms. `shared/testMode.js` validates the bounded command catalogue; `server/match/match/testCommands.js` invokes normal match/player primitives for the current host. Normal matches reject every `g.test` and omit all test metadata. Test rooms require join/watch acknowledgement, suppress awards and local records, and expose their audit tail. `server/match/testTrace.js` writes init/call/timer inputs to the server logger; `server/match/testReplay.js` re-simulates a complete journal with identical build/content. See [deployment](DEPLOY.md) and [playing](PLAYING.md) for controls and assumptions.
+`server/testMode.js` gates immutable test rooms. `shared/testMode.js` validates the bounded command catalogue; `server/match/match/testCommands.js` invokes normal match/player primitives for the current host. Normal matches reject every `g.test` and omit all test metadata. Test rooms require join/watch acknowledgement, suppress awards and local records, and expose their audit tail. `server/match/testTrace.js` writes init/call/timer inputs to the server logger; `server/match/testReplay.js` re-simulates a complete journal with identical build/content. See [deployment](DEPLOY.md) and [playing](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/PLAYING.md) for controls and assumptions.
 
 
 ### Plugin bond records (0.3.1)
@@ -1403,7 +1402,7 @@ and replay records keep full frames.
 
 ### Optional spectator AI handover (§35.100, PR #691)
 
-The host’s pre-match `room.setAiTakeover {on}` opts a co-op room in; default off. Original-content PREP supports requests, including a non-default official version (the version match host answers eligibility and the seat mutation; the lobby keeps the vote). Gameplay-plugin matches stay unsupported. Online, non-autoplay humans throughout the room vote by strict majority; if none qualify, the online host decides. The 30-second request is bound to match/round/electorate and is cancelled on membership/eligibility/phase changes. A successful handover preserves the AI seat’s resources and rebinds the spectator token, cancels that seat’s old rehearsal, and resynchronizes its unchanged delta capability. Inherited records retain `aiTakeoverRound` and previous AI metrics but grant no personal aggregates, titles, trophies or reward. These are maintainer-approved remake-only rules [ASSUMED]; see [network](design/network.md) and [handover revision](history/0.3.2/ai-handover.md).
+The host’s pre-match `room.setAiTakeover {on}` opts a co-op room in; default off. Original-content PREP supports requests, including a non-default official version (the version match host answers eligibility and the seat mutation; the lobby keeps the vote). Gameplay-plugin matches stay unsupported. Online, non-autoplay humans throughout the room vote by strict majority; if none qualify, the online host decides. The 30-second request is bound to match/round/electorate and is cancelled on membership/eligibility/phase changes. A successful handover preserves the AI seat’s resources and rebinds the spectator token, cancels that seat’s old rehearsal, and resynchronizes its unchanged delta capability. Inherited records retain `aiTakeoverRound` and previous AI metrics but grant no personal aggregates, titles, trophies or reward. These are maintainer-approved remake-only rules [ASSUMED]; see [network](PROTOCOL.md) and [handover revision](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2/ai-handover.md).
 
 
 ### Read-only progress display (#794)
@@ -1413,7 +1412,7 @@ Piece items may carry `progress: {current,total}`. Scouted units and battle inpu
 Commercial Packaging includes both `sell_char_count_gain_equip_owner_bond` (second period) and
 `sell_char_count_gain_equip_owner_original` (first period), using the same `pack:<uid>` counter and each record's
 `params.count`. The watched field's effects feed both the sidebar and 本局信息 during prep and combat; fields with
-multiple owners carry no inferred strategy progress. See [0.4.0 §37.13](history/0.4.0.md).
+multiple owners carry no inferred strategy progress. See [0.4.0 §37.13](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md).
 
 ### Forced equipment return by an effect
 
@@ -1421,4 +1420,4 @@ multiple owners carry no inferred strategy progress. See [0.4.0 §37.13](history
 it returns false for another location or a failed stow (reattaching on failure), and recomputes after success.
 The Stainless `SERVER_UPGRADE_SELF_EQUIP` handler walks a snapshot of carried items, upgrades valid normal items,
 returns each one and restores its old id if the return fails. UID, metadata and stock provenance remain attached to
-the original item. See [the match rule and footage](design/match.md#stainless-upgraded-equipment-return).
+the original item. See [the match rule and footage](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/match.md#stainless-upgraded-equipment-return).

@@ -49,7 +49,7 @@ test('refusal rules: traversal, absolute and drive paths, backslashes, per-machi
   }
   for (const p of ['../x', '/etc/passwd', 'C:/x']) assert.ok(removalProblem(p), p);
   for (const p of ['server/old.js', 'packs/qab/pack.json', 'node_modules/three/build/three.cjs', 'public/assets/ui/b c.png', 'data/i18n/zh-TW.json',
-    'docs/research/07-assets.json', 'README.md']) {
+    'sources/arknights/07-assets.json', 'README.md']) {
     assert.equal(removalProblem(p), null, p);
   }
   // a dependency's own .env.example can be verified (MANIFEST.json) but an update never deletes it
@@ -326,7 +326,7 @@ test('what MANIFEST.json lists and what stops an update', () => {
     assert.ok(inManifest(f), f);
   }
   for (const f of ['server/index.js', 'shared/constants.js', 'data/chess.json', 'public/js/main.js', 'public/vendor/pixi.min.js', 'packs/index.json',
-    'node_modules/ws/package.json', 'node_modules/ws/lib/websocket.js', 'node_modules/x/license.js', 'docs/research/03-operators.json', 'package.json']) {
+    'node_modules/ws/package.json', 'node_modules/ws/lib/websocket.js', 'node_modules/x/license.js', 'sources/arknights/03-operators.json', 'package.json']) {
     assert.ok(affectsRuntime(f), `${f} stops an update`);
   }
   for (const f of ['README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'docs/DEPLOY.md', 'node_modules/ws/README.md', 'node_modules/three/LICENSE',

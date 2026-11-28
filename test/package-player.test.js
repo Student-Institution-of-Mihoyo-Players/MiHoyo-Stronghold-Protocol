@@ -65,9 +65,9 @@ test('packaged copies of the shipped docs point unshipped relative links at the 
   const version = pkg.version;
   const tag = releaseTag(version);
   const host = 'https://github.com/sganggs/Stronghold-Protocol';
-  const focus = new Set(['README.md', 'docs/PLAYING.md', 'docs/DEPLOY.md']);
+  const focus = new Set(['README.md', 'docs/DEPLOY.md']);
   let fileRewrites = 0;
-  assert.ok(PLAYER_MARKDOWN.includes('README.md') && PLAYER_MARKDOWN.includes('docs/PLAYING.md') && PLAYER_MARKDOWN.includes('docs/DEPLOY.md'));
+  assert.ok(PLAYER_MARKDOWN.includes('README.md') && PLAYER_MARKDOWN.includes('docs/DEPLOY.md'));
   for (const rel of PLAYER_MARKDOWN) {
     const md = readFileSync(path.join(ROOT, rel), 'utf8');
     for (const m of md.matchAll(/\]\(([^)\s]+)\)/g)) {
@@ -103,5 +103,5 @@ test('packaged copies of the shipped docs point unshipped relative links at the 
       }
     }
   }
-  assert.ok(fileRewrites >= 23, `README / PLAYING / DEPLOY rewrote ${fileRewrites} file links, want at least 23`);
+  assert.ok(fileRewrites >= 22, `README / DEPLOY rewrote ${fileRewrites} file links, want at least 22`);
 });

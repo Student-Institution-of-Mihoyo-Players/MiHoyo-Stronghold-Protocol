@@ -125,7 +125,7 @@ PowerShell 用 `$env:SP_BOT_STRATEGY = 'external'` 的形式逐个设置同名�
 利息上限 1。商店按等级允许的剩余副本数加权，不是固定各阶概率表。知识包提供初始卡池各级占比，
 明确标注未扣除随机禁用、购买和自选库存，绝不发送实际隐藏库存。来源：本地官方
 `activity_table.json` 的 `autoChessData` 与 `activity.AUTOCHESS_SEASON.act2autochess`、干员／技能／
-敌人表，以及 [玩法说明](PLAYING.md)、[数据说明](DATA.md)；这次没有改动玩法规则。
+敌人表，以及 [数据说明](DATA.md)；这次没有改动玩法规则。
 
 顾问模式默认先发一次带内容哈希的知识包（HTTP hello POST 或 stdio hello 行，服务必须回应相同
 `knowledgeVersion`）；并发席位共用，stdio 子进程重启才重发。包含当前玩法插件的数据、规则和
@@ -179,7 +179,7 @@ npm start
 没有复制攻略，也没有声称胜过原 AI。回复使用下述 JSON 包装，本地验证计划后才转给游戏；错误时只返回
 通用失败，不回显服务端响应。测试只连接回环模拟服务器，不调用任何真实模型 API。
 
-**适配器 v2（round65，§37.73；[策略方法](AI-STRATEGY.md#example-llm-adapter-v2-round-65)）**：以人机为底，空计划和人机打法
+**适配器 v2（round65，§37.73；[策略方法](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/AI-STRATEGY.md#example-llm-adapter-v2-round-65)）**：以人机为底，空计划和人机打法
 一样，模型只做有理由的改动。选策略是只选不规划的调用：一张已提供策略的表，含开局生命、人机的选取份额（主机给出
 `digest.bot.bands` 时用它，否则生命³ × §37.46 强度表）、职业队盟约和人机按规则必拿的策略（`forced`，排第一），不发首领。
 回 `{"choice":"bot"}`（或 `choiceName:"bot"`）由人机选；机变／选项／奖励同样可以，只执行 `plan.choice`。休整不再发候选，紧凑
@@ -290,7 +290,7 @@ transport 错误只增加数字 `status` 和解析后的 `retryAfterMs`，不保
 `minimal` 映射到 `low`，`medium` 映射到 `high`，默认启用思考且强度为 high；关闭思考用
 `thinking:{type:"disabled"}`。这些映射只适用于该服务商。round54 小探针测到低强度更快，但关闭
 思考出现较差的资金选择；首轮回放和 A/B 曾因 HTTP 402（余额不足）中断，后续 cycle5 完整结果如下。
-数字和限制见 [0.4.0 历史记录](history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development)。
+数字和限制见 [0.4.0 历史记录](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development)。
 
 可选诊断均默认关闭：`SP_LLM_DEBUG_FULL_REPLY=1` 配合 `SP_LLM_DEBUG_FILE` 保存最终失败回复的完整
 content（受原响应大小限制），不保存思考正文；`SP_LLM_CAPTURE_FILE` 保存实际请求 body（含完整
@@ -319,7 +319,7 @@ messages、模型和控制参数）及对局／席位／请求／回合，用于
 low 没有同时满足 FA share／漏怪不差、合作回复采用更多的预定条件，暂不推荐固定合作 low。
 自适应可作为下一步显式实验：预算充裕时保留默认，短合作预算才用 low；尚无自适应真实对局结果。
 这是描述性小样本，不能证明总体胜率或因果；中断和分时服务负载会影响延迟，仍未达到发布目标。
-完整计数、费用、选样和限制见[§37.23](history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5)。
+完整计数、费用、选样和限制见[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5)。
 
 ### 自适应思考（cycle5，实验性选项）
 
@@ -350,7 +350,7 @@ coop4:ABYSS seeds1–4/jobs1 → low 的同两组。每条完成后才启动下�
 ### 连续规划与简短理由（§35.11）
 
 示例还接收从当前数据生成的策略手册（§35.12）。round65 起不再发候选：选策略是上面的只选不规划表，休整不带候选。`strategyCandidates` 仍用于离线审计
-（`tools/ai/playbook.mjs --observation`），选策略按同样的实测份额排序。[策略方法与跨版本再生成说明](AI-STRATEGY.md)记录官方字段来源、维护者 2026-10-19 的社区／
+（`tools/ai/playbook.mjs --observation`），选策略按同样的实测份额排序。[策略方法与跨版本再生成说明](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/AI-STRATEGY.md)记录官方字段来源、维护者 2026-10-19 的社区／
 亲历建议、策略机制、分阶段关键干员、公开队友争卡、敌人补盲与 [ASSUMED] 评分／时点估计。静态手册在
 `knowledge.playbook`，round65 起休整不再带 `strategy.candidates`；计划的盟约目标仍要有已有进展、公开可达，最多
 三个。离线运行 `node tools/ai/playbook.mjs --data-dir data --mode mode_multi_normal`

@@ -111,5 +111,4 @@ test('docs and messages say what falls back without the local art and how a serv
   assert.match(readme, /summon models/i);
   assert.match(readme, /downloads art, Spine models, audio, fonts, emotes, and tutorial images/i);
   assert.match(readme, /matching Full Bundle/i);
-  assert.ok(!/tutorial.*local client/i.test(read('docs/PLAYING.md')), 'PLAYING: the tutorial pages come with the download');
 });

@@ -221,7 +221,7 @@ for (const dir of VERSION_DIRS) {
 
 // M2 deliberately preserves strict diagnostics: every surviving entry must have a reviewed reason.
 test('all remaining historical audit entries are documented, without suppressing diagnostics', () => {
-  const review = JSON.parse(readFileSync(new URL('../docs/research/versions/blackboard-review.json', import.meta.url), 'utf8'));
+  const review = JSON.parse(readFileSync(new URL('../sources/arknights/versions/blackboard-review.json', import.meta.url), 'utf8'));
   const reads = codeReads(), keys = codeBuffKeys();
   for (const report of review.reports) {
     const actual = audit(getData({ log: QUIET }), loadData(path.join(ROOT, report.dir), { log: QUIET }), { reads, keys, names: NAMES });

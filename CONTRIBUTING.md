@@ -58,12 +58,19 @@ After modifying `server/sim/`, verify bit-exact parity across browser engines: `
 
 ## 3. Fidelity Rules
 
-Existing *Arknights* modes aim to follow official rules faithfully, while future *Honkai: Star Rail* content should similarly cite authoritative sources:
+Implement Honkai characters and gameplay from the design team’s approved specs. Keep the existing *Arknights* modes faithful to their official sources:
 
 - **Sources**: official data tables (`.cache/gamedata/excel/`: `character_table`, `skill_table`, `uniequip_table` / `battle_equip_table`, `activity_table`'s `act2autochess`, `enemy_database`, stage files) and [PRTS](https://prts.wiki/) (operator pages, skill/talent notes, Stronghold Protocol pages). Pull numbers from `blackboard` fields rather than memory, and attach official screenshots or recordings in Issues/PRs when helpful.
-- **`[ASSUMED]`**: details not settled by any source should take the simplest faithful approach and be marked `[ASSUMED]` in both code comments and the PR description. Maintainer rulings are noted as `"the owner's decision of YYYY-MM-DD"`. Intentional deviations from official behavior require maintainer sign-off and go into the design doc ([docs/DESIGN.md](docs/DESIGN.md) -> `docs/design/` and `docs/history/`).
+- **`[ASSUMED]`**: details not settled by any source should take the simplest faithful approach and be marked `[ASSUMED]` in both code comments and the PR description. Maintainer rulings are noted as `"the owner's decision of YYYY-MM-DD"`. Intentional deviations from official behavior require maintainer sign-off and are recorded by the design team.
 - **Copyright**: never paste long copyrighted skill/story text into code, docs, or PRs — quote briefly and cite the source. Never commit game art/audio files (`public/assets/` is gitignored).
 - **Data**: never hand-edit `data/*.json`. Modify `tools/build-data.mjs`, regenerate with `node tools/build-data.mjs --offline`, and diff the JSON to confirm only the intended fields changed.
+
+For host integration, see [the network protocol](docs/PROTOCOL.md), [rendering](docs/RENDER.md), and [the extracted VFX format](docs/VFX-FORMAT.md).
+The [March 7th plugin](plugins/hsr-march-test/README.md) shows the content plugin layout.
+
+Keep implementation contracts in the engineering guides and approved gameplay specs with the design team.
+Keep machine-readable Arknights host inputs in [sources/arknights/](sources/arknights/README.md).
+Cite the exact historical revision when an older design decision or measurement explains current code.
 
 ## 4. Commits & Pull Requests
 
@@ -72,7 +79,7 @@ Existing *Arknights* modes aim to follow official rules faithfully, while future
 - Keep one topic per PR, and one operator/character per kit PR for clean review.
 - Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.
 - Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. Attach screenshots for UI changes.
-- Keep docs synced with rule changes: `docs/design/` (`docs/DESIGN.md` index), the active `docs/history/` file, `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
+- Keep docs synced with rule changes: `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
 - JavaScript uses **two-space indentation** — no Tabs.
 - Battle settlement: content kits call settlement operations directly on `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and import shared helpers only from `server/sim/attack.js`, never from internal `server/sim/attack/` files (enforced by ESLint). See [server/sim/AGENTS.md](server/sim/AGENTS.md) and `docs/SIM.md` §4.
 - **Language & i18n**: code, comments, and primary documentation use English (while Chinese contributor notes/PRs remain welcome). Player-facing strings use Chinese msgids wrapped in `t('…')` so `public/i18n/en.json` and all shipped packs (`zh`, `en`, `ja`, `ko`, `zh-TW`) stay compatible ([docs/I18N.md](docs/I18N.md)).

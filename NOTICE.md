@@ -30,7 +30,7 @@ Exceptions:
 All **names, characters, artwork, Spine models, UI graphics, music, sound effects, text, and game data** associated with *Arknights*, *Stronghold Protocol*, or future third-party IP additions remain the property of their respective rights holders (such as Hypergryph, Yostar, and their licensors). Specifically:
 
 - `public/assets/**` in full Release bundles (including 3D board models/textures and official battle VFX `public/assets/local/**` extracted locally from the official client) and `public/fonts/**` (fonts belong to their respective authors);
-- `data/*.json` and `data/i18n/*.json` generated from official data tables (including official EN client text), as well as `docs/research/*.json`, `test/fixtures/official-waves.json`, and `public/dev/recordings/*.json` containing or derived from game data;
+- `data/*.json` and `data/i18n/*.json` generated from official data tables (including official EN client text), as well as `sources/arknights/*.json`, `test/fixtures/official-waves.json`, and `public/dev/recordings/*.json` containing or derived from game data;
 - Game screenshots in `docs/img/`;
 - Community wiki text quoted in `docs/` (such as PRTS, BWIKI, NGA, Bahamut, etc.), which remains under its original source license (CC BY-NC-SA for wiki text).
 

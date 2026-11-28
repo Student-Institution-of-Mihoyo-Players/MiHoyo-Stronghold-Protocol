@@ -14,10 +14,11 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
 
 1. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — the code map: where things live, data flow, golden results,
    import boundaries, where common changes start.
-2. [docs/DESIGN.md](docs/DESIGN.md) — the index of the rules: current rules in `docs/design/`, each release's
-   revisions and their evidence in `docs/history/`.
+2. The design team owns Honkai character kits, balance, and gameplay design. Use its approved specs when implementing plugin content.
+   Start with the [plugin guide](docs/PLUGIN-GUIDE.md), [plugin reference](docs/PLUGINS.md), and [March 7th example](plugins/hsr-march-test/README.md).
 3. The reference for the part you touch: [docs/SIM.md](docs/SIM.md) (battle engine API, hooks, test harness),
-   [docs/META.md](docs/META.md) (match flow, shop, protocol), [docs/DATA.md](docs/DATA.md) (generated data),
+   [docs/META.md](docs/META.md) (match flow and economy), [docs/PROTOCOL.md](docs/PROTOCOL.md) (network and client combat),
+   [docs/RENDER.md](docs/RENDER.md) (rendering and asset integration), [docs/DATA.md](docs/DATA.md) (generated data),
    [docs/I18N.md](docs/I18N.md) (interface strings), `server/sim/content/kits/README.md` (operator kits).
 4. Before editing battle simulation code, read [server/sim/AGENTS.md](server/sim/AGENTS.md) for a short settlement API usage guide.
 5. [docs/CI.md](docs/CI.md) — the CI jobs, the test-sharding contract (`ci-shards.json`), how to re-weigh it, the
@@ -26,7 +27,7 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
 ## Hard rules
 
 - **Formatting.** Use two spaces for JavaScript indentation; do not introduce Tab indentation.
-- **Official first.** Rules come from the official data tables (`.cache/gamedata/excel/` after setup) and
+- **Official first.** For the existing Arknights modes, rules come from the official data tables (`.cache/gamedata/excel/` after setup) and
   [PRTS](https://prts.wiki/). A detail no source settles is implemented the simplest way and marked `[ASSUMED]` in the
   code and the PR. Deliberate deviations from the official mode are the maintainer's decision only.
 - **Determinism.** `server/sim/` is plain ESM that runs in Node and in browsers: no Node APIs, no `Math.random`, no
@@ -40,8 +41,7 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
 - **Language.** Repository documentation, PRs, and agent defaults use **English** while **preserving full Chinese support** (both in-game UI/data packs and for Chinese-speaking contributors and agents).
 - **Interface strings** go through `t('…')` (using Chinese msgids as source keys), with entries in every pack under `public/i18n/`
   (`node tools/i18n.mjs check --all --strict`). The UI defaults to English on first visit and prompts players to choose a language via the startup language picker.
-- **Docs follow the code.** A rule change updates `docs/design/`, the current `docs/history/` file and the reference
-  docs; run `node --test test/docs-consistency.test.js test/docs-paths.test.js`.
+- **Docs follow the code.** Update the engineering reference when implementation contracts change. The design team records gameplay decisions separately. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js`.
 - **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]`. Use `[PR-type]: [work done by PR]`
   for PR titles, for example `feat: add March7th plugin`.
 - **Commits and PRs**: one topic per PR; a one-line message of what changed (Chinese or English) with the issue number;

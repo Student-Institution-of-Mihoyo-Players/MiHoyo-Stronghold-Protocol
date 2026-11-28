@@ -1,6 +1,6 @@
-# DESIGN §33 — Official battle effects (特效): the extracted format
+# Extracted battle effects format
 
-Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
+The extractor lives in [tools/local-extract/fx.py](../tools/local-extract/fx.py). The section numbers match the original technical references.
 
 **Changelog** (for runtimes reading the files; newest first)
 

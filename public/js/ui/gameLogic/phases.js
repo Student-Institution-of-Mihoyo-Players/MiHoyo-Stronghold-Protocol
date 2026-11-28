@@ -102,7 +102,7 @@ export function phaseBanner(phase, pub, { alive = true, spectator = false } = {}
 /**
  * Stable identity for one eligible shared-draft turn. `draftToken` is local to the mounted match screen and changes
  * when a distinct SP_DRAFT instance opens; the pick count distinguishes sequential turns even if the same seat turns
- * up again. Solo is cued too (decision 7 of 2026-10-22, docs/history/0.3.2.md; the owner kept it on 2026-11-14 when
+ * up again. Solo is cued too (decision 7 of 2026-10-22, historical history/0.3.2.md; the owner kept it on 2026-11-14 when
  * PR #946 dropped it); personal 教鞭 choices have no turn cue. `solo` stays in the options for the callers.
  * @param {any} pub m.public
  * @param {any} sp normalizeSp(pub.sp)

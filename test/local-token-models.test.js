@@ -92,8 +92,8 @@ describe('the 自选 summon models from the local client are an optional overlay
 
   test('plan: the token gets spineLocal from the committed metadata as it is; no metadata → no overlay; nothing to download', () => {
     const plan = (localTokenSpines) => buildPlan({
-      assets07: readJson('docs/research/07-assets.json'), ops03: readJson('docs/research/03-operators.json'),
-      enemies05: readJson('docs/research/05-enemies.json'), maps05: readJson('docs/research/05-maps.json'),
+      assets07: readJson('sources/arknights/07-assets.json'), ops03: readJson('sources/arknights/03-operators.json'),
+      enemies05: readJson('sources/arknights/05-enemies.json'), maps05: readJson('sources/arknights/05-maps.json'),
       audio: indexAudio({}), modelsData: { data: {} }, extraTokenIds: IDS, localTokenSpines,
     });
     const before = plan(undefined);

@@ -21,12 +21,6 @@ An **unofficial, non-commercial browser remake** originally built for *Arknights
 
 Chinese summary: [below](#中文说明-chinese).
 
-| Team Room | Strategy Draft | Rest Phase (Shop / Alliance) |
-|---|---|---|
-| ![Room](docs/img/room.jpg) | ![Strategy](docs/img/band-draft.jpg) | ![Rest Phase](docs/img/prep.jpg) |
-| **Facing Wheel** | **Combat** | **Final Assault** |
-| ![Facing](docs/img/facing-wheel.jpg) | ![Combat](docs/img/combat.jpg) | ![Final Assault](docs/img/final-assault.jpg) |
-
 ## Contents
 
 - [Notice](#notice) · [Overview](#overview) · [Features](#features)
@@ -183,27 +177,30 @@ General notes:
 | Sell / Retreat / Discard | Select a unit -> bottom buttons **Sell +1** / **Retreat**, or drag board units back to Bench to retreat. Bench items can only be discarded; **equipped items are locked onto the operator** (returned to Bench on sell or Elite promotion) |
 | Equip Items / Arts | Drag item onto an operator's tile (2 slots max; replacing opens a prompt that discards the replaced item); drag Arts onto a tile and pick direction |
 | Inspect Details | Right-click or long-press any unit/card (live stats: green = buffed, red = debuffed vs base) |
-| Hotkeys | `W` buy hovered shop card · `R` refresh · `F` freeze · `D` upgrade · `Q` retreat / `X` sell (selected first, else hovered) · `Space` ready · `Esc` cancel/close; remappable under **Settings -> Keybindings** ([Playing Guide §11](docs/PLAYING.md#11-hotkeys)) |
+| Hotkeys | `W` buy hovered shop card · `R` refresh · `F` freeze · `D` upgrade · `Q` retreat / `X` sell (selected first, else hovered) · `Space` ready · `Esc` cancel/close; remappable under **Settings -> Keybindings** |
 | Facing Wheel Keyboard | Arrow keys to preview · `Enter` to confirm · `Esc` to cancel |
 | Pause (Solo Simulation) | During combat (including Final Assault / Hidden Core), click **Pause** in the top bar or press `Space`, then click Resume (`Space`); Team Simulation combat cannot be paused |
 | Emotes | Bottom-left **Comms** button; swipe/arrow left-right to switch themes (1s cooldown) |
 | Lobby Background & Music | Top-left image button in Lobby: 4 generated scenes (Night Patrol / Frostfield / Emberwild / Silence) or custom local image/video/music (stored only in your browser) |
 | Spectate | After your combat finishes (or in Rest Phase), click a teammate's portrait on the left -> **Spectate**; non-playing friends can enter an Alliance Key under **Team Simulation -> Spectate** (up to 2 spectator seats per room) |
-| Local Stats | Top-right **Stats** on Title/Room, or **Achievement Stats -> Full Stats** in Lobby: win rate, strategy clears, titles, combat totals, and clickable match history (matches abandoned before clearing Round 1 are excluded; [Playing Guide §13](docs/PLAYING.md#13-local-stats)) |
+| Local Stats | Top-right **Stats** on Title/Room, or **Achievement Stats -> Full Stats** in Lobby: win rate, strategy clears, titles, combat totals, and clickable match history (matches abandoned before clearing Round 1 are excluded) |
 | Profile Portrait Operator | Click **Change Art** on your Room seat card to pick an operator displayed to teammates |
 
-For complete rules, numbers, and tips, see **[docs/PLAYING.md](docs/PLAYING.md)** (or the in-game 📖 Guide button).
+Use the in-game Guide for rules and controls.
 
 ## Documentation
+
+The design team owns Honkai characters, skills, and balance. To implement an approved spec, start with the
+[plugin authoring guide](docs/PLUGIN-GUIDE.md) and the [March 7th example](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/tree/main/plugins/hsr-march-test).
+The [network protocol](docs/PROTOCOL.md), [rendering reference](docs/RENDER.md), and [VFX format](docs/VFX-FORMAT.md)
+describe the host interfaces.
 
 | Doc | Contents |
 |---|---|
 | [CHANGELOG.md](CHANGELOG.md) | Release notes, bug fixes, and verified non-issues per version |
-| [docs/PLAYING.md](docs/PLAYING.md) | Complete Player Guide: match flow, economy, recruitment & promotion, placement, Unite, Alliances, Final Assault, titles |
 | [docs/PLUGINS.md](docs/PLUGINS.md) · [docs/PLUGIN-GUIDE.md](docs/PLUGIN-GUIDE.md) | Plugin specification, installation & policy; beginner guide, DSL, and studio trial runs |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Deployment Guide: Windows hosting & services, firewalls, mesh LAN / tunnels, reverse proxy + HTTPS, Docker, systemd, troubleshooting |
 | [docs/WINDOWS.md](docs/WINDOWS.md) | Windows Portable Bundle: building a zero-install package (`scripts/make-windows-bundle.mjs`), contents, and licensing |
-| [docs/DESIGN.md](docs/DESIGN.md) | Architecture & Contracts index (`docs/design/` current rules, `docs/history/` per-release revisions & evidence) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code Map: server, protocol, shared browser/server sim, directory layout, data flow, Golden safety net, where to start |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contributor Guide: dev setup, tests, fidelity rules, commit/PR conventions, adding Custom Squad operators |
 | [docs/SIM.md](docs/SIM.md) | Battle Simulation Engine reference: hooks, SkillSpec format, class defaults |
@@ -211,8 +208,6 @@ For complete rules, numbers, and tips, see **[docs/PLAYING.md](docs/PLAYING.md)*
 | [docs/DATA.md](docs/DATA.md) | Game data generated from official tables |
 | [docs/ASSETS.md](docs/ASSETS.md) | Asset sources, layout, and manifests |
 | [docs/I18N.md](docs/I18N.md) | Localization: English default + startup language picker, Chinese msgid architecture, game-text overlays, adding languages ([docs/PACKS.md](docs/PACKS.md)) |
-| [docs/BALANCE.md](docs/BALANCE.md) | Difficulty model & measurements |
-| [docs/research/](docs/research/00-INDEX.md) | Official rules, data, and UI research notes |
 
 ## Development & Testing
 
@@ -242,7 +237,8 @@ node tools/perfbench.mjs --cpu 1,4,6 --profile             # frame-time benchmar
 | `data/` | Official-table generated JSON game data and asset manifest `assets.json` |
 | `tools/` | `setup.mjs` / `doctor.mjs`, asset fetcher `fetch-assets.mjs`, data/i18n builders, local client extractor `local-extract/` |
 | `scripts/` | Launch scripts (Windows / macOS / Linux), Windows service/bundle helpers |
-| `docs/` | Documentation and research |
+| `docs/` | Engineering references and plugin examples |
+| `sources/arknights/` | Arknights host data inputs and regression fixtures |
 | `test/` | `node:test` suites |
 
 ## License
