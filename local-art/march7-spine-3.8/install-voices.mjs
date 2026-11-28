@@ -1,5 +1,4 @@
 // Install published March 7th (Preservation) Chinese clips into the local installation of the content plugin.
-import { createHash } from 'node:crypto';
 import { cp, lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,10 +11,6 @@ const id = 'hsr-march-test';
 const legacy = path.join(plugins, 'hsr-march-voices');
 const target = path.join(plugins, id);
 const charId = 'char_x_hsr_march_test_one';
-const wiki = 'https://honkai-star-rail.fandom.com/wiki/';
-// Fandom's MediaWiki API reports the original storage name even though the wiki uses the Honkai spelling.
-const cdn = 'https://static.wikia.nocookie.net/houkai-star-rail/images/';
-
 // [ASSUMED] Match the existing game cues to the closest published Honkai: Star Rail contexts.
 const clips = {
   select: ['VO_ZH_Archive_March_7th_6.ogg'],
@@ -27,25 +22,14 @@ const clips = {
 };
 
 async function readClip(name, source) {
-  const page = wiki + 'File:' + encodeURIComponent(name);
-  let bytes;
   try {
-    if (source) bytes = await readFile(path.join(source, name));
-    else {
-      // The public MediaWiki upload path uses the first two digits of the filename's MD5.
-      const hash = createHash('md5').update(name).digest('hex');
-      const response = await fetch(`${cdn}${hash[0]}/${hash.slice(0, 2)}/${encodeURIComponent(name)}/revision/latest`, {
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      bytes = Buffer.from(await response.arrayBuffer());
-    }
+    const bytes = await readFile(path.join(source, name));
     if (bytes.subarray(0, 4).toString() !== 'OggS' || !/(vorbis|OpusHead)/.test(bytes.subarray(0, 128).toString())) {
       throw new Error('Expected Ogg Vorbis or Opus audio');
     }
     return bytes;
   } catch (error) {
-    throw new Error(`${name}: ${error.message}. Source: ${page}`, { cause: error });
+    throw new Error(`${name}: ${error.message}`, { cause: error });
   }
 }
 
@@ -96,7 +80,7 @@ async function install(source) {
 
 try {
   const args = process.argv.slice(2);
-  if (args.length > 1) throw new Error('Usage: node install-voices.mjs [directory of downloaded Wiki Ogg files]');
+  if (args.length !== 1) throw new Error('Usage: node install-voices.mjs <directory of local Ogg files>');
   await install(args[0]);
 } catch (error) {
   console.error(error.message);
