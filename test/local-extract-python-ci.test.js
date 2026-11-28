@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseWorkflow } from '../tools/ci.mjs';
 
 test('local extractor CI compiles every Python source with setup\'s minimum version and no extraction dependencies', () => {
-  const src = readFileSync(new URL('../.github/workflows/local-extract-python.yml', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../.github/workflows/local-extract-python.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const main = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const setup = readFileSync(new URL('../tools/setup.mjs', import.meta.url), 'utf8');
   const minimum = setup.match(/major === 3 && minor >= (\d+)/)?.[1];
@@ -15,7 +15,18 @@ test('local extractor CI compiles every Python source with setup\'s minimum vers
   assert.match(src, /^    runs-on: ubuntu-24\.04$/m);
   assert.match(src, /^permissions:\n  contents: read\n/m);
   assert.doesNotMatch(src, /write|continue-on-error|pip install|npm |pull_request_target/);
-  assert.match(src, /^on:\n  push:\n  pull_request:\n  workflow_dispatch:/m);
+  const triggers = src.match(/^on:\n((?: +[^\n]+\n)+)/m)?.[1].trimEnd();
+  assert.equal(triggers, [
+    '  push:',
+    '    branches: [main]',
+    '    paths:',
+    "      - 'tools/local-extract/**'",
+    "      - '.github/workflows/local-extract-python.yml'",
+    '  pull_request:',
+    '    paths:',
+    "      - 'tools/local-extract/**'",
+    "      - '.github/workflows/local-extract-python.yml'",
+  ].join('\n'));
   assert.ok(Number(src.match(/timeout-minutes: (\d+)/)?.[1]) <= 5);
   const steps = parseWorkflow(src).jobs.compile.steps;
   assert.equal(steps[0].uses, main.match(/uses: (actions\/checkout@v\d+)/)?.[1]);
