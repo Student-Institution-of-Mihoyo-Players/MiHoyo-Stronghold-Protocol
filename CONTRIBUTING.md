@@ -1,163 +1,102 @@
-# 参与贡献
+# Contributing
 
-欢迎提 Issue 和 Pull Request：bug、和官方规则不一致的地方、新干员的战斗逻辑、翻译、文档都可以。动手之前先看一眼
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（代码地图：哪个规则在哪个文件）。English summary at the end.
+Issues and Pull Requests are welcome — bug fixes, official rule corrections, operator/character kits, translations, and documentation. Before editing code, skim [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code map showing where each rule lives.
 
-## 1. 准备环境
+> [!NOTE]
+> **Fork & Language Policy**: This fork (`MiHoYo-Stronghold-Protocol`) is evolving from the *Arknights: Stronghold Protocol* remake toward a **MiHoYo / Honkai: Star Rail** edition, reusing the deterministic battle simulation engine and match backend while adding *Honkai: Star Rail* characters and effects. Repository docs, code, comments, and agent workflows default to **English**, while **preserving full Chinese support** (both in-game UI/data and for Chinese-speaking contributors and PRs).
 
-需要 Node.js 22 或 24（CI 在这两个版本上跑）。
+## 1. Development Setup
 
-```bash
-git clone https://github.com/sganggs/Stronghold-Protocol.git
-cd Stronghold-Protocol
-npm install        # postinstall 把 pixi / preact / three 复制到 public/vendor
-npm run setup      # 下载美术 / 音频（只跑测试可以不下载，缺素材的用例会自动跳过）
-npm run dev        # 启动服务器（node --watch，改了服务器代码自动重启）：http://localhost:3000
-```
-
-`npm run doctor` 检查 Node 版本、素材、端口。官方数据表由 `tools/build-data.mjs` 下载到 `.cache/gamedata/`，改数据时才需要。
-
-## 2. 运行测试
-
-只跑和改动相关的测试，提交 PR 前再跑一次全部：
+Requires Node.js 22 or 24 (the versions tested in CI).
 
 ```bash
-node --test test/content/op_siege.test.js                        # 一个文件
-node --test --test-name-pattern="S3" test/content/op_siege.test.js  # 文件里的部分用例
-npm test                                                         # 全部（需要浏览器 / 素材的用例自动跳过；不带文件的 node --test 还会跑 test/ 下的辅助模块和夹具）
-npm run golden                                                   # 黄金结果：整套固定种子的战斗和对局
-GOLDEN_FULL=1 node --test test/golden.test.js                    # 同上，node:test 形式
-npm run golden:update                                            # 有意改变玩法时重新生成
-npm run lint && npm run check:imports && npm run typecheck       # 代码检查、导入边界、类型
+git clone https://github.com/Student-Institution-of-Mihoyo-Players/MiHoYo-Stronghold-Protocol.git
+cd MiHoYo-Stronghold-Protocol
+npm install        # postinstall copies pixi / preact / three to public/vendor
+npm run setup      # downloads art / audio (optional for running unit/sim tests)
+npm run dev        # starts server with node --watch at http://localhost:3000
 ```
 
-提交 PR 前可以一条命令跑一遍 Full CI 的测试和自动 CI 的守卫、工具链检查：`npm run ci`（或 `node tools/ci.mjs`）。
-依次是 setup 检查、`npm test`、服务器冒烟测试（在空闲端口启动、请求 `/healthz` 和首页、运行 doctor，然后关掉）、CI 守卫、lint、导入边界、
-类型；第一步失败就停下并打印每步结果和耗时。`--keep-going` 失败后继续，`--only lint,test` 只跑指定步骤，`--list` 列出步骤。
-不包含 `npm ci`（依赖请自己装），也不跑 Node 版本 × 系统的矩阵。
-自动 CI 和手动 Full CI 均在独立的 Ubuntu / Node 22 作业中比较全量 Golden，本地另跑 `npm run golden`。发现差异直接失败并列出场景和字段。
+`npm run doctor` checks your Node version, assets, and ports. Official game tables download into `.cache/gamedata/` via `tools/build-data.mjs` (only needed when rebuilding `data/*.json`).
 
-另有独立检查 `local-extract (Python 3.8 syntax)`（`.github/workflows/local-extract-python.yml`）：用 setup 接受的最低 Python 3.8 执行 `python -m compileall -q -f tools/local-extract`，不安装提取依赖、不需要官方素材。
+## 2. Running Tests
 
-自动 CI 的 16 片和 Full CI 的 4 片共用 `ci-shards.json` 的权重。`npm run shards -- --check` 打印两套分片的估计负载和偏差，
-`--print 0` 与 `--run 0` 分别列出、执行 Full CI 的第 0 片。新增测试文件按默认权重加入两套 CI。
-一个文件明显变慢之后用 `node tools/ci-shards.mjs --write --timings report.xml` 重新计权（report 由
-`node --test --test-reporter=junit --test-reporter-destination=report.xml …` 生成）。`test/ci-shards.test.js` 守着
-「每个文件恰好一片」和「偏差不超过 1.3×」。权重来源、超时口径与测量上的坑见 [docs/CI.md](docs/CI.md)。
-
-PR 和 `main` push 自动运行 Ubuntu / Node 22 的 16 个测试分片、全量 Golden、工具链、setup 和服务器冒烟，以及 Node 24 的 `test:guards`。手动 Full CI 在 Ubuntu 和 Windows 上各跑四片，加上全量 Golden。本地用 `PR_SHARD=2 npm test` 复现自动 CI 的一片，用 `SHARD=2 npm test` 复现 Full CI 的一片。`npm run ci` 清除继承的分片与报告变量，跑全量。
-
-浏览器测试默认不跑，需要本机 Chrome（路径不标准时设置 `CHROME_PATH`），用环境变量打开：
+Run targeted tests while iterating, then run the full suite before opening a PR:
 
 ```bash
-SP_E2E=1 node --test test/ui/mock.e2e.test.js                    # 界面端到端（不需要素材）
-SP_REAL_E2E=1 node --test test/ui/real.e2e.test.js               # 真实对局（需要已下载的素材）
-RENDER_E2E=1 node --test 'test/render/*.browser.test.js'         # 渲染
-SIM_E2E=1 node --test 'test/sim/*.browser.test.js'               # 浏览器里的战斗模拟
+node --test test/content/op_siege.test.js                           # single test file
+node --test --test-name-pattern="S3" test/content/op_siege.test.js  # matching test cases
+npm test                                                            # full suite (missing Chrome/assets auto-skip; bare `node --test` picks up helpers)
+npm run golden                                                      # Golden corpus: fixed-seed battle & match digests
+GOLDEN_FULL=1 node --test test/golden.test.js                       # same as above via node:test
+npm run golden:update                                               # regenerate Golden digests after intentional gameplay changes
+npm run lint && npm run check:imports && npm run typecheck          # lint, import boundaries, JSDoc types
 ```
 
-改了模拟（`server/sim/`）之后，可以检查各浏览器算出的战斗和服务器是否仍然逐位一致：`node tools/sim-check.mjs`
-在 Node 里记录黄金结果的整套战斗，然后在任意设备（包括手机）的浏览器里打开服务器的 `/dev/sim-check.html` 重放比较；
-加 `--engines chromium,firefox,webkit` 直接在无界面的浏览器里跑（Firefox 和 WebKit 需要先装 playwright）。不一致时
-页面指出首次检测到差异的区间，以及结果、抽样快照或已记录状态的差别。`--diff` 可定位导出的状态向量字段；仅快照或深层状态差异不保证能定位字段。
-参考数据含运行代码、数据与场景内容指纹，修改后必须重新生成；空筛选、未完成或运行异常均不算通过。细节见 docs/SIM.md
-「11. Tools」。
+To run the full local CI pipeline (Full CI test suite + automatic CI guards/tooling) in one command: `npm run ci` (`node tools/ci.mjs`).
+It runs setup checks, `npm test`, server smoke tests (starts on an ephemeral port, hits `/healthz` and `/`, runs doctor, and shuts down), CI guards, lint, import boundaries, and type checks, stopping at the first failure (`--keep-going`, `--only lint,test`, `--list`). It does not run `npm ci` or the multi-OS matrix. Both GitHub CI workflows run full Golden checks in a separate Ubuntu / Node 22 job; locally run `npm run golden` alongside `npm run ci`.
 
-**黄金结果**（[test/golden/README.md](test/golden/README.md)）：只重构、不改玩法的提交不能改变
-`test/golden/*.json`；有意改变玩法时运行 `npm run golden:update`，把新文件和改动放在同一个提交里，并在提交说明里写清
-哪些场景变了、为什么。
+A separate Python 3.8 syntax check `local-extract (Python 3.8 syntax)` (`.github/workflows/local-extract-python.yml`) runs `python -m compileall -q -f tools/local-extract` without installing extraction dependencies or assets.
 
-## 3. 忠实原则
+Automatic CI's 16 shards and Full CI's 4 shards share timing weights in `ci-shards.json`. `npm run shards -- --check` prints load balance across both matrices; `--print 0` and `--run 0` list or run Full CI shard 0. New test files join both automatically under default weight.
+When a file slows down, re-weight with `node tools/ci-shards.mjs --write --timings report.xml` (generated via `node --test --test-reporter=junit --test-reporter-destination=report.xml …`). `test/ci-shards.test.js` enforces 100% file coverage and `<= 1.3×` imbalance; see [docs/CI.md](docs/CI.md) for timing details and pitfalls.
 
-这是官方玩法的复刻，规则以官方为准：
+Locally replicate CI shards via `PR_SHARD=2 npm test` (automatic CI) or `SHARD=2 npm test` (Full CI). `npm run ci` clears inherited shard and reporter variables before running everything.
 
-- **出处**：官方数据表（`.cache/gamedata/excel/`：character_table、skill_table、uniequip_table / battle_equip_table、
-  activity_table 的 act2autochess、enemy_database、关卡文件）和 [PRTS](https://prts.wiki/)（干员页、技能和天赋的「备注」、
-  卫戍协议相关页面）。数值尽量取 blackboard，不要凭记忆写数字。官方实测的截图或录像也很有价值，请附在 Issue / PR 里。
-- **查不到出处**的细节按最简单、最接近官方的方式实现，在代码注释和 PR 描述里标 `[ASSUMED]`。维护者拍板的写成
-  “the owner's decision of YYYY-MM-DD”。有意和官方不同的规则只能由维护者决定，并写进设计文档（[docs/DESIGN.md](docs/DESIGN.md)
-  是索引：现行规则在 `docs/design/`，各版本的修订与依据在 `docs/history/`）。
-- **版权**：不要把技能描述、剧情等受版权保护的文本大段复制进代码、文档或 PR，引一小句并注明出处即可。不要提交任何游戏
-  素材文件（`public/assets/` 已被 `.gitignore` 排除）。
-- **数据**：不要手改 `data/*.json`。改 `tools/build-data.mjs`，用 `node tools/build-data.mjs --offline` 重新生成，再比较
-  JSON，确认只变了想改的部分。
+Browser tests are off by default and require local Chrome (`CHROME_PATH` if non-standard):
 
-## 4. 提交与 PR
+```bash
+SP_E2E=1 node --test test/ui/mock.e2e.test.js               # UI E2E (no art assets needed)
+SP_REAL_E2E=1 node --test test/ui/real.e2e.test.js          # Full match E2E (requires downloaded assets)
+RENDER_E2E=1 node --test 'test/render/*.browser.test.js'    # Renderer tests
+SIM_E2E=1 node --test 'test/sim/*.browser.test.js'          # In-browser combat determinism tests
+```
 
-- 分支名用 `[author]/[work-done-by-branch]`。
-- PR 标题用 `[PR-type]: [work done by PR]`，例如 `feat: add March7th plugin`。
-- 一个 PR 只做一件事；干员的 kit 一个 PR 只放一名，便于审阅。
-- 提交信息一行写清改了什么（中文或英文都可以），相关的 Issue 写上编号，例如 `余 S2 casts with an enemy on its x-1 (#32)`。
-  只写改动本身，不加 `Co-Authored-By:`、`Generated with …` 这类署名尾行（维护者的约定）。合并的 PR 会在 CHANGELOG
-  里写明并致谢作者。
-- PR 描述按 [PR 模板](.github/pull_request_template.md) 填写，包括在聊天里起草的版本。选择一种改动类型，保留所有章节，按模板填写「无」或「不适用」，并只勾选已完成的项目。
-  界面改动附截图。
-- 规则改了，相关文档一起改：`docs/design/` 里对应的规则（章节号与文件见 docs/DESIGN.md 的索引）、`docs/history/` 里当前版本的
-  修订记录、docs/SIM.md、docs/META.md、docs/DATA.md 等。
-  `test/docs-consistency.test.js` 固定了文档里的一些句子，改文档后跑一下。
-- JavaScript 用两个空格缩进，不要引入 Tab。
-- 战斗结算：内容代码调用 `battle` 上的操作（`dealDamage`、`dealElementDamage`、`dealHPLose`、`heal`、`healElement`），
-  公共辅助函数只从 `server/sim/attack.js` 导入，不直接引用 `server/sim/attack/` 的内部文件（ESLint 会报错）。简短示例见
-  [server/sim/AGENTS.md](server/sim/AGENTS.md)，阶段与钩子的完整约定见 docs/SIM.md §4。
-- 代码和注释用英文；玩家文档（README、PLAYING、DEPLOY）用简体中文，技术文档用英文。界面上的文字写中文并用 `t('…')`
-  包起来，英文放进 `public/i18n/en.json`（[docs/I18N.md](docs/I18N.md)）。
-- 翻译成新的语言：一个语言就是 `public/i18n/` 里的一个文件，不用改代码。`node tools/i18n.mjs template <语言代码>` 生成骨架，
-  翻译后用 `node tools/i18n.mjs check <语言代码>` 检查，步骤见 [docs/I18N.md](docs/I18N.md)「Adding a language」；语言包是
-  内容包的第一种，格式见 [docs/PACKS.md](docs/PACKS.md)。
-- 提交的代码以 GPL-3.0-or-later 发布。本项目坚持非商业，请不要加入广告、付费、打赏等任何变现功能。
+After modifying `server/sim/`, verify bit-exact parity across browser engines: `node tools/sim-check.mjs` traces the golden battle corpus in Node, and `/dev/sim-check.html` replays it in any browser (or `--engines chromium,firefox,webkit` headless). Mismatches pinpoint the first diverging window and state/snapshot field (`--diff`). Remember to regenerate the reference manifest when changing engine code, data, or scenarios; empty filters, incomplete runs, or errors count as failures. See `docs/SIM.md` §11 ("Tools").
 
-## 5. 添加干员（自选编队）
+**Golden Results** ([test/golden/README.md](test/golden/README.md)): refactors must never alter `test/golden/*.json`; intentional gameplay changes must run `npm run golden:update` in the same commit and document every moved scenario and why.
 
-自选编队里的每名 6★ 干员都需要一个自己的战斗文件（kit），写法见
-[server/sim/content/kits/README.md](server/sim/content/kits/README.md) 的「How to add an operator (自选)」。简要步骤：
+## 3. Fidelity Rules
 
-1. 数据已经生成好：`data/backups.json` 的 `units[charId]`（各形态的数值、技能、天赋、模组）和 `tokens`（召唤物）。
-   先对照官方数据表和 PRTS 核对。
-2. 新建 `server/sim/content/kits/ops/op-<codename>.js`（codename 是 charId 去掉 `char_<n>_`），默认导出只有一个键：charId。
-3. 把文件名加进 `server/sim/content/kits/index.js` 的 `OPERATOR_KIT_FILES`，这名干员就能在自选编队里选了。
-4. 写测试 `test/content/op_<codename>.test.js`（照 `test/content/op_siege.test.js` 的写法：每个形态、每个模组、每个技能），
-   跑 `node --test test/content/kits_layout.test.js`，再 `npm run golden:update`（只应新增 `test/golden/diy.json` 的场景）。
-5. PR 里逐项勾选 README 里的「Fidelity checklist」。
+Existing *Arknights* modes aim to follow official rules faithfully, while future *Honkai: Star Rail* content should similarly cite authoritative sources:
 
-目前池子里的 71 名干员都已经有 kit；改进现有的 kit 也按同样的清单来。相关讨论见 GitHub issue #136。
+- **Sources**: official data tables (`.cache/gamedata/excel/`: `character_table`, `skill_table`, `uniequip_table` / `battle_equip_table`, `activity_table`'s `act2autochess`, `enemy_database`, stage files) and [PRTS](https://prts.wiki/) (operator pages, skill/talent notes, Stronghold Protocol pages). Pull numbers from `blackboard` fields rather than memory, and attach official screenshots or recordings in Issues/PRs when helpful.
+- **`[ASSUMED]`**: details not settled by any source should take the simplest faithful approach and be marked `[ASSUMED]` in both code comments and the PR description. Maintainer rulings are noted as `"the owner's decision of YYYY-MM-DD"`. Intentional deviations from official behavior require maintainer sign-off and go into the design doc ([docs/DESIGN.md](docs/DESIGN.md) -> `docs/design/` and `docs/history/`).
+- **Copyright**: never paste long copyrighted skill/story text into code, docs, or PRs — quote briefly and cite the source. Never commit game art/audio files (`public/assets/` is gitignored).
+- **Data**: never hand-edit `data/*.json`. Modify `tools/build-data.mjs`, regenerate with `node tools/build-data.mjs --offline`, and diff the JSON to confirm only the intended fields changed.
+
+## 4. Commits & Pull Requests
+
+- Branch names: `[author]/[work-done-by-branch]`.
+- PR titles: `[PR-type]: [work done by PR]`, e.g. `feat: add March7th plugin`.
+- Keep one topic per PR, and one operator/character per kit PR for clean review.
+- Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.
+- Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. Attach screenshots for UI changes.
+- Keep docs synced with rule changes: `docs/design/` (`docs/DESIGN.md` index), the active `docs/history/` file, `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
+- JavaScript uses **two-space indentation** — no Tabs.
+- Battle settlement: content kits call settlement operations directly on `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and import shared helpers only from `server/sim/attack.js`, never from internal `server/sim/attack/` files (enforced by ESLint). See [server/sim/AGENTS.md](server/sim/AGENTS.md) and `docs/SIM.md` §4.
+- **Language & i18n**: code, comments, and primary documentation use English (while Chinese contributor notes/PRs remain welcome). Player-facing strings use Chinese msgids wrapped in `t('…')` so `public/i18n/en.json` and all shipped packs (`zh`, `en`, `ja`, `ko`, `zh-TW`) stay compatible ([docs/I18N.md](docs/I18N.md)).
+- Adding a new UI language requires only adding a file under `public/i18n/` (`node tools/i18n.mjs template <code>`, translate, `node tools/i18n.mjs check <code>` — see [docs/I18N.md](docs/I18N.md) "Adding a language" and [docs/PACKS.md](docs/PACKS.md)).
+- Submitted code is licensed under `GPL-3.0-or-later`. Keep the project strictly non-commercial — no ads, paid features, or monetization.
+
+## 5. Adding an Operator / Character Kit
+
+Every 6★ Custom Squad operator uses its own combat kit file (see `"How to add an operator (自选)"` in [server/sim/content/kits/README.md](server/sim/content/kits/README.md)):
+
+1. Check generated data in `data/backups.json` (`units[charId]` and `tokens`) against official tables and PRTS.
+2. Create `server/sim/content/kits/ops/op-<codename>.js` (`codename` = `charId` without `char_<n>_`), default-exporting `{ [charId]: … }`.
+3. Register the filename in `OPERATOR_KIT_FILES` in `server/sim/content/kits/index.js`.
+4. Add unit tests in `test/content/op_<codename>.test.js` (matching `test/content/op_siege.test.js` across forms, modules, and skills), run `node --test test/content/kits_layout.test.js`, and run `npm run golden:update` (only new scenarios in `test/golden/diy.json` should change).
+5. Include the checked Fidelity checklist from `server/sim/content/kits/README.md` in your PR.
+
+All 71 operators in the base Custom Squad pool already have kits; improvements follow the same checklist (see GitHub issue #136).
 
 ---
 
-## English summary
+## 中文说明
 
-- **Setup**: Node.js 22 or 24; `npm install`, `npm run setup` (art and audio — optional for tests), `npm run dev`.
-  The code map is [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **Tests**: run the targeted files (`node --test <file>`, `--test-name-pattern`), then `npm test` and
-  `npm run golden` before a pull request (a bare `node --test` also runs the helpers and fixtures under test/);
-  `npm run lint`, `npm run check:imports`, `npm run typecheck`.
-  `npm run ci` (or `node tools/ci.mjs`) runs the Full CI test checks and automatic CI tooling and guards, stopping at the first
-  failure (`--keep-going`, `--only <steps>`, `--list`); it does not run `npm ci`. Both CI workflows check the full Golden corpus in a separate Ubuntu / Node 22 job.
-  Run `npm run golden` separately locally. Differences fail with scenario and field details;
-  CI never updates expected results. Browser suites
-  are opt-in: `SP_E2E=1`, `SP_REAL_E2E=1` (needs downloaded art), `RENDER_E2E=1`, `SIM_E2E=1` (a local Chrome,
-  `CHROME_PATH`). A refactor never changes `test/golden/*.json`; an intended gameplay change runs
-  `npm run golden:update` and commits the digests with the change, naming the scenarios that moved.
-  After a sim change, `node tools/sim-check.mjs` checks that browsers still give the server's bits: it traces the golden
-  battle corpus in Node; `/dev/sim-check.html` replays it on any device (`--engines chromium,firefox,webkit` headless).
-- **Fidelity**: the official tables (`.cache/gamedata/excel/`) and PRTS (including the 备注 notes) are the sources;
-  numbers come from the blackboards. Anything no source settles is marked `[ASSUMED]` in the code and the pull
-  request; owner decisions are cited with their date; deliberate deviations are the owner's call and go into the design
-  document (docs/DESIGN.md is its index: the rules in `docs/design/`, the per-release revisions in `docs/history/`).
-  Do not paste copyrighted game text at length (quote briefly, cite) and never commit game assets.
-  Never hand-edit `data/*.json`: change `tools/build-data.mjs`, rebuild with `--offline`, compare the JSON.
-- **Code**: two-space indentation, no tabs. Battle content calls the settlement operations on `battle` (`dealDamage`,
-  `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and imports helpers only from `server/sim/attack.js`, never
-  from `server/sim/attack/` (ESLint refuses it); short examples in [server/sim/AGENTS.md](server/sim/AGENTS.md), the
-  stages and hooks in docs/SIM.md §4.
-- **Commits and pull requests**: one change per pull request, one operator per kit pull request. A one-line commit
-  message saying what changed, with the issue number; no attribution trailers such as `Co-Authored-By:` or
-  `Generated with …` (the maintainers' convention) — merged pull requests are credited in the CHANGELOG. Describe the
-  sources, the `[ASSUMED]` items, the tests and the golden scenarios that moved; update the docs a rule change makes
-  wrong. Code and comments in English; player-facing text in Chinese through `t('…')` with the English in
-  `public/i18n/en.json`. A new language is one file in `public/i18n/` and no code: `node tools/i18n.mjs template <code>`,
-  translate, `node tools/i18n.mjs check <code>` (docs/I18N.md "Adding a language"; packs in general: docs/PACKS.md).
-  Code is GPL-3.0-or-later; no monetisation features.
-- **Adding an operator (自选)**: follow "How to add an operator (自选)" in
-  [server/sim/content/kits/README.md](server/sim/content/kits/README.md): `op-<codename>.js` keyed by the charId,
-  registered in `OPERATOR_KIT_FILES`, a test `test/content/op_<codename>.test.js`, the fidelity checklist in the pull
-  request. All 71 operators of the current pool have kits; improvements follow the same checklist (GitHub issue #136).
+欢迎使用中文或英文提交 Issue 与 Pull Request（修复 bug、规则校正、新角色 kit、翻译或文档改进均欢迎）：
+
+- 修改代码前请先阅读 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)；JavaScript 使用 2 空格缩进，不得改变非玩法重构的 Golden 结果。
+- 本项目主文档已切换为英文默认，但**完整保留简体中文支持**（UI 语言包 `zh`、官方中文数据及中文 Issue / PR 贡献流程）。界面字符串仍使用中文原文作为 `t('…')` 的 msgid 键，并同步维护 `public/i18n/en.json`。
+- 代码以 `GPL-3.0-or-later` 发布，严禁任何商业变现功能，亦不得提交游戏美术/音频素材（`public/assets/`）。

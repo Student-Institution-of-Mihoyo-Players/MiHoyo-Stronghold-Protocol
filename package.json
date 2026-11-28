@@ -2,7 +2,7 @@
   "name": "stronghold-protocol-alliance",
   "version": "0.4.0",
   "private": true,
-  "description": "明日方舟「卫戍协议：盟约」非官方同人联机网页复刻（1–4 人合作，Node.js 服务器 + 浏览器客户端）",
+  "description": "Unofficial fan-made browser co-op remake of Arknights 'Stronghold Protocol: Alliance' (1–4 players co-op, Node.js server + browser client)",
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/sganggs/Stronghold-Protocol#readme",
   "repository": {

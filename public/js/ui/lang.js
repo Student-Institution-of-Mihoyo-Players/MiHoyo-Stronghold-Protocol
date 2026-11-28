@@ -6,12 +6,14 @@
 // m.ticker / error codes). No language is known by name here: a pack is a file in a folder (the owner's decision of
 // 2026-10-07).
 //
-// Chinese is the default (the owner's decision of 2026-10-05) — the browser's language is not consulted. Order at boot:
+// English ('en') is the default language; on a first visit (no URL `?lang=` and no saved `sp.pref.lang`), the startup
+// language picker prompts the player to choose a language and saves it. Order at boot:
 // `?lang=<code>` in the URL (then removed from the address bar and kept as the choice), the stored choice (localStorage
-// `sp.pref.lang`), else Chinese; a code no pack has falls back to Chinese (`en-US` takes the `en` pack). A switch
-// re-renders the app in place (main.js App subscribes with useLang) — no reload; the game texts follow as soon as their
-// overlays have downloaded (data.js notifies its subscribers). Without an index (a static host that lacks the file) the
-// stored or requested pack still loads by its code, and the menu offers it beside Chinese.
+// `sp.pref.lang`), else English (falling back to Chinese only if no English pack is available); a code no pack has falls
+// back to the default (`en-US` takes the `en` pack). A switch re-renders the app in place (main.js App subscribes with
+// useLang) — no reload; the game texts follow as soon as their overlays have downloaded (data.js notifies its
+// subscribers). Without an index (a static host that lacks the file) the stored or requested pack still loads by its
+// code, and the menu offers it beside Chinese.
 
 import { useEffect, useState } from '../../vendor/hooks.module.js';
 import {
@@ -30,7 +32,9 @@ import { ComboBox } from './comboBox.js';
 /** The switch's own label, in both languages (whoever opens it may not read the current one). */
 const SWITCH_LABEL = 'Language / 语言'; // i18n-ignore
 const PREF_KEY = 'lang';
-/** How long boot waits for the index and the UI strings before rendering in Chinese anyway (they apply when they arrive). */
+/** Preferred UI default when no URL or stored language preference is present. */
+export const PREFERRED_DEFAULT_LANG = 'en';
+/** How long boot waits for the index and the UI strings before rendering anyway (they apply when they arrive). */
 const BOOT_WAIT_MS = 2500;
 /** Up to this many languages the switch is a row of buttons (中文 | English …). The five shipped packs
  *  fit. More packs use the custom listbox (ui/comboBox.js), not a native select. */
@@ -44,6 +48,10 @@ let indexLoad = null;
 let indexOk = false;
 /** Only the latest boot or explicit selection may apply its loaded language. */
 let langRequest = 0;
+/** Whether the first-visit startup language picker should be shown. */
+let pickerOpen = false;
+/** @type {Set<(open: boolean) => void>} */
+const pickerListeners = new Set();
 const INDEX_URL = `${PACKS_URL}${PACK_INDEX_FILE}`;
 
 const defaultFetch = (...a) => globalThis.fetch(...a);
@@ -134,8 +142,22 @@ export async function loadLangChain(lang, doFetch = defaultFetch) {
 export const dataChain = (lang) => langChain(lang).filter((c) => langInfo(c)?.data !== false).map((c) => ({ code: c, url: langInfo(c)?.dataUrl, ...(langInfo(c)?.dataOverlayUrl ? { overlayUrl: langInfo(c).dataOverlayUrl } : {}) }));
 
 /**
- * The language to start in: the URL's `?lang=`, then the stored choice, then Chinese. `tentative`: also a well-formed
- * code no pack is known for (boot without an index tries to load it).
+ * Whether an explicit language preference exists in the URL (`?lang=`) or stored preference (`sp.pref.lang`).
+ * @param {string} [search] location.search
+ * @param {(key: string, fallback: any) => any} [load]
+ * @param {{ tentative?: boolean }} [opts]
+ * @returns {boolean}
+ */
+export function hasStoredLang(search = globalThis.location?.search || '', load = loadPref, { tentative = false } = {}) {
+  const pick = (v) => normalizeLang(v) || (tentative ? canonicalLang(v) : null);
+  try { if (pick(new URLSearchParams(search).get('lang'))) return true; } catch { /* ignore */ }
+  try { if (pick(load(PREF_KEY, null))) return true; } catch { /* ignore */ }
+  return false;
+}
+
+/**
+ * The language to start in: the URL's `?lang=`, then the stored choice, then English (or Chinese if no English pack is
+ * registered). `tentative`: also a well-formed code no pack is known for (boot without an index tries to load it).
  * @param {string} [search] location.search
  * @param {(key: string, fallback: any) => any} [load]
  * @param {{ tentative?: boolean }} [opts]
@@ -148,7 +170,8 @@ export function initialLang(search = globalThis.location?.search || '', load = l
   if (fromUrl) return { lang: fromUrl, fromUrl: true };
   let stored = null;
   try { stored = pick(load(PREF_KEY, null)); } catch { /* ignore */ }
-  return { lang: stored || DEFAULT_LANG, fromUrl: false };
+  if (stored) return { lang: stored, fromUrl: false };
+  return { lang: normalizeLang(PREFERRED_DEFAULT_LANG) || DEFAULT_LANG, fromUrl: false };
 }
 
 function stripLangParam() {
@@ -205,9 +228,37 @@ function applyLang(lang) {
   data.setLocale(getLang(), dataChain(getLang())).catch(() => {});
 }
 
+function notifyPicker() {
+  for (const fn of [...pickerListeners]) {
+    try { fn(pickerOpen); } catch { /* ignore */ }
+  }
+}
+
+/** Whether the first-visit startup language picker is currently open. */
+export const needsLangPicker = () => pickerOpen;
+
+/** Close the first-visit startup language picker. */
+export function dismissLangPicker() {
+  if (!pickerOpen) return;
+  pickerOpen = false;
+  notifyPicker();
+}
+
+/** Preact hook: whether the first-visit startup language picker is open. */
+export function useLangPickerOpen() {
+  const [open, setOpen] = useState(pickerOpen);
+  useEffect(() => {
+    setOpen(pickerOpen);
+    pickerListeners.add(setOpen);
+    return () => { pickerListeners.delete(setOpen); };
+  }, []);
+  return open;
+}
+
 /**
  * Boot: list the packs, choose the language and load its UI strings (waits at most BOOT_WAIT_MS) before the first
- * render; the game-text overlays download in the background.
+ * render; the game-text overlays download in the background. When no language has been saved yet, mark the first-visit
+ * language picker open so the player is prompted on startup.
  * @returns {Promise<string>} the language in effect
  */
 export async function initLang() {
@@ -218,22 +269,31 @@ export async function initLang() {
   const boot = (async () => {
     const listed = await loadLangIndex();
     const { lang, fromUrl } = initialLang(undefined, undefined, { tentative: !listed });
+    const explicit = hasStoredLang(undefined, undefined, { tentative: !listed });
     if (fromUrl) stripLangParam();
     if (request !== langRequest) return null;
+    if (!explicit) {
+      pickerOpen = true;
+      notifyPicker();
+    }
     if (fromUrl) savePref(PREF_KEY, lang);
     if (lang === DEFAULT_LANG) return null;
     return (await loadLangChain(lang)) ? lang : null;
   })();
   const got = await Promise.race([boot, new Promise((r) => setTimeout(() => r(TIMEOUT), BOOT_WAIT_MS))]);
   if (got === TIMEOUT) {
-    boot.then((lang) => { if (request === langRequest && lang && normalizeLang(loadPref(PREF_KEY, null)) === lang) applyLang(lang); });
+    boot.then((lang) => {
+      if (request !== langRequest || !lang) return;
+      const pref = normalizeLang(loadPref(PREF_KEY, null));
+      if (pref === lang || (!pref && lang === (normalizeLang(PREFERRED_DEFAULT_LANG) || DEFAULT_LANG))) applyLang(lang);
+    });
   } else if (request === langRequest && got) applyLang(got);
   return getLang();
 }
 
 /**
- * Switch the language (the menu on the title screen and in 设置): keeps the choice, loads the pack and its chain, then
- * re-renders; the game texts follow when their overlays have downloaded.
+ * Switch the language (the menu on the title screen, the startup picker, and Settings): keeps the choice, loads the
+ * pack and its chain, then re-renders; the game texts follow when their overlays have downloaded.
  * @param {string} lang
  * @returns {Promise<string>} the language in effect
  */
@@ -242,6 +302,7 @@ export async function switchLang(lang) {
   wire();
   const want = normalizeLang(lang) || DEFAULT_LANG;
   savePref(PREF_KEY, want);
+  dismissLangPicker();
   if (want !== DEFAULT_LANG && !(await loadLangChain(want))) return getLang();
   if (request !== langRequest) return getLang();
   applyLang(want);
@@ -345,6 +406,47 @@ export function LangToggle({ class: cls }) {
 export function sentText(sent, raw, local) {
   if (typeof sent !== 'string' || !sent) return sent;
   return typeof raw === 'string' && raw === sent && typeof local === 'string' && local ? local : sent;
+}
+
+/**
+ * First-visit startup language picker overlay: shown once when no saved `sp.pref.lang` or `?lang=` URL param exists,
+ * allowing the player to choose English, Chinese, or any shipped/installed language pack on startup.
+ */
+export function LangPickerOverlay() {
+  const open = useLangPickerOpen();
+  const current = useLang();
+  const langs = useLangs();
+  const [busy, setBusy] = useState(null);
+  if (!open) return null;
+
+  const order = (code) => (code === PREFERRED_DEFAULT_LANG ? 0 : code === DEFAULT_LANG ? 1 : 2);
+  const sorted = [...(Array.isArray(langs) ? langs : [])].filter(Boolean)
+    .sort((a, b) => order(a.code) - order(b.code));
+
+  const choose = async (code) => {
+    if (!code || busy) return;
+    setBusy(code);
+    try { await switchLang(code); } finally { setBusy(null); }
+  };
+
+  return html`<div class="lang-picker-backdrop" role="dialog" aria-modal="true" aria-labelledby="lang-picker-title" data-testid="lang-picker">
+    <div class="lang-picker brackets">
+      <div class="lang-picker__head">
+        <span class="lang-picker__eyebrow">STRONGHOLD PROTOCOL // LANGUAGE</span>
+        <h2 class="lang-picker__title" id="lang-picker-title">Select Language / 选择语言</h2>${/* i18n-ignore: bilingual first-visit prompt */''}
+        <p class="lang-picker__sub">Choose your display language. You can change this anytime in Settings. / 请选择显示语言，之后可随时在设置中更改。</p>${/* i18n-ignore: bilingual first-visit prompt */''}
+      </div>
+      <div class="lang-picker__grid">
+        ${sorted.map((m) => html`<button key=${m.code} type="button" lang=${htmlLang(m.code)} data-lang=${m.code}
+          class=${`lang-picker__btn${m.code === current ? ' is-default' : ''}`} disabled=${!!busy}
+          onClick=${() => choose(m.code)}>
+          <span class="lang-picker__native">${m.name || m.code}</span>
+          ${m.englishName && m.englishName !== m.name ? html`<span class="lang-picker__en">${m.englishName}</span>` : null}
+          ${m.code === PREFERRED_DEFAULT_LANG ? html`<span class="lang-picker__tag">DEFAULT</span>` : null}
+        </button>`)}
+      </div>
+    </div>
+  </div>`;
 }
 
 /**

@@ -11,28 +11,24 @@ kinds / counts and routes must follow the official game; research 08 §6–§7, 
   6 SPECIAL, shuffled), one weighted special entry per round, each placeholder ACTION replaced by
   `clamp(roundHalfEven(n·P(t)/P(new)), 1, 5)` units over the same window, the other movement class not spawned — no
   `k` copies, no kept fly placeholders; verified against all 429 official entry × round compositions and the official
-  count distribution (同盟 险境 R3 ≤ 10 enemies, R13 ≈ 37 — the old generator averaged 28 / 81);
-* stats = the PRTS per-round `enemyScale` table only (`data/config.json`, 终极 急行军 speed from R3: ×1.15 on 下半, ×1.30 on 规程 — each
+  count distribution (Team Perilous R3 ≤ 10 enemies, R13 ≈ 37 — the old generator averaged 28 / 81);
+* stats = the PRTS per-round `enemyScale` table only (`data/config.json`, Ultimate Forced March speed from R3: ×1.15 in Covenant Part 2, ×1.30 in Regulation — each
   season's own effect values, history §37.120);
 * leader pool = `bloodPoint[difficulty]` × the players alive when the fight starts — one pool for every boss field; solo
   × 1 (the owner's decision of 2026-10-06, adopting PR #209: it replaces the fixed pool of DESIGN §20.10, co-op
   bloodPoint whatever the count and solo × 0.25 [ASSUMED] — config `bossHpScale.perPlayer: false`, `solo: 0.25` restores
   it; DESIGN §25.13.4). The bots' solo matches got 4× the leader HP: in the golden corpus 4 of the 6 solo matches that
   reached and won the Final Assault now lose it (team LP 0 with 93k–176k of the pool left);
-* leader parts and drones (DESIGN §20.10): a 剑 / 锤 / 碎铳之簧 passes every damage it takes to its leader 1:1 (PRTS "等量的
-  无来源生命流失"; until 2026-10-01 half, and a 剑 / 锤 only while grounded — the dive hits [ASSUMED], the handbook says
-  "被击落时"); a 胄 drone that dies (whoever kills it, DESIGN §20.13) costs 2 % of the leader's shown max HP = the pool (unchanged from v2.5; which "最大生命值" the
-  official client reads is [ASSUMED] — the review round tried the unit's data 600 000, which made drones 19–78 % of a solo
-  标准 fight, and went back, `bosses.js DRONE_LINK_BASE`);
-* same-named effects on an enemy: one instance, the strongest — 奥术 (the two players of a pair field compete for it;
-  until 2026-10-01 one per player, multiplied: ×30 arts damage taken on a leader at ~250 layers each), 灵知 坚冰,
-  莱恩哈特 / 缄默德克萨斯 RES cuts (until 2026-10-01 one per copy of the operator);
-* 坚守 thorns: 无来源 but credited to the member hit (until 2026-10-01 nobody's: up to 19 % of a co-op leader pool and
+* leader parts and drones (DESIGN §20.10): 'Armor Cleaver' / 'Armor Crusher' / 'Gunshatter' pass every damage they take to their leader 1:1 (PRTS "equal sourceless HP loss"; until 2026-10-01 half, and Cleaver/Crusher only while grounded — dive hits [ASSUMED]); an OpFor: Armor drone that dies (whoever kills it, DESIGN §20.13) costs 2 % of the leader's shown max HP = the pool (unchanged from v2.5; which max HP the official client reads is [ASSUMED] — the review round tried the unit's data 600 000, which made drones 19–78 % of a solo Standard fight, and went back, `bosses.js DRONE_LINK_BASE`);
+* same-named effects on an enemy: one instance, the strongest — Arcane (the two players of a pair field compete for it;
+  until 2026-10-01 one per player, multiplied: ×30 arts damage taken on a leader at ~250 layers each), Gnosis Frost,
+  Leonhardt / Texas the Omertosa RES cuts (until 2026-10-01 one per copy of the operator);
+* Durable thorns: sourceless damage credited to the member hit (until 2026-10-01 unattributed: up to 19 % of a co-op leader pool and
   88 % of a solo one missing from the per-player boss damage; kill times unchanged);
 * bond layers stop at 999 per bond (`BOND_LAYER_CAP`, official: the client's `MAX_GARRISON_STACK`, §7 / research 11; until
   2026-10-01 no cap, so per-layer bonuses kept growing past anything the official game reaches);
-* player-side "+X%" ATK / DEF / max HP of bonds, strategies, equipment, 机变 cards and per-layer 特质 = 直接乘算, summed
-  with each other and with skills (PRTS 盟约记录 / 游戏数据基础; DESIGN §20.10) — until 2026-10-01 each compounded, which
+* player-side "+X%" ATK / DEF / max HP of bonds, strategies, equipment, Improv cards and per-layer Attributes = direct additive stacking (`直接乘算`), summed
+  with each other and with skills (PRTS Alliance Notes / Game Data Basics; DESIGN §20.10) — until 2026-10-01 each compounded, which
   made every measurement below the 2026-10-01 note (§3) too strong for the player side (most in late rounds and leader fights);
 * bounties: no extra ×0.7 in solo (the 70 % base is already in `enemyScale`), spawned with the template's first normal
   action (research 08 §5);
@@ -42,18 +38,18 @@ kinds / counts and routes must follow the official game; research 08 §6–§7, 
 the `titles.comment_3` rule) and the `flyPlaceholders` knob. `gamedata.js` ignores those keys if an old file carries them.
 
 **Measured with the official numbers** (`node tools/balance.mjs --mode all --difficulty ALL --tuning off`, 2026-09-28):
-average capped leaks per board and round R1–R13 (solo 标准 R1–R8) of the competent board of §1.1 —
+average capped leaks per board and round R1–R13 (solo Standard R1–R8) of the competent board of §1.1 —
 
-| mode | old generator, research numbers | old generator, tuned (shipped before) | **official (now)** | LP/rd after 联防 |
+| mode | old generator, research numbers | old generator, tuned (shipped before) | **official (now)** | LP/rd after Unite |
 |---|---|---|---|---|
-| 独立 标准 | 1.3 | 0.6 | **0.17** | (= leaks) |
-| 独立 险境 | 1.4 | 0.9 | **0.19** | (= leaks) |
-| 独立 绝境 | 1.8 | 1.8 | **0.22** | (= leaks) |
-| 独立 终极 | 4.1 | 3.1 | **0.65** | (= leaks) |
-| 同盟 标准 | 1.4 | 0.5 | **0.31** | 0.13 |
-| 同盟 险境 | 2.3 | 1.3 | **0.49** | 0.01 |
-| 同盟 绝境 | 5.0 | 2.7 | **0.80** | 0.10 |
-| 同盟 终极 | 6.3 | 4.3 | **1.96** | 0.93 |
+| Solo Standard | 1.3 | 0.6 | **0.17** | (= leaks) |
+| Solo Perilous | 1.4 | 0.9 | **0.19** | (= leaks) |
+| Solo Dire | 1.8 | 1.8 | **0.22** | (= leaks) |
+| Solo Ultimate | 4.1 | 3.1 | **0.65** | (= leaks) |
+| Team Standard | 1.4 | 0.5 | **0.31** | 0.13 |
+| Team Perilous | 2.3 | 1.3 | **0.49** | 0.01 |
+| Team Dire | 5.0 | 2.7 | **0.80** | 0.10 |
+| Team Ultimate | 6.3 | 4.3 | **1.96** | 0.93 |
 
 The old generator spawned 2–4× the official enemy count (every template enemy × k, plus the other class's
 placeholders); the tuning of the previous pass only compensated for that. With the official counts the difficulty
@@ -404,7 +400,7 @@ heuristics CPU 36 / 88 → 35 / 86 ms and 16 / 40 → 16 / 40 ms.
 
 ---
 
-## 7. Official limits: 999 layers per bond, 限伤 300000 (research 11, DESIGN §20.12)
+## 7. Official limits: 999 layers per bond, Hit Cap 300000 (research 11, DESIGN §20.12)
 
 Two official caps, now in the sim and the match (`shared/constants.js BOND_LAYER_CAP` / `BOSS_HIT_LIMIT`, 0 / Infinity =
 off): a bond's layers stop at 999 (`MAX_GARRISON_STACK`); in the Final Assault / Hidden Core a single hit of ≥ 300000

@@ -1,34 +1,33 @@
-# CI（持续集成）
+# CI (Continuous Integration)
 
-主 CI 在 PR 更新和推送到 `main` 时触发。开发分支的普通 push 不触发主 CI。
+Primary CI triggers on pull request updates and pushes to `main`. Routine pushes to development branches do not trigger primary CI.
 
-- 自动 CI 的 `pr-tests` 在 Ubuntu / Node 22 上并行运行 16 片，覆盖 `npm test` 中除独立 Golden 作业以外的所有文件，包含原来的两个战斗冒烟文件。
-- 自动 CI 的 `pr-golden` 在独立的 Ubuntu / Node 22 作业中，用 4 个 worker 运行 `test/golden.test.js` 的全部场景，包含测试文件的结构和错误检查。
-- 自动 CI 的 `node24` 在 Ubuntu / Node 24 上跑 `npm run test:guards`，覆盖分片、工作流和测试运行器。维护者 #833 确定了这个范围。
-- 自动 CI 的 `tooling` 在 Ubuntu / Node 22 上跑 lint、导入边界、类型检查、setup 检查和服务器冒烟测试。lint 警告允许通过。
-- 手动 Full CI 的 `test` 在 Ubuntu 和 Windows 上各用 Node 22 跑四片，覆盖完整的 `npm test`、setup 和服务器冒烟。Windows 旧矩阵最慢的已完成作业用时 29 分 36 秒（run 45998283062），作业上限为 35 分钟。
-- 手动 Full CI 的 `golden` 在独立的 Ubuntu / Node 22 作业中比较全量 Golden，有差异则失败并报告场景和字段。
+- `pr-tests` (automatic CI) runs 16 parallel shards on Ubuntu / Node 22, covering all `npm test` files except the separate Golden job, including the two battle smoke test files.
+- `pr-golden` (automatic CI) runs the full `test/golden.test.js` scenario suite with 4 workers in a dedicated Ubuntu / Node 22 job, including test-file structure and error checks.
+- `node24` (automatic CI) runs `npm run test:guards` on Ubuntu / Node 24, covering sharding, workflows, and the test runner (scoped by maintainer #833).
+- `tooling` (automatic CI) runs lint, import boundaries, type checking, setup checks, and server smoke tests on Ubuntu / Node 22. Lint warnings are allowed to pass.
+- `test` (manual Full CI) runs 4 shards on both Ubuntu and Windows with Node 22, covering the full `npm test`, setup, and server smoke tests. The slowest completed job in the old Windows matrix took 29m 36s (run 45998283062), with a 35-minute job limit.
+- `golden` (manual Full CI) runs full Golden comparisons in a dedicated Ubuntu / Node 22 job and fails with scenario/field diffs on mismatch.
 
-自动 CI 共 19 个并行作业，每个的超时上限为 5 分钟。验证整体目标时，从 workflow 创建到最后一个作业结束计算耗时，并同时记录最慢作业与测试步骤的耗时。GitHub 分配 runner 的排队时间在作业超时之外。需 Chrome、本地素材或本地数据的用例保留原有启用条件。自动 CI 的各作业可用作分支保护所需检查。
+Automatic CI runs 19 parallel jobs, each with a 5-minute timeout. Total wall-clock targets measure from workflow creation to completion of the last job, alongside slowest job duration and test-step timing. Runner queue wait time does not count against the job timeout. Tests requiring Chrome, local assets, or local game data keep their existing opt-in environment conditions. Automatic CI jobs can be configured as required branch-protection checks.
 
-发布前可在 Actions → Full CI → Run workflow 选择待发布分支，运行 Ubuntu/Windows 全量、服务器冒烟和 Golden。
-新建工作流进入默认分支后，GitHub 才会提供手动入口。Full CI 有独立并发组，自动检查不会取消它。用手动结果验收前应核对运行的提交 SHA。
-Python 3.8 语法检查在解包工具、`tools/setup.mjs`、对应测试或工作流变更时运行，也能单独手动触发。
-Node 24 守卫每次都会核对 Python 最低版本与工作流配置是否一致。
+Before a release, select Actions -> Full CI -> Run workflow for the target branch to run full Ubuntu/Windows tests, server smoke tests, and Golden checks. A newly added workflow only appears in GitHub's manual trigger UI once it reaches the default branch. Full CI uses its own concurrency group so automatic checks will not cancel it. Always verify the run's commit SHA before accepting manual CI results.
+Python 3.8 syntax checks run when unpacker tools, `tools/setup.mjs`, related tests, or workflows change, and can also be triggered manually.
+The Node 24 guard always verifies that the minimum Python version matches the workflow configuration.
 
-本机 `npm run ci`（`node tools/ci.mjs`）依次复跑 setup、全量测试、冒烟、CI 守卫、lint、导入边界和类型检查。
-`--only`、`--keep-going`、`--list` 见 [CONTRIBUTING.md](../CONTRIBUTING.md)。本地测试步骤清除继承的分片与报告变量；全量 Golden 另跑 `npm run golden`。
+Locally, `npm run ci` (`node tools/ci.mjs`) runs setup, full tests, smoke tests, CI guards, lint, import boundaries, and type checks in sequence.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for `--only`, `--keep-going`, and `--list`. Local test steps clear inherited shard and reporter variables; run `npm run golden` separately for full Golden verification.
 
-## 分片契约
+## Sharding Contract
 
-`ci-shards.json` 保存逐文件计权输入。`tools/ci-shards.mjs` 读取与 `tools/ci.mjs` 相同的 `TEST_FILES`，按权重降序依次放入最轻的一片，同权重按文件名、同负载按片号裁决。
+`ci-shards.json` stores per-file timing weights. `tools/ci-shards.mjs` reads the same `TEST_FILES` list as `tools/ci.mjs`, sorts by descending weight, and greedily assigns each file to the lightest shard (breaking weight ties by filename and load ties by shard index).
 
-1. 每个测试文件在 Full CI 的每个系统上恰好出现一次。自动 CI 的 16 片加上 Golden 作业也让每个文件恰好出现一次。新增文件默认进入两套 CI，按 `defaultMs` 计权。
-2. 两个矩阵的最大与最小估计负载之比均不超过 `MAX_IMBALANCE = 1.3`。
-3. 分配不依赖时钟、网络或随机数。
-4. 每个 workflow 必须列齐对应矩阵的片号。漏片、重复片或改变系统和 Node 组合会让 `test/ci.test.js` 失败。
+1. Every test file appears exactly once per OS in Full CI. In automatic CI, the 16 test shards plus the Golden job cover every file exactly once. Newly added files enter both CI matrices automatically using `defaultMs`.
+2. In both matrices, the ratio between max and min estimated shard load must not exceed `MAX_IMBALANCE = 1.3`.
+3. Shard assignment must not depend on clocks, network, or randomness.
+4. Every workflow must list all shards for its matrix. Missing shards, duplicate shards, or changed OS/Node combinations fail `test/ci.test.js`.
 
-`test/ci-shards.test.js` 检查文件覆盖、陈旧键、未测量占比和负载；`test/test-run.test.js` 检查环境到执行文件的映射。
+`test/ci-shards.test.js` checks file coverage, stale keys, unmeasured weight share, and shard balance; `test/test-run.test.js` verifies environment-to-file mapping.
 
 ```bash
 npm run shards -- --check
@@ -39,28 +38,27 @@ PR_SHARD=2 npm test
 PR_SHARD=2 node tools/test-run.mjs --list
 ```
 
-`npm test` 在两个分片变量都未设置时跑全量，两者同时设置会报错。`JUNIT=report.xml npm test` 可额外输出 JUnit，reporter 参数必须位于测试文件之前。CI 用 `TEST_TIMINGS` 记录 Node 22 每个文件的测试耗时。自动 CI 的 artifact 名为 `pr-test-timings-shard-<n>-attempt-<attempt>`，保留 3 天。Full CI 的 artifact 名为 `test-timings-<os>-shard-<n>-attempt-<attempt>`。文件耗时不含安装、setup 和冒烟检查。
+`npm test` runs all tests when neither shard env var is set, and errors if both are set. `JUNIT=report.xml npm test` also outputs a JUnit report (the reporter flag must precede test filenames). CI uses `TEST_TIMINGS` on Node 22 to record per-file durations. Automatic CI artifacts are named `pr-test-timings-shard-<n>-attempt-<attempt>` (retained 3 days); Full CI artifacts are named `test-timings-<os>-shard-<n>-attempt-<attempt>`. File timings exclude install, setup, and smoke steps.
 
-本地默认的 `npm test` 在并行测试结束后单独运行双人首领战性能基准，避免同次运行的测试争用 CPU。任一阶段失败都会让命令失败。CI、指定分片和显式输出报告的运行使用一次测试进程。
+Local default `npm test` runs the two-player boss battle performance benchmark separately after parallel tests finish to avoid CPU contention; failure in either stage fails the command. CI, sharded runs, and runs with an explicit reporter execute in a single test process.
 
-## 权重来源与更新
+## Weight Sources & Updates
 
-当前权重来自 fork 的 [CI run 45998278378](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/actions/runs/45998278378) 四份完整的 Windows / Node 22 逐文件报告，覆盖全部 1149 个测试文件。按该次运行的计时，最轻和最重分片的估计工作量之比从约 1.43 降到 1.00。用独立的 PR run 45998283062 的 Windows 计时回算，同一比值从约 2.85 降到 1.18。此前 #836 的权重来自 run 39617468541。文件耗时相加是估计工作量，因文件并行而不等于任务墙钟；不要拿本机耗时替换 CI 权重。
+Current weights come from four complete Windows / Node 22 per-file reports in fork [CI run 45998278378](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/actions/runs/45998278378), covering all 1,149 test files. Based on those timings, estimated max/min shard load dropped from ~1.43 to 1.00; re-scoring against independent PR run 45998283062 Windows timings dropped the ratio from ~2.85 to 1.18 (earlier weights from #836 came from run 39617468541). Summed file weights estimate total work rather than wall-clock duration because files run in parallel; do not overwrite CI weights with local machine timings.
 
-在 run 45998278378 中，旧版 Ubuntu 四片的测试步骤分别约 12、16、18 和 22 分钟，全量 Golden 用 1 个 worker 跑了约 8 分钟。原本串行的三个联机配置拆到各自的文件，单人种子测试也从其他长对局测试中拆出；新增文件按该次 Ubuntu 的逐用例时长计权，每个配置仍默认跑 20 个种子。公开仓库的标准 Ubuntu runner 有 4 个 vCPU，自动 CI 用 16 片运行测试并给全量 Golden 独立的作业。组织的并发额度由 GitHub 计划决定。[GitHub runner 规格](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [Actions 并发限制](https://docs.github.com/en/actions/reference/limits)
+In run 45998278378, the old 4-shard Ubuntu test steps took roughly 12, 16, 18, and 22 minutes, and full Golden took ~8 minutes on 1 worker. Three formerly serial multiplayer configs were split into separate files, and solo seed tests were split out from other long match tests; new files were weighted from that Ubuntu run's per-case durations, still running 20 seeds per config by default. Public-repo standard Ubuntu runners have 4 vCPUs; automatic CI uses 16 test shards plus a dedicated Golden job. Organization runner concurrency depends on your GitHub plan ([GitHub runner specs](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [Actions concurrency limits](https://docs.github.com/en/actions/reference/limits)).
 
-新增文件通常无需重新计权；某文件明显变慢后，从可归属到文件的 CI 报告更新：
+Adding new test files normally does not require re-weighting; once a file becomes noticeably slower, update weights from a CI report with file attribution:
 
 ```bash
 node tools/test-timings.mjs report.xml
 node tools/ci-shards.mjs --write --timings report.xml
 ```
 
-解析器只接受 `<testcase file="…" time="…">`，没有 `file` 的报告拒绝计权，不从用例名猜路径。CI 的逐文件报告可以直接用于计权。多个报告取每个文件的下中位数；未出现的文件保留原权重。用超时平台的完整报告更新权重，重新检查两平台最慢任务的墙钟，再决定正式上限并保留 runner 负载余量。
+The parser only accepts `<testcase file="…" time="…">`; reports without `file` attributes are rejected rather than guessing paths from case names. Per-file CI reports can be fed in directly. Multiple reports take each file's lower median; omitted files keep their existing weight. Re-weight using complete reports from the timing-constrained OS, re-check slowest wall-clock durations on both OSes, and set limits with runner load headroom.
 
-## 改工作流
+## Modifying Workflows
 
-`test/version-assets.test.js` 的 add-only FX 用例只测试元数据合并，使用 PNG 参数且禁止导入 Pillow，
-保证未安装图像编码器的 CI 也执行该项。真实 WebP 编码检查由带 Pillow 守卫的纹理测试覆盖（#881）。
+The `add-only FX` case in `test/version-assets.test.js` only tests metadata merging using PNG parameters and must never import Pillow, ensuring CI without image encoders still runs it. Real WebP encoding checks are covered by Pillow-guarded texture tests (#881).
 
-先核对目标仓库的分支与工作流，不把 fork 的分支假设写进上游。分片数、矩阵和守卫需同时更新；保留 Full CI 中独立的手动 Golden 与按路径自动触发的 Python 3.8 语法检查。后者固定在 `ubuntu-24.04`：`ubuntu-latest` 自 2026-11-02 起换成 Ubuntu 26.04，`actions/setup-python` 没有它的 Python 3.8 构建（history §37.96），换机型前先查 actions/python-versions 的清单。与改动无关的失败应在报告中说明来源，不能通过缩小测试集合隐藏。素材测试检查本地非音频文件；音频行为测试通过夹具验证，素材安装工具仍报告缺失文件。
+Check the target repository's branch and workflow layout first — do not bake fork-specific branch assumptions upstream. Update shard counts, matrices, and guards together, and preserve Full CI's separate manual Golden job and path-triggered Python 3.8 syntax check. The latter is pinned to `ubuntu-24.04` (`ubuntu-latest` moved to Ubuntu 26.04 on 2026-11-02 and `actions/setup-python` lacks Python 3.8 builds for it; see `history §37.96` and check `actions/python-versions` before changing runners). Document unrelated failures by source rather than hiding them by shrinking test scope. Asset tests check local non-audio files; audio behavior tests use fixtures while asset setup tools still report missing files.

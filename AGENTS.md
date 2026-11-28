@@ -6,8 +6,9 @@ Human contributors: [CONTRIBUTING.md](CONTRIBUTING.md) is the same material in f
 
 ## What this is
 
-A non-commercial fan remake of Arknights「卫戍协议：盟约」 that runs in the browser: a Node.js server (economy, rounds,
-rooms) and a deterministic battle sim shared by the server and the browser. It aims to be faithful to the official mode.
+A non-commercial browser remake originally built for Arknights「卫戍协议：盟约」(*Stronghold Protocol: Alliance*): a Node.js server (economy, rounds, rooms) and a deterministic battle sim shared by the server and the browser.
+
+This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: Star Rail** edition of Stronghold Protocol — reusing most of the deterministic battle simulation engine and match/economy backend while adding Honkai: Star Rail characters, abilities, effects, and related content. Existing Arknights modes and mechanics aim to stay faithful to the official mode unless intentionally adapted for the fork.
 
 ## Read first
 
@@ -36,8 +37,9 @@ rooms) and a deterministic battle sim shared by the server and the browser. It a
   ([test/golden/README.md](test/golden/README.md)).
 - **Generated data.** Never hand-edit `data/*.json`: change `tools/build-data.mjs` and regenerate.
 - **No game art in git.** `public/assets/` is ignored; never commit extracted or downloaded game files.
-- **Interface strings** go through `t('…')`, with entries in every pack under `public/i18n/`
-  (`node tools/i18n.mjs check --all --strict`).
+- **Language.** Repository documentation, PRs, and agent defaults use **English** while **preserving full Chinese support** (both in-game UI/data packs and for Chinese-speaking contributors and agents).
+- **Interface strings** go through `t('…')` (using Chinese msgids as source keys), with entries in every pack under `public/i18n/`
+  (`node tools/i18n.mjs check --all --strict`). The UI defaults to English on first visit and prompts players to choose a language via the startup language picker.
 - **Docs follow the code.** A rule change updates `docs/design/`, the current `docs/history/` file and the reference
   docs; run `node --test test/docs-consistency.test.js test/docs-paths.test.js`.
 - **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]`. Use `[PR-type]: [work done by PR]`

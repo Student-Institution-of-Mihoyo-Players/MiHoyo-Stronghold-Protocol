@@ -81,26 +81,26 @@ describe('language switch on the title screen', { skip: !ENABLED && 'set SP_E2E=
   /** A game text of a shipped pack's overlay (data/i18n/<code>.json; a leaf is a string or { _s }). */
   const gameText = (code) => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, `data/i18n/${code}.json`), 'utf8')).files.config.modes.mode_multi_abyss.name; return typeof v === 'string' ? v : v._s; };
 
-  test('中文 by default; English in place, kept across a reload; ?lang=zh back to Chinese', async () => {
+  test('English by default with startup language picker; choice survives reload; ?lang=zh switches to Chinese', async () => {
     const page = await browser.newPage();
     await page.setViewport({ width: 1600, height: 900 });
     const problems = [];
     page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 400 && !/fonts\.(googleapis|gstatic)/.test(r.url())) problems.push(`http ${r.status()}: ${r.url()}`); });
-    await seedReleaseRead(page);
+    await seedReleaseRead(page, { lang: null });
     await page.goto(`${base}/`, { waitUntil: 'networkidle0' });
-    await page.waitForSelector('.title-screen [data-testid="lang-toggle"]');
-    // a first start is 规程 (versions.js startupVersion): the title names it (§37.147)
-    assert.equal(await text(page, '.title-cn'), '卫戍协议：规程');
-    assert.equal(await text(page, '.title-login .btn--primary'), '开始');
-    assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-CN');
-
-    assert.deepEqual(await menu(page), SHIPPED, 'the shipped languages');
-    await pick(page, 'en');
-    await page.waitForFunction(() => document.querySelector('.title-cn')?.textContent.includes('Stronghold Protocol'), { timeout: 8000 });
+    await page.waitForSelector('[data-testid="lang-picker"]');
+    // Behind the first-visit picker, the default language is English (versions.js startupVersion: Regulation on a first start)
     assert.equal(await text(page, '.title-cn'), 'Stronghold Protocol: Regulation');
     assert.equal(await text(page, '.title-login .btn--primary'), 'Start');
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+
+    // Picking English from the startup picker closes the overlay and persists sp.pref.lang
+    await page.click('[data-testid="lang-picker"] button[data-lang="en"]');
+    await page.waitForSelector('[data-testid="lang-picker"]', { hidden: true });
+    await page.waitForSelector('.title-screen [data-testid="lang-toggle"]');
+    assert.deepEqual(await menu(page), SHIPPED, 'the shipped languages');
     assert.match(await text(page, '.title-tag'), /^Allocate Funds and Operators/);
     assert.match(await text(page, '.title-conn'), /Connect|Ready to connect/);
     assert.equal(await page.$eval('.title-login input', (el) => el.placeholder), `Callsign (max ${NAME_MAX_LEN} chars)`);
@@ -112,13 +112,15 @@ describe('language switch on the title screen', { skip: !ENABLED && 'set SP_E2E=
 
     await page.reload({ waitUntil: 'networkidle0' });
     await page.waitForSelector('.title-screen .title-cn');
+    assert.equal(await page.$('[data-testid="lang-picker"]'), null, 'picker does not reopen after a choice is saved');
     assert.equal(await text(page, '.title-cn'), 'Stronghold Protocol: Regulation', 'the choice survives a reload');
     assert.equal(await text(page, '.title-login .btn--primary'), 'Start');
 
-    await seedReleaseRead(page);
+    await seedReleaseRead(page, { lang: null });
     await page.goto(`${base}/?lang=zh`, { waitUntil: 'networkidle0' });
     await page.waitForSelector('.title-screen .title-cn');
     await sleep(200);
+    assert.equal(await page.$('[data-testid="lang-picker"]'), null, '?lang= suppresses the first-visit picker');
     assert.equal(await text(page, '.title-cn'), '卫戍协议：规程');
     assert.equal(await page.evaluate(() => location.search), '', '?lang is removed from the address bar');
     assert.equal(await page.evaluate(() => localStorage.getItem('sp.pref.lang')), '"zh"');
@@ -163,7 +165,7 @@ describe('language switch on the title screen', { skip: !ENABLED && 'set SP_E2E=
       await sleep(1100);
       await page.reload({ waitUntil: 'networkidle0' });
       await page.waitForSelector('.title-screen .title-cn');
-      assert.equal(await text(page, '.title-cn'), '卫戍协议：规程', 'the stored pack is gone: Chinese');
+      assert.equal(await text(page, '.title-cn'), 'Stronghold Protocol: Regulation', 'the stored pack is gone: falls back to English default');
       assert.deepEqual(await menu(page), SHIPPED);
       assert.deepEqual(problems, []);
     } finally {
