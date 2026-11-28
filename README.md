@@ -226,7 +226,7 @@ node tools/perfbench.mjs --cpu 1,4,6 --profile             # 真实战斗的帧�
 - 游戏数据由 `npm run build-data`（`tools/build-data.mjs`）从官方数据表生成，不要手工修改 `data/*.json`。
 - 性能测试：`/dev/battle-perf.html` 在浏览器里跑一场真实战斗（对局用的战斗运行器、模拟和渲染），实时显示帧率与逐帧耗时；在手机上打开后点击「开始测量（10 秒）」，生成的报告可以复制后附在反馈中。用到的战斗来自 `node tools/capture-specs.mjs` 从固定种子的机器人对局里截取的数据（`public/dev/perf/`）。
 - 只重构、不改玩法的提交不能改变 `test/golden/*.json`；有意改变玩法时运行 `npm run golden:update`，检查差异后随改动一起提交（见 [test/golden/README.md](test/golden/README.md)）。
-- GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）自动跑 CI 守卫、lint、导入边界、类型检查和少量战斗冒烟测试；手动运行 [Full CI](.github/workflows/full-ci.yml) 可验证 Ubuntu/Windows 全量、服务器冒烟和 Golden。
+- PR 和 `main` push 在 GitHub Actions 自动跑 16 个 Ubuntu 测试分片、全量 Golden、Node 24 守卫、工具链及服务器冒烟。手动 Full CI 也覆盖 Windows。[CI 工作流](.github/workflows/ci.yml) · [Full CI 工作流](.github/workflows/full-ci.yml)
 - 代码怎么分层、改某个规则该从哪个文件入手，见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 项目结构

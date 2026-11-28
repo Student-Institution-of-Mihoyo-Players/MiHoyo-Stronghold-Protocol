@@ -11,7 +11,7 @@ import {
   CI_SHARD_ENV, CI_TEST_ENV, ROOT, SKIPPED_CI_STEPS, SMOKE_PATHS, STEPS, TEST_FILES, binPath, formatDuration,
   formatSummary, isSkippedCiStep, parseArgs, parseMatrix, parseWorkflow, selectSteps, stepEnv, runStep,
 } from '../tools/ci.mjs';
-import { SHARD_COUNT } from '../tools/ci-shards.mjs';
+import { PR_GOLDEN_TEST, PR_SHARD_COUNT, SHARD_COUNT, prShardsOf } from '../tools/ci-shards.mjs';
 
 const readWorkflow = (name) => fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8');
 const automaticText = readWorkflow('ci.yml');
@@ -72,10 +72,14 @@ test('the commands match ci.yml: the run lines, the npm scripts ci.yml calls, th
   // here, so that smoke() in tools/ci.mjs is looked at and this copy updated with it.
   const normalized = smokeRun.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   assert.deepEqual(normalized, SMOKE_CI_RUN, "ci.yml's smoke step changed: update smoke() in tools/ci.mjs and SMOKE_CI_RUN");
-  // job env: ci.yml's job test env is CI_TEST_ENV plus the matrix's shard; any other job has none (stepEnv gives the
-  // tooling steps nothing)
+  const { SHARD, ...timingEnv } = CI_SHARD_ENV;
+  const testEnvs = {
+    test: { ...CI_TEST_ENV, ...CI_SHARD_ENV },
+    'pr-tests': { ...CI_TEST_ENV, ...timingEnv, PR_SHARD: SHARD },
+    'pr-golden': { GOLDEN_FULL: '1', GOLDEN_JOBS: '4' },
+  };
   for (const [job, j] of Object.entries(workflow.jobs)) {
-    assert.deepEqual(j.env, job === 'test' ? { ...CI_TEST_ENV, ...CI_SHARD_ENV } : {}, `env of job ${job}`);
+    assert.deepEqual(j.env, testEnvs[job] ?? {}, `env of job ${job}`);
   }
   // per-step config (env, if, continue-on-error, working-directory, with, …) on a mirrored step is not mirrored
   for (const l of STEPS) {
@@ -141,28 +145,46 @@ test('npm test runs every test file and nothing else under test/: no helper, no 
   }
 });
 
-test('PR and main pushes run stable lightweight checks, and Full CI covers both systems on demand', () => {
+test('PR and main pushes run sharded tests and tooling, and Full CI covers both systems on demand', () => {
   assert.deepEqual(automatic.on, { push: { branches: ['main'] }, pull_request: null });
   assert.deepEqual(full.on, { workflow_dispatch: null });
   assert.deepEqual(automatic.concurrency, {
     group: 'ci-${{ github.event_name }}-${{ github.ref }}', 'cancel-in-progress': true,
   });
   assert.deepEqual(full.concurrency, { group: 'full-ci-${{ github.ref }}', 'cancel-in-progress': true });
-  assert.deepEqual(Object.keys(automatic.jobs).sort(), ['node24', 'tooling']);
+  assert.deepEqual(Object.keys(automatic.jobs).sort(), ['node24', 'pr-golden', 'pr-tests', 'tooling']);
   assert.deepEqual(Object.keys(full.jobs).sort(), ['golden', 'test']);
   assert.equal(automatic.jobs.node24.name, 'node 24 (CI guards)');
   assert.equal(automatic.jobs.tooling.name, 'tooling (lint, imports, typecheck)');
-  const battleSmoke = automatic.jobs.tooling.steps.find((step) => step.name === 'Battle smoke tests');
-  assert.deepEqual(battleSmoke, {
-    name: 'Battle smoke tests',
-    run: 'node --test test/sim/battle.test.js test/sim/detmath.test.js',
+  const serverSmoke = automatic.jobs.tooling.steps.find((step) => step.name === 'Setup and server smoke checks');
+  assert.deepEqual(serverSmoke, {
+    name: 'Setup and server smoke checks',
+    run: 'node tools/ci.mjs --only setup,smoke',
   });
+  const prFiles = prShardsOf().files.flat();
+  for (const file of ['test/sim/battle.test.js', 'test/sim/detmath.test.js']) assert.ok(prFiles.includes(file));
   for (const job of [...Object.values(automatic.jobs), full.jobs.test]) {
     assert.equal(job.if, undefined);
     assert.equal(job.needs, undefined);
+    assert.equal(job['continue-on-error'], undefined);
   }
+  for (const job of Object.values(automatic.jobs)) assert.equal(job['timeout-minutes'], 5);
+  for (const id of ['node24', 'tooling', 'pr-golden']) assert.equal(automatic.jobs[id].strategy, undefined);
+  const prGolden = automatic.jobs['pr-golden'];
+  assert.notEqual(prGolden.name, full.jobs.golden.name, 'automatic and manual checks have distinct names');
+  assert.equal(prGolden['runs-on'], 'ubuntu-latest');
+  assert.equal(String(prGolden.steps[1].with['node-version']), '22');
+  assert.deepEqual(prGolden.steps.at(-1), { name: 'Full Golden tests', run: `node --test ${PR_GOLDEN_TEST}` });
   const m = full.jobs.test.strategy.matrix;
-  assert.ok(Object.values(automatic.jobs).every((job) => !job.strategy?.matrix));
+  const pr = automatic.jobs['pr-tests'];
+  assert.equal(pr['runs-on'], 'ubuntu-latest');
+  assert.deepEqual(pr.strategy, { 'fail-fast': false, matrix: { shard: [...Array(PR_SHARD_COUNT).keys()] } });
+  assert.equal(String(pr.steps[1].with['node-version']), '22');
+  const prTests = pr.steps.find((step) => step.name === 'PR unit & integration tests');
+  assert.deepEqual(prTests, { name: 'PR unit & integration tests', run: 'npm run test' });
+  const prTimings = pr.steps.find((step) => step.name === 'Upload PR shard timings');
+  assert.equal(prTimings?.if, '${{ !cancelled() }}');
+  assert.equal(prTimings?.with.name, 'pr-test-timings-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}');
   // The shard numbers, not the count: a matrix that listed [0, 1, 3] would run three quarters of the suite and stay
   // green — the table's own guard (test/ci-shards.test.js) only proves the partition inside ci-shards.json.
   assert.deepEqual((m.shard ?? []).map(Number), [...Array(SHARD_COUNT).keys()], 'matrix.shard must list 0..SHARD_COUNT-1 once each');
@@ -268,10 +290,12 @@ test('node tools/ci.mjs --list and a bad option run without npm (exit 0 / 2)', (
 
 
 test('local CI clears residual shard and JUnit settings before invoking the full test runner', () => {
-  const base = { PATH: 'p', SHARD: '2', JUNIT: 'unexpected.xml' };
+  const base = { PATH: 'p', SHARD: '2', PR_SHARD: '10', JUNIT: 'unexpected.xml', TEST_TIMINGS: 'unexpected-timings.xml' };
   const env = stepEnv(STEPS.find(s => s.id === 'test'), base);
   assert.equal(Object.hasOwn(env, 'SHARD'), false);
+  assert.equal(Object.hasOwn(env, 'PR_SHARD'), false);
   assert.equal(Object.hasOwn(env, 'JUNIT'), false);
+  assert.equal(Object.hasOwn(env, 'TEST_TIMINGS'), false);
   assert.equal(env.PATH, 'p');
   assert.equal(base.SHARD, '2', 'the caller environment is unchanged');
 });

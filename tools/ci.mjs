@@ -40,7 +40,7 @@ export const CI_TEST_ENV = { SP_E2E: '0', SP_REAL_E2E: '0', RENDER_E2E: '0', NO_
 /**
  * What full-ci.yml's job `test` adds on top of CI_TEST_ENV: the shard of the matrix this job runs. tools/test-run.mjs turns
  * SHARD into that shard's test files (unset means the whole suite, which is what this machine runs — tools/ci.mjs sets
- * no shard and clears inherited SHARD/JUNIT, so `npm run ci` still runs everything). In GitHub Actions the matrix
+ * no shard and clears inherited SHARD/PR_SHARD/JUNIT, so `npm run ci` still runs everything). In GitHub Actions this matrix
  * runs only on manual dispatch: four Ubuntu jobs and four Windows jobs, all on Node 22.
  */
 export const CI_SHARD_ENV = {
@@ -73,8 +73,13 @@ export const SKIPPED_CI_STEPS = [
   { uses: 'actions/setup-node', why: 'GitHub runner: the Node.js of this machine is used' },
   { job: 'test', uses: 'actions/upload-artifact', why: 'GitHub runner: keep per-shard timing reports' },
   { name: 'Install (npm ci → postinstall copies public/vendor)', why: 'run `npm ci` yourself; it is not a check' },
-  { job: 'tooling', name: 'Battle smoke tests', run: 'node --test test/sim/battle.test.js test/sim/detmath.test.js',
-    why: '`npm test` already runs both battle smoke files' },
+  { job: 'pr-tests', uses: 'actions/upload-artifact', why: 'GitHub runner: keep PR shard timing reports' },
+  { job: 'pr-tests', name: 'PR unit & integration tests', run: 'npm run test',
+    why: 'the local test step already runs the entire suite' },
+  { job: 'pr-golden', name: 'Full Golden tests', run: 'node --test test/golden.test.js',
+    why: 'run `npm run golden` separately for the full corpus' },
+  { job: 'tooling', name: 'Setup and server smoke checks', run: 'node tools/ci.mjs --only setup,smoke',
+    why: 'the local setup and smoke steps already run these checks' },
   { job: 'golden', name: 'Full Golden regression check', run: 'npm run golden', why: 'run `npm run golden` separately for the full corpus' },
 ];
 
@@ -282,7 +287,7 @@ export function selectSteps(only) {
 export function stepEnv(step, base = process.env) {
   const env = { ...base };
   // Local CI always runs the full suite, irrespective of an earlier shard/report command in this shell.
-  if (step.id === 'test') { delete env.SHARD; delete env.JUNIT; delete env.TEST_TIMINGS; }
+  if (step.id === 'test') { delete env.SHARD; delete env.PR_SHARD; delete env.JUNIT; delete env.TEST_TIMINGS; }
   if (step.ci.job === 'test') for (const [k, v] of Object.entries(CI_TEST_ENV)) if (env[k] === undefined) env[k] = v;
   return env;
 }

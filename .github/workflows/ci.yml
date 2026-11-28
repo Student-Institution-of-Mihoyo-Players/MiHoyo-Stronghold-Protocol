@@ -13,13 +13,72 @@ permissions:
   contents: read
 
 jobs:
+  pr-tests:
+    name: tests (ubuntu, node 22, PR shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      SP_E2E: '0'
+      SP_REAL_E2E: '0'
+      RENDER_E2E: '0'
+      NO_COLOR: '1'
+      PR_SHARD: ${{ matrix.shard }}
+      TEST_TIMINGS: test-timings.xml
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (npm ci → postinstall copies public/vendor)
+        run: npm ci --no-audit --no-fund
+
+      - name: PR unit & integration tests
+        run: npm run test
+
+      - name: Upload PR shard timings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-test-timings-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.TEST_TIMINGS }}
+          if-no-files-found: warn
+          retention-days: 3
+
+  pr-golden:
+    name: golden (PR, full corpus, ubuntu, node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GOLDEN_FULL: '1'
+      GOLDEN_JOBS: '4'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (npm ci → postinstall copies public/vendor)
+        run: npm ci --no-audit --no-fund
+
+      - name: Full Golden tests
+        run: node --test test/golden.test.js
+
   # The node 24 lane: the other maintained LTS line gets a cheap check, not a second full suite. A full 24 run is the
   # 20-minute job the shards were introduced to remove, so 24 runs the CI guards — the shard table and the wiring of
   # this file — which are also the tests that exercise node's own test runner and glob.
   node24:
     name: node 24 (CI guards)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -34,12 +93,12 @@ jobs:
       - name: CI guard tests (sharding and workflow wiring)
         run: npm run test:guards
 
-  # Runs on every trigger, independently of the manual test matrix.
+  # Runs on every trigger, independently of the test matrix.
   # Lint warnings do not fail the job (npm run lint does not pass --max-warnings=0).
   tooling:
     name: tooling (lint, imports, typecheck)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -60,5 +119,5 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Battle smoke tests
-        run: node --test test/sim/battle.test.js test/sim/detmath.test.js
+      - name: Setup and server smoke checks
+        run: node tools/ci.mjs --only setup,smoke

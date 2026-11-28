@@ -2,9 +2,9 @@
 // tools/ci-shards.mjs — how `npm test` is split across CI jobs: every test file belongs to exactly one shard, and the
 // shards carry about the same measured time (ci-shards.json holds the weights).
 //
-//   node tools/ci-shards.mjs --check                    the shards' loads and the imbalance; exit 1 above MAX_IMBALANCE
-//   node tools/ci-shards.mjs --print <n>                the files of shard n, one per line
-//   node tools/ci-shards.mjs --run <n>                  node --test over exactly those files (one CI job, locally)
+//   node tools/ci-shards.mjs --check                    check both matrices' loads and imbalance
+//   node tools/ci-shards.mjs --print <n>                the files of Full CI shard n, one per line
+//   node tools/ci-shards.mjs --run <n>                  node --test over that Full CI shard's files
 //   node tools/ci-shards.mjs --write --timings <r.xml>  re-weigh the table from a JUnit report and write it
 //   node tools/ci-shards.mjs --list                     one line per shard: the files it runs
 //
@@ -33,8 +33,14 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 /** The table that holds the weights. @type {string} */
 export const TABLE = 'ci-shards.json';
 
-/** How many test jobs one OS runs (ci.yml's matrix `shard`). @type {number} */
+/** How many test jobs one OS runs (full-ci.yml's matrix `shard`). @type {number} */
 export const SHARD_COUNT = 4;
+
+/** The Ubuntu jobs in the automatic CI matrix. */
+export const PR_SHARD_COUNT = 16;
+
+/** Golden's test file has a dedicated automatic CI job with its entire scenario corpus enabled. */
+export const PR_GOLDEN_TEST = 'test/golden.test.js';
 
 /** The slowest shard may take this many times the fastest. Past it the split is worth re-measuring. @type {number} */
 export const MAX_IMBALANCE = 1.3;
@@ -57,7 +63,7 @@ export function testFileList(root = ROOT) {
  */
 export function loadTable(root = ROOT) {
   const table = JSON.parse(fs.readFileSync(path.join(root, TABLE), 'utf8'));
-  if (table.shards !== SHARD_COUNT) throw new Error(`${TABLE}: ${table.shards} shards, but ci.yml runs ${SHARD_COUNT}`);
+  if (table.shards !== SHARD_COUNT) throw new Error(`${TABLE}: ${table.shards} shards, but Full CI runs ${SHARD_COUNT} per OS`);
   return table;
 }
 
@@ -84,9 +90,14 @@ export function assignShards(files, table) {
 /** The whole table's split, read from disk. @param {string} root */
 export const shardsOf = (root = ROOT) => assignShards(testFileList(root), loadTable(root));
 
+export function prShardsOf(root = ROOT) {
+  const files = testFileList(root).filter((file) => file !== PR_GOLDEN_TEST);
+  return assignShards(files, { ...loadTable(root), shards: PR_SHARD_COUNT });
+}
+
 const usage = `usage: node tools/ci-shards.mjs <command>
 
-  --check                    the shards' loads and the imbalance; exit 1 above ${MAX_IMBALANCE}
+  --check                    the Full CI and PR shard loads and imbalance
   --print <n>                the files of shard n, one per line
   --run <n>                  node --test over the files of shard n
   --list                     one line per shard: its load and its files
@@ -109,7 +120,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (cmd === '--check') {
     for (let i = 0; i < SHARD_COUNT; i++) console.log(`shard ${i}  ${shards.files[i].length} files  ${fmt(shards.load[i])} of test time`);
     console.log(`imbalance ${shards.imbalance.toFixed(2)} (max ${MAX_IMBALANCE})`);
-    process.exit(shards.imbalance <= MAX_IMBALANCE ? 0 : 1);
+    const pr = prShardsOf();
+    for (let i = 0; i < PR_SHARD_COUNT; i++) console.log(`PR shard ${i}  ${pr.files[i].length} files  ${fmt(pr.load[i])} of test time`);
+    console.log(`PR imbalance ${pr.imbalance.toFixed(2)} (max ${MAX_IMBALANCE})`);
+    process.exit(shards.imbalance <= MAX_IMBALANCE && pr.imbalance <= MAX_IMBALANCE ? 0 : 1);
   } else if (cmd === '--print') {
     process.stdout.write(shards.files[shardArg()].map((f) => `${f}\n`).join(''));
   } else if (cmd === '--run') {
