@@ -2,87 +2,17 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
-  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: test (${{ matrix.os }}, node ${{ matrix.node }}, shard ${{ matrix.shard }})
-    runs-on: ${{ matrix.os }}
-    # Windows jobs took nearly 30 minutes before rebalancing (run 45998283062). Allow for runner variance.
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        # 22 = the LTS line the whole suite runs on, one job per shard. Node 24 has its own light lane (job `node24`).
-        node: [22]
-        # the shards of ci-shards.json: together they are exactly the full `npm test`, apart they are four shorter jobs
-        shard: [0, 1, 2, 3]
-    env:
-      # Browser/E2E suites gate themselves on these (and on a local Chrome + downloaded game assets, which CI never
-      # has): keep them off explicitly. Suites that need .cache/gamedata, public/assets or data/local-assets.json skip.
-      SP_E2E: '0'
-      SP_REAL_E2E: '0'
-      RENDER_E2E: '0'
-      NO_COLOR: '1'
-      # tools/test-run.mjs runs this shard's files: `npm run test` stays the whole suite everywhere else
-      SHARD: ${{ matrix.shard }}
-      TEST_TIMINGS: test-timings.xml
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-
-      - name: Install (npm ci → postinstall copies public/vendor)
-        run: npm ci --no-audit --no-fund
-
-      - name: Setup check (no downloads)
-        run: node tools/setup.mjs --check --no-local
-
-      # package.json "test": node tools/test-run.mjs over the test files of this job's SHARD (the whole suite when
-      # SHARD is unset). A bare `node --test` would also run every helper and fixture under test/.
-      - name: Unit & integration tests
-        run: npm run test
-
-      - name: Upload shard timings
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-timings-${{ matrix.os }}-shard-${{ matrix.shard }}
-          path: ${{ env.TEST_TIMINGS }}
-          if-no-files-found: warn
-
-      - name: Server smoke test (boot, /healthz, index.html, doctor)
-        shell: bash
-        run: |
-          node server/index.js > server.log 2>&1 &
-          pid=$!
-          ok=
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3000/healthz; then ok=1; break; fi
-            sleep 1
-          done
-          echo
-          [ -n "$ok" ] || { cat server.log; exit 1; }
-          # Save the page first: piping curl into `grep -q` let grep exit on the first match, curl then failed with a
-          # write error (23) and pipefail turned that into a flaky red step.
-          curl -fsS -o index.out http://127.0.0.1:3000/
-          grep -qi '<html' index.out
-          curl -fsS -o /dev/null http://127.0.0.1:3000/vendor/pixi.min.js
-          node tools/doctor.mjs || true
-          kill $pid || true
-
   # The node 24 lane: the other maintained LTS line gets a cheap check, not a second full suite. A full 24 run is the
   # 20-minute job the shards were introduced to remove, so 24 runs the CI guards — the shard table and the wiring of
   # this file — which are also the tests that exercise node's own test runner and glob.
@@ -104,7 +34,7 @@ jobs:
       - name: CI guard tests (sharding and workflow wiring)
         run: npm run test:guards
 
-  # Separate from the test matrix so lint / types / import boundaries run once, outside the eight test jobs.
+  # Runs on every trigger, independently of the manual test matrix.
   # Lint warnings do not fail the job (npm run lint does not pass --max-warnings=0).
   tooling:
     name: tooling (lint, imports, typecheck)
@@ -130,21 +60,5 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-  # Compare the full corpus once, independently of the OS × Node test matrix; never update expected results here.
-  golden:
-    name: golden (full corpus, ubuntu, node 22)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install (npm ci → postinstall copies public/vendor)
-        run: npm ci --no-audit --no-fund
-
-      - name: Full Golden regression check
-        run: npm run golden
+      - name: Battle smoke tests
+        run: node --test test/sim/battle.test.js test/sim/detmath.test.js

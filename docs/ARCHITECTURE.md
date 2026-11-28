@@ -268,7 +268,9 @@ public/assets/ ─────────▶ public/js/render/, public/js/audio
   `Math.random` in kits.
 - **Lint and types.** `npm run lint` is a correctness-only ESLint (`eslint.config.js`: warnings are allowed, errors
   are not); `npm run typecheck` checks a JSDoc slice (`jsconfig.json`; `types/README.md` says how to widen it). CI
-  runs both once, and the tests on Ubuntu and Windows with Node 22 and 24 (`.github/workflows/ci.yml`).
+  runs both and a small battle smoke suite on Ubuntu / Node 22, plus CI guards on Ubuntu / Node 24 (`.github/workflows/ci.yml`). The manual
+  Full CI workflow (`.github/workflows/full-ci.yml`) runs the full suites on Ubuntu and Windows with Node 22 and
+  compares Golden results in a separate Ubuntu job.
 - **Tests.** `npm test` runs every suite that needs no browser (`node --test` over the test files; a bare `node --test`
   also runs the helpers and fixtures under test/); the browser suites are opt-in ([CONTRIBUTING.md](../CONTRIBUTING.md) §2).
   The battle harness `test/helpers/battleHarness.js` (SIM.md §10) sets up a battle in a few lines.

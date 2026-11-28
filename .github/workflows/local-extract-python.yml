@@ -2,7 +2,18 @@ name: Local extractor Python compatibility
 
 on:
   push:
+    branches: [main]
+    paths:
+      - 'tools/local-extract/**'
+      - 'tools/setup.mjs'
+      - 'test/local-extract-python-ci.test.js'
+      - '.github/workflows/local-extract-python.yml'
   pull_request:
+    paths:
+      - 'tools/local-extract/**'
+      - 'tools/setup.mjs'
+      - 'test/local-extract-python-ci.test.js'
+      - '.github/workflows/local-extract-python.yml'
   workflow_dispatch:
 
 permissions:
