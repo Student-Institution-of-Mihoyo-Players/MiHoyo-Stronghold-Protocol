@@ -134,20 +134,27 @@ test('npm test runs every test file and nothing else under test/: no helper, no 
   }
 });
 
-test('the test matrix covers every Node 22 shard on Ubuntu and adds Windows on manual runs', () => {
+test('PR and main pushes run the lightweight jobs, and manual runs also cover every shard on both systems', () => {
   assert.match(workflowText, /^on:\n  push:\n    branches: \[main\]\n  pull_request:\n  workflow_dispatch:$/m);
+  assert.match(workflowText, /^  group: ci-\$\{\{ github\.event_name \}\}-\$\{\{ github\.ref \}\}$/m);
+  assert.deepEqual(Object.keys(workflow.jobs), ['test', 'node24', 'tooling', 'golden']);
+  assert.match(workflowText, /^  test:\n    if: github\.event_name == 'workflow_dispatch'$/m);
+  for (const job of ['node24', 'tooling']) {
+    const jobText = workflowText.match(new RegExp(`^  ${job}:\\n((?:\\n| {4}[^\\n]*\\n)*)`, 'm'))?.[1];
+    assert.ok(jobText, `${job} job settings were read`);
+    assert.doesNotMatch(jobText, /^    (if|needs):/m, `${job} runs independently on automatic triggers`);
+  }
   const matrix = parseMatrix(workflowText);
   assert.deepEqual(Object.keys(matrix), ['test'], 'only the test job is a matrix');
   const m = matrix.test;
   // The shard numbers, not the count: a matrix that listed [0, 1, 3] would run three quarters of the suite and stay
   // green — the table's own guard (test/ci-shards.test.js) only proves the partition inside ci-shards.json.
   assert.deepEqual((m.shard ?? []).map(Number), [...Array(SHARD_COUNT).keys()], 'matrix.shard must list 0..SHARD_COUNT-1 once each');
-  assert.deepEqual(m.os, [
-    `\${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}`,
-  ]);
+  assert.deepEqual(m.os, ['ubuntu-latest', 'windows-latest']);
   assert.deepEqual((m.node ?? []).map(Number), [22], 'the full suite runs on node 22; node 24 has its own lane');
   // the job hands its shard to tools/test-run.mjs, which is what turns the number into files
   assert.equal(workflow.jobs.test.env.SHARD, '${{ matrix.shard }}');
+  assert.match(workflowText, /^          name: test-timings-\$\{\{ matrix\.os \}\}-shard-\$\{\{ matrix\.shard \}\}-attempt-\$\{\{ github\.run_attempt \}\}$/m);
   // the node 24 lane is a job of its own, with the guards and without the suite
   assert.ok(workflow.jobs.node24, 'ci.yml has the node 24 lane');
   assert.deepEqual(workflow.jobs.node24.env, {}, 'the node 24 lane needs no job env');

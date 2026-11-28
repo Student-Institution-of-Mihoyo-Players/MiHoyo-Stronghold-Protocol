@@ -40,7 +40,8 @@ export const CI_TEST_ENV = { SP_E2E: '0', SP_REAL_E2E: '0', RENDER_E2E: '0', NO_
 /**
  * What ci.yml's job `test` adds on top of CI_TEST_ENV: the shard of the matrix this job runs. tools/test-run.mjs turns
  * SHARD into that shard's test files (unset means the whole suite, which is what this machine runs — tools/ci.mjs sets
- * no shard and clears inherited SHARD/JUNIT, so `npm run ci` still runs everything). The matrix is node 22 only: four Ubuntu jobs, plus four Windows jobs on manual runs.
+ * no shard and clears inherited SHARD/JUNIT, so `npm run ci` still runs everything). In GitHub Actions the matrix
+ * runs only on manual dispatch: four Ubuntu jobs and four Windows jobs, all on Node 22.
  */
 export const CI_SHARD_ENV = {
   SHARD: '${{ matrix.shard }}',

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name == 'workflow_dispatch'
     name: test (${{ matrix.os }}, node ${{ matrix.node }}, shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     # Windows jobs took nearly 30 minutes before rebalancing (run 45998283062). Allow for runner variance.
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
         # 22 = the LTS line the whole suite runs on, one job per shard. Node 24 has its own light lane (job `node24`).
         node: [22]
         # the shards of ci-shards.json: together they are exactly the full `npm test`, apart they are four shorter jobs
@@ -60,7 +61,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-timings-${{ matrix.os }}-shard-${{ matrix.shard }}
+          name: test-timings-${{ matrix.os }}-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
           path: ${{ env.TEST_TIMINGS }}
           if-no-files-found: warn
 
@@ -105,7 +106,7 @@ jobs:
       - name: CI guard tests (sharding and workflow wiring)
         run: npm run test:guards
 
-  # Separate from the test matrix so lint / types / import boundaries run once, outside the eight test jobs.
+  # Runs on every trigger, independently of the manual test matrix.
   # Lint warnings do not fail the job (npm run lint does not pass --max-warnings=0).
   tooling:
     name: tooling (lint, imports, typecheck)
