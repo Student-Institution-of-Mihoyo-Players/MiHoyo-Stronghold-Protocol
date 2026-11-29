@@ -1,4 +1,4 @@
-# 奇兽花园 bond module
+# Beast Garden (奇兽花园)
 
 This is the first bond module in the shared `currency-protocol` plugin. It owns the bond ID, activation thresholds, counting mode, icon reference, and later the bond-specific preparation/battle implementation.
 

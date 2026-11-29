@@ -17,6 +17,7 @@ const REQUIRED = ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas/
   'docs/PLUGIN-API.md', 'docs/plugin-catalog.example.json', 'plugins/hsr-march-test/plugin.json',
   'plugins/hsr-march-test/plugin.lock.json', 'plugins/hsr-march-test/README.md', 'plugins/hsr-march-test/data/operator.json',
   'plugins/currency-protocol/plugin.json', 'plugins/currency-protocol/plugin.lock.json', 'plugins/currency-protocol/README.md',
+  'plugins/currency-protocol/i18n/en.json',
   'plugins/currency-protocol/modules/bonds/chimera-garden/README.md', 'plugins/currency-protocol/modules/bonds/chimera-garden/bond.json',
   'plugins/currency-protocol/modules/bonds/express-rail/README.md', 'plugins/currency-protocol/modules/bonds/express-rail/bond.json'];
 const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.studio-key', 'plugins/_dist/mine.zip',

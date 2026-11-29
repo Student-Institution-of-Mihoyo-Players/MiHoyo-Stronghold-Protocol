@@ -33,8 +33,11 @@
     "modules/bonds/chimera-garden/bond.json",
     "modules/bonds/express-rail/bond.json"
   ],
+  "i18n": {
+    "en": "i18n/en.json"
+  },
   "description": {
     "zh": "货币协议整合插件；首个羁绊模块为奇兽花园。",
-    "en": "The Currency Protocol integration plugin. The first bond module is Chimera Garden."
+    "en": "The Currency Protocol integration plugin. Its first bond module is Beast Garden."
   }
 }

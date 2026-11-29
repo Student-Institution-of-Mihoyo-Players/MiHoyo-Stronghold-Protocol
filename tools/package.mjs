@@ -134,7 +134,7 @@ export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js'];
 const MARCH7_FILES = [MARCH7_LOCK, ...['README.md', 'plugin.json', 'data/operator.json']
   .map((file) => `plugins/hsr-march-test/${file}`)];
 const CURRENCY_PROTOCOL_FILES = [
-  'README.md', 'plugin.json', 'plugin.lock.json',
+  'README.md', 'plugin.json', 'plugin.lock.json', 'i18n/en.json',
   'modules/bonds/chimera-garden/README.md', 'modules/bonds/chimera-garden/bond.json',
   'modules/bonds/express-rail/README.md', 'modules/bonds/express-rail/bond.json',
 ].map((file) => `plugins/currency-protocol/${file}`);
