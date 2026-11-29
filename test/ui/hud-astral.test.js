@@ -135,7 +135,7 @@ const PAIRS = [
   ['Refresh (regulation)', () => rule(/\.shopbar--reg:not\(\[data-reg-theme\]\) \.toolbtn--amber$/).color, () => rule(/\.shopbar--reg:not\(\[data-reg-theme\]\) \.toolbtn--amber$/)['--reg-refresh-bg'], 4.5],
   ['Freeze', () => rule(/\.toolbtn--ice$/).color, () => rule(/\.toolbtn--ice$/)['--reg-frozen-bg'], 4.5],
   ['Freeze (frozen)', () => rule(/\.toolbtn--ice\.is-on$/).color, () => rule(/\.toolbtn--ice\.is-on$/)['--reg-frozen-bg'], 4.5],
-  ['Level card', () => rule(/:not\(\.shopbar--reg\) \.lvcard$/).color, () => rule(/:not\(\.shopbar--reg\) \.lvcard$/).background, 4.5],
+  ['Level card', () => rule(/:not\(\.shopbar--reg\) \.lvcard:not\(\.is-armed\)$/).color, () => rule(/:not\(\.shopbar--reg\) \.lvcard:not\(\.is-armed\)$/).background, 4.5],
   ['Funds (Covenant)', () => rule(/\.funds:not\(\.has-char\) \.funds__num$/).color, () => rule(/:not\(\.shopbar--reg\) \.funds:not\(\.has-char\)$/).background, 4.5],
   ['Funds (regulation)', () => rule(/\.funds__badge \.funds__num$/).color, () => rule(/\.funds\.funds--reg$/)['--reg-char-base'], 4.5],
 ];
@@ -282,6 +282,34 @@ const STATES = {
   'tier VI frozen + armed + hovered': [['scard--t6', 'is-frozen', 'is-armed'], { hover: true }],
 };
 
+/**
+ * Every interaction state a shop card can combine, and what it must say. Insufficient funds and a full bench / field
+ * both arrive as .is-disabled (ui/shopBar.js: the card cannot be bought); armed is the first tap of the two-tap buy.
+ * [name, card classes, node extras, ancestors, { border, has: [...in box-shadow], not: [...never anywhere] }]
+ */
+const CASES = [
+  ['frozen', ['scard--t3', 'is-frozen'], {}, [], { border: 'var(--info)', has: ['var(--info)'], not: ['var(--gold)', 'var(--red-premium)'] }],
+  ['frozen + hovered', ['scard--t3', 'is-frozen'], { hover: true }, [], { border: 'var(--info)', has: ['var(--info)'], not: ['var(--gold)'] }],
+  ['tier VI frozen + hovered', ['scard--t6', 'is-frozen'], { hover: true }, [], { border: 'var(--info)', has: ['var(--info)'] }],
+  ['armed, purchasable', ['scard--t3', 'is-armed'], {}, [], { border: 'var(--gold)', has: ['var(--gold)'], not: ['var(--red-premium)'] }],
+  ['armed, purchasable + hovered', ['scard--t3', 'is-armed'], { hover: true }, [], { border: 'var(--gold)', has: ['var(--gold)'] }],
+  ['armed, refused (funds / no room)', ['scard--t3', 'is-armed', 'is-disabled'], {}, [], { border: 'var(--red-premium)', has: ['var(--red-premium)'], not: ['var(--gold)'] }],
+  ['frozen + armed, purchasable', ['scard--t3', 'is-frozen', 'is-armed'], {}, [], { border: 'var(--gold)', has: ['inset 0 0 0 2px var(--info)', 'var(--gold)'], not: ['var(--red-premium)'] }],
+  ['frozen + armed, refused', ['scard--t3', 'is-frozen', 'is-armed', 'is-disabled'], {}, [], { border: 'var(--red-premium)', has: ['inset 0 0 0 2px var(--info)', 'var(--red-premium)'], not: ['var(--gold)'] }],
+  ['tier VI frozen + armed, refused + hovered', ['scard--t6', 'is-frozen', 'is-armed', 'is-disabled'], { hover: true }, [], { border: 'var(--red-premium)', has: ['var(--info)', 'var(--red-premium)'], not: ['var(--gold)'] }],
+  ['promotion, refused + armed', ['scard--t6', 'is-merge', 'is-armed', 'is-disabled'], {}, [], { border: 'var(--red-premium)', has: ['var(--red-premium)'], not: ['var(--gold)'] }],
+  ['disabled + hovered (no purchase cue)', ['scard--t3', 'is-disabled'], { hover: true }, [], { notBorder: ['#fff', 'var(--gold)'], not: ['var(--gold)', '0 0 0 1px #fff'] }],
+  ['promotion (可晋升)', ['scard--t3', 'is-merge'], {}, [], { border: 'var(--gold)', has: ['var(--gold-rgb)'] }],
+  ['tier VI promotion', ['scard--t6', 'is-merge'], {}, [], { border: 'var(--gold)', has: ['var(--gold-rgb)'] }],
+  ['promotion + frozen', ['scard--t3', 'is-merge', 'is-frozen'], {}, [], { border: 'var(--info)', has: ['var(--info)'] }],
+  ['reward card', ['scard--t4'], {}, ['shopbar__rwcards'], { border: 'rgb(var(--gold-rgb) / .6)', has: ['var(--gold-rgb)'] }],
+  ['tier VI reward card + hovered', ['scard--t6'], { hover: true }, ['shopbar__rwcards'], { border: '#fff' }],
+];
+const withAncestors = (shop, classes, extra, ancestors) => {
+  const chain = SHOPS[shop](classes, extra);
+  return ancestors.length ? [...chain.slice(0, -1), node(ancestors), chain[chain.length - 1]] : chain;
+};
+
 test('the cascade resolver reads the shop rules (a sanity check of the resolver itself)', () => {
   const plain = resolve(SHOPS.regulation(['scard--t3']), 'border-color');
   assert.equal(plain.value, 'rgba(255, 255, 255, .16)', 'a plain regulation card has the Astral rim');
@@ -292,19 +320,27 @@ test('the cascade resolver reads the shop rules (a sanity check of the resolver 
   assert.match(resolve(SHOPS.covenant(['scard--t3', 'is-armed']), 'box-shadow').value, /var\(--gold\)/, 'armed is the gold ring');
 });
 
-test('a frozen card stays visibly frozen in every combined state, in both shops, and armed keeps its gold ring', () => {
+test('every combined card state says what it means, in both shops: refusal is never gold, frozen is never lost', () => {
   const failures = [];
-  for (const [shop, chainOf] of Object.entries(SHOPS)) {
-    for (const [state, [classes, extra]] of Object.entries(STATES)) {
-      const chain = chainOf(classes, extra);
-      const border = resolve(chain, 'border-color');
-      const shadow = resolve(chain, 'box-shadow');
-      if (border?.value !== 'var(--info)') failures.push(`${shop} · ${state}: border ${border?.value} (${border?.sel})`);
-      if (!/var\(--info\)/.test(shadow?.value || '')) failures.push(`${shop} · ${state}: shadow ${shadow?.value}`);
-      if (classes.includes('is-armed') && !/var\(--gold\)/.test(shadow?.value || '')) failures.push(`${shop} · ${state}: lost the armed gold ring`);
+  for (const shop of Object.keys(SHOPS)) {
+    for (const [name, classes, extra, ancestors, want] of CASES) {
+      const chain = withAncestors(shop, classes, extra, ancestors);
+      const border = resolve(chain, 'border-color')?.value || '';
+      const shadow = resolve(chain, 'box-shadow')?.value || '';
+      if (want.border && border !== want.border) failures.push(`${shop} · ${name}: border ${border}, want ${want.border}`);
+      for (const bad of want.notBorder || []) if (border === bad) failures.push(`${shop} · ${name}: border ${border}`);
+      for (const h of want.has || []) if (!shadow.includes(h)) failures.push(`${shop} · ${name}: shadow lacks ${h} (${shadow})`);
+      for (const n of want.not || []) if (shadow.includes(n) || border === n) failures.push(`${shop} · ${name}: shows ${n}`);
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('the Covenant level card keeps its gold confirm face while armed, and its own faces when disabled or at max', () => {
+  const lv = (classes) => [HTML, node(['gm']), node(['shopbar']), node(['shopbar__row']), node(['lvcard', ...classes], { tag: 'button' })];
+  assert.match(resolve(lv(['is-armed']), 'background').value, /#ffd65a/, 'armed: the gold confirm face (game-shop.css)');
+  assert.match(resolve(lv([]), 'background').value, /var\(--accent-700\)/, 'idle: the violet purchase-EXP card');
+  assert.match(resolve(lv(['is-disabled']), 'background').value, /var\(--bg-4\)/, 'disabled: a muted face');
 });
 
 test('the frozen tint lies under every text layer of the card (it never paints over a name, alliance, price, tier or skill)', () => {

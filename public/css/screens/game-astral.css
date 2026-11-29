@@ -77,7 +77,7 @@ html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.s
 html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.shopbar--reg) .toolbtn--amber:hover:not(:disabled) { background: linear-gradient(180deg, var(--paper), var(--paper)); box-shadow: 0 0 .16rem rgba(255, 255, 255, .35); }
 html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.shopbar--reg) .toolbtn--amber:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
 /* the level card: Currency Wars' violet "purchase EXP" card */
-html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard {
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard:not(.is-armed) {
   background: var(--accent-800); /* fallback: no color-mix() (Safari < 16.2) */
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent-700) 50%, var(--accent-800)), var(--accent-800)); color: var(--text-hi);
   clip-path: none; border-radius: var(--radius-md); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .14);
@@ -204,6 +204,16 @@ html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-
 html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__collapse:hover { color: var(--text-on-paper); }
 
 /* ---- states the cards must keep showing ---------------------------------------------------------------------------- */
+/* The order of meaning, weakest first: the plain card, its rarity frame, promotion / reward (gold), frozen (ice), and on
+   top armed (the gold confirm ring) or refused (the red ring, game-shop.css .scard.is-armed.is-disabled). A frozen card
+   that is armed keeps an ice ring inside the confirm or refusal ring. A disabled card never shows the hover outline or
+   any gold. test/ui/hud-astral.test.js resolves every combination through the cascade. */
+/* promotion (可晋升, .is-merge): the gold frame over the rarity frame */
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-merge,
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).is-merge { border-color: var(--gold); box-shadow: 0 0 0 1px rgb(var(--gold-rgb) / .6), 0 0 .2rem rgb(var(--gold-rgb) / .3); }
+/* merge rewards (.shopbar__rwcards): the gold reward frame */
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .shopbar__rwcards .scard.scard--reg,
+html:not([data-sp-official]) .shopbar__rwcards .scard:not(.scard--reg):not(.has-backing) { border-color: rgb(var(--gold-rgb) / .6); box-shadow: 0 0 .14rem rgb(var(--gold-rgb) / .3); }
 /* frozen (冻结): an ice frame and tint over the card, whatever its rarity frame (the frozen mark sits in the portrait area) */
 html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen,
 html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).is-frozen { border-color: var(--info); box-shadow: 0 0 0 1px var(--info), 0 0 .14rem rgb(var(--info-rgb) / .55); }
@@ -219,9 +229,21 @@ html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:n
 html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).is-frozen:not(.is-disabled):not(.scard--sold):hover {
   border-color: var(--info); box-shadow: 0 0 0 1px var(--info), 0 0 .18rem rgb(var(--info-rgb) / .7), 0 .08rem .2rem rgba(0, 0, 0, .5);
 }
-html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen.is-armed,
-html:not([data-sp-official]) .scard:not(.scard--reg).is-frozen.is-armed {
-  box-shadow: inset 0 0 0 2px var(--info), 0 0 0 2px var(--gold), 0 .14rem .32rem rgba(0, 0, 0, .65), 0 0 .3rem rgb(var(--gold-rgb) / .35) !important;
-}
 /* the Covenant card's frozen overlay (game-shop.css) lies under its text block (.scard__body, z-index 2) too */
 html:not([data-sp-official]) .scard:not(.scard--reg).is-frozen::after { z-index: 1; }
+
+/* armed (two-tap buy) and refused: the confirm or refusal ring wins over rarity, promotion, reward, frozen and hover */
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-armed:not(.is-disabled),
+html:not([data-sp-official]) .scard:not(.scard--reg).is-armed:not(.is-disabled) { border-color: var(--gold) !important; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-armed.is-disabled,
+html:not([data-sp-official]) .scard:not(.scard--reg).is-armed.is-disabled {
+  border-color: var(--red-premium) !important; box-shadow: 0 0 0 2px var(--red-premium), 0 .14rem .32rem rgba(0, 0, 0, .65) !important;
+}
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen.is-armed:not(.is-disabled),
+html:not([data-sp-official]) .scard:not(.scard--reg).is-frozen.is-armed:not(.is-disabled) {
+  box-shadow: inset 0 0 0 2px var(--info), 0 0 0 2px var(--gold), 0 .14rem .32rem rgba(0, 0, 0, .65), 0 0 .3rem rgb(var(--gold-rgb) / .35) !important;
+}
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen.is-armed.is-disabled,
+html:not([data-sp-official]) .scard:not(.scard--reg).is-frozen.is-armed.is-disabled {
+  box-shadow: inset 0 0 0 2px var(--info), 0 0 0 2px var(--red-premium), 0 .14rem .32rem rgba(0, 0, 0, .65) !important;
+}
