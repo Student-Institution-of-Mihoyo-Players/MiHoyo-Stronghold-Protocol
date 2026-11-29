@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { readPluginManifest, pluginIndexEntry, buildPluginIndex } from '../../shared/plugins/manifest.js';
-import { acceptColour, acceptTime, acceptEasing, acceptThemeValue, readThemeDeclaration, resolveThemeVars, THEME_TOKENS, THEME_VAR_LIMIT } from '../../shared/plugins/theme.js';
+import { acceptColour, acceptTime, acceptEasing, acceptThemeValue, readThemeDeclaration, resolveThemeVars, THEME_TOKENS, THEME_VAR_LIMIT, LEGACY_TOKEN_NAMES, CHANNEL_TOKENS, colourChannels, tokenWrites } from '../../shared/plugins/theme.js';
 import { readNotices, capCatalogueNotices, collectNotices, noticeView, markSeen, readSeen, writeSeen, NOTICE_LIMITS } from '../../shared/plugins/notices.js';
 import { applyThemeProperties } from '../../public/js/themeVars.js';
 import { planForgeImport, importForge } from '../../server/plugins/forgeImport.js';
@@ -61,19 +61,41 @@ test('theme grammar: colours, times and easings; urls and expressions are refuse
   }
 });
 
-test('the theme allowlist covers exactly the root colour, time and easing tokens', () => {
+test('the theme allowlist covers exactly the root colour, time and easing tokens, the washes and the 0.4 names', () => {
   const cssDir = path.join(ROOT, 'public/css');
   const defaults = {};
+  /** @type {Record<string, string>} */
+  const root = {};
   for (const name of fs.readdirSync(cssDir).filter((n) => n.endsWith('.css'))) {
     const text = fs.readFileSync(path.join(cssDir, name), 'utf8');
     for (const block of text.matchAll(/:root\s*\{([^}]+)\}/g)) {
-      for (const [, token, value] of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      for (const [, token, value] of block[1].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
         const v = value.trim();
-        if (acceptColour(v) || acceptTime(v) || acceptEasing(v) || token === '--bk-c') defaults[token] = true;
+        root[token] = v;
+        // a wash is derived from a channel twin (rgb(var(--x-rgb) / a)): settable, the twin is not
+        const wash = /^rgb\(var\(--[\w-]+-rgb\) \/ [.\d]+\)$/.test(v);
+        if (acceptColour(v) || acceptTime(v) || acceptEasing(v) || wash || token === '--bk-c') defaults[token] = true;
       }
     }
   }
+  for (const legacy of Object.keys(LEGACY_TOKEN_NAMES)) defaults[legacy] = true;
   assert.deepEqual(Object.keys(THEME_TOKENS).sort(), Object.keys(defaults).sort());
+  for (const [legacy, role] of Object.entries(LEGACY_TOKEN_NAMES)) assert.ok(root[role], `${legacy} → ${role} is a root token`);
+  for (const name of CHANNEL_TOKENS) {
+    assert.equal(root[`${name}-rgb`], colourChannels(root[name]), `${name}-rgb is the twin of ${name}`);
+    assert.equal(Object.hasOwn(THEME_TOKENS, `${name}-rgb`), false, 'a twin is derived, never set');
+  }
+});
+
+test('tokenWrites: a 0.4 name writes its role, a see-through colour writes its twin', () => {
+  assert.deepEqual(tokenWrites('--mint-500', '#4ed8af'), [['--accent-500', '#4ed8af'], ['--accent-500-rgb', '78 216 175']]);
+  assert.deepEqual(tokenWrites('--text-dim', '#5d6863'), [['--text-dim', '#5d6863']]);
+  assert.deepEqual(tokenWrites('--gold', 'rgb(255 198 0 / 50%)'), [['--gold', 'rgb(255 198 0 / 50%)'], ['--gold-rgb', '255 198 0']]);
+  assert.deepEqual(tokenWrites('--info', 'hsl(210, 100%, 50%)'), [['--info', 'hsl(210, 100%, 50%)'], ['--info-rgb', '0 128 255']]);
+  assert.deepEqual(tokenWrites('--accent-500-rgb', '1 2 3'), []);
+  assert.deepEqual(tokenWrites('--accent-500', 'url(x)'), []);
+  const won = resolveThemeVars([{ id: 'a', vars: { '--mint-500': '#111111' } }, { id: 'b', vars: { '--accent-500': '#222222' } }]);
+  assert.deepEqual(won, [{ name: '--accent-500', value: '#222222', pluginId: 'b' }], 'one role, whichever name');
 });
 
 test('a theme declaration: flat map or vars, one bad name refuses ours, drop keeps the rest', () => {
@@ -119,7 +141,7 @@ test('later plugin id wins a shared token; apply writes it and restore removes i
   let applied = applyThemeProperties(root, won, new Set());
   assert.ok(calls.some((c) => c[0] === 'set' && c[1] === '--text-hi' && c[2] === '#111111'));
   applied = applyThemeProperties(root, [], applied);
-  assert.deepEqual(calls.filter((c) => c[0] === 'del').map((c) => c[1]).sort(), ['--line', '--text-hi']);
+  assert.deepEqual(calls.filter((c) => c[0] === 'del').map((c) => c[1]).sort(), ['--line', '--line-rgb', '--text-hi', '--text-hi-rgb']);
   assert.equal(applyThemeProperties(null, won, applied).size, 0);
   assert.equal(applyThemeProperties({ style: {} }, [{ name: '--text-hi', value: 'url(http://x)' }], new Set()).size, 0);
 });

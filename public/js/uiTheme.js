@@ -3,9 +3,11 @@
 // file is never parsed as CSS, HTML or script.
 //
 // Storage is IndexedDB `sp-ui-themes` / `packs`. A private window that blocks it keeps the pack for this
-// session and says so. The choice itself is `settings.uiTheme` (empty = the built-in 卫戍协议终端).
+// session and says so. The choice itself is `settings.uiTheme` (empty = the built-in 星穹终端, the Astral look;
+// `classic` = the Classic colour preset, shared/uiThemePresets.js).
 
 import { openZip, normalizePackPath } from './assetPack.js';
+import { CLASSIC_ID, CLASSIC_PACK, withPresetBase } from '../../shared/uiThemePresets.js';
 import {
   BUILTIN_ID, OFFICIAL_PACK_EXT, OFFICIAL_PACK_LIMITS, THEME_LIMITS, applyThemeTo, assessTheme, createVoiceGate,
   emptyCueState, installedOfficialThemes, officialAssetUrl, officialThemeById, setImportedThemeGroup, stepThemeCues,
@@ -906,6 +908,7 @@ function rootEl() {
 
 export function themePack(id) {
   if (!id || id === BUILTIN_ID) return null;
+  if (id === CLASSIC_ID) return CLASSIC_PACK;
   return library.get(id);
 }
 
@@ -941,7 +944,7 @@ export function applyUiTheme(id) {
   appliedKey = key;
   const root = rootEl();
   if (root) {
-    applyThemeTo(root, pack);
+    applyThemeTo(root, withPresetBase(pack));
     applySlotAspects(root, pack, key);
   }
   if (!pack) {
@@ -1057,7 +1060,7 @@ export async function bootUiThemes() {
     applyUiTheme(id);
     return;
   }
-  if (id && !library.get(id)) {
+  if (id && id !== CLASSIC_ID && !library.get(id)) {
     settingsSet({ uiTheme: '' });
     library.setNotice('broken');
     applyUiTheme('');
@@ -1132,11 +1135,12 @@ export async function deleteTheme(id) {
 }
 
 export function themeCards() {
+  const presets = [{ id: CLASSIC_ID, name: '', author: '', version: '', description: '', thumbnailUrl: null, preset: true }];
   const official = library.officialCards();
   const officialIds = new Set(official.map((card) => card.id));
   // [ASSUMED] An imported zip that reuses an installed official id is hidden while that group is listed.
   const imported = library.list().filter((card) => !officialIds.has(card.id));
-  return [...official, ...imported];
+  return [...presets, ...official, ...imported];
 }
 
 export function themeStatus() {
