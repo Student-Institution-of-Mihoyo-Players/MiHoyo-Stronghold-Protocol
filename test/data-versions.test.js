@@ -29,7 +29,7 @@ const BUILT = ['backups', 'bands', 'bonds', 'bosses', 'chess', 'choices', 'confi
   'items', 'stages', 'tokens', 'waves'];
 const OTHERS = VERSIONS.filter((v) => v.id !== DEFAULT_VERSION);
 const REBUILD_ALL = `rebuild every version: ${VERSIONS.map((v) => `node tools/build-data.mjs --version ${v.id}`).join('; ')} `
-  + '(a version also reads data/assets.json, data/tuning.json and docs/research/*.json, so a default-side change to those can make it stale)';
+  + '(a version also reads data/assets.json, data/tuning.json and sources/arknights/*.json, so a default-side change to those can make it stale)';
 /**
  * The expected counts of each non-default build, written out (DESIGN §35.22.3), independent of the
  * profile's `expect` / `config` that the build and validateAll read: a typo in a profile fails here. V2_1: 36 strategies,
@@ -125,7 +125,7 @@ test('profiles: the default is today\'s build; pins pick a commit per file group
   assert.deepEqual(v21.adapters, ['launchModes', 'launchMilestones']);
   assert.deepEqual(v11.adapters, ['bondActiveType', 'selfBackupPreset', 'launchMilestones']);
   assert.deepEqual(v12.adapters, ['bondActiveType', 'selfBackupPreset'], 'V1_2 is the final state: all 60 功勋 levels');
-  assert.equal(v21.research, 'docs/research/versions/act2autochess-v2_1/', 'V2_1 uses its own evidence');
+  assert.equal(v21.research, 'sources/arknights/versions/act2autochess-v2_1/', 'V2_1 uses its own evidence');
   assert.equal(v21.tables, 'default', 'the 下半-measured tables apply by id / name');
   assert.deepEqual(v21.config.rules, {}, 'the default\'s rules');
   assert.equal(v21.expect.triggerDeviations, 'present');

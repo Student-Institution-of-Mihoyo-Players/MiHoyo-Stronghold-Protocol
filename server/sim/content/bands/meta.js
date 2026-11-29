@@ -429,7 +429,7 @@ K.round_buy_bond_char_price = K.first_buy_in_round_char_price_change;
 // list that its two players' handlers edit in turn; each player's 0–2 come from the enemies whose route ends on that
 // player's half (`ev.side` + `ev.routes`, the half rule of the field's bounties, server/match/waves.js routeByMotion), the
 // share taken over that half [ASSUMED: "你和队友遭遇的敌人" — the enemies heading for the player's own protection point;
-// each official client simulates its own battle, docs/research/08 appendix A], with the same round stream on both halves
+// each official client simulates its own battle, historical wave research appendix A], with the same round stream on both halves
 // (no side salt [ASSUMED]): halves that line up pick mirrored units; a half of three or fewer units has none in the share.
 // The originals never exist, so none of
 // their death / kill / leak effects happen. Reaching the protection point costs 1 LP ("但进入保护目标点将减少1点目标生命值":

@@ -10,7 +10,7 @@
 //   pins      null (master, .cache/gamedata/) or { default: <sha>, <group>: <sha> … } — the commit of each file group
 //             (pinGroupOf), cached in .cache/gamedata@<sha>/ (@aa-<sha>/ for the ArknightsAssets mirror)
 //   adapters  names in tools/versions/adapters.mjs, applied in this order to the loaded activity_table
-//   research  the version's research directory (falls back to docs/research/, with a warning) or null = docs/research/
+//   research  the version's research directory (falls back to sources/arknights/, with a warning) or null = sources/arknights/
 //   tables    'default' (the 下半-measured tables of tools/build-data.mjs) or { stock, shopDraft, tacticDraft,
 //             bountyDrafts }. Each key is null (left out), 'default' (that one 下半 table), a module id (the named
 //             export of tools/versions/tables/<id>.mjs) or the table object itself. All four null = left out.

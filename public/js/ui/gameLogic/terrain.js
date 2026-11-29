@@ -15,7 +15,7 @@ import { t, N_ } from '../../../../shared/i18n.js';
 /**
  * What tapping a special tile says. `lines` are functions of the stage's own terrain parameters (`stage.special[<terrain>]`
  * and the tile's `bb`, the very numbers the sim runs on — server/sim/content/devices.js), so a tip can never disagree with
- * the battle; the prose is ours (docs/PLAYING.md wording, PRTS 特殊地形 / 沼泽控制 / 深水区 地形信息).
+ * the battle; the prose is ours (PRTS 特殊地形 / 沼泽控制 / 深水区 地形信息).
  * `tag` is the chip above the name; `fact` needs the tile's own legend entry (see terrainInfo).
  */
 const TERRAIN_TIPS = Object.freeze({
@@ -148,7 +148,7 @@ const round1 = (v) => Math.round(v * 10) / 10;
  * What tapping a stage device says — the same contract as TERRAIN_TIPS, but `lines` read the device's own stage entry
  * (data/stages.json `stage.devices[]`: stats / skill blackboard / dir / rangeTiles), the very numbers the sim runs
  * (`sim/content/devices.js`, `Battle._spawnStageDevices`), so a tip can never disagree with the battle. The prose is ours
- * (docs/PLAYING.md wording; PRTS 阻隔工事 / “双眼皮” / 射击台 / 源石流发生装置 and the sim's behaviour). `stats` is the
+ * (PRTS 阻隔工事 / “双眼皮” / 射击台 / 源石流发生装置 and the sim's behaviour). `stats` is the
  * stat grid under the lines (the turret's), `facts` what the tile allows.
  */
 const DEVICE_TIPS = Object.freeze({

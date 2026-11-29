@@ -1,5 +1,5 @@
 """The official battle effects (特效) of 卫戍协议：盟约 from a locally installed client
-(DESIGN §33, docs/design/vfx-format.md: the format every file below follows).
+(DESIGN §33, docs/VFX-FORMAT.md: the format every file below follows).
 
 Run through extract.py (needs the client and .venv-extract; nothing is extracted on a plain `extract.py` run):
   .venv/bin/python tools/local-extract/extract.py --only fx                 the Phase 1a sample (FX_SAMPLE_*)

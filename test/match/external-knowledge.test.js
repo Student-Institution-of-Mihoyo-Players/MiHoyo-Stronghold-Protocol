@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { knowledgePack, interestDigest } from '../../server/ai/knowledge.js';
 import { makeMatch, DATA, give } from './harness.js';
 import { GameData } from '../../server/match/gamedata.js';
@@ -31,7 +33,16 @@ test('knowledge is immutable, cached, content-addressed, language-aware and inde
   assert.notEqual(knowledgePack({ ...copy }, opts).version, a.version);
   assert.notEqual(knowledgePack(DATA, { ...opts, source: 'changed docs' }).version, a.version);
   assert.notEqual(knowledgePack(DATA, { ...opts, contentId: 'plugin-script-version' }).version, a.version);
-  assert.ok(a.playingEconomy.includes('|'));
+  const guide = readFileSync(new URL('../../docs/PLAYING.md', import.meta.url), 'utf8');
+  const economy = guide.split('## 2. Economy')[1].split('## 3. Recruitment')[0];
+  const table = economy.split('\n').filter(line => line.startsWith('|')).join('\n');
+  assert.match(table, /Round Income/);
+  assert.equal(a.playingEconomy, table);
+  assert.equal(a.playingHash, createHash('sha256').update(guide).digest('hex'));
+  const customTable = '| Item | Custom Rule |';
+  const custom = knowledgePack(DATA, { ...opts, source: `## 2. Economy\n${customTable}\n## 3. Other` });
+  assert.equal(custom.playingEconomy, customTable);
+  assert.notEqual(custom.playingHash, a.playingHash);
   assert.notEqual(knowledgePack(DATA, { ...opts, rules: { unequip: 'allow' } }).version, a.version);
 });
 

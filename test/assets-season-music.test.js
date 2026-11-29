@@ -147,7 +147,7 @@ const cachedAudio = path.join(root, '.cache/gamedata/excel/audio_data.json');
 
 test('planned season files, and the default bgm / bossBgm stay byte-identical', { skip: !existsSync(cachedAudio) }, () => {
   const baseAudio = JSON.parse(readFileSync(cachedAudio, 'utf8'));
-  const maps05 = JSON.parse(readFileSync(path.join(root, 'docs/research/05-maps.json'), 'utf8'));
+  const maps05 = JSON.parse(readFileSync(path.join(root, 'sources/arknights/05-maps.json'), 'utf8'));
   const audio = indexAudio(versionAudioData(root, baseAudio));
   const args = { assets07: {}, ops03: {}, enemies05: {}, maps05, audio, modelsData: {} };
   const plain = buildPlan(args);

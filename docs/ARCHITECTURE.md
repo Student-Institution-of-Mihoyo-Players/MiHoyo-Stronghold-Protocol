@@ -4,16 +4,14 @@ For a newcomer who wants to find their way before changing something. This file 
 
 > **Fork Note (`MiHoYo-Stronghold-Protocol`)**: Originally built for *Arknights: Stronghold Protocol: Alliance*, this fork is evolving toward a **MiHoYo / Honkai: Star Rail** edition — reusing most of `server/sim/`, `server/match/`, `server/lobby.js`, and the client shell while adding *Honkai: Star Rail* characters, abilities, and effects.
 
-The contracts are
-in the design document — [DESIGN.md](DESIGN.md) is its index, the current rules are in `docs/design/` (§5 the battle
-engine: [design/engine.md](design/engine.md); §6 the match: [design/match.md](design/match.md); §8 the protocol and §14
-client-side combat: [design/network.md](design/network.md); §9 rendering: [design/client.md](design/client.md)), the
-per-release revisions and their evidence in `docs/history/`;
-the details in [SIM.md](SIM.md) (battle engine, hooks, SkillSpec), [META.md](META.md) (match engine, prep-phase
+Start with [PROTOCOL.md](PROTOCOL.md) for network messages and client-side combat and [RENDER.md](RENDER.md)
+for the rendering pipeline. Implementation details are in [SIM.md](SIM.md) (battle engine, hooks, SkillSpec), [META.md](META.md) (match engine, prep-phase
 effects), [DATA.md](DATA.md) (generated data), [ASSETS.md](ASSETS.md) (art and audio), [SKINS.md](SKINS.md) (operator
 skins: a cosmetic plugin's `chars[charId].skins`), [I18N.md](I18N.md)
 (languages) and [PLUGINS.md](PLUGINS.md) (plugins and the content hash; [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md) the beginner's guide to
 making one). The [settlement usage guide](../server/sim/AGENTS.md) gives short examples of the public API. How to set up, test and send a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Earlier Arknights rule citations (such as `DESIGN §N`) refer to the [historical design index](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/DESIGN.md). The current source of truth for Honkai content is the design team’s approved spec.
 
 ## 1. What runs where
 
@@ -129,7 +127,7 @@ external service. Invalid configuration disables P2P and logs a warning that nev
 can opt out with `?p2p=off` or `new Net({ p2p: { enabled: false } })`. HTTPS (or localhost) provides WebCrypto;
 other deployments automatically use WebSocket. Deployment details — including what the optional relay path exposes to
 the other members of the room (the ICE host candidates, hence your LAN address) and the 2.5-second fallback gap — are in
-[DEPLOY.md](DEPLOY.md#26-p2p-public-state-relay).
+[DEPLOY.md](DEPLOY.md#26-p2p-public-state-relay-optional-off-by-default).
 
 ## 3. The directory layout
 
@@ -202,15 +200,16 @@ so old imports keep working: `public/js/ui/gameLogic.js` (`public/js/ui/gameLogi
 | `plugins/` | a server's plugins, `plugins/<id>/plugin.json` + files (PLUGINS.md); git-ignored but for its readme, its guide for AI agents (`plugins/AGENTS.md`), the March 7th plugin definitions, and the templates (`plugins/_template/cosmetic/`, `plugins/_template/content/`, `plugins/_template/script/`, `plugins/_template/ui/`) |
 | `schemas/` | JSON Schemas of manifests, asset overlays, compact records, DSL, UI messages and community catalogues (PLUGINS.md §15), for editors and AI agents |
 | `tools/` | `build-data.mjs`, `build-i18n.mjs`, `i18n.mjs` (UI strings, language packs), `packs.mjs` (content packs), `plugin.mjs` (plugins: list, check, pack, new, test, errors, surface, import-forge, install, catalog), `setup.mjs` / `fetch-assets.mjs` / `tools/assets/` (art and audio), `tools/local-extract/` (art from a local game client), `vendor.mjs`, `golden.mjs`, `check-imports.mjs`, `package.mjs` / `package-update.mjs` (the release zips, the update package, the example asset pack), `doctor.mjs`; sweeps: `matchrun.mjs`, `simrun.mjs`, `botbench.mjs`, `balance.mjs` |
-| `test/` | `node:test` suites by area: `test/content/` (kits, enemies, bonds, items), `test/sim/` (the engine), `test/match/` (match engine, bots), `test/ui/`, `test/render/`, `test/golden/` (the stored digests), `test/plugins/` and `test/studio/` (the plugin system, the studio), `test/helpers/` (`battleHarness.js`; `designDocs.js`, the design document in § order for the doc tests), `test/e2e/` (browser and bot runs) |
+| `test/` | `node:test` suites by area: `test/content/` (kits, enemies, bonds, items), `test/sim/` (the engine), `test/match/` (match engine, bots), `test/ui/`, `test/render/`, `test/golden/` (the stored digests), `test/plugins/` and `test/studio/` (the plugin system, the studio), `test/helpers/` (`battleHarness.js`), `test/e2e/` (browser and bot runs) |
+| `sources/arknights/` | JSON inputs for host data generation, asset planning, the Node simulation fallback, and regression tests |
 | `types/` | JSDoc typedefs of the type-checked slice (`types/README.md`) |
-| `docs/` | the documents; `docs/DESIGN.md` the index of the design document, `docs/design/` its current rules, `docs/history/` its per-release revisions; `docs/research/` the research on the official mode |
+| `docs/` | engineering references and plugin examples |
 
 ## 4. Data flow
 
 ```
 official zh_CN tables (.cache/gamedata) ─┐
-docs/research/*.json ────────────────────┴─▶ tools/build-data.mjs ─▶ data/*.json
+sources/arknights/*.json ────────────────────┴─▶ tools/build-data.mjs ─▶ data/*.json
 official EN tables ────────────────────────▶ tools/build-i18n.mjs ─▶ data/i18n/en.json
 public mirrors, a local client ────────────▶ tools/setup.mjs ──────▶ public/assets/ + data/assets.json
 

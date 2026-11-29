@@ -1,12 +1,12 @@
 # Copyright & Usage Notice (NOTICE)
 
-**Stronghold Protocol: Alliance · 卫戍协议：盟约** is an **unofficial fan remake** originally based on the Arknights limited-time mode *Stronghold Protocol: Alliance* (「卫戍协议：盟约」), and this fork is evolving toward a **MiHoYo / Honkai: Star Rail** edition. This project is **not affiliated with, authorized, or endorsed by** Shanghai Hypergryph Network Technology Co., Ltd. (Hypergryph), Yostar, HoYoverse / miHoYo, or any of their affiliates.
+**MiHoYo Stronghold Protocol** is an unofficial, non-commercial fork of the browser remake of the Arknights mode *Stronghold Protocol: Alliance* (「卫戍协议：盟约」). It reuses the combat engine and match backend and adds *Honkai: Star Rail* content through plugins. This project is not affiliated with, authorized, or endorsed by Hypergryph, Yostar, miHoYo / HoYoverse, or their affiliates. [Upstream Stronghold Protocol](https://github.com/sganggs/Stronghold-Protocol)
 
 ## 1. Code License: GPL-3.0-or-later
 
 Copyright (C) 2026 Stronghold-Protocol contributors
 
-Source code and documentation written by this project (`server/`, `shared/`, JS / CSS / HTML under `public/`, `tools/`, `scripts/`, `test/`, `docs/`, etc.) are licensed under the **GNU General Public License v3.0 or (at your option) any later version** (`GPL-3.0-or-later`); see [LICENSE](LICENSE) for the full text. You may use, modify, and redistribute that code under the terms of that license.
+Upstream and fork source code and documentation (`server/`, `shared/`, JS / CSS / HTML under `public/`, `tools/`, `scripts/`, `test/`, `docs/`, etc.) are licensed under the **GNU General Public License v3.0 or (at your option) any later version** (`GPL-3.0-or-later`); see [LICENSE](LICENSE) for the full text. You may use, modify, and redistribute that code under the terms of that license.
 
 Exceptions:
 
@@ -25,12 +25,13 @@ Exceptions:
 
 (In short: you are permitted to combine and redistribute this project with the Spine Runtimes in `pixi-spine`; the Spine Runtimes themselves remain governed by their own license.)
 
-## 2. Content Excluded from This Project and Not Covered by the GPL
+## 2. Third-Party Content and Rights
 
-All **names, characters, artwork, Spine models, UI graphics, music, sound effects, text, and game data** associated with *Arknights*, *Stronghold Protocol*, or future third-party IP additions remain the property of their respective rights holders (such as Hypergryph, Yostar, and their licensors). Specifically:
+All **names, characters, artwork, Spine models, UI graphics, music, sound effects, text, and game data** associated with *Arknights*, *Stronghold Protocol*, and *Honkai: Star Rail* remain the property of their respective rights holders, including Hypergryph, Yostar, miHoYo / HoYoverse, and their licensors. Specifically:
 
 - `public/assets/**` in full Release bundles (including 3D board models/textures and official battle VFX `public/assets/local/**` extracted locally from the official client) and `public/fonts/**` (fonts belong to their respective authors);
-- `data/*.json` and `data/i18n/*.json` generated from official data tables (including official EN client text), as well as `docs/research/*.json`, `test/fixtures/official-waves.json`, and `public/dev/recordings/*.json` containing or derived from game data;
+- `data/*.json` and `data/i18n/*.json` generated from official data tables (including official EN client text), as well as `sources/arknights/*.json`, `test/fixtures/official-waves.json`, and `public/dev/recordings/*.json` containing or derived from game data;
+- *Honkai: Star Rail* character content used by plugins, including March 7th portraits, Spine media, effects, and Chinese battle voices. The March 7th media ZIP is a separate release attachment that setup installs into the plugin directory. [March 7th plugin](plugins/hsr-march-test/README.md).
 - Game screenshots in `docs/img/`;
 - Community wiki text quoted in `docs/` (such as PRTS, BWIKI, NGA, Bahamut, etc.), which remains under its original source license (CC BY-NC-SA for wiki text).
 
@@ -47,7 +48,7 @@ Official battle VFX (0.3.0 "Official Effects"): particle systems, meshes, textur
   - Injecting advertisements;
   - Tips, sponsorships, or crowdfunding tied to this project;
   - Bundling into any paid product or service.
-- When redistributing full bundles, preserve this notice, [LICENSE](LICENSE), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), and clearly state that the distribution is unofficial and non-commercial.
+- When redistributing full bundles or plugin media attachments, preserve this notice, [LICENSE](LICENSE), and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), and clearly state that the distribution is unofficial and non-commercial.
 - The GPL itself allows commercial use of the **code**; the restrictions above apply to the game assets and data that do not belong to this project.
 
 ## 4. Takedown Requests by Rights Holders

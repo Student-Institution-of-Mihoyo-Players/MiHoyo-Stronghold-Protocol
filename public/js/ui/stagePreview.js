@@ -1,6 +1,6 @@
 // 规程 briefing map (round 71, round 72). Choice order: an official preview picture, then one
 // cached render of the stage's 3D board, then the stage's own cells. The picture keys are looked up
-// in data/assets.json and data/local-assets.json; none of them is installed (docs/research/07-assets.md
+// in data/assets.json and data/local-assets.json; none of them is installed (historical research/07-assets.md
 // §7: the board is a 3D scene). The render is stageThumb.js (offscreen, after first paint). Cells use
 // ui/fallbackField.js fallbackTileClass.
 // [ASSUMED] the crop, that the magnifier opens a larger copy of the same picture, and that INFO_CHECK
