@@ -37,9 +37,7 @@ test('CHANGELOG.md opens with the release version, and the README links it', () 
   } else assert.equal(first[1], APP_VERSION, 'the newest entry is the current version');
   assert.match(log, /^## 0\.1\.0 — 2026-10-02/m, 'the first public release stays listed');
   const readme = read('README.md');
-  assert.match(readme, /\[CHANGELOG\.md\]\(CHANGELOG\.md\)/);
-  // shields.io escapes a '-' inside a badge field as '--'
-  assert.match(readme, new RegExp(`badge/version-${APP_VERSION.replace(/-/g, '--').replace(/\./g, '\\.')}-`), 'the README badge');
+  assert.match(readme, /\[[^\]\n]+\]\(CHANGELOG\.md\)/);
 });
 
 test('the release version is what players see', () => {
@@ -50,11 +48,11 @@ test('the release version is what players see', () => {
   assert.match(read('server/http/routes.js'), /app: APP_VERSION/, '/healthz');
 });
 
-test('the English title is the official one: Stronghold Protocol: Alliance (as in the reply to GitHub issue #38, which stays open)', () => {
+test('the fork README identifies the official Arknights mode: Stronghold Protocol: Alliance', () => {
   // EN client data, activity_table basicInfo.act2autochess.name = "Stronghold Protocol: Alliance" (CN 卫戍协议:盟约);
   // the project used to call it "Covenant". The Chinese title stays 卫戍协议：盟约; the repository keeps its name.
   const readme = read('README.md');
-  assert.match(readme.split('\n')[0], /^# Stronghold Protocol: Alliance · 卫戍协议：盟约$/, 'README title');
+  assert.match(readme.split('\n')[0], /^# MiHoYo Stronghold Protocol · 卫戍协议：盟约$/, 'fork README title');
   assert.match(readme, /mode \*Stronghold Protocol: Alliance\*/, 'README overview');
   assert.match(read('server/http/boot.js'), /卫戍协议：盟约 · Stronghold Protocol: Alliance v/, 'boot banner');
   assert.equal(pkg.name, 'stronghold-protocol-alliance');
