@@ -21,8 +21,8 @@
 // The zips hold one folder, Stronghold-Protocol/, with only what a player runs — an allowlist over `git ls-files`, so
 // untracked work, caches, logs and per-machine config never get in: server/, shared/, data/, public/ (not public/dev/),
 // packs/ (the content packs that ship with the repository, docs/PACKS.md; a pack installed on this machine and not
-// committed stays out), plugins/ (only its readme, author guide and templates — docs/PLUGINS.md; a server's own plugins are git-ignored and
-// never ship), schemas/, the plugin author harness,
+// committed stays out), plugins/ (its readme, author guide, templates and first-party plugin definitions;
+// a server's own plugins never ship), schemas/, the plugin author harness,
 // the start scripts, the tools a player runs (setup, vendor = the postinstall, fetch-assets + tools/assets, doctor, plugin, and
 // what setup starts: tools/local-extract, crop-board-atlas), the research tables the Node server (server/sim/
 // nodeData.js fallback) and fetch-assets read, package.json / package-lock.json, LICENSE / NOTICE.md /
@@ -131,11 +131,16 @@ export const PLAYER_DOCS = ['docs/PLAYING.md', 'docs/DEPLOY.md', 'docs/PLUGINS.m
 export const PLAYER_DOC_DIRS = ['docs/examples/ui-theme-demo/'];
 /** The author harness has no test-only dependencies; the rest of test/ stays out. */
 export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js'];
-const MARCH7_FILES = [MARCH7_LOCK, ...['README.md', 'plugin.json', 'data/bond.json', 'data/operator.json']
+const MARCH7_FILES = [MARCH7_LOCK, ...['README.md', 'plugin.json', 'data/operator.json']
   .map((file) => `plugins/hsr-march-test/${file}`)];
-/** Only these repository-owned plugin resources ship. March's media is a separate release attachment. */
+const CURRENCY_PROTOCOL_FILES = [
+  'README.md', 'plugin.json', 'plugin.lock.json',
+  'modules/bonds/chimera-garden/README.md', 'modules/bonds/chimera-garden/bond.json',
+  'modules/bonds/express-rail/README.md', 'modules/bonds/express-rail/bond.json',
+].map((file) => `plugins/currency-protocol/${file}`);
+/** Only these repository-owned plugin resources ship. Plugin media is distributed separately. */
 export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md'
-  || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel);
+  || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel) || CURRENCY_PROTOCOL_FILES.includes(rel);
 /** Research tables read at run time: server/sim/nodeData.js (the Node sim's fallback) and tools/fetch-assets.mjs. */
 export const RUNTIME_RESEARCH = ['docs/research/03-operators.json', 'docs/research/05-enemies.json', 'docs/research/05-maps.json', 'docs/research/07-assets.json'];
 /** The start scripts (scripts/make-windows-bundle.mjs is the maintainer's Windows pack, docs/WINDOWS.md). */
@@ -157,7 +162,9 @@ const NOT_TRACKED_SHIP = ['public/dev/', 'public/assets/', 'public/fonts/', 'pub
 /** The npm scripts a player runs: each `node <file>` of them must ship. */
 export const PLAYER_NPM_SCRIPTS = ['start', 'setup', 'doctor', 'launch', 'postinstall', 'vendor', 'assets'];
 /** Markdown copied into the zip. Relative links to anything else are rewritten at stage time. */
-export const PLAYER_MARKDOWN = [...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, 'plugins/README.md', 'plugins/AGENTS.md'].filter((f) => f.endsWith('.md'));
+export const PLAYER_MARKDOWN = [
+  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
+].filter((f) => f.endsWith('.md'));
 /** Where a packaged doc link points when the file itself is not in the zip. */
 export const GITHUB_REPO = 'https://github.com/sganggs/Stronghold-Protocol';
 
