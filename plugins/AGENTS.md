@@ -20,6 +20,9 @@ people read [docs/PLUGIN-GUIDE.md](../docs/PLUGIN-GUIDE.md).
    one-click fix. Stop when `problems` and `warnings` are 0 (`--strict` makes warnings fail too).
 4. **Pack:** `node tools/plugin.mjs pack <id> --zip` writes `plugin.lock.json` (file hashes, each Spine model's clips
    parsed from the skeleton) and `plugins/_dist/<id>-<version>.zip`. Pack again after any change to a skeleton.
+5. **Release packaging:** When adding a first-party plugin or changing its shipped file set, follow the
+   [plugin release checklist](../docs/PLUGINS.md#plugin-release-checklist). Confirm the game release includes
+   the tracked plugin files and the separate media ZIP contains its runtime art and audio.
 
 ## Where to put media
 

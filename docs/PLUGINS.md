@@ -216,6 +216,19 @@ GitHub Release. March 7th is the working example. `npm run package:march7` build
 files against the release lock, and extracts them into `plugins/hsr-march-test/`. Each new first-party plugin that needs
 automatic installation requires its own setup and release-packaging integration. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
 
+### Plugin release checklist
+
+Follow this checklist when adding a first-party plugin that ships with the game or changing the files it ships.
+
+1. Add a per-plugin file list in [`tools/package.mjs`](../tools/package.mjs), following `ANAXA_FILES`. List
+   `plugin.json`, `plugin.lock.json`, the README, and each required data, code, and translation file. Connect the
+   list to `isPluginResource` and `PLAYER_MARKDOWN` so the release includes the files and rewrites README links.
+2. Keep runtime media Git-ignored and package it in the plugin's separate assets ZIP. Keep the game release
+   allowlist limited to the tracked files that the plugin needs.
+3. Add the shipped files to `REQUIRED` and representative media paths to `PRIVATE` in
+   [`test/plugin-package.test.js`](../test/plugin-package.test.js). Run `node --test test/plugin-package.test.js`
+   to confirm the full and lite release plans include the plugin files and exclude its media.
+
 ## 6. Content identity (`cs`)
 
 Every server names the content its rooms play with a hash, **`cs`** (`shared/plugins/identity.js`):
