@@ -17,4 +17,6 @@ Do not move character records or art into this plugin yet. After the roster and 
 
 No character currently declares the bond. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
 
-Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy. Build its icons ZIP with `npm run package:currency-protocol`; install a received ZIP with `npm run setup -- --currency-protocol-assets <ZIP>`.
+Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy.
+
+Run `npm run package:currency-protocol` to write the icons ZIP to `.cache/plugin-assets/`, alongside the March 7th media ZIP. Install a received ZIP with `npm run setup -- --currency-protocol-assets <ZIP>`.

@@ -65,7 +65,7 @@ export function packageCurrencyProtocol(root, output = '') {
   const zip = zipFiles(entries);
   const file = output
     ? path.resolve(output)
-    : plainPath(root, `plugins/_dist/${ID}-${json(plainPath(root, `${PLUGIN}/plugin.json`)).version}-assets.zip`);
+    : plainPath(root, `.cache/plugin-assets/${ID}-${json(plainPath(root, `${PLUGIN}/plugin.json`)).version}-assets.zip`);
   writeAtomic(file, zip);
   return file;
 }
