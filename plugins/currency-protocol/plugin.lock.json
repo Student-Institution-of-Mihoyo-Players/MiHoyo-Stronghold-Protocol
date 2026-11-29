@@ -5,14 +5,14 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "c288c3c975b64d7b82a5a99f36c6604d392615f82d45d08f50dfecb743d85577",
-      "bytes": 1992
+      "sha256": "faf55fe0e4aff54a12e580821a9ad0bbc948b33e7619365303e55d56f285a2e8",
+      "bytes": 2000
     },
-    "assets/bonds/chimera-garden.png": {
+    "assets/bonds/beast-garden.png": {
       "sha256": "3dcf169bcd2d1a3410b75f492bacb19fab865689b2dcd1a09ea7a461697d6b3b",
       "bytes": 5678
     },
-    "assets/bonds/express-rail.png": {
+    "assets/bonds/trailblaze-silver-rail.png": {
       "sha256": "2eb95a70851ecf76e77da88779f52b1756823ad8a27dda80266a5f21898392fc",
       "bytes": 3388
     },
@@ -29,16 +29,16 @@
       "bytes": 490
     },
     "modules/bonds/express-rail/README.md": {
-      "sha256": "a850dd2a6497e87e0e9116b5e8c6010b2bfc46c456f9ed13412827c44cad5a78",
-      "bytes": 614
+      "sha256": "263b066e1804ff053f69dccc28f5ff27cd0c90f1a52638c8017e00d2ed99e107",
+      "bytes": 619
     },
     "modules/bonds/express-rail/bond.json": {
       "sha256": "c26afb697ac0cda15e23118e2e308083ce16c52acec4cdbacd9502225545db4b",
       "bytes": 408
     },
     "plugin.json": {
-      "sha256": "eae4d5d97ad71cc7f3ad60490d6620b2d1feab93e11cc1c1bc3ae84a110881f4",
-      "bytes": 996
+      "sha256": "5ea65d1920c59ed76c7a7ab4ab4a9d05fed2c4bec0fce50ef9a771a292a3340c",
+      "bytes": 1004
     }
   },
   "spine": {}

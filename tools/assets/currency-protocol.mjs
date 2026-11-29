@@ -46,10 +46,13 @@ function writeAtomic(file, data) {
 }
 
 export function refreshCurrencyProtocolReleaseLock(root) {
+  const manifest = json(plainPath(root, `${PLUGIN}/plugin.json`));
   const lock = json(plainPath(root, `${PLUGIN}/plugin.lock.json`));
-  if (lock.id !== ID || !lock.version) throw new Error('Pack currency-protocol before refreshing its media lock');
-  const files = Object.fromEntries(Object.entries(lock.files || {}).filter(([name]) => name.startsWith('assets/')));
-  if (!Object.keys(files).length) throw new Error('No Currency Protocol media is present in plugin.lock.json');
+  if (lock.id !== ID || lock.version !== manifest.version) throw new Error('Pack currency-protocol before refreshing its media lock');
+  const icons = new Set(Object.values(manifest.assets?.bonds ?? {}).filter((name) => typeof name === 'string' && name.startsWith('assets/')));
+  if (!icons.size) throw new Error('No local Currency Protocol bond icons are declared in plugin.json');
+  const files = Object.fromEntries(Object.entries(lock.files || {}).filter(([name]) => icons.has(name)));
+  if (Object.keys(files).length !== icons.size) throw new Error('Pack currency-protocol with all declared bond icons before refreshing its media lock');
   const release = { id: ID, version: lock.version, files };
   writeAtomic(plainPath(root, RELEASE_LOCK), `${JSON.stringify(release, null, 2)}\n`);
   return plainPath(root, RELEASE_LOCK);

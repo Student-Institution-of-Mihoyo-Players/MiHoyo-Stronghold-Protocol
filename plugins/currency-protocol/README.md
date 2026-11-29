@@ -12,8 +12,8 @@ Do not move character records or art into this plugin yet. After the roster and 
 
 - `modules/bonds/chimera-garden/`: Beast Garden (奇兽花园) bond definition and development notes.
 - `modules/bonds/express-rail/`: temporary Trailblaze Silver Rail (开拓银轨) bond definition, referenced by March 7th's character plugin.
-- `assets/bonds/chimera-garden.png`: Beast Garden icon (local, Git-ignored runtime media).
-- `assets/bonds/express-rail.png`: Trailblaze Silver Rail icon (local, Git-ignored runtime media).
+- `assets/bonds/beast-garden.png`: Beast Garden icon (local, Git-ignored runtime media).
+- `assets/bonds/trailblaze-silver-rail.png`: Trailblaze Silver Rail icon (local, Git-ignored runtime media).
 
 No character currently declares the bond. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
 
