@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "d4880eb2e412439f40ce6a49693b81ecadeb1b6f06fd6a1ecfb78a4692d910dd",
-      "bytes": 2423
+      "sha256": "1a11caabf65f3dfce6a30eafd88d9914ded0208d41c70d4ec2de05847014d0c1",
+      "bytes": 2670
     },
     "assets/art/welt/avatar.png": {
       "sha256": "a226401f6ee36f97312921390a692c11649ccee59aad22ea7855f66b6624a85e",
@@ -16,13 +16,25 @@
       "sha256": "458a4b0864555b87457ad64e429d701a36902c921aa354facd409cdf7983cf5b",
       "bytes": 208107
     },
+    "assets/spine/welt/welt.atlas": {
+      "sha256": "dd6d880758b32e62d58005046efb256fab26ed9152f98e12d68642495c221a70",
+      "bytes": 6707
+    },
+    "assets/spine/welt/welt.png": {
+      "sha256": "104299d8bece367540622e28d1f3ea1d0d9a9059d049f2aa56afc347b104dffe",
+      "bytes": 1666196
+    },
+    "assets/spine/welt/welt.skel": {
+      "sha256": "aa40c59d1397fd0a34e86b3782b9a7bd562f21ff4e7fb436ef0df611ba1aed56",
+      "bytes": 161115
+    },
     "operators/hsr_welt.json": {
       "sha256": "8a9fd30f29d36eb80bcd3e10eee4e27586160027ef8ae861e29b9a59bc316a45",
       "bytes": 3944
     },
     "plugin.json": {
-      "sha256": "90aea97aa145a758f77068424964afd1eb73f3016f402103c229e283399d5294",
-      "bytes": 1598
+      "sha256": "8c7c70dc339e02af6eec475f3abe74c50349bb24f1de16165d16617ddeee7c63",
+      "bytes": 1920
     },
     "voice/VO_ZH_Welt_Basic_ATK_01.ogg": {
       "sha256": "8fb872bd9162f1a58d2e4469fe32e85aa76092c411826c69a0f39e6d6bf55876",
@@ -49,5 +61,90 @@
       "bytes": 148778
     }
   },
-  "spine": {}
+  "spine": {
+    "assets/spine/welt/welt.skel": {
+      "sha256": "aa40c59d1397fd0a34e86b3782b9a7bd562f21ff4e7fb436ef0df611ba1aed56",
+      "anims": {
+        "idle": "Move_Stand_Idle",
+        "deploy": "Move_Stand_Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": {
+          "begin": null,
+          "loop": "Move_Sit_Idle",
+          "end": null
+        },
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Face_Amazed": 2,
+        "Face_ClosedEyes": 2,
+        "Face_Happy": 1.667,
+        "Face_LaughAt": 1.3,
+        "Face_Speechless": 2,
+        "Hand_Clap": 2.8,
+        "Hand_Ponder": 3.333,
+        "Hand_ShowBothHands": 2.667,
+        "Hand_TouchGlasses": 2.367,
+        "Move_Sit_Idle": 3.333,
+        "Move_Sit_Mirror_Idle": 3.333,
+        "Move_Stand_Idle": 3.333,
+        "Move_Stand_Mirror_Idle": 3.333,
+        "Attack": 0.66
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.31
+        ]
+      },
+      "bounds": {
+        "x": -635.644,
+        "y": -9.547,
+        "width": 1231.549,
+        "height": 1846.171
+      }
+    }
+  }
 }

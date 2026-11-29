@@ -316,9 +316,10 @@ history and the open points: DESIGN §32.14.25.
   [ASSUMED] Only an identified source whose custom hit draws replaces that damage spark: ranged arrivals are
   estimated and cannot claim source-less damage on the target. Owner/target death cancels pending arrivals.
   Replacing the visual set or destroying the player releases flipbook base textures after their sprites.
-  The procedural `blackHole` event draws a fixed ground range, an opaque event horizon, rotating accretion bands,
-  and faint arcs representing lensed light. It uses the battle clock and clears on field reset or battle completion
-  on both boards.
+  The procedural `blackHole` event draws a fixed ground range, a black event horizon, and a bright accretion disk
+  with secondary arcs. A Pixi filter warps the nearby battlefield and units while leaving the HUD readable.
+  The separate Three.js board samples its render target with the same distortion when the effect is active.
+  The effect uses the battle clock and clears on field reset or battle completion.
 - **Dev.** `public/dev/fx-viewer.html` plays any effect key (`?key=`, on a unit's mount points with `&unit=`, turned as
   the wiring turns it for its spawn location;
   `?attack=<unit id>` repeats that unit's attack from index.json through the wiring; `?skilldemo=<unit id>&s=<slot>`

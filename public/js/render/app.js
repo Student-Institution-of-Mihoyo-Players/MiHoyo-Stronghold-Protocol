@@ -265,16 +265,18 @@ export async function createFieldView(host, options = {}) {
   const stage = app.stage;
   const backdrop = new P.Container();
   const world = new P.Container();
+  const lensLayer = new P.Container();
   const layers = {
     ground: new P.Container(), anim: new P.Container(), overlay: new P.Container(), shadow: new P.Container(),
     groundFx: new P.Container(), fxNormal: new P.Container(), units: new P.Container(), fxAdd: new P.Container(),
-    bars: new P.Container(), text: new P.Container(), screen: new P.Container(),
+    blackHole: new P.Container(), bars: new P.Container(), text: new P.Container(), screen: new P.Container(),
     // the official battle effects (render/vfx): their ground pass under the units, their over pass above them
     vfxGround: new P.Container(), vfxOver: new P.Container(),
   };
   layers.units.sortableChildren = true;
-  world.addChild(layers.ground, layers.anim, layers.overlay, layers.shadow, layers.groundFx, layers.vfxGround, layers.fxNormal, layers.units, layers.fxAdd, layers.vfxOver, layers.bars, layers.text);
-  stage.addChild(backdrop, world, layers.screen);
+  world.addChild(lensLayer, layers.blackHole, layers.bars, layers.text);
+  lensLayer.addChild(backdrop, layers.ground, layers.anim, layers.overlay, layers.shadow, layers.groundFx, layers.vfxGround, layers.fxNormal, layers.units, layers.fxAdd, layers.vfxOver);
+  stage.addChild(world, layers.screen);
 
   const bg = backdropTextures();
   const bgGrad = new P.Sprite(bg.gradient);
@@ -395,7 +397,7 @@ export async function createFieldView(host, options = {}) {
   const tiles = new TileField({ ground: layers.ground, overlay: layers.overlay, props: layers.units, anim: layers.anim });
   setupCleanup.push(() => tiles.destroy());
   const fx = new FxSystem({
-    P, layers, cam: () => cam, settings, assets, heightAt, redVignette: bg.red, surfaceLayer: ctx.surfaceLayer,
+    P, layers, lensLayer, cam: () => cam, settings, assets, heightAt, redVignette: bg.red, surfaceLayer: ctx.surfaceLayer,
     timeScale: () => ctx.timeScale(),
     loadLevel: () => loadLevel,
     fieldRect: () => (mode === 'battle' && battleMeta ? battleMeta.rect : null),
@@ -2045,10 +2047,6 @@ export async function createFieldView(host, options = {}) {
       // a drag under a still pointer follows a camera flight — the shop-collapsed zoom of a deploy (GitHub #602) starts
       // as the piece is picked up: the target tile and the dragged piece are judged again at the pointer
       if (flying && mode === 'prep' && drag.dragging) drag.refresh();
-      if (board3d) {
-        if (board3d.lost) onBoard3dLost();
-        else board3d.render(cam, clock);
-      }
       tiles.project(cam);
       updateBackdrop(clock);
       syncGrassFx();
@@ -2102,6 +2100,10 @@ export async function createFieldView(host, options = {}) {
       fx.update(dt);
       stepClipBounds();
       impostors.flush();
+      if (board3d) {
+        if (board3d.lost) onBoard3dLost();
+        else board3d.render(cam, clock, fx.blackHoles.activeLenses ? fx.blackHoles.lenses : null);
+      }
     } catch (err) {
       if (!frame.warned) { frame.warned = true; console.error('[render] frame failed', err); }
     }

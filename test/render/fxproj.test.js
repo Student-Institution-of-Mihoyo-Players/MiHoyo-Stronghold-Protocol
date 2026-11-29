@@ -200,6 +200,33 @@ describe('shots', () => {
     }
   });
 
+  test('Welt launches a gold trail of separate dots from his hand at the strike pose', () => {
+    const a = unit(1, 3, 10, {
+      info: { spine: 'char_x_hsr_welt_caster' },
+      boneOffset(name, _out, strike) {
+        assert.equal(name, '站左手');
+        assert.equal(strike, true);
+        return { x: 0.38, up: 0.72 };
+      },
+    });
+    const b = unit(2, 5, 10, { isEnemy: true });
+    const { fx } = makeFx({ views: [a, b], ts: 1 });
+    fx.attack(a, b, 'bolt');
+    const [shot] = fx.projs;
+    assert.equal(shot.trail.texture, fx.tex.motes);
+    assert.equal(shot.trail.tint, 0xffd045);
+    assert.equal(shot.spec.hit, 'arts');
+    const feet = cam.project(a.x, a.y, a.z);
+    const launch = cam.project(shot.x0, shot.y0, shot.z0);
+    assert.ok(Math.abs(launch.x - feet.x - 0.38 * feet.s) < 1e-6);
+    assert.ok(Math.abs(launch.y - feet.y + 0.72 * feet.s) < 1e-6);
+    fx.update(DT);
+    assert.ok(shot.trail.alpha > 0 && shot.trail.x > launch.x);
+
+    fx.attack(b, a, 'bolt');
+    assert.equal(fx.projs[1].trail.texture, fx.tex.streak);
+  });
+
   test('chain / beam kinds are beams, melee shots are no projectile', () => {
     const a = unit(1, 3, 10), b = unit(2, 5, 10, { isEnemy: true });
     const { fx } = makeFx({ views: [a, b] });

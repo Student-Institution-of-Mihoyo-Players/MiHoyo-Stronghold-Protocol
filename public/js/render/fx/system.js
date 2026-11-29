@@ -151,6 +151,7 @@ export class FxSystem {
 
   destroy() {
     this.clear();
+    this.blackHoles.destroy();
     this.addPc.destroy({ children: true });
     this.normPc.destroy({ children: true });
     this.projLayer.destroy({ children: true });

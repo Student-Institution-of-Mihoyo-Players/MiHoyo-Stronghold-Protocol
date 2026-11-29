@@ -1,17 +1,15 @@
 // The event supplies a fixed world-space centre and its lifetime in battle seconds.
 import { clamp } from './limits.js';
+import { gravityLensGLSL, LENS_LIMIT } from './gravityLens.js';
 
-const TAU = 2 * Math.PI;
-const MAX_FIELDS = 12;
-
-function arc(g, rx, ry, tilt, start, span, bend = 0) {
+function arc(g, rx, ry, tilt, start, span) {
   const sinTilt = Math.sin(tilt);
   const cosTilt = Math.cos(tilt);
   const steps = Math.ceil(span * 8);
   for (let i = 0; i <= steps; i++) {
     const a = start + span * i / steps;
     const x = rx * Math.cos(a);
-    const y = ry * Math.sin(a) + bend * Math.sin(Math.PI * i / steps);
+    const y = ry * Math.sin(a);
     const px = x * cosTilt - y * sinTilt;
     const py = x * sinTilt + y * cosTilt;
     if (i === 0) g.moveTo(px, py);
@@ -20,34 +18,55 @@ function arc(g, rx, ry, tilt, start, span, bend = 0) {
 }
 
 function drawDisk(g, t, radius) {
-  const tilt = -0.27;
-  const horizon = 0.31 * radius;
-  // Bent light from the rear half of the disk appears as a faint arc above the horizon.
-  g.lineStyle(0.025 * radius, 0x985cff, 0.24);
-  arc(g, 0.78 * radius, 0.23 * radius, tilt, Math.PI, Math.PI, -0.22 * radius);
-  g.lineStyle(0.012 * radius, 0xffc7a0, 0.48);
-  arc(g, 0.56 * radius, 0.17 * radius, tilt, Math.PI, Math.PI, -0.23 * radius);
+  const tilt = -0.11;
+  const horizon = radius * 0.37;
+  g.beginFill(0x000000).drawCircle(0, 0, horizon).endFill();
 
-  g.lineStyle(0.045 * radius, 0x7f3be8, 0.29);
-  g.drawCircle(0, 0, horizon + 0.018 * radius);
-  g.lineStyle(0.018 * radius, 0xc995ff, 0.88);
-  g.beginFill(0x080510).drawCircle(0, 0, horizon).endFill();
+  // A thin photon ring and the secondary images of the back of the disk.
+  g.lineStyle(radius * 0.09, 0xedf1ff, 0.10);
+  arc(g, radius * 0.48, radius * 0.44, tilt, Math.PI, Math.PI);
+  for (let i = 0; i < 4; i++) {
+    const r = radius * (0.42 + i * 0.037);
+    g.lineStyle(radius * (0.036 - i * 0.007), 0xf0f3fc, 0.86 - i * 0.23);
+    arc(g, r * 1.08, r * 0.98, tilt, Math.PI + 0.05, Math.PI - 0.1);
+    g.lineStyle(radius * (0.021 - i * 0.004), 0xe1e7f4, 0.62 - i * 0.17);
+    arc(g, r, r * 0.87, tilt, 0.14, Math.PI - 0.28);
+  }
+  g.lineStyle(radius * 0.011, 0xffffff, 0.58).drawCircle(0, 0, horizon * 1.035);
 
-  // The foreground crosses the silhouette. Hot inner bands rotate faster than the outer debris.
-  for (let i = 0; i < 5; i++) {
-    const r = radius * (0.39 + 0.13 * i);
-    const hot = i < 2;
-    g.lineStyle((hot ? 0.04 : 0.022) * radius, hot ? 0xffa45e : 0x8848d8, hot ? 0.65 : 0.38);
-    arc(g, r, r * 0.25, tilt, 0, Math.PI);
-    g.lineStyle(0.024 * radius, hot ? 0xffe0ad : 0xcd9bff, hot ? 0.95 : 0.62);
-    arc(g, r, r * 0.25, tilt, (t * (3.4 - i * 0.47) + i * 2.4) % TAU, 0.47 + i * 0.1);
+  // Inclination compresses the direct image into a narrow band in front of the shadow.
+  g.lineStyle(radius * 0.11, 0xfff6e8, 0.12);
+  arc(g, radius * 0.82, radius * 0.087, tilt, 0.04, Math.PI - 0.08);
+  for (let i = 11; i >= 0; i--) {
+    const r = radius * (0.45 + i * 0.047);
+    const brightness = 0.95 - i * 0.065;
+    g.lineStyle(radius * 0.023, i < 6 ? 0xfff8eb : 0xb4bdcc, brightness * 0.55);
+    arc(g, r, r * 0.105, tilt, 0, Math.PI);
+    g.lineStyle(radius * 0.011, 0xffffff, brightness);
+    arc(g, r, r * 0.105, tilt, (t * (2.2 - i * 0.1) + i * 1.97) % Math.PI, 0.52);
   }
 }
+
+const pixiLensFragment = `
+varying vec2 vTextureCoord;
+uniform sampler2D uSampler;
+uniform highp vec4 inputSize;
+uniform vec4 inputClamp;
+${gravityLensGLSL}
+void main() {
+  vec2 pixel = vTextureCoord * inputSize.xy;
+  vec2 source = lensSource(pixel) * inputSize.zw;
+  gl_FragColor = texture2D(uSampler, clamp(source, inputClamp.xy, inputClamp.zw));
+}
+`;
 
 export class BlackHoles {
   constructor(ctx) {
     this.ctx = ctx;
     this.fields = [];
+    this.lenses = new Float32Array(LENS_LIMIT * 4);
+    this.activeLenses = 0;
+    this.filter = null;
     this.p = { x: 0, y: 0, s: 0, depth: 0 };
     this.q = { x: 0, y: 0, s: 0, depth: 0 };
   }
@@ -57,14 +76,15 @@ export class BlackHoles {
     const { P, layers } = this.ctx;
     const disc = new P.Graphics();
     const range = new P.Graphics();
-    layers.fxNormal.addChild(disc);
+    (layers.blackHole || layers.fxNormal).addChild(disc);
     layers.groundFx.addChild(range);
     this.fields.push({ x, y, z, radius, duration, t: 0, disc, range });
-    if (this.fields.length > MAX_FIELDS) this.destroyField(this.fields.shift());
+    if (this.fields.length > LENS_LIMIT) this.destroyField(this.fields.shift());
   }
 
   update(dt) {
     if (!this.fields.length) return;
+    this.lenses.fill(0);
     const cam = this.ctx.cam();
     const { p, q } = this;
     let count = 0;
@@ -83,12 +103,38 @@ export class BlackHoles {
         .drawEllipse(0, 0, radius * p.s, Math.max(1, p.y - q.y)).endFill();
 
       // Lift the billboard above the target and its health bar. The ground ring stays on the actual cast point.
-      disc.position.set(p.x, p.y - 1.6 * p.s);
+      disc.position.set(p.x, p.y - 1.94 * p.s);
       disc.alpha = alpha;
+      const discRadius = p.s * clamp(radius * 1.02, 0.55, 1.6) * Math.min(1, 0.55 + field.t * 1.8);
+      const index = (count - 1) * 4;
+      this.lenses.set([disc.x, disc.y, discRadius * 0.37, alpha], index);
       disc.clear();
-      drawDisk(disc, field.t, p.s * clamp(radius * 0.75, 0.45, 1.35) * Math.min(1, 0.55 + field.t * 1.8));
+      drawDisk(disc, field.t, discRadius);
     }
     this.fields.length = count;
+    this.activeLenses = count;
+    this.updateFilter();
+  }
+
+  updateFilter() {
+    const { lensLayer, P, screenSize } = this.ctx;
+    if (!lensLayer) return;
+    if (!this.activeLenses) {
+      lensLayer.filters = null;
+      return;
+    }
+    if (!this.filter) {
+      this.filter = new P.Filter(undefined, pixiLensFragment, {
+        uViewport: new Float32Array(2),
+        uLenses: this.lenses,
+      });
+      lensLayer.filterArea = new P.Rectangle();
+    }
+    const size = screenSize();
+    lensLayer.filterArea.width = size.width;
+    lensLayer.filterArea.height = size.height;
+    this.filter.uniforms.uViewport.set([size.width, size.height]);
+    if (!lensLayer.filters) lensLayer.filters = [this.filter];
   }
 
   destroyField({ disc, range }) {
@@ -99,5 +145,12 @@ export class BlackHoles {
   clear() {
     for (const field of this.fields) this.destroyField(field);
     this.fields.length = 0;
+    this.activeLenses = 0;
+    this.updateFilter();
+  }
+
+  destroy() {
+    this.clear();
+    this.filter?.destroy();
   }
 }

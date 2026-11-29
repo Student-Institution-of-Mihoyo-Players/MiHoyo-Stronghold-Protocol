@@ -37,20 +37,35 @@
       "char_x_hsr_welt_caster": {
         "avatar": "assets/art/welt/avatar.png",
         "portrait": "assets/art/welt/portrait.png",
-        "illust": "assets/art/welt/portrait.png"
+        "illust": "assets/art/welt/portrait.png",
+        "spine": {
+          "front": {
+            "skel": "assets/spine/welt/welt.skel",
+            "atlas": "assets/spine/welt/welt.atlas",
+            "textures": [
+              "assets/spine/welt/welt.png"
+            ]
+          }
+        }
       }
     },
     "audio": {
       "voice": {
         "char_x_hsr_welt_caster": {
-          "start": ["voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg"],
+          "start": [
+            "voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg"
+          ],
           "skill1": [
             "voice/VO_ZH_Welt_Ultimate_-_Unleash_01.ogg",
             "voice/VO_ZH_Welt_Ultimate_-_Unleash_01_2x.ogg",
             "voice/VO_ZH_Welt_Ultimate_-_Activate_01.ogg"
           ],
-          "resultThree": ["voice/VO_ZH_Welt_Battle_Won_01.ogg"],
-          "resultFour": ["voice/VO_ZH_Welt_Battle_Won_01.ogg"]
+          "resultThree": [
+            "voice/VO_ZH_Welt_Battle_Won_01.ogg"
+          ],
+          "resultFour": [
+            "voice/VO_ZH_Welt_Battle_Won_01.ogg"
+          ]
         }
       },
       "sfx": {

@@ -15,6 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(root, 'package.json'));
 
 let runtime = null;
+let runtime41 = null;
 /**
  * Lazily load @pixi-spine/runtime-3.8.
  * @returns {any} the runtime module
@@ -37,8 +38,8 @@ export function skelParserAvailable() {
 function makeLoader(r, regions, missing) {
   const check = (path) => { if (regions && !regions.has(path)) missing.add(path); };
   return {
-    newRegionAttachment(skin, name, path) { check(path); return new r.RegionAttachment(name); },
-    newMeshAttachment(skin, name, path) { check(path); return new r.MeshAttachment(name); },
+    newRegionAttachment(skin, name, path) { check(path); const a = new r.RegionAttachment(name); a.updateRegion = () => {}; return a; },
+    newMeshAttachment(skin, name, path) { check(path); const a = new r.MeshAttachment(name); a.updateRegion = () => {}; return a; },
     newBoundingBoxAttachment(skin, name) { return new r.BoundingBoxAttachment(name); },
     newPathAttachment(skin, name) { return new r.PathAttachment(name); },
     newPointAttachment(skin, name) { return new r.PointAttachment(name); },
@@ -64,7 +65,7 @@ function spineCountError(kind, n, cap) {
  * @param {Uint8Array} bytes
  * @returns {{ kind: string, n: number, cap: number } | null}
  */
-function spineHeaderOversize(bytes) {
+function spineHeaderOversize(bytes, version41 = false) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let index = 0;
   const need = (n) => { if (index + n > bytes.byteLength) throw new Error('truncated'); };
@@ -88,7 +89,7 @@ function spineHeaderOversize(bytes) {
     need(count);
     index += count;
   };
-  skipStr();
+  if (version41) { need(8); index += 8; } else skipStr();
   skipStr();
   need(16);
   index += 16;
@@ -200,7 +201,8 @@ function unguardSpineCounts() {
  * @throws on malformed data
  */
 export function parseSkel(bytes, atlasRegions) {
-  const r = loadRuntime();
+  const is41 = bytes.length > 15 && bytes[8] === 7 && String.fromCharCode(...bytes.slice(9, 12)) === '4.1';
+  const r = is41 ? (runtime41 ||= require('@pixi-spine/runtime-4.1')) : loadRuntime();
   const missing = new Set();
   const bin = new r.SkeletonBinary(makeLoader(r, atlasRegions, missing));
   // the runtime reads `bytes.buffer` from its start (BinaryInput: new DataView(data.buffer)), so a view into a larger
@@ -208,7 +210,7 @@ export function parseSkel(bytes, atlasRegions) {
   const own = bytes instanceof Uint8Array && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
   const raw = own ? bytes : new Uint8Array(bytes);
   let over;
-  try { over = spineHeaderOversize(raw); } catch { over = null; }
+  try { over = spineHeaderOversize(raw, is41); } catch { over = null; }
   if (over) throw spineCountError(over.kind, over.n, over.cap);
   guardSpineCounts(r);
   let data;
