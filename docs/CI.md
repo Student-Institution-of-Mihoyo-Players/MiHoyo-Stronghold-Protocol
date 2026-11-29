@@ -4,7 +4,7 @@ Primary CI triggers on pull request updates and pushes to `main`. Routine pushes
 
 - `pr-tests` (automatic CI) runs 16 parallel shards on Ubuntu / Node 22, covering all `npm test` files except the separate Golden job, including the two battle smoke test files.
 - `pr-golden` (automatic CI) runs the full `test/golden.test.js` scenario suite with 4 workers in a dedicated Ubuntu / Node 22 job, including test-file structure and error checks.
-- `node24` (automatic CI) runs `npm run test:guards` on Ubuntu / Node 24, covering sharding, workflows, and the test runner (scoped by maintainer #833).
+- `node24` (automatic CI) runs `npm run test:guards` on Ubuntu / Node 24, covering sharding, workflows, the test runner, and tracked plugin media.
 - `tooling` (automatic CI) runs lint, import boundaries, type checking, setup checks, and server smoke tests on Ubuntu / Node 22. Lint warnings are allowed to pass.
 - `test` (manual Full CI) runs 4 shards on both Ubuntu and Windows with Node 22, covering the full `npm test`, setup, and server smoke tests. The slowest completed job in the old Windows matrix took 29m 36s (run 45998283062), with a 35-minute job limit.
 - `golden` (manual Full CI) runs full Golden comparisons in a dedicated Ubuntu / Node 22 job and fails with scenario/field diffs on mismatch.
@@ -17,6 +17,10 @@ The Node 24 guard always verifies that the minimum Python version matches the wo
 
 Locally, `npm run ci` (`node tools/ci.mjs`) runs setup, full tests, smoke tests, CI guards, lint, import boundaries, and type checks in sequence.
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for `--only`, `--keep-going`, and `--list`. Local test steps clear inherited shard and reporter variables; run `npm run golden` separately for full Golden verification.
+
+The plugin media guard checks the Git index under `plugins/`, `local-art/`, and `public/assets/`. It reports media
+and ZIP paths added to Git, with exact exceptions for the two template samples. Run `npm run test:guards` before
+opening a PR that moves plugin files. [Plugin asset locations](PLUGINS.md#plugin-asset-locations)
 
 ## Sharding Contract
 
