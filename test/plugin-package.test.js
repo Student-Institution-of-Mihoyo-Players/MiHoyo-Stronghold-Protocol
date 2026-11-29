@@ -24,7 +24,7 @@ const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.st
   'plugins/_moved/mine/file.js', 'plugins/_incoming/mine/plugin.json', 'plugins/_replaced/mine/plugin.json',
   'handoff/notes.md', 'pv/movie.mp4', '3，9，11回合情况/notes.txt', 'docs/research/10-networking-hosting.md',
   'test/helpers/other.js', 'test/helpers/battleHarness.js/extra', 'test/e2e/out/private.png',
-  'plugins/hsr-march-test/assets/art/march7/avatar.png', 'plugins/hsr-march-test/fx/ice-hit.png', 'plugins/hsr-march-test/voice/local.ogg',
+  'plugins/hsr-march-test/assets/art/march7/avatar.png', 'plugins/hsr-march-test/fx/ice-hit-v2.png', 'plugins/hsr-march-test/voice/local.ogg',
   'plugins/currency-protocol/assets/bonds/beast-garden.png', 'plugins/currency-protocol/assets/bonds/trailblaze-silver-rail.png'];
 
 test('full and lite include author resources, refuse even tracked private plugins and all other tests', () => {

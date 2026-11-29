@@ -86,6 +86,9 @@ test('March 7th release media pins the FX textures referenced by the plugin mani
     assert.ok(release.files[image], `Missing March 7th release texture: ${image}`);
     assert.deepEqual(release.files[image], lock.files[image], image);
   }
+  for (const image of ['fx/ice-hit-muted.png', 'fx/ice-hit.png', 'fx/ice-shard.png']) {
+    assert.ok(!release.files[image], `Retired March 7th effect is still in the release: ${image}`);
+  }
 });
 
 test('March 7th release media installs from a matching attachment and repairs from cache', async t => {
