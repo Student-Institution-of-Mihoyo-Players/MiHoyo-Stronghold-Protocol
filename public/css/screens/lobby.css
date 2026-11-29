@@ -8,7 +8,7 @@
 
 /* ---- hub backdrop ------------------------------------------------------------------------------------- */
 /* the entries' width follows 文字大小 (2.3rem at 小; §35.18 review: at a fixed 2.3rem the names had to stop at 小's size) */
-.lobby-hub { --hub-entry-w: calc(2.3 * var(--t)); --hub-gap: .14rem; background: var(--text-on-accent); }
+.lobby-hub { --hub-entry-w: calc(2.3 * var(--t)); --hub-gap: .14rem; background: var(--bg-0); }
 /* Korean breaks between words, not between the syllables of one (§35.18 review: 「독립 시뮬레이|션」 at 小); a word too
    long for its box still breaks rather than running out of it. The hub's own stage only: 选择模拟协议's button keeps its
    two lines (「독립 시뮬레이션 시작」 took three at 特大 in a 1024×600 window by words) */
@@ -37,7 +37,7 @@
   pointer-events: none;
   background:
     radial-gradient(55% 60% at 50% 48%, rgba(96, 170, 186, .14), transparent 72%),
-    linear-gradient(180deg, var(--text-on-accent), var(--text-on-accent) 82%);
+    linear-gradient(180deg, var(--bg-0), var(--bg-0) 82%);
 }
 /* the official layers are drawn on black: `screen` keeps only their light. Their place, size and opacity below are
    eyeballed from the event video [ASSUMED: no official layout data] */
@@ -55,11 +55,11 @@
   -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 85%);
   mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 85%);
 }
-.lobby-hub .topbar { background: linear-gradient(180deg, rgb(var(--text-on-accent-rgb) / .85), transparent); border-bottom: 0; }
+.lobby-hub .topbar { background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .85), transparent); border-bottom: 0; }
 
 /* ---- 大厅背景与音乐 (PR #643 split 8, ui/lobbyMedia.js): the player's own picture / video over the official layers,
    darkened by its 暗度 (--own-dim) so the title and the entries stay readable; the dialog reuses the settings rows ---- */
-.hub-bg__own { position: absolute; inset: 0; background: var(--text-on-accent); animation: hub-own-in 400ms ease-out backwards; }
+.hub-bg__own { position: absolute; inset: 0; background: var(--bg-0); animation: hub-own-in 400ms ease-out backwards; }
 .hub-bg__own img, .hub-bg__own video, .hub-bg__own canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hub-bg__own::after { content: ''; position: absolute; inset: 0; background: rgba(5, 8, 7, var(--own-dim, .35)); }
 @keyframes hub-own-in { from { opacity: 0; } }
@@ -78,16 +78,16 @@
 
 /* 大厅场景 (ui/hubScene.js): four generated scenes over the official backdrop; colour tokens per scene ---------- */
 [data-hub-theme="night"] {
-  --sky-0: var(--text-on-accent); --sky-1: var(--bg-1); --sky-2: var(--accent-900); --sky-3: var(--text-on-accent);
+  --sky-0: var(--bg-0); --sky-1: var(--bg-1); --sky-2: var(--accent-900); --sky-3: var(--bg-0);
   --haze: rgba(92, 168, 156, .17); --cloud: rgba(140, 196, 186, .055);
-  --ridge-far: var(--bg-2); --ridge-mid: var(--bg-1); --ridge-near: var(--text-on-accent);
+  --ridge-far: var(--bg-2); --ridge-mid: var(--bg-1); --ridge-near: var(--bg-0);
   --rim: rgba(110, 226, 196, .34); --fog: rgba(54, 104, 98, .3); --beam: rgba(150, 240, 215, .1);
   --beacon: var(--accent-400); --window: rgb(var(--accent-400-rgb) / .7); --grid: rgb(var(--accent-400-rgb) / .32);
   --mote: rgba(170, 245, 225, .7);
 }
 /* the official backdrop's swatch: its dark field and glow */
 [data-hub-theme="official"] {
-  --sky-0: var(--text-on-accent); --sky-1: var(--bg-1); --sky-2: var(--info-900); --sky-3: var(--text-on-accent);
+  --sky-0: var(--bg-0); --sky-1: var(--bg-1); --sky-2: var(--info-900); --sky-3: var(--bg-0);
   --ridge-far: transparent; --ridge-mid: transparent; --ridge-near: transparent; --beacon: rgba(150, 220, 230, .7);
 }
 [data-hub-theme="frost"] {
@@ -107,9 +107,9 @@
   --mote: rgba(255, 150, 70, .85);
 }
 [data-hub-theme="calm"] {
-  --sky-0: var(--text-on-accent); --sky-1: var(--bg-0); --sky-2: var(--bg-0); --sky-3: var(--bg-0);
+  --sky-0: var(--bg-0); --sky-1: var(--bg-0); --sky-2: var(--bg-0); --sky-3: var(--bg-0);
   --haze: rgba(80, 120, 110, .07); --cloud: transparent;
-  --ridge-far: var(--bg-1); --ridge-mid: var(--bg-0); --ridge-near: var(--text-on-accent);
+  --ridge-far: var(--bg-1); --ridge-mid: var(--bg-0); --ridge-near: var(--bg-0);
   --rim: rgb(var(--accent-400-rgb) / .14); --fog: rgb(var(--bg-3-rgb) / .25); --beam: transparent;
   --beacon: var(--accent-500); --window: rgb(var(--accent-500-rgb) / .45); --grid: rgb(var(--accent-400-rgb) / .22);
   --mote: transparent;
@@ -271,7 +271,7 @@
   padding: 0;
   font: inherit;
   text-align: left;
-  color: var(--paper);
+  color: var(--text-hi);
   cursor: pointer;
   background: var(--bg-0);
   border: 1px solid rgba(220, 230, 226, .16);
@@ -310,8 +310,8 @@
   border: 1px solid rgb(var(--text-hi-rgb) / .4);
 }
 .hub-ach__medal { width: .44rem; height: .44rem; object-fit: contain; }
-.hub-ach__rank > .icon { width: .3rem; height: .3rem; color: var(--paper); }
-.hub-ach__rank small { display: inline-flex; align-items: center; gap: .02rem; font-size: min(calc(.13 * var(--t)), .15rem); color: var(--paper); }
+.hub-ach__rank > .icon { width: .3rem; height: .3rem; color: var(--text-hi); }
+.hub-ach__rank small { display: inline-flex; align-items: center; gap: .02rem; font-size: min(calc(.13 * var(--t)), .15rem); color: var(--text-hi); }
 .hub-ach__rank small .icon { width: .12rem; height: .12rem; }
 .hub-ach__label {
   position: relative;
@@ -356,7 +356,7 @@
 /* ---- right column: light plates with bracket marks (S.W.E.E.P.报告, 干员调配 = loadout.js's LoadoutButton) --------- */
 .hub-right { grid-area: right; position: relative; z-index: 1; align-self: start; display: flex; flex-direction: column; gap: .12rem; min-width: 0; padding-top: .3rem; }
 .lobby-hub .hub-plate {
-  --pl-ink: var(--bg-3);
+  --pl-ink: var(--text-on-paper);
   --bk-c: var(--accent-400);
   position: relative;
   display: flex;
@@ -372,7 +372,7 @@
   font: inherit;
   font-size: calc(.2 * var(--t));
   letter-spacing: .04em;
-  color: var(--bg-1);
+  color: var(--text-on-paper);
   text-align: left;
   cursor: pointer;
   background:
@@ -382,7 +382,7 @@
     linear-gradient(var(--pl-ink), var(--pl-ink)) right .07rem center / 2px 54% no-repeat,
     linear-gradient(var(--pl-ink), var(--pl-ink)) right .07rem top 23% / .06rem 2px no-repeat,
     linear-gradient(var(--pl-ink), var(--pl-ink)) right .07rem bottom 23% / .06rem 2px no-repeat,
-    linear-gradient(180deg, var(--paper), var(--text-md));
+    linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 1px solid rgba(255, 255, 255, .5);
   box-shadow: 0 .05rem .18rem rgba(0, 0, 0, .5), inset 0 -2px 0 rgba(0, 0, 0, .14);
 }
@@ -404,8 +404,8 @@
 /* (a label too long for its plate wraps beside its glyph and the plate grows, rather than an ellipsis — §35.18 review:
    Japanese S.W.E.E.P.レポート beside its tag at 特大 in 800–1280 px windows. It takes the row's free width, at least its
    longest word, so only the tag drops under it when even that does not fit) */
-.hub-plate__label, .lobby-hub .hub-plate .btn__label { flex: 1 1 0; min-width: min-content; font-weight: 900; letter-spacing: .04em; line-height: 1.15; white-space: normal; color: var(--bg-1); }
-.hub-plate__tag { margin-left: auto; padding: .03rem .07rem; font-size: calc(.11 * var(--t)); font-weight: 700; letter-spacing: .12em; color: rgb(var(--bg-1-rgb) / .6); border: 1px solid rgb(var(--bg-1-rgb) / .28); white-space: nowrap; }
+.hub-plate__label, .lobby-hub .hub-plate .btn__label { flex: 1 1 0; min-width: min-content; font-weight: 900; letter-spacing: .04em; line-height: 1.15; white-space: normal; color: var(--text-on-paper); }
+.hub-plate__tag { margin-left: auto; padding: .03rem .07rem; font-size: calc(.11 * var(--t)); font-weight: 700; letter-spacing: .12em; color: rgb(var(--text-on-paper-rgb) / .6); border: 1px solid rgb(var(--bg-1-rgb) / .28); white-space: nowrap; }
 .lobby-hub .hub-plate .lo-entry__n { margin-left: auto; }
 /* 成就统计 as a plate: only on short screens, where the left column with its card gives way (see the media block) */
 .lobby-hub .hub-plate--ach { display: none; }
@@ -508,7 +508,7 @@
   width: auto;
   max-height: none;
   padding: var(--sa-t, 0px) var(--sa-r, 0px) var(--sa-b, 0px) var(--sa-l, 0px);
-  color: var(--paper);
+  color: var(--text-hi);
   background: #0b0c0c;
   border: 0;
   box-shadow: none;
@@ -563,7 +563,7 @@
 .proto-back__home .icon { width: max(.32rem, 18px); height: max(.32rem, 18px); }
 .proto-back:hover, .proto-back:focus-visible { border-color: rgba(255, 255, 255, .35); }
 .proto-title { display: flex; flex-direction: column; align-items: flex-end; gap: .02rem; min-width: 0; padding-top: .06rem; text-align: right; }
-.proto-title .modal__title { margin: 0; font-size: calc(.36 * var(--t)); font-weight: 900; letter-spacing: .06em; color: var(--paper); }
+.proto-title .modal__title { margin: 0; font-size: calc(.36 * var(--t)); font-weight: 900; letter-spacing: .06em; color: var(--text-hi); }
 .proto-title__mode { display: inline-flex; align-items: center; gap: .08rem; font-size: calc(.16 * var(--t)); font-weight: 700; color: var(--d-color, var(--accent-400)); }
 .proto-title__mode .icon { width: 1.1em; height: 1.1em; }
 .proto-title__mode i { font-style: normal; font-family: var(--font-display); font-size: calc(.13 * var(--t)); letter-spacing: .16em; color: #8b8f8e; }
@@ -670,7 +670,7 @@
   overflow: hidden;
   font: inherit;
   text-align: left;
-  color: var(--paper);
+  color: var(--text-hi);
   background: linear-gradient(180deg, #252627, #1a1b1c);
   border: 2px solid #55585a;
   border-radius: .2rem;
@@ -825,13 +825,13 @@
   font: inherit;
   font-size: calc(.22 * var(--t));
   font-weight: 800;
-  color: var(--bg-1);
-  background: linear-gradient(180deg, var(--paper), var(--text-md));
+  color: var(--text-on-paper);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 1px solid rgba(255, 255, 255, .6);
   box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .5);
 }
 .ally-guide:hover, .ally-guide:focus-visible { filter: brightness(1.06); }
-.ally-guide__icon { display: grid; place-items: center; width: max(.46rem, 28px); height: max(.4rem, 24px); color: var(--paper); background: var(--bg-3); }
+.ally-guide__icon { display: grid; place-items: center; width: max(.46rem, 28px); height: max(.4rem, 24px); color: var(--text-hi); background: var(--bg-3); }
 .ally-guide__icon .icon { width: 64%; height: 64%; }
 /* centred safely: the auto margins give way when the column is taller than its space (justify-content: center would
    push it past both ends), so a short screen's scroll (below) starts at 创建同盟 */
@@ -847,7 +847,7 @@
   padding: 0;
   overflow: hidden;
   font: inherit;
-  color: var(--paper);
+  color: var(--text-hi);
   text-align: left;
   background: radial-gradient(70% 90% at 50% 40%, var(--bg-1), var(--bg-0));
   border: 1px solid rgba(255, 255, 255, .14);
@@ -956,7 +956,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   padding: 0 .12rem;
   font: inherit;
   font-size: calc(.15 * var(--t));
-  color: var(--paper);
+  color: var(--text-hi);
   background: rgba(255, 255, 255, .08);
   border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 4px;
@@ -997,7 +997,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   .proto__body[data-fit="names"] .pcard.is-on .pcard__tick { width: max(.4rem, 22px); height: max(.4rem, 22px); }
   .proto__body[data-fit="names"] .pcard__ok { display: none; }
   .proto__body[data-fit="names"] .proto-brief__more { display: flex; flex-direction: column; gap: .04rem; margin-top: .06rem; padding-top: .06rem; border-top: 1px solid rgba(255, 255, 255, .18); }
-  .proto-brief__effects { display: flex; flex-direction: column; font-size: calc(.16 * var(--t)); line-height: 1.4; color: var(--paper); }
+  .proto-brief__effects { display: flex; flex-direction: column; font-size: calc(.16 * var(--t)); line-height: 1.4; color: var(--text-hi); }
   .proto-brief__effects span::before { content: '·'; margin-right: .06rem; }
   .proto-brief__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .04rem .14rem; font-size: calc(.13 * var(--t)); color: #7f8583; }
   .proto-brief__meta b { color: #cfd3d1; }
@@ -1210,7 +1210,7 @@ button.ally-card:disabled .ally-card__bar { filter: grayscale(.5) brightness(.8)
   font: inherit;
   font-size: calc(.17 * var(--t));
   font-weight: 800;
-  color: var(--paper);
+  color: var(--text-hi);
   background: #141516;
   border: 2px solid #4a4d4f;
   border: 2px solid color-mix(in srgb, var(--d-color) 45%, #3c3f41);

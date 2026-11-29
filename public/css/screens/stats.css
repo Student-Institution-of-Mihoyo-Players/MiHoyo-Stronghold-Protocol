@@ -385,7 +385,7 @@
 .modal__box.achv::after, .modal__box.achv > .modal__stripe { display: none; }
 .modal__box.achv > .modal__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 @keyframes achv-in { from { opacity: 0; transform: translateY(.16rem) scale(.98); } }
-.achv-veil { background: rgb(var(--text-on-accent-rgb) / .66); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.achv-veil { background: rgb(var(--bg-0-rgb) / .66); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .achv__banner { position: relative; flex: none; display: flex; align-items: center; min-height: .74rem; padding-left: .26rem; overflow: hidden;
   background: linear-gradient(90deg, #191b1b 0 42%, rgba(232, 128, 40, .55) 62%, #f0902e 80%, #f5a43c); }
 .achv__banner::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .35;

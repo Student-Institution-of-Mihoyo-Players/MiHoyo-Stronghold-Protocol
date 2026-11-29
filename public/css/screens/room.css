@@ -4,7 +4,7 @@
    开始模拟 / 准备就绪 — `.proto-start`, screens/lobby.css). Text follows 文字大小 (calc(k * var(--t))).
    ========================================================================================== */
 
-.rs { background: #0a0b0b; color: var(--paper); }
+.rs { background: #0a0b0b; color: var(--text-hi); }
 /* Korean breaks between words, not between the syllables of one (§35.18 review: 「시뮬레이션 시|작」 on the big button, and
    the seat cards' labels once they wrap); a word too long for its box still breaks rather than running out of it */
 .rs:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
@@ -58,8 +58,8 @@
   width: max(.6rem, 32px, calc(36px * var(--sp-ui, 1)));
   height: max(.6rem, 32px, calc(36px * var(--sp-ui, 1)));
   padding: 0;
-  color: var(--bg-2);
-  background: linear-gradient(180deg, var(--paper), var(--text-md));
+  color: var(--text-on-paper);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 0;
   border-radius: .06rem;
   box-shadow: 0 .03rem .1rem rgba(0, 0, 0, .5);
@@ -88,18 +88,18 @@
 .rs-tools { display: flex; gap: .08rem; margin-left: .1rem; }
 .rs-top__right { display: flex; align-items: center; gap: .14rem; }
 .rs .rs-loadout {
-  --pl-ink: var(--bg-3);
+  --pl-ink: var(--text-on-paper);
   display: flex;
   align-items: center;
   gap: .1rem;
   height: max(.56rem, 32px, calc(34px * var(--sp-ui, 1)));
   padding: 0 .2rem 0 .14rem;
   font-size: calc(.18 * var(--t));
-  color: var(--bg-1);
+  color: var(--text-on-paper);
   background:
     linear-gradient(var(--pl-ink), var(--pl-ink)) left .05rem center / 2px 54% no-repeat,
     linear-gradient(var(--pl-ink), var(--pl-ink)) right .05rem center / 2px 54% no-repeat,
-    linear-gradient(180deg, var(--paper), var(--text-md));
+    linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 1px solid rgba(255, 255, 255, .5);
   box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .5);
 }
@@ -112,7 +112,7 @@
   color: var(--accent-400);
   background: var(--bg-2);
 }
-.rs .rs-loadout .btn__label { font-weight: 900; color: var(--bg-1); }
+.rs .rs-loadout .btn__label { font-weight: 900; color: var(--text-on-paper); }
 .rs-key {
   display: flex;
   align-items: center;
@@ -135,8 +135,8 @@
      at 大 / 特大 on a phone (§35.18 review) */
   line-height: 1;
   white-space: nowrap;
-  color: var(--bg-2);
-  background: linear-gradient(180deg, var(--paper), var(--text-md));
+  color: var(--text-on-paper);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 0;
   border-radius: .05rem;
 }
@@ -255,7 +255,7 @@
   padding: .02rem .08rem;
   font-size: calc(.14 * var(--t));
   font-weight: 700;
-  color: var(--paper);
+  color: var(--text-hi);
   background: rgb(var(--bg-0-rgb) / .5);
   border-left: 2px solid var(--accent-400);
 }
@@ -281,7 +281,7 @@
   max-width: 100%;
   padding: .02rem .08rem;
   font-size: calc(.13 * var(--t));
-  color: var(--paper);
+  color: var(--text-hi);
   background: rgb(var(--bg-0-rgb) / .6);
   border: 1px solid rgba(255, 255, 255, .25);
 }
@@ -351,7 +351,7 @@
   width: max(.4rem, 24px);
   height: max(.4rem, 24px);
   padding: 0;
-  color: var(--paper);
+  color: var(--text-hi);
   background: rgb(var(--bg-0-rgb) / .7);
   border: 1px solid rgba(255, 255, 255, .45);
   border-radius: 999px;
@@ -374,7 +374,7 @@
   font-weight: 700;
   line-height: 1.1;
   text-align: left;
-  color: var(--paper);
+  color: var(--text-hi);
   background: rgb(var(--bg-0-rgb) / .55);
   border: 1px solid rgba(255, 255, 255, .3);
   border-radius: max(.18rem, calc(11px * var(--sp-ui, 1)));
@@ -407,7 +407,7 @@
 .rseat__me .icon { width: 80%; height: 80%; }
 .rseat__plate--empty { display: flex; justify-content: center; border-style: dashed; border-color: rgba(255, 255, 255, .12); background: none; font-size: calc(.15 * var(--t)); }
 .rseat--empty .rseat__art { grid-template-rows: 1fr auto; padding-bottom: .5rem; background: linear-gradient(135deg, transparent 47%, rgba(255, 255, 255, .06) 50%, transparent 53%), #141616; }
-.rseat__invite { align-self: end; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .2rem .1rem; font: inherit; color: var(--paper); background: none; border: 0; }
+.rseat__invite { align-self: end; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .2rem .1rem; font: inherit; color: var(--text-hi); background: none; border: 0; }
 .rseat__plus { position: relative; width: max(.9rem, 32px, calc(46px * var(--sp-ui, 1))); height: max(.9rem, 32px, calc(46px * var(--sp-ui, 1))); }
 .rseat__plus::before, .rseat__plus::after { content: ''; position: absolute; background: var(--text-hi); box-shadow: 0 0 .1rem rgba(255, 255, 255, .5); }
 .rseat__plus::before { left: 50%; top: 0; bottom: 0; width: 7px; transform: translateX(-50%); }
@@ -555,7 +555,7 @@
 .rs-ready { display: inline-flex; align-items: center; gap: 2px; margin-right: .14rem; font-size: calc(.16 * var(--t)); color: #9aa19e; vertical-align: middle; }
 .rs-ready .icon { width: max(.2rem, 13px); height: max(.2rem, 13px); color: #4b504e; }
 .rs-ready .icon.is-on { color: var(--accent-400); }
-.rs-ready b { margin-left: .06rem; color: var(--paper); }
+.rs-ready b { margin-left: .06rem; color: var(--text-hi); }
 .rs-pill {
   position: relative;
   display: inline-flex;
@@ -599,8 +599,8 @@
   width: max(.52rem, 32px);
   height: max(.52rem, 32px);
   padding: 0;
-  color: var(--bg-2);
-  background: linear-gradient(180deg, var(--paper), var(--text-md));
+  color: var(--text-on-paper);
+  background: linear-gradient(180deg, var(--paper), var(--paper-2));
   border: 2px solid #0e0f0f;
   border-radius: 50%;
 }

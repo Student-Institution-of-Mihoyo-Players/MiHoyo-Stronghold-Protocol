@@ -387,7 +387,7 @@
   background: var(--tag) center / 100% 100% no-repeat;
 }
 .bond__tag.is-plain {
-  display: grid; place-items: start end; color: var(--paper);
+  display: grid; place-items: start end; color: var(--text-hi);
   background: linear-gradient(225deg, rgb(var(--bg-1-rgb) / .94) 50%, transparent 50%);
 }
 .bond__tag.is-plain .icon { width: 46%; height: 46%; margin: 6% 6% 0 0; }
@@ -454,7 +454,7 @@
   display: grid;
   place-items: center;
   padding: .3rem;
-  background: rgb(var(--text-on-accent-rgb) / .72);
+  background: rgb(var(--bg-0-rgb) / .72);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   animation: modal-fade var(--t-med) var(--ease-out);
@@ -1316,7 +1316,7 @@
   background: linear-gradient(rgb(var(--bg-1-rgb) / .74), rgb(var(--bg-1-rgb) / .74));
 }
 .modal__box.setdlg .sw-sec__glyph { position: static; transform: none; flex: none; }
-.modal__box.setdlg .sw-sec__glyph .icon { color: var(--bg-2); }
+.modal__box.setdlg .sw-sec__glyph .icon { color: var(--text-on-paper); }
 .modal__box.setdlg .sw-sec__name { min-width: 0; }
 .modal__box.setdlg .set-keys__head > .btn,
 .modal__box.setdlg .set-keys__head > .set-storage__actions,

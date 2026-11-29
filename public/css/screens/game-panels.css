@@ -206,7 +206,7 @@
 .dbond.is-off .dbond__icon img { filter: grayscale(1) brightness(.5); }
 .dbond__off { font-size: calc(.12 * var(--t)); color: var(--text-dim); white-space: nowrap; }
 .dtag-loadout { display: inline-block; margin-left: .08rem; vertical-align: .02rem; font-size: calc(.11 * var(--t)); font-weight: 700; letter-spacing: .06em;
-  padding: 0 .06rem; line-height: 1.6; background: var(--accent-500); color: var(--bg-1); }
+  padding: 0 .06rem; line-height: 1.6; background: var(--accent-500); color: var(--text-on-paper); }
 .dmodule { display: flex; align-items: center; flex-wrap: wrap; gap: .08rem; font-size: calc(.15 * var(--t)); }
 .dmodule__name { color: var(--text-hi); }
 /* official module type icon (local-client art, white glyph) on a dark tile; the type letter without it */
@@ -242,7 +242,7 @@
 .dmorph__row.is-worn { background: rgb(var(--accent-500-rgb) / .14); border-left-color: var(--accent-400); }
 .dmorph__item.is-worn { color: #fff; font-weight: 700; }
 .dmorph__tag { display: inline-block; margin-left: .06rem; padding: 0 .05rem; font-size: max(calc(.11 * var(--t)), 8px); line-height: 1.5; font-weight: 700; white-space: nowrap; }
-.dmorph__tag.is-on { background: var(--accent-500); color: var(--bg-1); }
+.dmorph__tag.is-on { background: var(--accent-500); color: var(--text-on-paper); }
 .dmorph__tag.is-off { border: 1px dashed rgba(255, 255, 255, .25); color: var(--text-dim); font-weight: 500; }
 .dmorph__none { margin: 0; color: var(--gold-2); }
 /* a bond item's line: what it gives a 变形同构体 wearer (MorphGrantLine) */
@@ -407,7 +407,7 @@ button.bpop__harmony:hover { border-style: solid; color: #fff; }
 }
 .ibond--disc .bglyph {
   width: max(.62rem, calc(36px * var(--sp-ui, 1)), 32px); height: max(.62rem, calc(36px * var(--sp-ui, 1)), 32px); border-radius: 50%;
-  background: radial-gradient(circle, var(--text-hi) 0 42%, #d3dddb 64%, #9fb1ae 100%);
+  background: radial-gradient(circle, var(--paper) 0 42%, #d3dddb 64%, #9fb1ae 100%);
   box-shadow: 0 0 .12rem rgb(var(--paper-rgb) / .35);
 }
 .ibond--disc .bglyph img { filter: brightness(0); opacity: .82; }
@@ -495,7 +495,7 @@ button.bpop__harmony:hover { border-style: solid; color: #fff; }
 .spov__turntxt.is-mine { color: var(--accent-400); text-shadow: 0 0 .16rem rgb(var(--accent-glow-rgb) / .45); animation: blink 1.2s ease-in-out infinite; }
 .spov__turntxt.is-done { color: var(--accent-400); }
 /* someone else deciding: the name over 正在决策…, right-aligned, an hourglass beside them */
-.spov__turntxt.is-other { gap: .12rem; color: var(--paper); }
+.spov__turntxt.is-other { gap: .12rem; color: var(--text-hi); }
 .spov__turntxt.is-other .icon { width: .34rem; height: .34rem; }
 .spov__tw { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
 .spov__tw b { max-width: 2.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(.22 * var(--t)); font-weight: 700; color: var(--text-hi); }
@@ -589,7 +589,7 @@ button.bpop__harmony:hover { border-style: solid; color: #fff; }
 .spov.has-armed .spcard.is-pickable:not(.is-armed):hover { filter: none; }
 .spcard__confirm {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: .1rem;
-  padding: .06rem 0 .07rem; background: linear-gradient(0deg, var(--paper), var(--text-hi)); color: var(--bg-2); pointer-events: none;
+  padding: .06rem 0 .07rem; background: linear-gradient(0deg, var(--paper), var(--paper)); color: var(--text-on-paper); pointer-events: none;
   animation: confirm-in var(--t-fast) var(--ease-out);
 }
 .spcard__cbox { flex: none; display: grid; place-items: center; width: .2rem; height: .2rem; border: 2px solid currentColor; border-radius: 2px; }
@@ -719,8 +719,8 @@ button.bpop__harmony:hover { border-style: solid; color: #fff; }
 .tempnote__rule { font-size: .12rem; line-height: 1.45; color: rgba(255, 220, 214, .88); }
 @media (prefers-reduced-motion: reduce) { .tempnote__frame polygon, .tempnote__label { animation: none; } }
 .sp-reduced-motion .tempnote__frame polygon, .sp-reduced-motion .tempnote__label { animation: none; }
-.tempnote--equipment .tempnote__label { border-color: #a7cabd; color: var(--paper); background: rgb(var(--bg-2-rgb) / .92); }
-.tempnote--equipment .tempnote__rule { color: var(--paper); }
+.tempnote--equipment .tempnote__label { border-color: #a7cabd; color: var(--text-hi); background: rgb(var(--bg-2-rgb) / .92); }
+.tempnote--equipment .tempnote__rule { color: var(--text-hi); }
 /* 0.2.0 补位: 「替补：X」 under the player's own prep pieces of a chess they do not own (screens/game/standInTags.js) */
 .sitags { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .sitag { position: absolute; transform: translate(-50%, .02rem); pointer-events: none; white-space: nowrap; font-size: max(.12rem, 9px); font-weight: 700;

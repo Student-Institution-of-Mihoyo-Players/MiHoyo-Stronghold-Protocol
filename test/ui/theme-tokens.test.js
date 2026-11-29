@@ -139,3 +139,67 @@ test('presets have their own id namespace: a stored pack named classic is not sh
   assert.equal(sanitizeSettings({ uiTheme: 'classic' }).uiTheme, 'classic', 'an imported pack id stays itself');
   assert.equal(sanitizeSettings({ uiTheme: 'preset:nope' }).uiTheme, '');
 });
+
+// ---- the roles keep to their kind (review P2 on #9): text roles paint text and drawn marks, surface roles paint surfaces.
+// Each declaration is resolved twice: with the built-in values, and with one family swapped for a contrasting but valid
+// custom theme. Only the properties of that family may move.
+const TEXT_ROLES = ['--text-hi', '--text-md', '--text-lo', '--text-dim', '--text-on-accent', '--text-on-paper'];
+const SURFACE_ROLES = ['--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--bg-glass', '--line', '--line-2', '--line-3', '--paper', '--paper-2'];
+const SURFACE_PROPS = /^(background(-image|-color)?|box-shadow|--sky-\d|--ridge-[a-z]+|--fog|--btn-bg(-hover)?|--hex-bg|--sw-panel|--sw-tile(-2)?)$/;
+const TEXT_PROPS = /^(color|-webkit-text-fill-color|--btn-fg|--hex-fg|--sw-ink|--pl-ink)$/;
+/** Small drawn marks (dots, plus bars, knobs, pips, a ring's tick) and ink plates on an accent fill: text colour is right there. */
+const TEXT_MARKS = [
+  /\.readybtn\.is-on \.readybtn__box$/, /\.team__spmark\.is-turn i$/, /\.rseat__plus::before, \.rseat__plus::after$/,
+  /\.status-dot$/, /\.lo-op__pot i\.is-on$/, /\.set-toggle i::after$/, /\.eqr__aline::before$/, /\.lo-mglyph__slash::after$/,
+  /\.medal__check$/, /\.gtop__frame::before, \.gtop__frame::after$/, /^\.gtop__frame/, /^\.gtop__plus$/,
+];
+
+/** A box-shadow without its rings (0 0 0 <spread> <colour>): a ring is an outline, drawn like a border. */
+const withoutRings = (v) => v.split(/,(?![^(]*\))/).filter((part) => !/^\s*(inset\s+)?0 0 0 [\d.]+(px|rem)\s/.test(part)).join(',');
+
+/** Every declaration of the stylesheets outside :root: { file, sel, prop, value }. */
+function declarations() {
+  const out = [];
+  for (const file of sheets) {
+    const text = readFileSync(join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/:root\s*\{[^}]*\}/g, '');
+    for (const block of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = block[1].trim().replace(/\s+/g, ' ');
+      for (const [, prop, value] of block[2].matchAll(/([\w-]+)\s*:\s*([^;]+)/g)) out.push({ file, sel, prop: prop.toLowerCase(), value });
+    }
+  }
+  return out;
+}
+
+/** A declaration's value with the root roles (and their twins) put in from `vals`. */
+function resolve(value, vals) {
+  return value.replace(/rgb\(var\((--[\w-]+)-rgb\) \/ ([.\d]+)\)/g, (m, n, a) => (vals[n] ? `rgb(${colourChannels(vals[n])} / ${a})` : m))
+    .replace(/var\((--[\w-]+)\)/g, (m, n) => vals[n] ?? m);
+}
+
+function contrasting(names, pick) {
+  const base = Object.fromEntries(roles.map((n) => [n, root[n]]));
+  const swapped = { ...base };
+  for (const n of names) swapped[n] = pick(n);
+  return [base, swapped];
+}
+
+test('a contrasting text theme (white on a dark accent) moves no surface, gradient, overlay or panel', () => {
+  // valid custom values: light ink on accents and papers, dark body text
+  const [base, swapped] = contrasting(TEXT_ROLES, (n) => (/on-/.test(n) ? '#ffffff' : '#101010'));
+  const moved = declarations().filter((d) => SURFACE_PROPS.test(d.prop) && !TEXT_MARKS.some((re) => re.test(d.sel))
+    && resolve(d.prop === 'box-shadow' ? withoutRings(d.value) : d.value, base) !== resolve(d.prop === 'box-shadow' ? withoutRings(d.value) : d.value, swapped));
+  assert.deepEqual(moved.map((d) => `${d.file}: ${d.sel} { ${d.prop} }`), []);
+});
+
+test('a contrasting surface theme (light panels) moves no text colour', () => {
+  const [base, swapped] = contrasting(SURFACE_ROLES, () => '#fafafa');
+  const moved = declarations().filter((d) => TEXT_PROPS.test(d.prop) && resolve(d.value, base) !== resolve(d.value, swapped));
+  assert.deepEqual(moved.map((d) => `${d.file}: ${d.sel} { ${d.prop}: ${d.value.trim()} }`), []);
+});
+
+test('the new roles keep both looks: text-on-paper and paper-2 take the values those places had', () => {
+  assert.equal(root['--text-on-paper'], root['--bg-1'], 'Astral: the ink these labels had (bg-1)');
+  assert.equal(CLASSIC_TOKENS['--text-on-paper'], CLASSIC_TOKENS['--bg-1']);
+  assert.equal(root['--paper-2'], root['--text-md'], 'Astral: the lower stop these faces had (text-md)');
+  assert.equal(CLASSIC_TOKENS['--paper-2'], CLASSIC_TOKENS['--text-md']);
+});

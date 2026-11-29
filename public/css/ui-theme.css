@@ -347,7 +347,7 @@ html[data-sp-slice~="char_spine_outer"] .funds__char {
 }
 
 html[data-sp-banner~="gameStart"]:not([data-sp-slice~="gameStart"]) .pboot[data-banner="gameStart"] {
-  background-image: var(--sp-banner-gameStart), radial-gradient(ellipse at 50% 42%, var(--accent-900), var(--text-on-accent) 70%);
+  background-image: var(--sp-banner-gameStart), radial-gradient(ellipse at 50% 42%, var(--accent-900), var(--bg-0) 70%);
   background-size: cover, auto; background-position: center; background-repeat: no-repeat;
 }
 html[data-sp-banner~="gameStart"]:not([data-sp-slice~="gameStart"]) .pbanner[data-banner="gameStart"] .pbanner__band,

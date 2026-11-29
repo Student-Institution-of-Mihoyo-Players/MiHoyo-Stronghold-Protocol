@@ -11,7 +11,7 @@
 .diy-check__tier { margin: 0 .4rem .4rem .78rem; }
 .diy-check__tierhead {
   display: flex; align-items: center; gap: .16rem;
-  margin: 0 0 .18rem; font-size: calc(.26 * var(--t)); color: var(--paper);
+  margin: 0 0 .18rem; font-size: calc(.26 * var(--t)); color: var(--text-hi);
 }
 .diy-check__count { margin-left: auto; color: var(--accent-400, var(--accent-400)); font-size: calc(.3 * var(--t)); }
 .diy-check__grid {

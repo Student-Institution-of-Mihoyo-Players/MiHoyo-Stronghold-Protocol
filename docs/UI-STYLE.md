@@ -19,14 +19,22 @@ stylesheet, because a literal would not follow a preset, a pack or a plugin (`te
 |---|---|
 | `--bg-0` … `--bg-4`, `--bg-glass` | surfaces, darkest first; `--bg-glass` is the see-through panel fill |
 | `--line`, `--line-2`, `--line-3` | hairlines and frames, quietest first |
-| `--paper` | the light face of a light button or card, and near-white text on art |
+| `--paper`, `--paper-2` | light surfaces: the face of a light button, plate or card, and its lower gradient stop |
 | `--accent-300` … `--accent-900`, `--accent-glow` | selection, focus, the player's own side, progress |
 | `--accent-a10` / `-a20` / `-a35` | accent washes |
 | `--gold`, `--gold-2` | currency and prices |
-| `--amber`, `--orange`, `--orange-hi`, `--red`, `--red-premium`, `--red-abyss`, `--info`, `--info-900` | status: warning, the commit action, danger, the enemy, information |
-| `--text-hi` / `-md` / `-lo` / `-dim`, `--text-on-accent` | text, strongest first; text drawn on an accent fill |
+| `--amber`, `--orange`, `--orange-hi`, `--red`, `--red-premium`, `--red-abyss`, `--info` | status: warning, the commit action, danger, the enemy, information |
+| `--info-900` | ink on an info fill |
+| `--text-hi` / `-md` / `-lo` / `-dim` | text on surfaces, strongest first |
+| `--text-on-accent`, `--text-on-paper` | ink on an accent fill; ink on a light fill (`--paper`, gold, a lit tier chip) |
 | `--tier-1` … `--tier-6` | operator tiers I–VI: grey, green, blue, purple, gold, red |
 | `--lv-1` … `--lv-6`, `--diff-*` | shop level tags and difficulty |
+
+**Roles keep to their kind.** A text role paints text and drawn marks: dots, plus bars, knobs, rings and borders. It
+never paints a background, gradient, overlay or panel. A surface role never paints text. A theme may then choose white
+ink on a dark accent, or light panels, without making a screen unreadable. `test/ui/theme-tokens.test.js` resolves
+every declaration with contrasting text values and then with contrasting surface values, and fails when the other
+kind moves. A small drawn mark that takes a text colour on purpose is listed there by selector.
 
 **Channel twins.** A colour drawn see-through has a twin `--<role>-rgb: r g b`. Stylesheets write
 `rgb(var(--accent-500-rgb) / .2)`, not `rgba(124, 196, 255, .2)`. `color-mix()` is not used for this, because the

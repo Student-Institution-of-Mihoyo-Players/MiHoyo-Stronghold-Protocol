@@ -27,7 +27,7 @@
 .stephead__left { display: flex; align-items: center; gap: .26rem; min-width: 0; }
 .stephead__exit { display: flex; flex-direction: column; align-items: center; gap: .03rem; flex: none; }
 .stephead__exit .btn--danger {
-  --sq: .66rem; height: .66rem; --btn-bg: #d9dcdc; --btn-bg-hover: var(--text-hi); --btn-fg: var(--bg-2); --btn-bd: var(--text-hi); --btn-bd-hover: #fff;
+  --sq: .66rem; height: .66rem; --btn-bg: #d9dcdc; --btn-bg-hover: var(--paper); --btn-fg: var(--text-on-paper); --btn-bd: var(--text-hi); --btn-bd-hover: #fff;
   --btn-glow: rgba(255, 255, 255, .3); --bk-c: #fff; background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%);
   box-shadow: 0 .04rem .1rem rgba(0, 0, 0, .6);
 }
@@ -151,7 +151,7 @@
 /* the name under the icon; the description (GitHub #484: every special enemy type with its description) in the tooltip —
    hover, keyboard focus on the icon, a long press on touch — the maintainer's decision of 2026-10-22 (ui/matchEnemies.js) */
 .brief .brief-faction__text { display: flex; flex-direction: column; align-items: center; gap: .04rem; min-width: 0; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
-.brief .brief-faction__text b { font-size: calc(.22 * var(--t)); font-weight: 700; color: var(--paper); }
+.brief .brief-faction__text b { font-size: calc(.22 * var(--t)); font-weight: 700; color: var(--text-hi); }
 /* Korean breaks a faction's name between words (§35.51 review: 「특훈 적 - 비|행」 on phones at 中) */
 .brief .brief-faction__text:lang(ko) { word-break: keep-all; }
 /* that tooltip (ui/components.js TooltipLayer, outside .brief: also the draft dialog's): the only place the description is
@@ -175,7 +175,7 @@
 }
 .brief__foot > * { pointer-events: auto; }
 .brief-ready { display: flex; flex-direction: column; align-items: center; gap: .06rem; }
-.brief-ready__txt { display: flex; align-items: baseline; gap: .06rem; font-size: calc(.24 * var(--t)); color: var(--paper); }
+.brief-ready__txt { display: flex; align-items: baseline; gap: .06rem; font-size: calc(.24 * var(--t)); color: var(--text-hi); }
 .brief-ready__txt b { margin-left: .08rem; font-size: calc(.5 * var(--t)); line-height: 1; color: var(--accent-400); text-shadow: 0 0 .12rem rgb(var(--accent-glow-rgb) / .4); }
 .brief-ready__txt span { font-size: calc(.34 * var(--t)); color: #d6dada; }
 .brief-ready__pips { position: relative; display: flex; gap: .04rem; padding: 0 .1rem; }

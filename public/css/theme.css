@@ -32,6 +32,7 @@
   --line-2: #3b4790;
   --line-3: #5664ad;
   --paper: #f3f5ff;
+  --paper-2: #c8cdee;
 
   /* accent: selection, focus, the player's own side */
   --accent-300: #c4e8ff;
@@ -61,6 +62,7 @@
   --text-lo: #8e96c6;
   --text-dim: #5e679b;
   --text-on-accent: #07102a;
+  --text-on-paper: #0f1337;
 
   /* difficulty (shared/constants.js DIFFICULTY_COLORS) */
   --diff-funny: #f6a329;
@@ -92,6 +94,7 @@
   --bg-4-rgb: 41 51 111;
   --line-rgb: 43 52 112;
   --paper-rgb: 243 245 255;
+  --paper-2-rgb: 200 205 238;
   --accent-400-rgb: 169 216 255;
   --accent-500-rgb: 124 196 255;
   --accent-600-rgb: 90 174 245;
@@ -111,6 +114,7 @@
   --text-md-rgb: 200 205 238;
   --text-lo-rgb: 142 150 198;
   --text-on-accent-rgb: 7 16 42;
+  --text-on-paper-rgb: 15 19 55;
 
   /* washes, derived from the twins */
   --accent-a10: rgb(var(--accent-500-rgb) / .10);

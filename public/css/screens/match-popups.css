@@ -77,7 +77,7 @@
 .mpop__k::after { right: 0; transform: scaleX(-1); }
 .mpop__cell--round .mpop__k::before, .mpop__cell--round .mpop__k::after { color: #8d9494; }
 .mpop__cell--gold .mpop__k { color: var(--gold); }
-.mpop__roll { display: grid; height: 1.15em; overflow: hidden; font-family: var(--font-display); font-size: calc(.56 * var(--t)); line-height: 1.15em; color: var(--paper); }
+.mpop__roll { display: grid; height: 1.15em; overflow: hidden; font-family: var(--font-display); font-size: calc(.56 * var(--t)); line-height: 1.15em; color: var(--text-hi); }
 .mpop__roll b { grid-area: 1 / 1; font-weight: 500; }
 .mpop__old { opacity: 0; animation: mpop-drop 170ms 400ms ease-in backwards; }
 .mpop__new { animation: mpop-fall 220ms 440ms var(--ease-out) both; }

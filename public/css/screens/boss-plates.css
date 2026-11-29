@@ -17,7 +17,7 @@
 .bpl__map, .bpl__crest, .bpl__done, .core__warn, .end__mark { position: absolute; display: block; max-width: none; }
 .bpl__panel {
   position: relative; width: calc(1360 * var(--px)); height: calc(var(--h, 460) * var(--px)); overflow: hidden;
-  background: rgb(var(--text-on-accent-rgb) / .97); box-shadow: 0 0 calc(60 * var(--px)) calc(30 * var(--px)) rgb(var(--text-on-accent-rgb) / .7);
+  background: rgb(var(--bg-0-rgb) / .97); box-shadow: 0 0 calc(60 * var(--px)) calc(30 * var(--px)) rgb(var(--bg-0-rgb) / .7);
 }
 /* the official map is an opaque square: its edges fade into the panel */
 .bpl__map { left: calc(120 * var(--px)); top: calc(-230 * var(--px)); width: calc(867 * var(--px)); height: calc(816 * var(--px)); opacity: .5;
@@ -83,7 +83,7 @@
 .core__boss { left: calc(755 * var(--px)); top: calc(240 * var(--px)); width: calc(90 * var(--px)); height: calc(90 * var(--px)); animation: bpl-fade 250ms 400ms both; }
 .core__title { position: absolute; left: 0; right: 0; top: calc(347 * var(--px)); text-align: center; color: var(--core); font-size: calc(45 * var(--px));
   font-weight: 900; letter-spacing: .02em; text-shadow: 0 0 calc(12 * var(--px)) rgba(53, 198, 221, .45); animation: bpl-fade 250ms 300ms both; }
-.core__sub { position: absolute; left: 0; right: 0; top: calc(407 * var(--px)); text-align: center; color: var(--paper); font-size: calc(26 * var(--px));
+.core__sub { position: absolute; left: 0; right: 0; top: calc(407 * var(--px)); text-align: center; color: var(--text-hi); font-size: calc(26 * var(--px));
   animation: bpl-fade 250ms 400ms both; }
 
 /* ---- the endings ---- */
@@ -99,7 +99,7 @@
   letter-spacing: .02em; color: var(--teal); animation: bpl-fade 250ms 250ms both; }
 .end__title em { font-style: normal; color: #ff5a3a; }
 .end--allClear .bpl__panel { background: linear-gradient(90deg, rgba(220, 40, 30, .6), transparent 16%, transparent 84%, rgba(220, 40, 30, .6)),
-  rgb(var(--text-on-accent-rgb) / .97); }
+  rgb(var(--bg-0-rgb) / .97); }
 .end--coreFail .bpl__panel { background: linear-gradient(180deg, #2a0d02 0%, #a6370a 30%, #ff6a12 52%, #b8400a 70%, #1a0700 100%); }
 .end--coreFail .end__crest .bpl__crest { top: calc(-88 * var(--px)); }
 .end--coreFail .end__crest--core .bpl__crest { top: calc(-79 * var(--px)); }

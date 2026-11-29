@@ -18,7 +18,7 @@ const THEME_VALUE_LIMIT = 400;
 /** @type {Readonly<Record<string, ThemeKind>>} token name → the grammar its value must match */
 export const THEME_TOKENS = Object.freeze({
   '--bg-0': 'colour', '--bg-1': 'colour', '--bg-2': 'colour', '--bg-3': 'colour', '--bg-4': 'colour', '--bg-glass': 'colour',
-  '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour', '--paper': 'colour',
+  '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour', '--paper': 'colour', '--paper-2': 'colour',
   '--accent-300': 'colour', '--accent-400': 'colour', '--accent-500': 'colour', '--accent-600': 'colour', '--accent-glow': 'colour',
   '--accent-700': 'colour', '--accent-800': 'colour', '--accent-900': 'colour',
   '--accent-a10': 'colour', '--accent-a20': 'colour', '--accent-a35': 'colour',
@@ -27,7 +27,7 @@ export const THEME_TOKENS = Object.freeze({
   '--orange': 'colour', '--orange-hi': 'colour', '--orange-a20': 'colour',
   '--red': 'colour', '--red-abyss': 'colour', '--red-premium': 'colour', '--red-a20': 'colour',
   '--info': 'colour', '--info-a20': 'colour', '--info-900': 'colour',
-  '--text-hi': 'colour', '--text-md': 'colour', '--text-lo': 'colour', '--text-dim': 'colour', '--text-on-accent': 'colour',
+  '--text-hi': 'colour', '--text-md': 'colour', '--text-lo': 'colour', '--text-dim': 'colour', '--text-on-accent': 'colour', '--text-on-paper': 'colour',
   '--diff-funny': 'colour', '--diff-normal': 'colour', '--diff-hard': 'colour', '--diff-abyss': 'colour',
   '--tier-1': 'colour', '--tier-2': 'colour', '--tier-3': 'colour', '--tier-4': 'colour', '--tier-5': 'colour', '--tier-6': 'colour',
   '--lv-1': 'colour', '--lv-2': 'colour', '--lv-3': 'colour', '--lv-4': 'colour', '--lv-5': 'colour', '--lv-6': 'colour',
@@ -51,10 +51,10 @@ export const LEGACY_TOKEN_NAMES = Object.freeze({
 
 /** Colour tokens that the stylesheets also draw see-through, through the twin `--<name>-rgb: r g b`. */
 export const CHANNEL_TOKENS = Object.freeze(new Set([
-  '--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--line', '--paper',
+  '--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--line', '--paper', '--paper-2',
   '--accent-400', '--accent-500', '--accent-600', '--accent-glow', '--accent-700', '--accent-800', '--accent-900',
   '--gold', '--gold-2', '--amber', '--orange', '--orange-hi', '--red', '--red-premium', '--info',
-  '--text-hi', '--text-md', '--text-lo', '--text-on-accent',
+  '--text-hi', '--text-md', '--text-lo', '--text-on-accent', '--text-on-paper',
 ]));
 
 /** The token a name is written as: itself, or the role a 0.4 name became. */
