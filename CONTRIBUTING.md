@@ -74,7 +74,8 @@ Cite the exact historical revision when an older design decision or measurement 
 
 ## 4. Commits & Pull Requests
 
-- Branch names: `[author]/[work-done-by-branch]`.
+- Use `[author]/[work-done-by-branch]` for branch names, with your chosen user ID as the author. For AI-assisted work,
+  give the assistant your ID once. It can remember the ID in context or in the Git-ignored `.work/branch-author` file.
 - PR titles use `type: description`, for example `feat: add March7th plugin`. Accepted types are `fix`, `docs`,
   `feat`, `refactor`, `test`, and `chore`. The check also accepts `bug` and `feature`, optional scopes
   such as `fix(ui)`, and the Chinese colon `：`. The description must contain text.

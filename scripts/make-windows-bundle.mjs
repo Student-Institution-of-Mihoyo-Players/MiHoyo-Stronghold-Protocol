@@ -30,6 +30,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { packageMarch7, setupMarch7 } from '../tools/assets/march7.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IS_WIN = process.platform === 'win32';
@@ -94,7 +95,7 @@ const HELP = `node scripts/make-windows-bundle.mjs — 生成 Windows 开箱即�
   --node-version X   换一个 Node 版本（默认 ${NODE_PIN.version}）；换版本必须同时给 --sha256
   --sha256 <hash>    该版本 win-x64.zip 的 sha256（取自官方 SHASUMS256.txt）
 
-  app\\ 里只放 git 跟踪的文件 + 生产依赖（npm ci --omit=dev）+ public/{assets,fonts,vendor}；
+  app\\ 里只放 git 跟踪的文件、生产依赖（npm ci --omit=dev）、public/{assets,fonts,vendor} 和三月七发布素材；
   因此 .env / .venv / .claude / scripts/service.env.cmd 这些本机文件不会被打进去。
   data/local-assets.json 存在时（本机提取过 3D 棋盘贴图）会一起收，否则贴图进了包也用不上。
 
@@ -499,6 +500,9 @@ async function main() {
         + '\n  为免误删，这里不会动它：请自己确认后删掉，或换一个 --out（例如 D:\\Game\\Stronghold-Protocol-Windows）。');
       return 1;
     }
+  }
+  const march7Archive = packageMarch7(ROOT);
+  if (verdict !== 'missing') {
     await fsp.rm(out, { recursive: true, force: true });
     console.log(`  · 清掉 ${out}（${verdict === 'empty' ? '空目录' : '上一次的便携包'}）`);
   }
@@ -510,6 +514,8 @@ async function main() {
   console.log(`  · 复制游戏本体（git 跟踪的 ${wanted.length} 个文件，略过 ${all.length - wanted.length} 个 test/ 文件）…`);
   const copied = await copyFiles(wanted, appDir);
   console.log(`    完成：${copied.files} 个文件 / ${MB(copied.bytes)}`);
+  await setupMarch7(appDir, { archive: march7Archive });
+  console.log('    已安装三月七发布素材');
 
   // 2) 素材与前端库（不进版本库，必须存在）
   for (const d of ASSET_DIRS) {

@@ -1,3 +1,7 @@
+## Unreleased
+
+- The March 7th plugin's art, Spine model, effects and Chinese battle voices ship in a separate release ZIP. Run `npm run setup` to install them.
+
 ## 0.4.0 — 2026-11-15
 
 ### 新版本：卫戍协议·规程·序列Ⅰ

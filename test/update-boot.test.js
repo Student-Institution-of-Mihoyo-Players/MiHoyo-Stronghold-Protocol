@@ -203,6 +203,22 @@ test('boot apply: a file the server runs that does not match MANIFEST.json stops
   }
 });
 
+test('boot apply: unchanged March 7th definitions can be customized locally', (t) => {
+  const plugin = 'plugins/hsr-march-test';
+  const manifest = `${plugin}/plugin.json`;
+  const lock = `${plugin}/plugin.lock.json`;
+  const dir = newInstall({ 'server/index.js': 'new', [manifest]: '{}', [lock]: '{}' }, { shipped: ['server/index.js'] });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  put(dir, manifest, '{"voices":"custom"}');
+  put(dir, lock, '{"sha256":"custom"}');
+  assert.deepEqual(checkInstall(dir).runtime, []);
+  const result = applyPendingUpdate(dir, quiet());
+  assert.equal(result.state, 'applied');
+  assert.deepEqual(result.notes, [manifest, lock]);
+  assert.equal(read(dir, manifest), '{"voices":"custom"}');
+  assert.equal(read(dir, lock), '{"sha256":"custom"}');
+});
+
 test('boot apply: a missing or foreign MANIFEST.json stops the start; docs-only differences and missing art are warnings', () => {
   const a = newInstall({ 'server/index.js': 'new' });
   const b = newInstall({ 'server/index.js': 'new' });
@@ -227,7 +243,7 @@ test('boot apply: a missing or foreign MANIFEST.json stops the start; docs-only 
     assert.deepEqual(r.notes, ['README.md', 'node_modules/ws/README.md', 'scripts/start.sh']);
     assert.deepEqual(r.art, ['public/assets/x.png']);
     const warned = q.lines.filter(([k]) => k === 'warn').map((l) => l[1]).join('\n');
-    assert.match(warned, /3 个说明 \/ 脚本文件与 v0\.2\.1 不一致（不影响运行/);
+    assert.match(warned, /3 个非必需文件与 v0\.2\.1 不一致/);
     assert.match(warned, /1 个素材文件没有完整解压/);
   } finally {
     for (const d of [a, b, c]) fs.rmSync(d, { recursive: true, force: true });

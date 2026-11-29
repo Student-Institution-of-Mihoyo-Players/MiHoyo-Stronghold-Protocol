@@ -1,0 +1,70 @@
+{
+  "id": "hsr-march-test",
+  "version": "1.0.0",
+  "files": {
+    "assets/art/march7/avatar.png": {
+      "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
+      "bytes": 175368
+    },
+    "assets/art/march7/illust.png": {
+      "sha256": "2ac8968bec26bd80687a06cfb84602d01f14d66ea38a100d16470072694133d6",
+      "bytes": 2032603
+    },
+    "assets/art/march7/portrait.png": {
+      "sha256": "3171eb2c398809fb07c072f6e936732a0c79a7680c96c35f100f56e72d2ad4bc",
+      "bytes": 691564
+    },
+    "assets/spine/march7/march7.atlas": {
+      "sha256": "8094645f74904e57be21f8ff86ff5e78a2183be967af09ff4cd11539feca4431",
+      "bytes": 5357
+    },
+    "assets/spine/march7/march7.png": {
+      "sha256": "06a62bc4eb42df5d09470404d76aa9169c74c4a534a18130d0fbb50bf2ad4138",
+      "bytes": 301307
+    },
+    "assets/spine/march7/march7.skel": {
+      "sha256": "516d2040cefc16d0a378fc3e735691d086f84cd3183707cd81987dfa6fda01de",
+      "bytes": 281557
+    },
+    "fx/ice-hit-muted.png": {
+      "sha256": "bdb79a7a66f6689fcebe381e8f807eac951bfdab1becc8c387c1dd8a8e914372",
+      "bytes": 20921
+    },
+    "fx/ice-hit.png": {
+      "sha256": "cdbbff24a6ce2d67906c8d29890c38b5f3dff47c7293c017db22a9a02b2d64dd",
+      "bytes": 112824
+    },
+    "fx/ice-shard.png": {
+      "sha256": "6c0b2b198ab06ff5e66d25ba064fcef36a5f8089c82406541e84e14c3a43d177",
+      "bytes": 22100
+    },
+    "voice/VO_ZH_Archive_March_7th_1.ogg": {
+      "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",
+      "bytes": 472569
+    },
+    "voice/VO_ZH_Archive_March_7th_6.ogg": {
+      "sha256": "728c42302c85624c7e93700b022cf964c59737bbcec92f2f11b1e3f2573572f5",
+      "bytes": 154505
+    },
+    "voice/VO_ZH_March_7th_Battle_Begins_-_Danger_Alert_01.ogg": {
+      "sha256": "6f2c9ca470533760e07e8789a36be6431baa0178b43a38102b6658c44a94f7e1",
+      "bytes": 81064
+    },
+    "voice/VO_ZH_March_7th_Battle_Begins_-_Weakness_Break_01.ogg": {
+      "sha256": "1124f804c2ac0ce8ef1c58314164952eb853405de035dfd4fd25a5b7754b6e33",
+      "bytes": 42206
+    },
+    "voice/VO_ZH_March_7th_Downed_01.ogg": {
+      "sha256": "aa64eb3c4f1375f9fd50416513b216f44aac7ad8f9132b5d5fdfed4f5e789674",
+      "bytes": 59984
+    },
+    "voice/VO_ZH_March_7th_Skill_01.ogg": {
+      "sha256": "c29d1cfeeee1d7c44c609f8bef571c3e8b14267e4107a84776a3a370e3391d41",
+      "bytes": 78355
+    },
+    "voice/VO_ZH_March_7th_Skill_02.ogg": {
+      "sha256": "18114a81660beafe2c648ec253db58009c7b8d1b9819c53d8fb170b585792784",
+      "bytes": 76161
+    }
+  }
+}

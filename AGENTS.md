@@ -38,12 +38,17 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
   ([test/golden/README.md](test/golden/README.md)).
 - **Generated data.** Never hand-edit `data/*.json`: change `tools/build-data.mjs` and regenerate.
 - **No game art in git.** `public/assets/` is ignored; never commit extracted or downloaded game files.
+- **Plugin media.** Before creating or updating a plugin, read [the plugin author instructions](plugins/AGENTS.md)
+  and [plugin asset locations](docs/PLUGINS.md#plugin-asset-locations). Keep plugin-owned runtime media inside its
+  plugin folder. For first-party plugins, keep the media Git-ignored and deliver it as a separate release ZIP.
 - **Language.** Repository documentation, PRs, and agent defaults use **English** while **preserving full Chinese support** (both in-game UI/data packs and for Chinese-speaking contributors and agents).
 - **Interface strings** go through `t('…')` (using Chinese msgids as source keys), with entries in every pack under `public/i18n/`
   (`node tools/i18n.mjs check --all --strict`). The UI defaults to English on first visit and prompts players to choose a language via the startup language picker.
 - **Docs follow the code.** Update the engineering reference when implementation contracts change. The design team records gameplay decisions separately. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js`.
-- **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]`. Use `[PR-type]: [work done by PR]`
-  for PR titles, for example `feat: add March7th plugin`.
+- **Branch names and PR titles.** Name branches `[author]/[work-done-by-branch]` using the current user's chosen ID as
+  the author. Ask once per user if their ID is unknown. Keep the ID in conversation context or in the Git-ignored
+  `.work/branch-author` file for that user. Never commit the ID as a branching preference or use the agent or harness
+  name as the author. Use `[PR-type]: [work done by PR]` for PR titles, for example `feat: add March7th plugin`.
 - **Commits and PRs**: one topic per PR; a one-line message of what changed (Chinese or English) with the issue number;
   no attribution trailers (`Co-Authored-By:`, `Generated with …`). Follow the [PR template](.github/pull_request_template.md)
   for every PR description, including drafts prepared in chat. The PR description states what, why, the sources,

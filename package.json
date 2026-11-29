@@ -26,7 +26,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node tools/test-run.mjs",
-    "test:guards": "node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js test/local-extract-python-ci.test.js",
+    "test:guards": "node --test test/ci.test.js test/ci-shards.test.js test/test-run.test.js test/local-extract-python-ci.test.js test/plugin-media-guard.test.js",
     "golden": "node tools/golden.mjs",
     "golden:update": "node tools/golden.mjs --update",
     "vendor": "node tools/vendor.mjs",
@@ -42,7 +42,8 @@
     "ci": "node tools/ci.mjs",
     "shards": "node tools/ci-shards.mjs",
     "package": "node tools/package.mjs",
-    "package:lite": "node tools/package.mjs --lite"
+    "package:lite": "node tools/package.mjs --lite",
+    "package:march7": "node tools/assets/march7.mjs"
   },
   "engines": {
     "node": ">=22"

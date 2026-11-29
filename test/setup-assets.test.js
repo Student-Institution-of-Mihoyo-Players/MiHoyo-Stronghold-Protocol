@@ -6,6 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { zipFiles } from '../server/plugins/zip.js';
+import { MARCH7_LOCK, MARCH7_RELEASE_LOCK, packageMarch7, setupMarch7 } from '../tools/assets/march7.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URLS = ['/assets/sample%20art.png', '/fonts/sample.woff2'];
@@ -72,3 +75,53 @@ for (const [script, flags] of [['setup', ['--check', '--no-local', '--no-scenes'
     assert.match(run(), /^✔ .*2 个文件/);
   });
 }
+
+test('March 7th release media installs from a matching attachment and repairs from cache', async t => {
+  const { root, put } = await fixture(t, 'file');
+  const dir = path.join(root, path.dirname(MARCH7_LOCK));
+  const name = 'assets/art/march7/avatar.png';
+  const voice = 'voice/release.ogg';
+  const rel = path.join(path.dirname(MARCH7_LOCK), name);
+  const data = Buffer.from('locked media');
+  const pin = (bytes) => ({ bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+  const released = { id: 'hsr-march-test', version: '1.0.0', files: { [name]: pin(data), [voice]: pin(data) } };
+  put('package.json', '{"type":"module","version":"0.4.0"}');
+  put(path.join(path.dirname(MARCH7_LOCK), 'plugin.json'), JSON.stringify({ version: released.version }));
+  put(MARCH7_RELEASE_LOCK, JSON.stringify(released));
+  put(MARCH7_LOCK, JSON.stringify(released));
+  put(rel, data);
+  put(path.join(path.dirname(MARCH7_LOCK), voice), data);
+  put(path.join(path.dirname(MARCH7_LOCK), 'voice/local.ogg'), 'personal voice');
+  const output = packageMarch7(root);
+  const zip = fs.readFileSync(output);
+  fs.rmSync(output);
+  fs.rmSync(path.join(root, rel));
+  fs.rmSync(path.join(dir, voice));
+  assert.equal(await setupMarch7(root, { check: true }), 'missing');
+
+  const download = async url => {
+    assert.match(url, /\/Mihoyo-Stronghold-Protocol\/releases\/download\/v0\.4\.0\/hsr-march-test-1\.0\.0-assets\.zip$/);
+    return zip;
+  };
+  const invalid = zipFiles([{ name, data: Buffer.alloc(data.length) }, { name: voice, data }]);
+  await assert.rejects(setupMarch7(root, { download: async () => invalid }), /does not match the March 7th release lock/);
+  assert.equal(fs.existsSync(path.join(root, rel)), false);
+  assert.equal(fs.existsSync(output), false);
+
+  assert.equal(await setupMarch7(root, { download }), 'installed');
+  assert.deepEqual(fs.readFileSync(path.join(root, rel)), data);
+  assert.deepEqual(fs.readFileSync(path.join(dir, voice)), data);
+  assert.equal(fs.readFileSync(path.join(dir, 'voice/local.ogg'), 'utf8'), 'personal voice');
+  const custom = Buffer.from('custom battle voice');
+  const localLock = JSON.stringify({ ...released, files: { ...released.files, [voice]: pin(custom) } });
+  put(MARCH7_LOCK, localLock);
+  put(path.join(path.dirname(MARCH7_LOCK), voice), custom);
+  fs.rmSync(path.join(root, rel));
+  const noDownload = async () => assert.fail('cache should satisfy the install');
+  assert.equal(await setupMarch7(root, { download: noDownload }), 'installed');
+  assert.deepEqual(fs.readFileSync(path.join(root, rel)), data);
+  assert.deepEqual(fs.readFileSync(path.join(dir, voice)), custom);
+  assert.equal(fs.readFileSync(path.join(root, MARCH7_LOCK), 'utf8'), localLock);
+  assert.equal(await setupMarch7(root, { download: noDownload }), 'ready');
+  assert.equal(packageMarch7(root), output);
+});

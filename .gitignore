@@ -48,7 +48,12 @@ plugins/*
 !plugins/_template/
 !plugins/hsr-march-test/
 plugins/hsr-march-test/.*
+plugins/hsr-march-test/assets/
+plugins/hsr-march-test/fx/
 plugins/hsr-march-test/voice/
+/local-art/march7-spine-3.8/march7.atlas
+/local-art/march7-spine-3.8/march7.png
+/local-art/march7-spine-3.8/march7.skel
 
 # --- tests & logs ----------------------------------------------------------------------------------
 /test-timings.xml

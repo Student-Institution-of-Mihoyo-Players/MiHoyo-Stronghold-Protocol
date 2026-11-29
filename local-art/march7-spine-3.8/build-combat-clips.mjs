@@ -1,7 +1,7 @@
-// Rebuild the plugin's Spine 3.8 model from the seated conversion beside this file.
+// Rebuild the plugin's Spine 3.8 model from the local seated conversion.
 // Usage: node local-art/march7-spine-3.8/build-combat-clips.mjs [output.skel]
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const repo = new URL('../../', import.meta.url);
@@ -10,7 +10,8 @@ const spine = require('@pixi-spine/runtime-3.8');
 const { BinaryInput, MixBlend, MixDirection } = require('@pixi-spine/base');
 const { parseSkel } = await import(new URL('tools/assets/skel.mjs', repo));
 
-const base = readFileSync(new URL('march7.skel', import.meta.url));
+const localRig = new URL('march7.skel', import.meta.url);
+const base = readFileSync(existsSync(localRig) ? localRig : new URL('.cache/march7-authoring/march7.skel', repo));
 const output = process.argv[2] ?? new URL('plugins/hsr-march-test/assets/spine/march7/march7.skel', repo);
 
 // Rotation offsets in degrees, relative to frame zero of the original seated idle. Rows share 30 fps frame numbers.
