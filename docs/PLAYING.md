@@ -172,7 +172,7 @@ During Solo Simulation combat, use **Pause** in the top bar or press `Space` to 
 - **Combat Stats**: optional toggle opening a real-time damage/healing DPS/HPS breakdown panel (vanilla/cosmetic rooms only; hidden in Worker gameplay-plugin matches).
 - **Official Battle VFX**: Off / Lite / Full (renders locally extracted 3D Unity ParticleSystems when server provides `data/local-fx.json`).
 - **Screen Margins & UI Scale**: four-edge 0–100 inset sliders (`50` = neutral, ±100px max) plus `75%–100%` UI Scale (at Small font size) for notched/curved phones.
-- **Plugins & UI Themes**: Host enables server plugins per room (`Vanilla / Plugins ×N`); players toggle personal Cosmetic/UI plugins and import `.zip` or folder **UI Themes** (`terminal` default, Ursus, or separately distributed "Almighty" Closure theme pack; see [THEME-GUIDE.md](THEME-GUIDE.md) / [THEMES.md](THEMES.md)).
+- **Plugins & UI Themes**: Host enables server plugins per room (`Vanilla / Plugins ×N`); players toggle personal Cosmetic/UI plugins and import `.zip` or folder **UI Themes** (`terminal` default, Ursus, or separately distributed "Almighty" Closure theme pack; see [THEME-GUIDE.md](https://github.com/Student-Institution-of-Mihoyo-Players/miHoYo-Stronghold-Protocol/blob/main/docs/THEME-GUIDE.md) / [THEMES.md](https://github.com/Student-Institution-of-Mihoyo-Players/miHoYo-Stronghold-Protocol/blob/main/docs/THEMES.md)).
 
 ## 12. Reporting Bugs
 
