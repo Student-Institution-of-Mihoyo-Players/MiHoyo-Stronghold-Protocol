@@ -2,6 +2,9 @@
 
 Primary CI triggers on pull request updates and pushes to `main`. Routine pushes to development branches do not trigger primary CI.
 
+The separate **PR title format** check validates [the contribution title format](../CONTRIBUTING.md#4-commits--pull-requests)
+when a PR is opened, edited, reopened, or receives new commits.
+
 - `pr-tests` (automatic CI) runs 16 parallel shards on Ubuntu / Node 22, covering all `npm test` files except the separate Golden job, including the two battle smoke test files.
 - `pr-golden` (automatic CI) runs the full `test/golden.test.js` scenario suite with 4 workers in a dedicated Ubuntu / Node 22 job, including test-file structure and error checks.
 - `node24` (automatic CI) runs `npm run test:guards` on Ubuntu / Node 24, covering sharding, workflows, and the test runner (scoped by maintainer #833).

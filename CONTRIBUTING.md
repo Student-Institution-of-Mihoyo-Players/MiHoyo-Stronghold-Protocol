@@ -75,7 +75,9 @@ Cite the exact historical revision when an older design decision or measurement 
 ## 4. Commits & Pull Requests
 
 - Branch names: `[author]/[work-done-by-branch]`.
-- PR titles: `[PR-type]: [work done by PR]`, e.g. `feat: add March7th plugin`.
+- PR titles use `type: description`, for example `feat: add March7th plugin`. Accepted types are `fix`, `docs`,
+  `feat`, `refactor`, `test`, and `chore`. The check also accepts `bug` and `feature`, optional scopes
+  such as `fix(ui)`, and the Chinese colon `：`. The description must contain text.
 - Keep one topic per PR, and one operator/character per kit PR for clean review.
 - Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.
 - Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. Attach screenshots for UI changes.
