@@ -1,0 +1,74 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_anaxa_test_anaxa",
+  "name": "那刻夏",
+  "profession": "SNIPER",
+  "subProfessionId": "fastshot",
+  "position": "RANGED",
+  "rarity": 5,
+  "as": "chess",
+  "chess": {
+    "tier": 1,
+    "bonds": [
+      "bond_x_currency_protocol_chimera_garden"
+    ]
+  },
+  "forms": {
+    "normal": {
+      "stats": {
+        "maxHp": 1600,
+        "atk": 260,
+        "def": 90,
+        "bat": 1.2,
+        "cost": 10,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, 0],
+        [1, 1],
+        [1, 2],
+        [-1, 0],
+        [-1, 1],
+        [-1, 2]
+      ]
+    },
+    "elite": {
+      "stats": {
+        "maxHp": 2000,
+        "atk": 330,
+        "def": 120,
+        "bat": 1.2,
+        "cost": 10,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, 0],
+        [1, 1],
+        [1, 2],
+        [-1, 0],
+        [-1, 1],
+        [-1, 2]
+      ]
+    }
+  },
+  "trait": {
+    "desc": "连击输出定位；多段攻击效果待设计"
+  },
+  "skills": [
+    {
+      "skillId": "skx_hsr_anaxa_test_basic",
+      "name": "连击射击（占位）",
+      "desc": "进行连续攻击；命中段数与倍率待设计",
+      "default": true
+    }
+  ],
+  "kit": {
+    "ref": "chess_char_1_01_a"
+  }
+}

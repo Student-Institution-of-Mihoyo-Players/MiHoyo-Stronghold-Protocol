@@ -1,0 +1,51 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": {
+    "zh": "星穹铁道 · 那刻夏",
+    "en": "HSR · Anaxa"
+  },
+  "version": "1.0.0",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "scope": [
+    "room"
+  ],
+  "versions": [
+    "act2autochess",
+    "act2autochess@V2_1",
+    "act1autochess",
+    "act1autochess@V1_1",
+    "act3autochess@V3_1"
+  ],
+  "requires": {
+    "currency-protocol": "^0.1.0"
+  },
+  "permissions": [
+    "data.add",
+    "assets.add"
+  ],
+  "assets": {
+    "chars": {
+      "char_x_hsr_anaxa_test_anaxa": {
+        "avatar": "assets/art/anaxa/avatar.png",
+        "portrait": "assets/art/anaxa/shop-portrait.png",
+        "illust": "assets/art/anaxa/illustration.png",
+        "spine": {
+          "front": {
+            "skel": "assets/spine/anaxa/anaxa.skel",
+            "atlas": "assets/spine/anaxa/anaxa.atlas",
+            "textures": [
+              "assets/spine/anaxa/1405.png",
+              "assets/spine/anaxa/anaxa-fx.png"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "operators": [
+    "data/operator.json"
+  ]
+}

@@ -11,7 +11,7 @@ import { useStore, store } from '../store.js';
 import { skinsStore, ownerSkin, tokenSkinShown } from './skins.js';
 import { settingsStore } from './settingsStore.js';
 import {
-  uiUrl, chessAvatarUrl, chessPortraitUrl, itemIconUrl, tokenAvatarUrl, enemyIconUrl, bondIconUrl, bandIconUrl,
+  uiUrl, chessAvatarUrl, chessPortraitUrl, chessIllustrationUrl, itemIconUrl, tokenAvatarUrl, enemyIconUrl, bondIconUrl, bandIconUrl,
 } from './assetUrls.js';
 
 const cx = (...p) => p.flat().filter(Boolean).join(' ');
@@ -77,7 +77,7 @@ export function Img({ src, class: cls, alt = '', fallback = null, style }) {
  * `ownerId` omitted = local picker; null = unowned catalogue art. Callers resolve stand-ins / DIY first.
  * B6, maintainer option A (2026-10-18); docs/SKINS.md and §35.4. Model outfits retain their models.
  */
-export function OperatorImage({ m, chess, ownerId, skin = null, portrait = false, avatarFallback = false,
+export function OperatorImage({ m, chess, ownerId, skin = null, portrait = false, illustration = false, avatarFallback = false,
   portraitClass, avatarClass, ...props }) {
   useData('assets');
   m = data.get('assets') || m;
@@ -85,8 +85,9 @@ export function OperatorImage({ m, chess, ownerId, skin = null, portrait = false
   const otherSkins = useStore((s) => s.otherSkins, Object.is, settingsStore);
   const selected = useStore((s) => ownerSkin(chess?.charId, { ownerId, skin, myId: s.me.playerId,
     players: s.match.public?.players || [], localSkins, otherSkins }));
-  const art = portrait ? chessPortraitUrl(m, chess, { skin: selected }) : null;
-  const src = art || (!portrait || avatarFallback ? chessAvatarUrl(m, chess, { skin: selected }) : null);
+  const art = illustration ? chessIllustrationUrl(m, chess, { skin: selected })
+    : portrait ? chessPortraitUrl(m, chess, { skin: selected }) : null;
+  const src = art || ((!portrait && !illustration) || avatarFallback ? chessAvatarUrl(m, chess, { skin: selected }) : null);
   return html`<${Img} ...${props} src=${src} class=${art ? portraitClass ?? props.class : avatarClass ?? props.class} />`;
 }
 

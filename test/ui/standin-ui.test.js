@@ -24,7 +24,7 @@ globalThis.fetch = async (url) => {
 };
 
 const { OperatorImage } = await import('../../public/js/ui/gameComponents.js');
-const { chessAvatarUrl, chessPortraitUrl } = await import('../../public/js/ui/assetUrls.js');
+const { chessAvatarUrl, chessPortraitUrl, chessIllustrationUrl } = await import('../../public/js/ui/assetUrls.js');
 const M = await import('../../public/js/ui/ownershipModel.js');
 const { installOwnershipSync, SYNC_DEBOUNCE_MS } = await import('../../public/js/ui/loadoutSync.js');
 const { createStore } = await import('../../public/js/store.js');
@@ -68,7 +68,7 @@ function expand(v, depth = 6) {
   return children === undefined ? v : { ...v, props: { ...v.props, children: expand(children, depth) } };
 }
 const srcsOf = (v) => [...walk(v)].map((n) => n.type === OperatorImage
-  ? (n.props.portrait ? chessPortraitUrl : chessAvatarUrl)(n.props.m, n.props.chess) : n.props?.src).filter((x) => typeof x === 'string');
+  ? (n.props.illustration ? chessIllustrationUrl : n.props.portrait ? chessPortraitUrl : chessAvatarUrl)(n.props.m, n.props.chess) : n.props?.src).filter((x) => typeof x === 'string');
 
 describe('干员持有 model (ui/ownershipModel.js)', () => {
   test('storage: tolerant parse, clean sorted ids, round trip; hostile keys dropped', () => {
