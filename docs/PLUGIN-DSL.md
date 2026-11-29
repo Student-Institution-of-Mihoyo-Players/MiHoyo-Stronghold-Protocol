@@ -28,6 +28,8 @@ Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `scri
 
 `always`, `deploy`, `battleStart`, `attack`, `hitDealt`, `hitTaken`, `kill`, `allyDeath`, `skillStart`, `skillEnd`, `every`, `hpBelow` (`[ASSUMED]` engine mappings: `always` runs at install if alive else once on first `deploy`; `hitDealt`/`hitTaken` ignore `dsl`-tagged hits to avoid self-recursion; `every` requires `seconds >= 1/30`; `hpBelow` arms per drop below threshold). `cooldown` (seconds) resets on redeploy (`deploySeq`); defeated units only run `battleStart`, `allyDeath`, and `deploy`. Conditions run first; `chance` rolls last on `battle.rng` (missed rolls spend 0 budget).
 
+`damageDealt` runs on the engine's `damageApplied` hook for damage the operator successfully applies to a surviving enemy. It skips damage tagged `dsl`. Use the `damageType` condition to match `phys`, `arts`, `true`, or `elemental` damage.
+
 ## 3. Conditions, Targets & Values
 
 - **Conditions**: `chance`, `targetHas`, `selfHpBelow`, `enemiesInRange` (`>= n`), `bondActive` (`{ "id", "tier" }`), `skillActive` (`true` or exact skill ID).
@@ -38,6 +40,8 @@ Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `scri
 ## 4. Actions
 
 Every action delegates directly to built-in engine helpers: `buff` (`addBuff`, auto-tagged `plugin:<id>`), `status` (`applyStatus`), `damage` (`dealDamage`, auto-tagged `dsl`; `lose: true` uses `loseHp` respecting `minRemain`, `from: "lastSpawn"`, optional `times: 1..8`), `heal`, `sp`, `dp` (`addDp`), `push` / `pull`, `spawnToken` (`tile: "around"` or `{ r, c }`, `stop: true`), `layers` (`addLayers`), `shield` (visible unless `visible: false`), and `fx` (`0.3.1` custom `{ kind: "plugin", id, at, dur <= 30 }`, see [PLUGINS.md §9](PLUGINS.md#operator-effects-031)).
+
+`statusZone` snapshots a ground position at cast time. Set `at` to `self` (default), `target`, `source`, `lastSpawn`, or `firstEnemyInRange` (uses attack target priority). If the anchor exists, the zone applies `key` and optional `value` through `applyStatus` to targetable enemies within `radius`. Radius and duration accept value expressions and are capped at 10 tiles and 30 seconds. The effect applies immediately and refreshes every three battle ticks until expiry, including when the caster leaves. Enemies leaving the area can retain the status for up to one pulse plus one tick. Each pulse consumes one action, regardless of target count. Optional `fx` emits one procedural effect at the fixed position with the same radius and duration.
 
 `[ASSUMED]` `then` chains up to 4 levels (placed beside an action or inside its object, never both) and runs per-target for targeted actions (`damage`, `status`, `buff`, `heal`, `sp`, `push`, `pull`, `shield`) or once after completion for others.
 

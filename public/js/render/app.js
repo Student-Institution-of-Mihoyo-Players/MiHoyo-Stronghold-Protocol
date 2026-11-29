@@ -2063,7 +2063,8 @@ export async function createFieldView(host, options = {}) {
           // skill effects' per-frame part reads the views' fresh sample (render/vfx/skillfx.js sync)
           const gdt = presentation.ended ? dt : ofxPrevT == null ? 0 : Math.min(opts.playbackTime ? Infinity : 0.25, Math.max(0, renderT - ofxPrevT));
           ofxPrevT = renderT;
-          if (justEnded) { wiring.clear(); ofx.finish(); pluginFx.finish(); }
+          if (justEnded) { wiring.clear(); ofx.finish(); pluginFx.finish(); fx.blackHoles.clear(); }
+          if (!presentation.ended) fx.blackHoles.update(gdt);
           pluginFx.update(gdt);
           if (!presentation.ended) { pluginFx.sync(views.values()); wiring.sync(views.values()); }
           // [ASSUMED] Bound long-lived one-shots to two presentation seconds after completion.

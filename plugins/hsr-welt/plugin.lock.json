@@ -1,0 +1,53 @@
+{
+  "lock": 1,
+  "id": "hsr-welt",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "d4880eb2e412439f40ce6a49693b81ecadeb1b6f06fd6a1ecfb78a4692d910dd",
+      "bytes": 2423
+    },
+    "assets/art/welt/avatar.png": {
+      "sha256": "a226401f6ee36f97312921390a692c11649ccee59aad22ea7855f66b6624a85e",
+      "bytes": 72430
+    },
+    "assets/art/welt/portrait.png": {
+      "sha256": "458a4b0864555b87457ad64e429d701a36902c921aa354facd409cdf7983cf5b",
+      "bytes": 208107
+    },
+    "operators/hsr_welt.json": {
+      "sha256": "8a9fd30f29d36eb80bcd3e10eee4e27586160027ef8ae861e29b9a59bc316a45",
+      "bytes": 3944
+    },
+    "plugin.json": {
+      "sha256": "90aea97aa145a758f77068424964afd1eb73f3016f402103c229e283399d5294",
+      "bytes": 1598
+    },
+    "voice/VO_ZH_Welt_Basic_ATK_01.ogg": {
+      "sha256": "8fb872bd9162f1a58d2e4469fe32e85aa76092c411826c69a0f39e6d6bf55876",
+      "bytes": 23564
+    },
+    "voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg": {
+      "sha256": "b728e7dc5ef59f5a31ca2139cd1d9bb40be3e2abd2863d2e8a4cedbc8f4d5bb8",
+      "bytes": 24818
+    },
+    "voice/VO_ZH_Welt_Battle_Won_01.ogg": {
+      "sha256": "0210532f693a7e6765e67710962ffb363d66bc8b2b0079f2ffba8e0a8d7460c8",
+      "bytes": 71218
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Activate_01.ogg": {
+      "sha256": "7707bedd723d74902db1cdb016f627aaefea5f872073dbe125451b9b5523615a",
+      "bytes": 83252
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Unleash_01.ogg": {
+      "sha256": "2cecff28db7be155d0d1e5b4fee190b2898bdfa5ae9aa85165eda8fcbe5c0820",
+      "bytes": 198100
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Unleash_01_2x.ogg": {
+      "sha256": "28eab5e430800a3f34d765ffd37c3ebc13c11d37fd08f5d567ef995c969fcb97",
+      "bytes": 148778
+    }
+  },
+  "spine": {}
+}

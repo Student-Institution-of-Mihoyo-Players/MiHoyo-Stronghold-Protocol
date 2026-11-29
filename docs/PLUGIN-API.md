@@ -222,6 +222,7 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `dsl.trigger.battleStart` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
 | `dsl.trigger.attack` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
 | `dsl.trigger.hitDealt` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
+| `dsl.trigger.damageDealt` | stable | 0.4.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
 | `dsl.trigger.hitTaken` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
 | `dsl.trigger.kill` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
 | `dsl.trigger.allyDeath` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#TRIGGERS` |
@@ -235,8 +236,10 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `dsl.condition.enemiesInRange` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#CONDITIONS` |
 | `dsl.condition.bondActive` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#CONDITIONS` |
 | `dsl.condition.skillActive` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#CONDITIONS` |
+| `dsl.condition.damageType` | stable | 0.4.0 | `server/sim/content/dsl/vocab.js#CONDITIONS` |
 | `dsl.action.buff` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |
 | `dsl.action.status` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |
+| `dsl.action.statusZone` | stable | 0.4.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |
 | `dsl.action.damage` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |
 | `dsl.action.heal` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |
 | `dsl.action.sp` | stable | 0.3.0 | `server/sim/content/dsl/vocab.js#ACTIONS` |

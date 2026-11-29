@@ -19,13 +19,13 @@
   "definitions": {
     "pluginId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
     "trigger": {
-      "enum": ["always", "deploy", "battleStart", "attack", "hitDealt", "hitTaken", "kill", "allyDeath", "skillStart", "skillEnd", "every", "hpBelow"]
+      "enum": ["always", "deploy", "battleStart", "attack", "hitDealt", "damageDealt", "hitTaken", "kill", "allyDeath", "skillStart", "skillEnd", "every", "hpBelow"]
     },
     "condition": {
-      "enum": ["chance", "targetHas", "selfHpBelow", "enemiesInRange", "bondActive", "skillActive"]
+      "enum": ["chance", "targetHas", "selfHpBelow", "enemiesInRange", "bondActive", "skillActive", "damageType"]
     },
     "action": {
-      "enum": ["buff", "status", "damage", "heal", "sp", "dp", "push", "pull", "spawnToken", "layers", "shield", "fx"]
+      "enum": ["buff", "status", "statusZone", "damage", "heal", "sp", "dp", "push", "pull", "spawnToken", "layers", "shield", "fx"]
     },
     "target": {
       "enum": ["self", "target", "source", "alliesInRange", "enemiesInRange", "enemiesInRadius", "lowestHpAlly", "allAllies"]
@@ -222,6 +222,7 @@
       "oneOf": [
         { "$ref": "#/definitions/actBuff" },
         { "$ref": "#/definitions/actStatus" },
+        { "$ref": "#/definitions/actStatusZone" },
         { "$ref": "#/definitions/actDamage" },
         { "$ref": "#/definitions/actHeal" },
         { "$ref": "#/definitions/actSp" },
@@ -245,6 +246,32 @@
       "not": {
         "required": ["then", "buff"],
         "properties": { "buff": { "type": "object", "required": ["then"] } }
+      }
+    },
+    "actStatusZone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statusZone"],
+      "properties": {
+        "statusZone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "radius", "duration"],
+          "properties": {
+            "at": { "enum": ["self", "target", "source", "lastSpawn", "firstEnemyInRange"] },
+            "key": { "type": "string", "minLength": 1 },
+            "radius": { "allOf": [{ "$ref": "#/definitions/value" }, { "exclusiveMinimum": 0, "maximum": 10 }] },
+            "duration": { "allOf": [{ "$ref": "#/definitions/value" }, { "exclusiveMinimum": 0, "maximum": 30 }] },
+            "value": { "$ref": "#/definitions/value" },
+            "fx": { "type": "string", "minLength": 1 },
+            "then": { "$ref": "#/definitions/actionList" }
+          }
+        },
+        "then": { "$ref": "#/definitions/actionList" }
+      },
+      "not": {
+        "required": ["then", "statusZone"],
+        "properties": { "statusZone": { "type": "object", "required": ["then"] } }
       }
     },
     "actStatus": {
@@ -655,7 +682,8 @@
             }
           ]
         },
-        "skillActive": { "type": ["boolean", "string"] }
+        "skillActive": { "type": ["boolean", "string"] },
+        "damageType": { "enum": ["phys", "arts", "true", "elemental"] }
       }
     },
     "talent": {

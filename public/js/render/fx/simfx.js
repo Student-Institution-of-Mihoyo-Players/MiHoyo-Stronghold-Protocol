@@ -64,9 +64,15 @@ export class FxSim {
       for (const L of this.locks) if (L.src === ex.src && L.id === ex.id) this._releaseLock(L);
     }
     const col = spec.c;
-    const r = clamp(num(ex.r ?? ex.radius, spec.r ?? 1), 0.3, 30);
+    const radius = num(ex.r ?? ex.radius, spec.r ?? 1);
+    const duration = num(ex.dur ?? ex.duration, spec.dur ?? 0);
+    if (spec.a === 'blackHole') {
+      this.blackHoles.spawn(at.x, at.y, at.z, clamp(radius, 0, 10), clamp(duration, 0, 30));
+      return;
+    }
+    const r = clamp(radius, 0.3, 30);
     const ts = this.ctx.timeScale ? Math.max(0.25, this.ctx.timeScale()) : 2;
-    const dur = num(ex.dur ?? ex.duration, spec.dur ?? 0) / ts;
+    const dur = duration / ts;
     const cam = this.ctx.cam();
     const chest = (v, out = this._p) => (v ? this._chest(v, out) : cam.project(at.x, at.y, at.z + 0.5, out));
     const p = chest(at.v);

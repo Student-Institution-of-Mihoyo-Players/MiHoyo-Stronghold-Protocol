@@ -13,6 +13,7 @@ import { FxRings } from './rings.js';
 import { FxArrivals } from './arrivals.js';
 import { FxSim } from './simfx.js';
 import { FxZones } from './zones.js';
+import { BlackHoles } from './blackHole.js';
 
 export class FxSystem {
   /**
@@ -56,6 +57,7 @@ export class FxSystem {
     this.ringFree = [];
     this.pops = [];           // screen-space pops (bond glyphs, coins)
     this.zones = [];          // persistent ground areas (zone / telegraph fx)
+    this.blackHoles = new BlackHoles(ctx);
     this.labels = [];         // floating '!' / '+n' labels
     this.tileFlashes = [];    // flashing tile sets (telegraphed boxes)
     this.domains = new Map(); // key → tile field the sim keeps re-sending (国度: zones.js domainField)
@@ -104,6 +106,7 @@ export class FxSystem {
     this.vignette.alpha = 0;
     for (const zn of this.zones) this._freeZone(zn);
     this.zones.length = 0;
+    this.blackHoles.clear();
     for (const l of this.labels) l.t.destroy();
     this.labels.length = 0;
     this.tileFlashes.length = 0;

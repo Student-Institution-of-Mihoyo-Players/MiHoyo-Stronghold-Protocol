@@ -122,6 +122,55 @@ test('a data-plugin DSL operator fights the same battle on the server and in the
   assert.deepEqual(resultDigest(browser.result()), resultDigest(server.result()));
 });
 
+test('Welt applies a seeded Arts stun and a fixed slow zone that affects later arrivals', (t) => {
+  const f = fixture(t);
+  const welt = JSON.parse(fs.readFileSync(new URL('../../plugins/hsr-welt/operators/hsr_welt.json', import.meta.url), 'utf8'));
+  f.put('hsr-welt', { permissions: ['data.add', 'dsl'], operators: ['welt.json'] }, { 'welt.json': welt });
+  const set = buildContentSet({ registry: f.registry, ids: ['hsr-welt'] });
+  assert.deepEqual(set.problems, []);
+  const id = 'chess_x_hsr_welt_caster_a';
+  const enemy = 'enemy_1007_slime';
+  const play = () => {
+    const h = makeBattle({
+      data: new DataSource(set.data), seed: 1, autoFinish: false, timeLimit: 20,
+      units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }],
+      enemies: [{ key: enemy, pos: [10, 7], mods: { hpMul: 100, speedMul: 0 } }],
+    });
+    const unit = h.unit(id);
+    const casts = h.runUntil(() => unit.skill.activations > 0, 12);
+    assert.ok(casts, JSON.stringify({ skill: unit.skill.id, rule: unit.skill.rule, ready: unit.skill.ready,
+      sp: unit.skill.sp, range: unit.rangeKeys, alive: unit.alive, enemies: h.enemies().map(e => [e.x, e.y]), errors: h.battle.errors }));
+    const [event] = h.eventsOf('fx').filter((e) => e[1] === 'blackHole');
+    assert.ok(event);
+    const [,, x, y, extra] = event;
+    const target = h.enemy(enemy);
+    close(target.x, x);
+    close(target.y, y);
+    assert.deepEqual(extra, { radius: 1.5, dur: 5 });
+    assert.ok(target.findBuff('slow'));
+
+    const entrant = h.spawn(enemy, { pos: [12, 7], mods: { hpMul: 100 } });
+    entrant.pauseUntil = Infinity;
+    const freeSpeed = entrant.s.moveSpeed;
+    assert.ok(!entrant.findBuff('slow'));
+    target.x = x + 2;
+    entrant.x = x;
+    entrant.y = y + 1;
+    h.run(0.24);
+    assert.ok(!target.findBuff('slow'), 'the field stays at the cast location when the original target leaves');
+    assert.ok(entrant.findBuff('slow'), 'a later entrant is slowed by the existing field');
+    close(entrant.s.moveSpeed, freeSpeed * 0.55);
+    h.run(5);
+    assert.ok(!entrant.findBuff('slow'), 'the slow expires when the field ends');
+    close(entrant.s.moveSpeed, freeSpeed);
+    assert.ok(h.eventsOf('dmg').some((e) => e[3] === 'arts'));
+    assert.ok(h.hooksOf('statusApplied').some((e) => e.status === 'stun' && e.source === h.unit(id)));
+    assert.deepEqual(h.battle.errors, []);
+    return h.events;
+  };
+  assert.deepEqual(play(), play(), 'the same seed yields identical casts, hits, and status events');
+});
+
 test('a bad DSL spec, a spoofed pluginId, a missing permission and an official chess are refused', (t) => {
   const f = fixture(t);
   const put = (manifest, documents) => {

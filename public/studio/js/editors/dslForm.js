@@ -18,6 +18,8 @@ const WORDS = {
   funds: N_('改变资金'), gainItem: N_('获得道具'), self: N_('自身'), target: N_('当前目标'), source: N_('事件来源'),
   alliesInRange: N_('范围内友方'), enemiesInRange: N_('范围内敌人'), enemiesInRadius: N_('圆形范围内敌人'), lowestHpAlly: N_('生命最低的友方'), allAllies: N_('所有己方单位'),
   chance: N_('触发概率'), selfHpBelow: N_('自身生命比例低于'), targetHas: N_('目标拥有状态'), bondActive: N_('盟约已激活'), skillActive: N_('技能正在开启'), round: N_('指定回合'),
+  damageDealt: N_('成功造成伤害时'), statusZone: N_('持续状态区域'),
+  firstEnemyInRange: N_('范围内优先敌人'), damageType: N_('伤害类型'),
 };
 const BATTLE_TRIGGERS = ['always','deploy','battleStart','attack','hitDealt','hitTaken','kill','allyDeath','skillStart','skillEnd','every','hpBelow'];
 const META_TRIGGERS = ['roundStart','income','buy','sell','refresh','merge','levelUp','battleResult'];
@@ -74,8 +76,8 @@ function Target({ value = 'self', onChange, source }) {
       ${bool(t('包含隐匿单位'), value.includeStealth, includeStealth => onChange({ ...value, includeStealth }))}` : null}
   </div>`;
 }
-function Conditions({ value = {}, meta, onChange, source, burst = false, localBond = null }) {
-  const choices = (meta ? ['round','chance','bondActive'] : ['chance','targetHas','selfHpBelow','enemiesInRange','bondActive','skillActive', ...(burst ? ['element', 'targetOnField', 'selfOnField'] : [])])
+function Conditions({ value = {}, meta, onChange, source, burst = false, damage = false, localBond = null }) {
+  const choices = (meta ? ['round','chance','bondActive'] : ['chance','targetHas','selfHpBelow','enemiesInRange','bondActive','skillActive', ...(damage ? ['damageType'] : []), ...(burst ? ['element', 'targetOnField', 'selfOnField'] : [])])
     .filter(k => !localBond || k !== 'bondActive'); // bond templates already own this guard
   const [add, setAdd] = useState(choices[0]);
   const set = (k, v) => onChange({ ...value, [k]: v });
@@ -84,6 +86,7 @@ function Conditions({ value = {}, meta, onChange, source, burst = false, localBo
       ${k === 'bondActive' ? html`<${RecordPicker} kind="bond" label=${t('盟约')} value=${typeof v === 'string' ? v : v.id} onChange=${id => set(k, { id, tier: v.tier || 1 })} />
         <${NumberField} label=${t('层级')} value=${v.tier || 1} min=${1} onChange=${tier => set(k, { id: typeof v === 'string' ? v : v.id, tier })} />`
         : k === 'targetHas' ? html`<${Select} label=${t('状态')} value=${v} options=${['stun','cold','freeze','sleep','stealth','disarm','silence']} onChange=${v => set(k, v)} />`
+        : k === 'damageType' ? html`<${Select} label=${t('伤害类型')} value=${v} options=${['phys','arts','true','elemental']} onChange=${v => set(k, v)} />`
         : k === 'element' ? html`<${Select} label=${t('元素')} value=${v} options=${['neural', 'erosion', 'burn', 'necrosis', 'apoptosis']} onChange=${v => set(k, v)} />`
         : ['targetOnField', 'selfOnField'].includes(k) ? bool(k, v, v => set(k, v))
         : k === 'skillActive' ? bool(t('技能正在开启'), v === true, v => set(k, v))
@@ -91,15 +94,15 @@ function Conditions({ value = {}, meta, onChange, source, burst = false, localBo
         : html`<${Value} value=${v} source=${source} onChange=${v => set(k, v)} />`}
       ${removeButton(() => onChange(without(value, k)))}</div>`)}
     <${Select} label=${t('条件')} value=${add} options=${labels(choices)} onChange=${setAdd} />
-    <button type="button" class="st-link-btn" onClick=${() => set(add, add === 'bondActive' ? { id: listOptions('bonds')[0]?.id, tier: 1 } : add === 'targetHas' ? 'stun' : ['skillActive', 'targetOnField', 'selfOnField'].includes(add) ? true : add === 'element' ? 'neural' : 1)}>${t('添加条件')}</button>
+    <button type="button" class="st-link-btn" onClick=${() => set(add, add === 'bondActive' ? { id: listOptions('bonds')[0]?.id, tier: 1 } : add === 'targetHas' ? 'stun' : ['skillActive', 'targetOnField', 'selfOnField'].includes(add) ? true : add === 'element' ? 'neural' : add === 'damageType' ? 'arts' : 1)}>${t('添加条件')}</button>
   </details>`;
 }
-const actionDefault = verb => verb === 'buff' ? { mods: { atkPct: 0.5 } } : verb === 'status' ? { key: 'stun', duration: 1 } : verb === 'spawnToken'
+const actionDefault = verb => verb === 'statusZone' ? { key: 'slow', radius: 1.5, duration: 5 } : verb === 'buff' ? { mods: { atkPct: 0.5 } } : verb === 'status' ? { key: 'stun', duration: 1 } : verb === 'spawnToken'
   ? { token: listOptions('tokens')[0]?.id || '', tile: 'around' } : verb === 'fx' ? { kind: 'aoe', radius: 1.5 } : verb === 'layers'
     ? { bond: listOptions('bonds')[0]?.id || '', amount: 1 } : verb === 'gainItem' ? { item: listOptions('items')[0]?.id || '' }
       : ['push','pull'].includes(verb) ? { force: 1 } : { amount: 1, ...(['damage','heal'].includes(verb) ? { target: 'target' } : {}) };
 function Actions({ value = [], onChange, source, meta = false, trait = false, localBond = null, depth = 0 }) {
-  const choices = meta ? ['funds','layers','gainItem'] : ACTIONS;
+  const choices = meta ? ['funds','layers','gainItem'] : trait ? ACTIONS : [...ACTIONS, 'statusZone'];
   const [add, setAdd] = useState(choices[0]);
   return html`<div class="st-dsl-actions">
     ${value.map((node, i) => {
@@ -112,7 +115,7 @@ function Actions({ value = [], onChange, source, meta = false, trait = false, lo
       const chain = node.then || body.then || [];
       return html`<fieldset class="st-dsl-action"><legend>${labels([verb])[0].name}</legend>
         <${Select} label=${t('动作')} value=${verb} options=${labels(choices)} onChange=${v => onChange(changedAt(value, i, { [v]: actionDefault(v) }))} />
-        ${!meta && !['fx','dp','layers','spawnToken'].includes(verb) ? html`<${Target} value=${body.target || 'self'} source=${source} onChange=${v => set('target', v)} />` : null}
+        ${!meta && !['fx','dp','layers','spawnToken','statusZone'].includes(verb) ? html`<${Target} value=${body.target || 'self'} source=${source} onChange=${v => set('target', v)} />` : null}
         ${verb === 'buff' ? html`<${Mods} value=${body.mods} source=${source} onChange=${v => set('mods', v)} />` : null}
         ${nums.map(key => html`<div><label class="st-check"><input type="checkbox" checked=${key in body} onChange=${e => setBody(e.currentTarget.checked ? { ...body, [key]: 1 } : without(body, key))} />${key}</label>
           ${key in body ? trait && verb === 'layers' && !meta && (body.maxPerBattle !== undefined || body.bond === 'selfActive')
@@ -122,6 +125,14 @@ function Actions({ value = [], onChange, source, meta = false, trait = false, lo
           <${NumberField} label=${t('重复次数')} value=${body.times || 1} min=${1} max=${8} step=${1} onChange=${v => set('times', v)} />
           ${bool(t('生命流失'), body.lose, v => set('lose', v))}${bool(t('技能伤害'), body.isSkill, v => set('isSkill', v))}` : null}
         ${verb === 'status' ? html`<${Select} label=${t('状态')} value=${body.key} options=${['stun','cold','freeze','sleep','stealth','disarm','silence']} onChange=${v => set('key', v)} />` : null}
+        ${verb === 'statusZone' ? html`
+          <${Select} label=${t('中心')} value=${body.at || 'self'} options=${labels(['self','target','source','lastSpawn','firstEnemyInRange'])} onChange=${v => set('at', v)} />
+          <${Select} label=${t('状态')} value=${body.key} options=${[...new Set(['slow','sluggish','stun','bind',body.key])]} onChange=${v => set('key', v)} />
+          <div><strong>${t('作用半径')}</strong><${Value} value=${body.radius} source=${source} max=${10} onChange=${v => set('radius', v)} /></div>
+          <div><strong>${t('持续时间（秒）')}</strong><${Value} value=${body.duration} source=${source} max=${30} onChange=${v => set('duration', v)} /></div>
+          <div><strong>${t('数值')}</strong><${Value} value=${body.value ?? 0.5} source=${source} onChange=${v => set('value', v)} /></div>
+          <${Select} label=${t('特效')} value=${body.fx || ''} options=${[{ id: '', name: t('无') }, ...[...new Set(['zone','blackHole',body.fx].filter(Boolean))].map(id => ({ id, name: id }))]} onChange=${v => setBody(v ? { ...body, fx: v } : without(body, 'fx'))} />
+        ` : null}
         ${verb === 'layers' || verb === 'gainItem' ? html`<${RecordPicker} kind=${verb === 'layers' ? 'bond' : 'item'} localBond=${verb === 'layers' ? localBond : null} label=${verb === 'layers' ? t('盟约') : t('道具')} value=${body.bond || body.item} onChange=${v => set(verb === 'layers' ? 'bond' : 'item', v)} />` : null}
         ${trait && verb === 'layers' && !meta ? html`${bool(t('自身激活的盟约'), body.bond === 'selfActive', on => set('bond', on ? 'selfActive' : listOptions('bonds')[0]?.id || ''))}
           ${bool(t('每场上限'), body.maxPerBattle !== undefined, on => setBody(on ? { ...body, maxPerBattle: 1 } : without(body, 'maxPerBattle')))}
@@ -142,11 +153,11 @@ function Actions({ value = [], onChange, source, meta = false, trait = false, lo
 export function DslRules({ value = [], onChange, source, meta = false, trait = false, localBond = null }) {
   return html`<div>${value.map((rule, i) => {
     const change = patch => onChange(changedAt(value, i, { ...rule, ...patch }));
-    return html`<fieldset class="st-dsl-rule"><${Select} label=${t('触发器')} value=${rule.when} options=${labels(meta ? trait ? ['gain','deploy','roundStart','buy','sell','merge','levelUp','battleResult'] : META_TRIGGERS : [...BATTLE_TRIGGERS, ...(trait ? ['elementBurst'] : [])])} onChange=${when => change({ when, ...(when === 'every' ? { seconds: 1 } : when === 'hpBelow' ? { below: 0.5 } : {}) })} />
+    return html`<fieldset class="st-dsl-rule"><${Select} label=${t('触发器')} value=${rule.when} options=${labels(meta ? trait ? ['gain','deploy','roundStart','buy','sell','merge','levelUp','battleResult'] : META_TRIGGERS : [...BATTLE_TRIGGERS, trait ? 'elementBurst' : 'damageDealt'])} onChange=${when => change({ when, ...(when === 'every' ? { seconds: 1 } : when === 'hpBelow' ? { below: 0.5 } : {}) })} />
       ${rule.when === 'every' ? html`<${NumberField} label=${t('间隔（秒）')} value=${rule.seconds} min=${1 / 30} onChange=${seconds => change({ seconds })} />` : null}
       ${rule.when === 'hpBelow' ? html`<${NumberField} label=${t('生命比例')} value=${rule.below} min=${0.001} max=${1} onChange=${below => change({ below })} />` : null}
       ${!meta ? html`<${NumberField} label=${t('冷却（秒）')} value=${rule.cooldown || 0} min=${0} onChange=${cooldown => change({ cooldown })} />` : null}
-      <${Conditions} value=${rule.if} source=${source} meta=${meta} localBond=${localBond} burst=${trait && rule.when === 'elementBurst'} onChange=${v => change({ if: v })} />
+      <${Conditions} value=${rule.if} source=${source} meta=${meta} localBond=${localBond} burst=${trait && rule.when === 'elementBurst'} damage=${!trait && ['hitDealt','damageDealt','hitTaken'].includes(rule.when)} onChange=${v => change({ if: v })} />
       <${Actions} value=${rule.do} source=${source} meta=${meta} trait=${trait} localBond=${localBond} onChange=${v => change({ do: v })} />
       ${removeButton(() => onChange(value.filter((_, n) => n !== i)))}
     </fieldset>`;
