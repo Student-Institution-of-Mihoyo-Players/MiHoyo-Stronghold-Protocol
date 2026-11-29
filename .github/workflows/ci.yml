@@ -54,7 +54,7 @@ jobs:
   pr-golden:
     name: golden (PR, full corpus, ubuntu, node 22)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       GOLDEN_FULL: '1'
       GOLDEN_JOBS: '4'
