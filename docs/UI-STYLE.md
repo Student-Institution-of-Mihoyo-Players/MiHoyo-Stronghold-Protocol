@@ -19,6 +19,8 @@ stylesheet, because a literal would not follow a preset, a pack or a plugin (`te
 |---|---|
 | `--bg-0` … `--bg-4`, `--bg-glass` | surfaces, darkest first; `--bg-glass` is the see-through panel fill |
 | `--line`, `--line-2`, `--line-3` | hairlines and frames, quietest first |
+| `--rim`, `--rim-hi` | the edge of a glass surface (panel, modal, button, field), resting and hovered |
+| `--action`, `--action-2`, `--text-on-action` | the primary button's face (top and bottom stop) and its ink: the white pill in Astral, mint in Classic |
 | `--paper`, `--paper-2` | light surfaces: the face of a light button, plate or card, and its lower gradient stop |
 | `--accent-300` … `--accent-900`, `--accent-glow` | selection, focus, the player's own side, progress |
 | `--accent-a10` / `-a20` / `-a35` | accent washes |
@@ -68,8 +70,13 @@ studio's live preview writes through `tokenWrites` too, and leaving the editor r
 ## 3. Changing the design later
 
 - **A colour** is one value on `:root`, and the same value in a preset if that preset should change too.
-- **A component's look** (panel, button, card, chip, tooltip) lives in `public/css/components.css`. Screens use those
-  components rather than one-off styles, so a change there reaches every screen.
+- **A shape** (corners, glass blur, pop-up depth) is one value on `:root`: `--radius-sm` / `-md` / `-lg` / `-pill`,
+  `--glass-blur`, `--shadow-pop`. These are not theme-settable, because a length can move layout.
+- **A component's look** (button, panel, modal, tooltip, tabs, progress bar, field, avatar, toast, top bar) lives in
+  `public/css/components.css`. Screens use those components rather than one-off styles, so a change there reaches
+  every screen. A variant sets only its tokens: `.btn--primary` sets `--btn-bg`, `--btn-fg`, `--btn-bd`,
+  `--btn-sheen` and `--btn-r`, never a new rule set. The tone frame `.brackets` (Panel, Modal, Avatar) tints a box's
+  edge with its tone colour `--bk-c`.
 - **A screen's layout** lives in `public/css/screens/<screen>.css`. Many layout values are pinned by tests (the HUD
   bands, the phone fit; see the comments at each rule), because the field camera and touch targets depend on them.
   A restyle changes colours, materials and type, not those sizes, unless the PR says why.
@@ -79,7 +86,7 @@ studio's live preview writes through `tokenWrites` too, and leaving the editor r
 | PR | scope |
 |---|---|
 | #9 | colour roles, channel twins, the Astral palette, the Classic preset (this document) |
-| next | components: panels, buttons, cards, chips, tooltips, tabs, modals in the Astral shapes |
+| #10 | components in the Astral shapes: rounded glass and rims, the white primary pill, the focus ring, the backdrop; shape tokens |
 | then | match HUD → match panels → pre-match flow → lobby and title → field overlays → motion and accessibility |
 
 No reference screenshot or extracted game file is committed. Icons and textures are drawn here, in CSS or SVG.

@@ -19,6 +19,7 @@ const THEME_VALUE_LIMIT = 400;
 export const THEME_TOKENS = Object.freeze({
   '--bg-0': 'colour', '--bg-1': 'colour', '--bg-2': 'colour', '--bg-3': 'colour', '--bg-4': 'colour', '--bg-glass': 'colour',
   '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour', '--paper': 'colour', '--paper-2': 'colour',
+  '--rim': 'colour', '--rim-hi': 'colour', '--action': 'colour', '--action-2': 'colour', '--text-on-action': 'colour',
   '--accent-300': 'colour', '--accent-400': 'colour', '--accent-500': 'colour', '--accent-600': 'colour', '--accent-glow': 'colour',
   '--accent-700': 'colour', '--accent-800': 'colour', '--accent-900': 'colour',
   '--accent-a10': 'colour', '--accent-a20': 'colour', '--accent-a35': 'colour',
