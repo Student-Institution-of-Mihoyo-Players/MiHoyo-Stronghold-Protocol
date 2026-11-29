@@ -71,8 +71,8 @@
   --text-on-action: #0f1337;
 
   /* the commit action (Ready, Currency Wars' Battle): orange in Astral, the 0.4 mint in Classic */
-  --commit: #f0693a;
-  --commit-hi: #ff8a4c;
+  --commit: #b5361a;
+  --commit-hi: #cc4519;
   --text-on-commit: #ffffff;
 
   /* difficulty (shared/constants.js DIFFICULTY_COLORS) */
@@ -126,7 +126,7 @@
   --text-lo-rgb: 142 150 198;
   --text-on-accent-rgb: 7 16 42;
   --text-on-paper-rgb: 15 19 55;
-  --commit-rgb: 240 105 58;
+  --commit-rgb: 181 54 26;
 
   /* washes, derived from the twins */
   --accent-a10: rgb(var(--accent-500-rgb) / .10);

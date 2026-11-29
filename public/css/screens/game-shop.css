@@ -33,15 +33,15 @@
 .shopbar__tools { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: center; gap: .06rem .12rem; }
 .shopbar__remain {
   grid-column: 1 / -1; justify-self: end; pointer-events: none;
-  font-size: .16rem; color: var(--text-md); padding: .04rem .14rem; background: rgb(var(--bg-1-rgb) / .86);
-  border-left: 3px solid transparent; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--rim);
+  font-size: .16rem; color: var(--text-md); padding: .04rem .14rem; background: rgb(var(--bg-0-rgb) / .78);
+  border-left: 3px solid var(--accent-500);
 }
 .shopbar__remain b { color: var(--accent-400); font-size: .2rem; margin-left: .04rem; }
 .toolbtn {
   --tb: var(--info);
   display: flex; align-items: center; gap: .08rem; height: .48rem; padding: 0 .14rem 0 .08rem;
-  background: rgb(var(--bg-1-rgb) / .9); border: 2px solid var(--tb); color: var(--tb); font-size: .19rem; font-weight: 700; letter-spacing: .06em;
-  border-radius: var(--radius-md); box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .45);
+  background: rgb(var(--bg-0-rgb) / .9); border: 2px solid var(--tb); color: var(--tb); font-size: .19rem; font-weight: 700; letter-spacing: .1em;
+  box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .45);
   transition: background var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
 .toolbtn:hover:not(:disabled) { background: rgb(var(--bg-0-rgb) / .9); background: color-mix(in srgb, var(--tb) 16%, rgb(var(--bg-0-rgb) / .9)); box-shadow: 0 0 .18rem transparent; box-shadow: 0 0 .18rem color-mix(in srgb, var(--tb) 40%, transparent); }
@@ -49,10 +49,7 @@
 .toolbtn:disabled { --tb: var(--line-3); color: var(--text-dim); cursor: not-allowed; }
 .toolbtn__img { width: .34rem; height: .34rem; object-fit: contain; }
 .toolbtn .icon { width: .24rem; height: .24rem; }
-/* Refresh: Currency Wars' white button (paper face, its ink; the price coin stays gold) */
-.toolbtn--amber { --tb: var(--amber); background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-color: transparent; color: var(--text-on-paper); }
-.toolbtn--amber:hover:not(:disabled) { background: linear-gradient(180deg, var(--paper), var(--paper)); box-shadow: 0 0 .16rem rgba(255, 255, 255, .35); }
-.toolbtn--amber:disabled { background: rgb(var(--bg-1-rgb) / .9); }
+.toolbtn--amber { --tb: var(--amber); }
 .toolbtn--ice.is-on { background: var(--info); color: #0b1822; }
 .toolbtn--ice.is-on kbd { color: #28435a; border-color: #5d88aa; }
 .toolbtn--ice.is-on:hover:not(:disabled) { background: #c2e5ff; color: #0b1822; box-shadow: 0 0 .22rem rgb(var(--info-rgb) / .6); }
@@ -62,14 +59,13 @@
 
 .shopbar__row {
   position: relative; display: flex; align-items: stretch; gap: .08rem; padding: .1rem;
-  /* Currency Wars' shop tray: glass, rounded on top; the border widths are the camera band's (ui/fieldHost.js HUD_REM) */
-  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-0-rgb) / .94));
-  border: 1px solid var(--rim); border-top: 2px solid var(--rim); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 -.04rem .3rem rgba(0, 0, 0, .55);
+  background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .94), rgb(var(--bg-0-rgb) / .97));
+  border: 1px solid var(--line-2); border-top: 2px solid var(--accent-700);
+  box-shadow: 0 -.04rem .3rem rgba(0, 0, 0, .55);
 }
 .shopbar__row::before {
-  content: ''; position: absolute; left: var(--radius-lg); right: var(--radius-lg); top: -2px; height: 2px;
-  background: linear-gradient(90deg, transparent, rgb(var(--accent-500-rgb) / .55) 50%, transparent);
+  content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px;
+  background: linear-gradient(90deg, var(--accent-400), transparent 30%, transparent 70%, var(--accent-400));
 }
 .shopbar__cards { display: flex; gap: .08rem; }
 .shopbar__item { display: flex; gap: .08rem; padding-left: .08rem; border-left: 1px dashed var(--line-2); }
@@ -79,8 +75,8 @@
 /* ---- level card ---- */
 .lvcard {
   position: relative; width: 1.24rem; height: 2.24rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .12rem;
-  padding: .2rem .1rem .1rem; background: linear-gradient(180deg, var(--accent-700), var(--accent-800)); border: 0; color: var(--text-hi);
-  border-radius: var(--radius-md); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .14);
+  padding: .2rem .1rem .1rem; background: linear-gradient(180deg, var(--accent-500), #36b690); border: 0; color: var(--text-on-accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - .14rem), calc(100% - .14rem) 100%, 0 100%);
   transition: filter var(--t-fast), transform var(--t-fast);
 }
 .lvcard:hover:not(.is-disabled) { filter: brightness(1.08); }
@@ -89,15 +85,15 @@
 /* The level sprite of a theme / the 规程 pack (shop_level_N, 「LEVEL」 and the numeral): shown only when one is set. */
 .lvcard__plate { display: none; position: absolute; left: 50%; top: 46%; width: 1rem; height: 1rem; transform: translate(-50%, -50%);
   background-position: center; background-size: contain; background-repeat: no-repeat; pointer-events: none; }
-.lvcard__frame { position: relative; display: flex; flex-direction: column; align-items: center; padding: .04rem .16rem .02rem; border: 2px solid transparent; }
-.lvcard__frame::before, .lvcard__frame::after { content: ''; position: absolute; width: .1rem; height: .1rem; border: 2px solid transparent; }
+.lvcard__frame { position: relative; display: flex; flex-direction: column; align-items: center; padding: .04rem .16rem .02rem; border: 2px solid rgb(var(--text-on-accent-rgb) / .75); }
+.lvcard__frame::before, .lvcard__frame::after { content: ''; position: absolute; width: .1rem; height: .1rem; border: 2px solid var(--text-on-accent); }
 .lvcard__frame::before { left: -.06rem; top: -.06rem; border-right: 0; border-bottom: 0; }
 .lvcard__frame::after { right: -.06rem; bottom: -.06rem; border-left: 0; border-top: 0; }
 .lvcard__micro { font-family: var(--font-display); font-size: .12rem; letter-spacing: .24em; font-weight: 700; }
 .lvcard__num { font-size: .66rem; line-height: .9; font-weight: 700; }
 .lvcard__label { font-size: .2rem; font-weight: 900; letter-spacing: .3em; padding-left: .3em; }
-.lvcard__key { position: absolute; right: .08rem; bottom: .06rem; color: var(--text-md) !important; border-color: rgba(255, 255, 255, .35) !important; background: transparent !important; }
-.lvcard.is-disabled { background: linear-gradient(180deg, var(--bg-4), var(--bg-3)); color: var(--text-lo); cursor: not-allowed; }
+.lvcard__key { position: absolute; right: .08rem; bottom: .06rem; color: var(--accent-900) !important; border-color: rgb(var(--text-on-accent-rgb) / .35) !important; background: transparent !important; }
+.lvcard.is-disabled { background: linear-gradient(180deg, var(--line-2), var(--bg-4)); color: #8fa59c; cursor: not-allowed; }
 .lvcard.is-disabled .lvcard__frame { border-color: rgba(143, 165, 156, .5); }
 .lvcard.is-disabled .lvcard__frame::before, .lvcard.is-disabled .lvcard__frame::after { border-color: #8fa59c; }
 .lvcard.is-max { background: linear-gradient(180deg, #d9b24a, #a07a1c); color: #1d1400; cursor: default; filter: none; }
@@ -110,17 +106,16 @@
   --tc: var(--tier-1);
   position: relative; width: 1.56rem; height: 2.24rem; padding: 0; overflow: hidden; text-align: left;
   display: flex; flex-direction: column; justify-content: flex-end;
-  background: var(--bg-1); border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius-md);
-  box-shadow: inset 0 -.04rem 0 var(--tc);
+  background: var(--bg-1); border: 1px solid rgb(var(--accent-500-rgb) / .35);
   transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast), box-shadow var(--t-fast);
 }
-.scard--t5, .scard--t6 { border-color: var(--tc); box-shadow: inset 0 -.04rem 0 var(--tc), 0 0 .14rem var(--tc); }
 .scard--t1 { --tc: var(--tier-1); } .scard--t2 { --tc: var(--tier-2); } .scard--t3 { --tc: var(--tier-3); }
 .scard--t4 { --tc: var(--tier-4); } .scard--t5 { --tc: var(--tier-5); } .scard--t6 { --tc: var(--tier-6); }
 .scard__bg { position: absolute; inset: 0;
   background: linear-gradient(180deg, var(--bg-2), var(--bg-0)); /* fallback: no color-mix() (Safari < 16.2) */
   background:
-  linear-gradient(180deg, color-mix(in srgb, var(--tc) 55%, var(--bg-1)) 0%, var(--bg-1) 72%); }
+  radial-gradient(120% 70% at 80% 30%, color-mix(in srgb, var(--tc) 28%, transparent), transparent 70%),
+  linear-gradient(180deg, var(--bg-2), var(--bg-0)); }
 .scard__water { position: absolute; left: -.2rem; top: .34rem; width: 1.1rem; height: 1.1rem; opacity: .1; }
 .scard__water .bglyph { width: 100%; height: 100%; }
 .scard__art { position: absolute; right: -.14rem; top: 0; height: 100%; width: auto; max-width: none; object-fit: cover; pointer-events: none;
@@ -174,7 +169,7 @@
 /* 0.2.0 自选编队: a DIY slot the player filled — the card is its operator, only in this player's shop (ui/shopBar.js) */
 .scard__diy { position: absolute; z-index: 3; left: 0; top: .38rem; font-size: .12rem; font-weight: 700; padding: .01rem .06rem;
   background: var(--accent-500); color: var(--text-on-accent); letter-spacing: .08em; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
-.scard:not(.is-disabled):not(.scard--sold):hover { transform: translateY(-.08rem); border-color: #fff; box-shadow: inset 0 -.04rem 0 var(--tc), 0 0 0 1px #fff, 0 .1rem .24rem rgba(0, 0, 0, .45); }
+.scard:not(.is-disabled):not(.scard--sold):hover { transform: translateY(-.08rem); border-color: var(--accent-400); box-shadow: 0 0 0 1px var(--accent-400), 0 .1rem .24rem rgb(var(--accent-glow-rgb) / .22); }
 .scard:not(.is-disabled):not(.scard--sold):active { transform: translateY(-.04rem); }
 .scard.is-disabled { cursor: not-allowed; }
 .shopbar.is-locked .scard:not(.scard--sold) { cursor: help; } /* not editable: a tap opens the detail */
@@ -191,7 +186,7 @@
 .scard__itemart img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .04rem .08rem #000); }
 .scard__itemart .icon { width: .6rem; height: .6rem; color: var(--gold-2); }
 .scard__idesc { font-size: .12rem; line-height: 1.45; color: var(--text-lo); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.scard--sold { background: rgb(var(--bg-0-rgb) / .5); border: 1px dashed var(--rim); box-shadow: none; justify-content: center; align-items: center; }
+.scard--sold { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .02) 0 .08rem, transparent .08rem .16rem), rgb(var(--bg-0-rgb) / .75); border: 1px dashed var(--line-2); justify-content: center; align-items: center; }
 .scard__soldtxt { display: flex; flex-direction: column; align-items: center; gap: .02rem; font-size: .16rem; color: var(--text-dim); }
 /* a slot the 调度中心's upgrade opened and nothing filled yet (ui/shopBar.js EmptyCard, also .scard--sold): the bare frame — no hatching,
    no SOLD OUT text */
@@ -210,32 +205,27 @@
 .scard.has-backing:not(.scard--reg) > .scard__bg { display: none; }
 
 /* ---- funds card ---- */
-/* Currency Wars' white store card: the coin and the count in dark ink (a theme character keeps the dark plate) */
-.funds { width: 1.18rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .08rem; padding: .06rem; border-left: 1px solid transparent;
-  border-radius: var(--radius-md); background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--text-on-paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
-.funds.has-char { background: rgb(var(--bg-1-rgb) / .9); color: var(--text-hi); box-shadow: inset 0 0 0 1px var(--rim); }
-.funds:not(.has-char) .funds__hex { color: var(--text-on-paper); }
+.funds { width: 1.18rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .08rem; padding: .06rem; border-left: 1px solid var(--line); }
 .funds__hex {
   position: relative; width: 1rem; height: .9rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: none; color: var(--gold);
+  background: linear-gradient(180deg, #2b2410, #16120a); color: var(--gold);
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }
-.funds__hex::before { content: ''; position: absolute; inset: 2px; clip-path: inherit; border: 0; background: transparent; box-shadow: none; }
+.funds__hex::before { content: ''; position: absolute; inset: 2px; clip-path: inherit; border: 0; background: transparent; box-shadow: inset 0 0 0 2px var(--gold); }
 .funds__coin { width: .34rem; height: .34rem; fill: var(--gold); filter: drop-shadow(0 0 .06rem rgb(var(--gold-rgb) / .6)); }
-.funds__num { font-size: .36rem; line-height: 1; font-weight: 800; color: inherit; }
-.funds__label { font-size: .14rem; color: inherit; opacity: .7; letter-spacing: .04em; }
-.funds__collapse { display: flex; align-items: center; gap: .04rem; font-size: .15rem; background: none; border: 1px solid currentColor; border-radius: var(--radius-pill); color: inherit; opacity: .75; padding: .02rem .1rem; }
+.funds__num { font-size: .36rem; line-height: 1; font-weight: 700; color: #fff; }
+.funds__label { font-size: .14rem; color: var(--text-lo); letter-spacing: .1em; }
+.funds__collapse { display: flex; align-items: center; gap: .04rem; font-size: .15rem; background: none; border: 1px solid var(--line-2); color: var(--text-lo); padding: .02rem .1rem; }
 .funds__collapse .icon { width: .14rem; height: .14rem; }
-.funds__collapse:hover { opacity: 1; }
+.funds__collapse:hover { color: var(--text-hi); border-color: var(--line-3); }
 .coin-glyph { fill: var(--gold); }
 
 /* collapsed tab */
-.shopbar-tab { position: absolute; right: .26rem; bottom: .2rem; display: flex; align-items: center; gap: .1rem; padding: .08rem; background: rgb(var(--bg-1-rgb) / .92); border: 1px solid var(--rim); border-top: 2px solid var(--rim); }
-.shopbar-tab { border-radius: var(--radius-lg); }
+.shopbar-tab { position: absolute; right: .26rem; bottom: .2rem; display: flex; align-items: center; gap: .1rem; padding: .08rem; background: rgb(var(--bg-0-rgb) / .92); border: 1px solid var(--line-2); border-top: 2px solid var(--accent-700); }
 .shopbar-tab__funds { display: flex; align-items: center; gap: .06rem; padding: 0 .1rem; }
 .shopbar-tab__funds .coin-glyph { width: .26rem; height: .26rem; }
 .shopbar-tab__funds b { font-size: .28rem; }
-.shopbar-tab__btn { display: flex; align-items: center; gap: .04rem; height: .44rem; padding: 0 .16rem; background: var(--action); color: var(--text-on-action); border: 0; border-radius: var(--radius-pill); font-size: .17rem; font-weight: 700; letter-spacing: .1em; }
+.shopbar-tab__btn { display: flex; align-items: center; gap: .04rem; height: .44rem; padding: 0 .16rem; background: var(--accent-500); color: var(--text-on-accent); border: 0; font-size: .17rem; font-weight: 700; letter-spacing: .1em; }
 .shopbar-tab__btn .icon { width: .18rem; height: .18rem; transform: rotate(90deg); }
 
 /* (no drag-to-sell zone: selling is the underframe's 出售 +N button — research 09 §5) */

@@ -794,8 +794,9 @@ const UP_CSS = Object.freeze({
   need: [],
   cost: 80,
   normal: Object.freeze([
-    { fill: 'var(--accent-700)', r: [0, -1, 112, 188] },
-    { grad: 'linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 45%, rgb(var(--bg-0-rgb) / .35))', r: [0, -1, 112, 188] },
+    { fill: 'var(--accent-800)', r: [0, -1, 112, 188] },
+    { grad: 'linear-gradient(180deg, rgb(var(--accent-700-rgb) / .5), rgb(var(--accent-700-rgb) / 0) 60%)', r: [0, -1, 112, 188] },
+    { grad: 'linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 45%, rgb(var(--bg-0-rgb) / .3))', r: [0, -1, 112, 188] },
     { fill: 'rgb(var(--bg-0-rgb) / .3)', r: [0, 9, 101, 85] },
     { line: 'rgba(255, 255, 255, .4)', r: [0, 15, 100, 84] },
     { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--text-md)' },

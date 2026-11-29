@@ -101,7 +101,7 @@ describe('hudBands: the folded shop\'s band', () => {
     const shop = read('public/css/screens/game-shop.css');
     const game = read('public/css/screens/game.css');
     // tab: bottom .2rem + padding .08rem × 2 + the .44rem button + 1 px + 2 px borders
-    assert.match(shop, /\.shopbar-tab \{ position: absolute; right: \.26rem; bottom: \.2rem;[^}]*padding: \.08rem;[^}]*border: 1px solid var\(--rim\); border-top: 2px solid var\(--rim\); \}/);
+    assert.match(shop, /\.shopbar-tab \{ position: absolute; right: \.26rem; bottom: \.2rem;[^}]*padding: \.08rem;[^}]*border: 1px solid var\(--line-2\); border-top: 2px solid var\(--accent-700\); \}/);
     assert.match(shop, /\.shopbar-tab__btn \{[^}]*height: \.44rem;/);
     assert.equal(HUD_REM.shopTabTop, 0.2 + 0.08 * 2 + 0.44);
     assert.equal(HUD_REM.shopTabBorderPx, 3);

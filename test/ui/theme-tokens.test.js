@@ -131,6 +131,21 @@ test('a cosmetic plugin layers over the selected preset: switching it off shows 
   assert.equal(el.props.get('--bg-0'), '#0c0f0e');
 });
 
+test('an official-art pack marks <html> data-sp-official (the Astral HUD layer steps aside); presets, imported packs and the built-in look do not', async () => {
+  const { applyThemeTo } = await import('../../shared/uiTheme.js');
+  const el = fakeRoot();
+  applyThemeTo(el, { id: 'ac_n_initial', official: true, tokens: { '--gold': '#123456' } });
+  assert.equal(el.dataset.spOfficial, '');
+  applyThemeTo(el, CLASSIC_PACK);
+  assert.equal('spOfficial' in el.dataset, false);
+  applyThemeTo(el, { id: 'my-pack', tokens: { '--gold': '#123456' } });
+  assert.equal('spOfficial' in el.dataset, false);
+  applyThemeTo(el, { id: 'imported-official', officialPack: true, tokens: { '--gold': '#654321' } });
+  assert.equal(el.dataset.spOfficial, '');
+  applyThemeTo(el, null);
+  assert.equal('spOfficial' in el.dataset, false);
+});
+
 test('presets have their own id namespace: a stored pack named classic is not shadowed, and the setting keeps preset ids', async () => {
   const { sanitizeSettings } = await import('../../public/js/ui/gameLogic/settings.js');
   assert.match(CLASSIC_ID, /^preset:/);

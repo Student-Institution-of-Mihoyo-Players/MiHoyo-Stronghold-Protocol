@@ -1,0 +1,213 @@
+/* ==========================================================================================
+   screens/game-astral.css — the match HUD in the built-in look (Astral: Currency Wars; docs/UI-STYLE.md §4).
+   One layer over game.css / game-shop.css / game-reghud.css, loaded after them and before ui-theme.css. It steps aside:
+   - for an official-art theme (html[data-sp-official], shared/uiTheme.js), which draws the original chrome exactly as before;
+   - for a control a theme pack paints (its html[data-sp-slot~="…"] slot), so the pack's picture is never re-shaped or clipped;
+   - for the official prefab controls (.readybtn--pf, .gtop__band--pf, .has-sprite), and, in the regulation shop, whenever an
+     official pack's chrome is drawn ([data-reg-theme]).
+   Loaded after the screen sheets and before devices.css (the last layout sheet) and ui-theme.css.
+   Only colour, material and shape change: no box moves or resizes, so the prep camera's bands (ui/fieldHost.js HUD_REM) and
+   every tap target stay as they are. test/ui/hud-astral.test.js holds the gates and the contrast of the controls.
+   ========================================================================================== */
+
+/* ---- top bar: one glass strip -------------------------------------------------------------------------------------- */
+/* no bracket frames, + marks or terminal deco type (Arknights marks); the boxes keep their size */
+html:not([data-sp-official]) .gtop__frame::before,
+html:not([data-sp-official]) .gtop__frame::after { border-color: transparent; }
+html:not([data-sp-official]) .gtop__plus { opacity: 0; }
+html:not([data-sp-official]) .gtop__deco { display: none; }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half::before { background: var(--rim); clip-path: none; }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half::after {
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-1-rgb) / .92)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); clip-path: none;
+}
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half--l::before,
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half--l::after { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half--r::before,
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half--r::after { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::before,
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::after { clip-path: none; border-radius: var(--radius-pill); }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::before { background: var(--rim); }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::after { background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .96), rgb(var(--bg-1-rgb) / .96)); }
+/* the scout buttons: rounded glass (a theme's button picture keeps its own shape) */
+html:not([data-sp-official]):not([data-sp-slot~="img_check_player"]):not([data-sp-slot~="img_check_enemy"]) .gtop__iconbtn:not(.has-sprite) {
+  background: rgb(var(--bg-1-rgb) / .86); border-width: 1px; border-color: var(--rim); border-radius: var(--radius-md);
+}
+html:not([data-sp-official]):not([data-sp-slot~="img_check_player"]):not([data-sp-slot~="img_check_enemy"]) .gtop__iconbtn:not(.has-sprite):hover,
+html:not([data-sp-official]):not([data-sp-slot~="img_check_player"]):not([data-sp-slot~="img_check_enemy"]) .gtop__iconbtn:not(.has-sprite).is-on { background: var(--accent-a20); border-color: var(--accent-500); }
+
+/* ---- Ready: the commit action, Currency Wars' Battle ------------------------------------------------------------------- */
+/* a --commit face with its ink and a notched corner; once ready, a dark plate with a lit check (still pressable). The notch
+   is a clip-path, which would clip an outline: keyboard focus is an inset ring drawn inside the face. */
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf) {
+  background: linear-gradient(180deg, var(--commit-hi), var(--commit)); border: 0; color: var(--text-on-commit);
+  border-radius: var(--radius-md); clip-path: polygon(.14rem 0, 100% 0, 100% 100%, 0 100%, 0 .14rem);
+  letter-spacing: .06em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -.03rem 0 rgb(var(--bg-0-rgb) / .2);
+}
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf):hover:not(:disabled) { background: linear-gradient(180deg, var(--commit-hi), var(--commit-hi)); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf):focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--text-on-commit), inset 0 0 0 4px var(--commit); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf) .readybtn__box { border-color: currentColor; border-radius: 50%; }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf) .readybtn__key { color: inherit; border-color: currentColor; border-radius: .03rem; opacity: .8; }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf).is-on {
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .95), rgb(var(--bg-1-rgb) / .95)); color: var(--text-hi); box-shadow: inset 0 0 0 1px rgb(var(--commit-rgb) / .8);
+}
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf).is-on:hover:not(:disabled) { background: linear-gradient(180deg, var(--bg-3), var(--bg-2)); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf).is-on:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-400), inset 0 0 0 1px rgb(var(--commit-rgb) / .8); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf).is-on .readybtn__box { border-color: var(--commit); background: var(--commit); color: var(--text-on-commit); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf).is-on .readybtn__key { color: var(--text-lo); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf):disabled { background: rgb(var(--bg-1-rgb) / .9); color: var(--text-lo); box-shadow: inset 0 0 0 1px var(--rim); }
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .readybtn:not(.readybtn--pf):disabled .readybtn__box { border-color: var(--line-3); background: none; }
+
+/* ---- the Covenant shop (game-shop.css): Currency Wars' tray --------------------------------------------------------- */
+/* the tray keeps its 1 px / 2 px top borders: they are the camera band's (HUD_REM shopBarBorderPx) */
+html:not([data-sp-official]):not([data-sp-slot~="shop_main"]) .shopbar:not(.shopbar--reg) .shopbar__row {
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-0-rgb) / .94));
+  border-color: var(--rim); border-top-color: var(--rim); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 -.04rem .3rem rgba(0, 0, 0, .55);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_main"]) .shopbar:not(.shopbar--reg) .shopbar__row::before {
+  left: var(--radius-lg); right: var(--radius-lg); background: linear-gradient(90deg, transparent, rgb(var(--accent-500-rgb) / .55) 50%, transparent);
+}
+html:not([data-sp-official]) .shopbar__remain { background: rgb(var(--bg-1-rgb) / .86); border-left-color: transparent; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--rim); }
+html:not([data-sp-official]) .shopbar:not(.shopbar--reg) .toolbtn { border-radius: var(--radius-md); letter-spacing: .06em; }
+/* Refresh is Currency Wars' white button: the paper face and its ink (the price coin stays gold) */
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.shopbar--reg) .toolbtn--amber:not(:disabled) {
+  background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-color: transparent; color: var(--text-on-paper);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.shopbar--reg) .toolbtn--amber:hover:not(:disabled) { background: linear-gradient(180deg, var(--paper), var(--paper)); box-shadow: 0 0 .16rem rgba(255, 255, 255, .35); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]) .shopbar:not(.shopbar--reg) .toolbtn--amber:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+/* the level card: Currency Wars' violet "purchase EXP" card */
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard {
+  background: var(--accent-800); /* fallback: no color-mix() (Safari < 16.2) */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-700) 50%, var(--accent-800)), var(--accent-800)); color: var(--text-hi);
+  clip-path: none; border-radius: var(--radius-md); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard .lvcard__frame,
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard .lvcard__frame::before,
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard .lvcard__frame::after { border-color: transparent; }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard .lvcard__key { color: var(--text-md) !important; border-color: rgba(255, 255, 255, .35) !important; }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard.is-disabled { background: linear-gradient(180deg, var(--bg-4), var(--bg-3)); color: var(--text-lo); }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard.is-max { background: linear-gradient(180deg, rgb(var(--gold-rgb) / .5), rgb(var(--gold-rgb) / .2)), var(--bg-3); color: var(--text-hi); }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar:not(.shopbar--reg) .lvcard:focus-visible { outline: 2px solid var(--accent-300); outline-offset: 2px; }
+/* operator cards: the portrait over a backdrop tinted by rarity (--tc), a rarity line at the base, a white hover outline */
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing) { border-color: rgba(255, 255, 255, .16); border-radius: var(--radius-md); box-shadow: inset 0 -.04rem 0 var(--tc); }
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).scard--t5,
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).scard--t6 { border-color: var(--tc); box-shadow: inset 0 -.04rem 0 var(--tc), 0 0 .14rem var(--tc); }
+html:not([data-sp-official]) .scard:not(.scard--reg) > .scard__bg { background: linear-gradient(180deg, var(--bg-2), var(--bg-1)); background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 55%, var(--bg-1)) 0%, var(--bg-1) 72%); }
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.is-disabled):not(.scard--sold):hover { border-color: #fff; box-shadow: inset 0 -.04rem 0 var(--tc), 0 0 0 1px #fff, 0 .1rem .24rem rgba(0, 0, 0, .45); }
+html:not([data-sp-official]) .scard:not(.scard--reg):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_card_empty"]) .scard--sold:not(.scard--reg):not(.has-empty-art) { background: rgb(var(--bg-0-rgb) / .5); border: 1px dashed var(--rim); box-shadow: none; }
+/* funds: Currency Wars' white store card, coin and count in dark ink (a theme character keeps a dark plate) */
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) {
+  border-left-color: transparent; border-radius: var(--radius-md); background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--text-on-paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__hex { background: none; color: var(--text-on-paper); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__hex::before { box-shadow: none; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__num { color: var(--text-on-paper); font-weight: 800; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__label { color: rgb(var(--text-on-paper-rgb) / .72); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__collapse { color: rgb(var(--text-on-paper-rgb) / .8); border-color: rgb(var(--text-on-paper-rgb) / .35); border-radius: var(--radius-pill); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_money"]):not([data-sp-slot~="shop_char_card"]) .shopbar:not(.shopbar--reg) .funds:not(.has-char) .funds__collapse:hover { color: var(--text-on-paper); }
+/* the folded tab: the same tray edge (same border widths: HUD_REM shopTabBorderPx) and the action pill */
+html:not([data-sp-official]) .shopbar-tab { background: rgb(var(--bg-1-rgb) / .92); border-color: var(--rim); border-top-color: var(--rim); border-radius: var(--radius-lg); }
+html:not([data-sp-official]) .shopbar-tab__btn { background: var(--action); color: var(--text-on-action); border-radius: var(--radius-pill); }
+
+/* ---- the regulation shop (game-reghud.css) without an official pack's chrome ------------------------------------------ */
+/* Without data-reg-theme the cluster is drawn here, not from sprites: a glass tray behind it (a decoration: the row's box,
+   and so the camera band, is the one the official layout gives), and each card the Currency Wars way. The portrait sits on
+   a backdrop tinted by rarity. Above a name strip in the rarity colour is a dark band of alliances, with the price coin at
+   the strip's right end. Every indicator has its own place: tier (top left), pips and stand-in / custom tags under it,
+   skill (top right), promotion tag under it, frozen mark and free price (top centre). */
+html:not([data-sp-official]):not([data-sp-slot~="shop_main"]) .shopbar--reg:not([data-reg-theme]) .shopbar__row { position: relative; isolation: isolate; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_main"]) .shopbar--reg:not([data-reg-theme]) .shopbar__row::after {
+  content: ''; position: absolute; inset: 0 -.1rem -.04rem; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-0-rgb) / .94));
+  border: 1px solid var(--rim); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 -.04rem .3rem rgba(0, 0, 0, .45);
+}
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius-md);
+  background: var(--bg-2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 55%, var(--bg-1)) 0%, var(--bg-1) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--t5,
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--t6 { border-color: var(--tc); box-shadow: 0 0 .14rem var(--tc), inset 0 1px 0 rgba(255, 255, 255, .18); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__art {
+  right: 0; width: 100%; aspect-ratio: auto; height: 100%; object-position: 60% 8%;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 80%); mask-image: linear-gradient(180deg, #000 52%, transparent 80%);
+}
+/* equipment and reward cards: the item's picture centred in the card's upper half (their box came from the prefab) */
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--item .scard__itemart {
+  position: absolute; z-index: 2; left: 50%; top: 42%; width: .96rem; height: .96rem; transform: translate(-50%, -50%);
+  display: grid; place-items: center; background: radial-gradient(circle, rgb(var(--gold-rgb) / .16), transparent 70%);
+}
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--item .scard__itemart img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 .04rem .08rem #000); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--item .scard__itemart .icon { width: .56rem; height: .56rem; color: var(--gold-2); }
+/* the name strip in the rarity colour, the alliance band above it */
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__namebar {
+  left: 0; right: 0; bottom: 0; height: .3rem; display: flex; align-items: center; padding: 0 .4rem 0 .07rem;
+  background: rgb(var(--bg-0-rgb) / .85);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 45%, #000), color-mix(in srgb, var(--tc) 30%, #000));
+}
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__plate { position: static; display: flex; align-items: center; gap: .04rem; min-width: 0; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__prof { position: static; width: .16rem; height: .16rem; flex: none; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__name {
+  position: static; min-width: 0; font-size: .15rem; font-weight: 700; color: var(--text-hi);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__bonds { left: 0; right: 0; bottom: .3rem; gap: .02rem; padding: .04rem .07rem; background: rgb(var(--bg-0-rgb) / .72); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__bond { font-size: .115rem; color: var(--text-md); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* indicators: each in its own place (none over the name, price, tier or skill) */
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__cost { left: auto; right: .05rem; top: auto; bottom: .02rem; transform: none; z-index: 5; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__cost.scard__cost--free { right: auto; left: 50%; top: .05rem; bottom: auto; transform: translateX(-50%); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__tierbox { left: .05rem; top: .05rem; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__pips { position: absolute; z-index: 5; left: .05rem; top: .36rem; border-radius: .03rem; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg :is(.scard__standin, .scard__diy) { top: .56rem; border-radius: 0 .03rem .03rem 0; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__skill { right: .05rem; top: .05rem; z-index: 5; border-radius: .04rem; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__mergetag { top: .4rem; border-radius: .03rem 0 0 .03rem; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__ice { left: 50%; top: .38rem; bottom: auto; transform: translateX(-50%); border-radius: 50%; }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg:not(.is-disabled):not(.scard--sold):hover { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 .08rem .2rem rgba(0, 0, 0, .5); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_card_empty"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--vacant:not(.has-empty-art) { background: rgb(var(--bg-0-rgb) / .4); border: 1px dashed var(--rim); box-shadow: none; }
+/* Refresh is Currency Wars' white button and Freeze a glass one (the plates' own boxes) */
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .toolbtn { border-radius: var(--radius-md); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]):not([data-sp-slot~="shop_refresh_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--amber {
+  --reg-refresh-bg: var(--paper); color: var(--text-on-paper);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 50%, rgb(var(--bg-0-rgb) / .12));
+  box-shadow: 0 0 0 .03rem rgba(255, 255, 255, .14), 0 .04rem .12rem rgba(0, 0, 0, .4);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]):not([data-sp-slot~="shop_refresh_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--amber:hover:not(:disabled) { --reg-refresh-bg: var(--paper); background-image: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .1)); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]):not([data-sp-slot~="shop_refresh_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--amber:disabled { --reg-refresh-bg: var(--bg-3); color: var(--text-lo); background-image: none; filter: none; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--ice {
+  --reg-frozen-bg: rgb(var(--info-rgb) / .16); color: var(--info); box-shadow: inset 0 0 0 1px rgb(var(--info-rgb) / .55);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--ice:not(.is-on):hover:not(:disabled) { --reg-frozen-bg: rgb(var(--info-rgb) / .26); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--ice.is-on { --reg-frozen-bg: var(--info); color: var(--info-900); box-shadow: 0 0 .14rem rgb(var(--info-rgb) / .6); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn--ice:disabled { --reg-frozen-bg: rgb(var(--bg-1-rgb) / .9); color: var(--text-lo); box-shadow: inset 0 0 0 1px var(--rim); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .toolbtn:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar--reg:not([data-reg-theme]) .lvcard--up .rup { border-radius: var(--radius-md); overflow: hidden; }
+html:not([data-sp-official]):not([data-sp-slot*="shop_level_"]) .shopbar--reg:not([data-reg-theme]) .lvcard--up:focus-visible { outline: 2px solid var(--accent-300); outline-offset: 2px; }
+/* the funds card: Currency Wars' white store card with the coin count; with a theme character, a dark glass plate */
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg {
+  --reg-char-bg: transparent; --reg-char-base: linear-gradient(180deg, var(--paper), var(--paper-2));
+  border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 0 0 .03rem rgba(255, 255, 255, .14), 0 .04rem .16rem rgba(0, 0, 0, .45);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg.has-char { --reg-char-base: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .92), rgb(var(--bg-0-rgb) / .95)); box-shadow: inset 0 0 0 1px var(--rim); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge {
+  top: 42%; transform: translate(-50%, -50%); flex-direction: column; gap: .04rem; height: auto; background: none; color: var(--text-on-paper);
+}
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge .funds__coin { width: .4rem; height: .4rem; filter: drop-shadow(0 .02rem .04rem rgba(0, 0, 0, .25)); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge .funds__num { font-size: .46rem; font-weight: 800; color: var(--text-on-paper); }
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__collapse { color: rgb(var(--text-on-paper-rgb) / .78); text-shadow: none; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_char_card"]):not([data-sp-slot~="shop_money"]) .shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__collapse:hover { color: var(--text-on-paper); }
+
+/* ---- states the cards must keep showing ---------------------------------------------------------------------------- */
+/* frozen (冻结): an ice frame and tint over the card, whatever its rarity frame (the frozen mark sits in the portrait area) */
+html:not([data-sp-official]):not([data-sp-slot*="chess_frame_"]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen,
+html:not([data-sp-official]) .scard:not(.scard--reg):not(.has-backing).is-frozen { border-color: var(--info); box-shadow: 0 0 0 1px var(--info), 0 0 .14rem rgb(var(--info-rgb) / .55); }
+html:not([data-sp-official]) .shopbar--reg:not([data-reg-theme]) .scard.scard--reg.is-frozen::after {
+  content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, rgb(var(--info-rgb) / .24), rgb(var(--info-rgb) / .08) 50%, rgb(var(--info-rgb) / .28));
+}

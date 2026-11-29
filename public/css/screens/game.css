@@ -142,19 +142,17 @@
    second + mark and the round number's flip, #827's additions (#643 had one + and no flip). */
 .gtop__center { position: relative; display: flex; align-items: center; margin-top: .02rem; }
 .gtop__frame { position: relative; display: flex; align-items: center; justify-content: center; height: .64rem; padding: 0 .17rem; }
-/* Astral: no bracket frames round the 🔍 buttons (the Classic/official corner marks); the boxes keep their size */
-.gtop__frame::before, .gtop__frame::after { content: ''; position: absolute; top: 0; bottom: 0; width: .12rem; border: 0 solid transparent; pointer-events: none; }
+.gtop__frame::before, .gtop__frame::after { content: ''; position: absolute; top: 0; bottom: 0; width: .12rem; border: 2px solid rgb(var(--text-md-rgb) / .42); pointer-events: none; }
 .gtop__frame::before { left: 0; border-right: 0; }
 .gtop__frame::after { right: 0; border-left: 0; }
-.gtop__plus { flex: none; width: .2rem; height: .2rem; margin: 0 .05rem; opacity: 0;
+.gtop__plus { flex: none; width: .2rem; height: .2rem; margin: 0 .05rem; opacity: .45;
   background: linear-gradient(var(--text-md), var(--text-md)) center / 100% 1px no-repeat, linear-gradient(var(--text-md), var(--text-md)) center / 1px 100% no-repeat; }
 .gtop__band { position: relative; display: grid; grid-template-columns: minmax(2.3rem, auto) auto minmax(2.3rem, auto); align-items: center;
   filter: drop-shadow(0 .04rem .1rem rgba(0, 0, 0, .45)); }
 /* the deco type: hudPanel/frame_deco_txt1 / txt3 (RHODES ISLAND TERMINAL SERVICE, 103×6) over the two halves,
    frame_deco_txt2 (STRONGHOLD PROTOCOL, 53×5) over the plate — [ASSUMED] the placement (txt2 fits the gap in the top
    edge of frame_mid_normal) —, at the 🔍 buttons' scale (.01586rem a sprite pixel); text of the same size without them */
-/* (the terminal's deco type is an Arknights mark: the Astral top bar has none) */
-.gtop__deco { position: absolute; top: -.16rem; display: none; line-height: 0; pointer-events: none; }
+.gtop__deco { position: absolute; top: -.16rem; display: block; line-height: 0; pointer-events: none; }
 .gtop__deco--l { left: .24rem; }
 .gtop__deco--r { right: .24rem; }
 .gtop__deco--c { left: 50%; transform: translateX(-50%); }
@@ -165,11 +163,10 @@
   color: rgb(var(--text-hi-rgb) / .28); white-space: nowrap; }
 .gtop__half { position: relative; display: flex; align-items: center; justify-content: center; height: .42rem; padding: 0 .3rem; }
 .gtop__half::before, .gtop__half::after { content: ''; position: absolute; pointer-events: none; }
-/* the band: one glass strip, its outer ends rounded (Currency Wars' top strip) */
-.gtop__half::before { inset: 0; background: var(--rim); }
-.gtop__half::after { inset: 1px; background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-1-rgb) / .92)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
-.gtop__half--l::before, .gtop__half--l::after { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
-.gtop__half--r::before, .gtop__half--r::after { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.gtop__half::before { inset: 0; background: rgba(176, 184, 186, .45); }
+.gtop__half::after { inset: 1px; background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .86), rgb(var(--bg-0-rgb) / .8)); box-shadow: inset 0 0 0 calc(.06rem + 1px) rgba(255, 255, 255, .06); }
+.gtop__half--l::before, .gtop__half--l::after { clip-path: polygon(.1rem 0, 100% 0, 100% 100%, .1rem 100%, 0 calc(100% - .1rem), 0 .1rem); }
+.gtop__half--r::before, .gtop__half--r::after { clip-path: polygon(0 0, calc(100% - .1rem) 0, 100% .1rem, 100% calc(100% - .1rem), calc(100% - .1rem) 100%, 0 100%); }
 .gtop__half > * { position: relative; z-index: 1; }
 .gtop__half--l { margin-right: -.06rem; transform-origin: 100% 50%; }
 .gtop__half--r { margin-left: -.06rem; transform-origin: 0 50%; }
@@ -198,7 +195,7 @@
    sprites are 35×29 (plain) / 61×29 (with chevrons) → .555rem / .967rem × .46rem */
 .gtop__iconbtn {
   display: flex; align-items: center; justify-content: center; gap: .04rem; min-width: .46rem; height: .46rem; padding: 0 .1rem;
-  background: rgb(var(--bg-1-rgb) / .86); border: 1px solid var(--rim); border-radius: var(--radius-md); color: #fff;
+  background: rgb(var(--accent-500-rgb) / .06); border: 2px solid var(--accent-600); border-radius: .06rem; color: #fff;
   font-family: var(--font-num); font-weight: 700;
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), filter var(--t-fast), opacity var(--t-fast);
 }
@@ -295,9 +292,10 @@
    7:55–7:58 回合开始 → 休整期, 8:32–8:34 作战, 8:38–8:41 联防); [ASSUMED] positions, sizes and timings estimated from it. */
 /* the capsule plate: a grey outer frame around the phase capsule */
 .gtop__cap { position: relative; z-index: 2; display: flex; padding: .08rem .13rem; }
-.gtop__cap::before, .gtop__cap::after { content: ''; position: absolute; pointer-events: none; border-radius: var(--radius-pill); }
-.gtop__cap::before { inset: 0; background: var(--rim); }
-.gtop__cap::after { inset: 1px; background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .96), rgb(var(--bg-1-rgb) / .96)); }
+.gtop__cap::before, .gtop__cap::after { content: ''; position: absolute; pointer-events: none;
+  clip-path: polygon(.2rem 0, calc(100% - .2rem) 0, 100% .2rem, 100% calc(100% - .2rem), calc(100% - .2rem) 100%, .2rem 100%, 0 calc(100% - .2rem), 0 .2rem); }
+.gtop__cap::before { inset: 0; background: rgba(176, 184, 186, .5); }
+.gtop__cap::after { inset: 1px; background: rgb(var(--bg-0-rgb) / .9); }
 .gtop__cap > .capsule { position: relative; z-index: 1; }
 .gtop__cap[class*="is-fx-"] .capsule { overflow: hidden; }
 .capfx {
@@ -456,27 +454,24 @@
 }
 .readywrap__why .icon { width: .16rem; height: .16rem; color: #ff6a55; flex: none; }
 .readywrap__why b { color: #ff8a78; font-size: .16rem; }
-/* Ready is the commit action, Currency Wars' Battle: a --commit face with its ink and a notched corner. Once ready it
-   steps back to a dark plate with a lit check, still pressable to take it back. */
 .readybtn {
-  display: flex; align-items: center; gap: .12rem; height: .56rem; padding: 0 .16rem 0 .14rem; min-width: 2.3rem;
-  background: linear-gradient(180deg, var(--commit-hi), var(--commit)); border: 0; color: var(--text-on-commit);
-  border-radius: var(--radius-md); clip-path: polygon(.14rem 0, 100% 0, 100% 100%, 0 100%, 0 .14rem);
-  font-size: .22rem; font-weight: 700; letter-spacing: .06em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -.03rem 0 rgb(var(--bg-0-rgb) / .2);
-  transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
+  display: flex; align-items: center; gap: .12rem; height: .56rem; padding: 0 .16rem 0 .12rem; min-width: 2.3rem;
+  background: rgb(var(--bg-0-rgb) / .9); border: 2px solid var(--accent-500); color: var(--text-hi);
+  font-size: .22rem; font-weight: 700; letter-spacing: .14em;
+  box-shadow: 0 0 .18rem rgb(var(--accent-glow-rgb) / .15);
+  transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
 }
-.readybtn:hover:not(:disabled) { filter: brightness(1.08); }
-.readybtn__box { width: .3rem; height: .3rem; border: 2px solid currentColor; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.readybtn__box .icon { width: .22rem; height: .22rem; }
+.readybtn:hover:not(:disabled) { background: rgb(var(--accent-500-rgb) / .14); box-shadow: 0 0 .26rem rgb(var(--accent-glow-rgb) / .3); }
+.readybtn__box { width: .3rem; height: .3rem; border: 2px solid var(--accent-500); display: grid; place-items: center; flex: none; }
+.readybtn__box .icon { width: .26rem; height: .26rem; }
 .readybtn__label { flex: 1; text-align: left; }
-.readybtn__key { font-family: var(--font-num); font-size: .11rem; font-weight: 500; letter-spacing: .06em; color: inherit; opacity: .75; border: 1px solid currentColor; border-radius: .03rem; padding: 0 .04rem; }
-.readybtn.is-on { background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .95), rgb(var(--bg-1-rgb) / .95)); color: var(--text-hi); box-shadow: inset 0 0 0 1px rgb(var(--commit-rgb) / .7); }
-.readybtn.is-on .readybtn__box { border-color: var(--commit); background: var(--commit); color: var(--text-on-commit); }
-.readybtn.is-on .readybtn__key { color: var(--text-lo); }
-.readybtn.is-on:hover:not(:disabled) { filter: brightness(1.12); }
-.readybtn:disabled { background: rgb(var(--bg-1-rgb) / .9); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--rim); filter: none; cursor: not-allowed; }
-.readybtn:disabled .readybtn__box { border-color: var(--line-2); background: none; }
+.readybtn__key { font-family: var(--font-num); font-size: .11rem; font-weight: 500; letter-spacing: .06em; color: var(--text-dim); border: 1px solid var(--line-2); padding: 0 .04rem; }
+.readybtn.is-on { background: var(--accent-500); color: var(--text-on-accent); }
+.readybtn.is-on .readybtn__box { border-color: var(--text-on-accent); background: var(--text-on-accent); color: var(--accent-400); }
+.readybtn.is-on .readybtn__key { color: var(--accent-900); border-color: var(--accent-700); }
+.readybtn.is-on:hover:not(:disabled) { background: var(--accent-400); color: var(--text-on-accent); box-shadow: 0 0 .3rem rgb(var(--accent-glow-rgb) / .45); }
+.readybtn:disabled { border-color: var(--line-2); color: var(--text-dim); box-shadow: none; cursor: not-allowed; }
+.readybtn:disabled .readybtn__box { border-color: var(--line-2); }
 .readybtn.is-busy { opacity: .7; }
 
 /* ---- bond strip ---------------------------------------------------------------------------------------- */
