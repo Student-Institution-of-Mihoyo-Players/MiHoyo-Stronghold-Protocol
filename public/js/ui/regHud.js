@@ -787,35 +787,38 @@ const UP_CLOSURE = Object.freeze({
   ]),
 });
 /** No pack installed (lite zip): ac_n_initial's layout in CSS colours. */
+// The built-in look's upgrade card (no official pack drawn): the Currency Wars "purchase EXP" card, painted from the
+// colour roles (docs/UI-STYLE.md) so a preset or a theme recolours it. Same boxes as the pack's, so the price and the
+// two-tap tip sit where they always did.
 const UP_CSS = Object.freeze({
   need: [],
   cost: 80,
   normal: Object.freeze([
-    { fill: '#107463', r: [0, -1, 112, 188] },
-    { grad: 'repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 .02rem, transparent .02rem .06rem)', r: [0, -1, 112, 188] },
-    { fill: '#0d1f1c', r: [0, 9, 101, 85] },
-    { line: 'rgba(87, 232, 203, .9)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#57e8cb' },
+    { fill: 'var(--accent-700)', r: [0, -1, 112, 188] },
+    { grad: 'linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 45%, rgb(var(--bg-0-rgb) / .35))', r: [0, -1, 112, 188] },
+    { fill: 'rgb(var(--bg-0-rgb) / .3)', r: [0, 9, 101, 85] },
+    { line: 'rgba(255, 255, 255, .4)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--text-md)' },
     { line: '#ffffff', r: [0, -1, 111, 188], on: 'armed' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#57e8cb' },
-    { tip: 'tip', r: [0, -45, 100, 30], size: 20, color: '#6eecd2', on: 'idle' },
-    { tip: 'confirm', r: [0, -58, 100, 30], size: 20, color: '#d6fff6', on: 'armed' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--text-hi)' },
+    { tip: 'tip', r: [0, -45, 100, 30], size: 20, color: 'var(--text-hi)', on: 'idle' },
+    { tip: 'confirm', r: [0, -58, 100, 30], size: 20, color: 'var(--text-hi)', on: 'armed' },
   ]),
   disable: Object.freeze([
-    { fill: '#4a4f4e', r: [0, 0, 112, 189] },
-    { fill: '#2b2f2e', r: [0, 9, 101, 85] },
-    { line: 'rgba(160, 160, 160, .6)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#a0a0a0' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#a0a0a0' },
-    { tip: 'tip', r: [0, -44, 100, 30], size: 20, color: '#a0a0a0' },
+    { fill: 'var(--bg-3)', r: [0, 0, 112, 189] },
+    { fill: 'rgb(var(--bg-0-rgb) / .35)', r: [0, 9, 101, 85] },
+    { line: 'var(--rim)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--text-dim)' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--text-lo)' },
+    { tip: 'tip', r: [0, -44, 100, 30], size: 20, color: 'var(--text-lo)' },
   ]),
   max: Object.freeze([
-    { fill: '#0f3b35', r: [0, 0, 112, 189] },
-    { fill: '#0b1d1a', r: [0, 9, 101, 85] },
-    { line: 'rgba(103, 154, 144, .8)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#679a90' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#679a90' },
-    { tip: 'max', r: [0, -44, 100, 30], size: 20, color: '#679a90' },
+    { fill: 'var(--bg-3)', r: [0, 0, 112, 189] },
+    { grad: 'linear-gradient(180deg, rgb(var(--gold-rgb) / .35), rgb(var(--gold-rgb) / .08))', r: [0, 0, 112, 189] },
+    { line: 'rgb(var(--gold-rgb) / .6)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--gold)' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--gold)' },
+    { tip: 'max', r: [0, -44, 100, 30], size: 20, color: 'var(--gold)' },
   ]),
 });
 const UPGRADE = Object.freeze({ ac_n_initial: UP_INITIAL, ac_n_iron: UP_IRON, ac_s_closur: UP_CLOSURE });

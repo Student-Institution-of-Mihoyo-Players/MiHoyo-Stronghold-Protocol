@@ -143,8 +143,8 @@ test('presets have their own id namespace: a stored pack named classic is not sh
 // ---- the roles keep to their kind (review P2 on #9): text roles paint text and drawn marks, surface roles paint surfaces.
 // Each declaration is resolved twice: with the built-in values, and with one family swapped for a contrasting but valid
 // custom theme. Only the properties of that family may move.
-const TEXT_ROLES = ['--text-hi', '--text-md', '--text-lo', '--text-dim', '--text-on-accent', '--text-on-paper', '--text-on-action'];
-const SURFACE_ROLES = ['--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--bg-glass', '--line', '--line-2', '--line-3', '--paper', '--paper-2', '--rim', '--rim-hi', '--action'];
+const TEXT_ROLES = ['--text-hi', '--text-md', '--text-lo', '--text-dim', '--text-on-accent', '--text-on-paper', '--text-on-action', '--text-on-commit'];
+const SURFACE_ROLES = ['--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--bg-glass', '--line', '--line-2', '--line-3', '--paper', '--paper-2', '--rim', '--rim-hi', '--action', '--commit', '--commit-hi'];
 const SURFACE_PROPS = /^(background(-image|-color)?|box-shadow|--sky-\d|--ridge-[a-z]+|--fog|--btn-bg(-hover)?|--btn-sheen|--hex-bg|--sw-panel|--sw-tile(-2)?)$/;
 const TEXT_PROPS = /^(color|-webkit-text-fill-color|--btn-fg|--hex-fg|--sw-ink|--pl-ink)$/;
 /** Small drawn marks (dots, plus bars, knobs, pips, a ring's tick) and ink plates on an accent fill: text colour is right there. */

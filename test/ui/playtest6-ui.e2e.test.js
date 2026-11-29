@@ -38,7 +38,7 @@ const NARROW = [['640x360', 640, 360, true], ['667x375', 667, 375, true], ['720x
 const TAKEN = [{ p4: 0, p3: 1, ai_2: 2, p1: 3 }, { p4: 4, p3: 5 }];
 const DESKTOP = [['1280x720', 1280, 720, false], ['1920x1080', 1920, 1080, false]];
 /** public/index.html's Google Fonts stylesheet */
-const WEB_FONTS = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Oxanium:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
+const WEB_FONTS = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Oxanium:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 
 describe('user playtest #6 — UI items 6 / 10 (mock harness, headless Chrome)', { skip: !ENABLED && 'set SP_E2E=1 (and have Chrome) to run' }, () => {
   let srv;

@@ -21,6 +21,7 @@ stylesheet, because a literal would not follow a preset, a pack or a plugin (`te
 | `--line`, `--line-2`, `--line-3` | hairlines and frames, quietest first |
 | `--rim`, `--rim-hi` | the edge of a glass surface (panel, modal, button, field), resting and hovered |
 | `--action`, `--text-on-action` | the primary button's face and its ink: the white pill in Astral, mint in Classic |
+| `--commit`, `--commit-hi`, `--text-on-commit` | the commit action (Ready, Currency Wars' Battle): orange in Astral, mint in Classic |
 | `--paper`, `--paper-2` | light surfaces: the face of a light button, plate or card, and its lower gradient stop |
 | `--accent-300` … `--accent-900`, `--accent-glow` | selection, focus, the player's own side, progress |
 | `--accent-a10` / `-a20` / `-a35` | accent washes |

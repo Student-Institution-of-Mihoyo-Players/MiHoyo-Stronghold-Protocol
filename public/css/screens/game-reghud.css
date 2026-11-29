@@ -391,6 +391,91 @@
   min-width: var(--tap-min); min-height: var(--tap-min);
 }
 
+/* ---- the built-in look (Astral): the Currency Wars shop tray ----------------------------------------------------------
+   Without an official pack (no data-reg-theme: the built-in look, a colour preset, an imported pack) the cluster is
+   drawn here, not from sprites: a glass tray under the cards, and each card the Currency Wars way. The portrait is on a
+   backdrop tinted by its rarity (--tc). Above a name strip in the rarity colour sits a dark band of the operator's
+   alliances, with the price coin at the strip's right end. The boxes are the prefab's, so taps, the deploy fold and
+   the camera bands (ui/fieldHost.js HUD_REM) are unchanged. An official-art theme keeps its sprites and these rules
+   do not apply. */
+.shopbar--reg:not([data-reg-theme]) .shopbar__row {
+  padding: .1rem .12rem .08rem; gap: .08rem;
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-0-rgb) / .94));
+  border: 1px solid var(--rim); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 -.04rem .3rem rgba(0, 0, 0, .45);
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius-md);
+  background: var(--bg-2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 55%, var(--bg-1)) 0%, var(--bg-1) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--t5,
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--t6 { border-color: var(--tc); box-shadow: 0 0 .14rem var(--tc), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__art {
+  right: 0; width: 100%; aspect-ratio: auto; height: 100%;
+  object-position: 60% 8%;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 80%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 80%);
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__tierbox { left: .05rem; top: .05rem; }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__namebar {
+  left: 0; right: 0; bottom: 0; height: .3rem;
+  display: flex; align-items: center; padding: 0 .4rem 0 .07rem;
+  background: rgb(var(--bg-0-rgb) / .85);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 72%, #000), color-mix(in srgb, var(--tc) 46%, #000));
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__plate { position: static; display: flex; align-items: center; gap: .04rem; min-width: 0; }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__prof { position: static; width: .16rem; height: .16rem; flex: none; }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__name {
+  position: static; min-width: 0; font-size: .15rem; font-weight: 700; color: var(--text-hi);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__bonds {
+  left: 0; right: 0; bottom: .3rem; gap: .02rem; padding: .04rem .07rem;
+  background: rgb(var(--bg-0-rgb) / .72);
+}
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__bond { font-size: .115rem; color: var(--text-md); }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg .scard__cost { left: auto; right: .05rem; top: auto; bottom: .04rem; transform: none; z-index: 5; }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg:not(.is-disabled):not(.scard--sold):hover { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 .08rem .2rem rgba(0, 0, 0, .5); }
+.shopbar--reg:not([data-reg-theme]) .scard.scard--reg.scard--vacant:not(.has-empty-art) { background: rgb(var(--bg-0-rgb) / .4); border: 1px dashed var(--rim); box-shadow: none; }
+/* Refresh is the Currency Wars white button and Freeze a glass one (same boxes as the pack's plates) */
+.shopbar--reg:not([data-reg-theme]) .toolbtn { border-radius: var(--radius-md); }
+.shopbar--reg:not([data-reg-theme]) .toolbtn--amber,
+.shopbar--reg:not([data-reg-theme]) .toolbtn--amber:hover:not(:disabled) {
+  --reg-refresh-bg: var(--paper);
+  color: var(--text-on-paper);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 50%, rgb(var(--bg-0-rgb) / .12));
+  box-shadow: 0 0 0 .03rem rgba(255, 255, 255, .14), 0 .04rem .12rem rgba(0, 0, 0, .4);
+}
+.shopbar--reg:not([data-reg-theme]) .toolbtn--amber:disabled { --reg-refresh-bg: var(--line-2); color: var(--text-lo); background-image: none; filter: none; }
+.shopbar--reg:not([data-reg-theme]) .toolbtn--ice,
+.shopbar--reg:not([data-reg-theme]) .toolbtn--ice:not(.is-on):hover:not(:disabled) {
+  --reg-frozen-bg: rgb(var(--info-rgb) / .16);
+  color: var(--info);
+  box-shadow: inset 0 0 0 1px rgb(var(--info-rgb) / .55);
+}
+.shopbar--reg:not([data-reg-theme]) .toolbtn--ice.is-on,
+.shopbar--reg:not([data-reg-theme]) .toolbtn--ice.is-on:hover:not(:disabled) { --reg-frozen-bg: var(--info); color: var(--info-900); box-shadow: 0 0 .14rem rgb(var(--info-rgb) / .6); }
+.shopbar--reg:not([data-reg-theme]) .lvcard--up .rup { border-radius: var(--radius-md); overflow: hidden; }
+/* the funds card: Currency Wars' white store card with the coin count; with a theme character, a dark glass plate */
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg {
+  --reg-char-bg: transparent;
+  --reg-char-base: linear-gradient(180deg, var(--paper), var(--paper-2));
+  border-radius: var(--radius-md); overflow: hidden;
+  box-shadow: 0 0 0 .03rem rgba(255, 255, 255, .14), 0 .04rem .16rem rgba(0, 0, 0, .45);
+}
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg.has-char { --reg-char-base: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .92), rgb(var(--bg-0-rgb) / .95)); box-shadow: inset 0 0 0 1px var(--rim); }
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge {
+  top: 42%; transform: translate(-50%, -50%); flex-direction: column; gap: .04rem; height: auto;
+  background: none; color: var(--text-on-paper);
+}
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge .funds__coin { width: .4rem; height: .4rem; filter: drop-shadow(0 .02rem .04rem rgba(0, 0, 0, .25)); }
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__badge .funds__num { font-size: .46rem; font-weight: 800; color: var(--text-on-paper); }
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__collapse { color: rgb(var(--text-on-paper-rgb) / .7); text-shadow: none; }
+.shopbar--reg:not([data-reg-theme]) .funds.funds--reg:not(.has-char) .funds__collapse:hover { color: var(--text-on-paper); }
+
 /* ---- official theme prefabs (ui/prefab/view.js): one prefab unit is .01rem × --pf-k. The boxes nest like the Unity
    hierarchy; the tweens animate opacity or the individual translate / rotate / scale properties. ---- */
 .pf { position: relative; display: block; flex: none; pointer-events: none; }
