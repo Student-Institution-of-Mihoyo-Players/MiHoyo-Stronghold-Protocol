@@ -10,7 +10,7 @@
   "chess": {
     "tier": 2,
     "bonds": [
-      "bond_x_hsr_currency_protocol_express_rail"
+      "bond_x_currency_protocol_express_rail"
     ]
   },
   "forms": {

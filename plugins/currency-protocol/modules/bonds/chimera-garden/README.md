@@ -4,7 +4,7 @@ This is the first bond module in the shared `currency-protocol` plugin. It owns 
 
 ## Development boundary
 
-Character contributors keep each character in a separate content plugin during development. Each character declares `bond_x_hsr_chimera_garden` and depends on the shared `currency-protocol` plugin for match testing. Do not merge the character files or their art into this folder yet. Consolidation into one player-facing plugin is a later packaging step.
+Character contributors keep each character in a separate content plugin during development. Each character declares `bond_x_currency_protocol_chimera_garden` and depends on the shared `currency-protocol` plugin for match testing. Do not merge the character files or their art into this folder yet. Consolidation into one player-facing plugin is a later packaging step.
 
 ## Initial design
 

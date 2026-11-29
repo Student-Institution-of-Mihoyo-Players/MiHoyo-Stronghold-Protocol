@@ -76,6 +76,17 @@ for (const [script, flags] of [['setup', ['--check', '--no-local', '--no-scenes'
   });
 }
 
+test('March 7th release media pins the FX textures referenced by the plugin manifest', () => {
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const manifest = read(path.join(path.dirname(MARCH7_LOCK), 'plugin.json'));
+  const release = read(MARCH7_RELEASE_LOCK);
+  const lock = read(MARCH7_LOCK);
+  for (const { image } of Object.values(manifest.assets.fx.flipbooks)) {
+    assert.ok(release.files[image], `Missing March 7th release texture: ${image}`);
+    assert.deepEqual(release.files[image], lock.files[image], image);
+  }
+});
+
 test('March 7th release media installs from a matching attachment and repairs from cache', async t => {
   const { root, put } = await fixture(t, 'file');
   const dir = path.join(root, path.dirname(MARCH7_LOCK));
