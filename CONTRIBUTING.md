@@ -21,7 +21,7 @@ npm run dev        # starts server with node --watch at http://localhost:3000
 
 ## 2. Running Tests
 
-Run the relevant tests while iterating, then run local CI and the full Golden comparisons before opening a PR.
+Run the relevant tests while iterating. GitHub Actions runs the full CI and Golden comparisons on every PR (watch them with `gh pr checks <n> --watch`); run them locally to investigate a failure, or when you have no CI.
 
 ```bash
 node --test test/content/op_siege.test.js
@@ -70,7 +70,7 @@ Cite the exact historical revision when an older design decision or measurement 
   such as `fix(ui)`, and the Chinese colon `：`. The description must contain text.
 - Keep one topic per PR, and one operator/character per kit PR for clean review.
 - Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.
-- Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. Attach screenshots for UI changes.
+- Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. UI changes carry before/after screenshots in the PR description itself (`gh pr edit <n> --body-file pr.md --attach ./x.png`); never commit them. Keep local and GitHub Actions results apart.
 - Keep docs synced with rule changes: `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
 - JavaScript uses **two-space indentation** — no Tabs.
 - Battle settlement: content kits call settlement operations directly on `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and import shared helpers only from `server/sim/attack.js`, never from internal `server/sim/attack/` files (enforced by ESLint). See [server/sim/AGENTS.md](server/sim/AGENTS.md) and `docs/SIM.md` §4.
