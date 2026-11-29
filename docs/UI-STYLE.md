@@ -90,6 +90,8 @@ studio's live preview writes through `tokenWrites` too, and leaving the editor r
 |---|---|
 | #9 | colour roles, channel twins, the Astral palette, the Classic preset (this document) |
 | #10 | components in the Astral shapes: rounded glass and rims, the white primary pill, the focus ring, the backdrop; shape tokens |
+| #12 | the match HUD in place: shop tray and cards, white Refresh and store card, Battle-style Ready (`--commit`), the glass top bar, the game face; official shop sprites only under an official-art theme |
+| #13 | the HUD moves: alliances to a left column, the squad to the right, the round timeline, Ready at the bottom right; the camera bands |
 | then | match HUD → match panels → pre-match flow → lobby and title → field overlays → motion and accessibility |
 
 No reference screenshot or extracted game file is committed. Icons and textures are drawn here, in CSS or SVG.
