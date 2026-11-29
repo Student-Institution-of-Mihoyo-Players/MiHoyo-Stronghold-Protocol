@@ -244,7 +244,7 @@ exists) gets no section rather than an empty grid.
 - **No `server/sim/` rule.** The sim carries `skin` as opaque data (`Unit.skin` → `unitInfo().skin`); no rule reads it
   (`server/sim/units.js` stores it, `battle/players.js` copies it onto the ally, `snapshot.js` publishes it). The same
   seeded battle run with and without a skin returns the same `Battle.result()` (`test/skins.test.js`), and
-  `test/golden/*.json` is unchanged. `skin` is listed with the sim fields in `docs/design/engine.md` §5.2 and
+  `test/golden/*.json` is unchanged. `skin` is listed with the sim fields in [SIM.md](SIM.md) and
   `docs/SIM.md` §2 as display-only.
 - **No `data/` write.** Nothing in this feature writes a data file; a plugin's own files are served from
   `plugins/<id>/` under `/p/<id>/<hash>/…` (docs/PLUGINS.md §9).

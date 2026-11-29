@@ -1,4 +1,4 @@
-// tools/local-extract/fx.py (DESIGN §33, docs/design/vfx-format.md): the encodings of the official battle effects'
+// tools/local-extract/fx.py (DESIGN §33, docs/VFX-FORMAT.md): the encodings of the official battle effects'
 // descriptors — curves, gradients, render states, decoded animation clips, mount-point matrices, the file names of
 // effect keys —, the units' emitters, charge groups and skills of index.json, its v3 talents, common / general
 // abilities, abilities' projectiles, buff lives and group choice (§33.17), and extract.py's opt-in fx run. The

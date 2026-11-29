@@ -1,8 +1,8 @@
 # SIM.md — battle simulation engine reference (server/sim)
 
 Audience: **content authors** (kits, bonds, garrisons, items, bands, enemies, bosses, devices, choices) and the
-**match owner** who drives `Battle`. The normative contract is DESIGN.md §5 ([design/engine.md](design/engine.md));
-this file documents the concrete implementation, every hook and helper, the SkillSpec schema with worked examples,
+**match owner** who drives `Battle`. The settlement usage guide lives in [server/sim/AGENTS.md](../server/sim/AGENTS.md).
+This file documents the concrete implementation, every hook and helper, the SkillSpec schema with worked examples,
 the profession defaults and the test harness. Everything here is deterministic: the only randomness is `battle.rng()`,
 and the only floating-point functions are correctly rounded ones (`detmath.js` below), so a battle gives the same bits in
 every browser and on the server.
@@ -56,8 +56,8 @@ const b = new Battle({
   seed, kind: 'normal' | 'unite' | 'boss' | 'hidden', modeId, round,
   stageId | stage,              // data/stages.json id or entry
   rect,                         // optional; defaults: normal rows 9–12 × cols 0–10, unite cols 0–20, boss rows 0–5 × cols 0–20
-  timeLimit,                    // game seconds (the match passes 2 × the round's combatTimeLimit, which data gives in
-                                // real seconds of the forced-2× battle — DESIGN §4); boss/hidden default Infinity (match force-ends)
+  timeLimit,                    // game seconds (see Simulation time and match deadlines below)
+                                // boss/hidden default Infinity (match force-ends)
   players: [PlayerBattleInput], // DESIGN §5.1
   spawns: [SpawnSpec], routes: [RouteSpec],
   sharedBoss,                   // { hp, maxHp, damage(playerId, amount) } or null
@@ -123,7 +123,27 @@ by the operator's own effect that plays its death animation: 史尔特尔's 余�
 切换<替身>与<本体>时": a hit redeploys it at once, free, where it lies; addon/battle.js); only the 突袭 retreat (`'raid'`,
 redeployed at once on its landing tile — no 不屈 roll) and permanent removals leave nothing.
 
+### Simulation time and match deadlines
+
+`Battle.step()` advances one tick (1/30 game second). The host runs live combat at 2× by default
+(`config.combatTimeScale`), so the sim receives 2 × the round's combatTimeLimit in game seconds
+at the default speed. The configured combat limit is in real seconds. The server-run field sends snapshots every three ticks, about 20 Hz at 2×
+(`server/match/fields.js`). The match owns preparation and draft deadlines, which clients receive as
+wall-clock milliseconds with `serverNow`. In solo combat, pausing suspends the field clock and the
+match shifts affected deadlines on resume. See [PROTOCOL.md](PROTOCOL.md) for deadline and snapshot messages.
+
 ### 1.1 Coordinates (PlayerBattleInput units)
+
+The standard stage grid has 19 rows and 21 columns (`shared/constants.js GEO`). Row 0 is at the bottom
+and column 0 is at the left. The centre of tile `(row, col)` is world position `(x = col, y = row)`.
+One world unit is one tile, and moving units can have fractional positions.
+
+The ordinary bench occupies row 7, columns 0–9, and temporary bench slots occupy row 8, columns 4–8.
+They are outside the normal and Unite simulation rectangles. A boss rectangle includes the mapped bench rows
+0–1, while combat deployment uses rows 2–5. Use `battle.onFieldBoard` for queries that need an occupied
+player board, since a point inside the simulation rectangle can be on a bench row or an empty half.
+Preparation placement derives legality from terrain and devices. See [board.js](../server/match/board.js)
+and the [historical field layout](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/geometry-time.md).
 
 `units[].row/col` are **board coordinates** (rows 9–12, cols 2–10) unless `abs: true` (or player
 `coords: 'field'`). Mapping:
@@ -161,7 +181,7 @@ falls (or that is retreated) is not re-summoned: it stays its tile's piece in it
 reserved — for the 狼影 interval and comes back there with one 狼影 (tokens.js `installWolfTacticalPoint`, the piece and
 the 伺夜 kit's own pack alike; 伺夜 S1 ① ends the form at once, 伺夜 leaving ends it without a return). The start deploy
 is the user's call after playtest #6 (DESIGN §20); `shared/constants.js SKILL_SUMMON_START_DEPLOY = false` would bring
-back the playtest #4 reading (only with the skill) in the sim and the summon card's hint (docs/PLAYING.md §4 and this
+back the playtest #4 reading (only with the skill) in the sim and the summon card's hint (this
 passage must follow; test/ui/playtest6_summons.test.js checks).
 
 **Facing (DESIGN §3, `sim/dir.js`).** Every ally has `unit.dir`; `unit.fwd` = its forward vector `[dRow, dCol]` (UP
@@ -334,6 +354,7 @@ cover `s.flags.stealth` / `camou`; 裁度's six-member 叙拉古 replacement gra
 The official client `26-11-06-12-42-25-70182449` keeps Attack / Net selector `_ignoreTargetFree` and
 `_forceIgnoreCamouflage` at 0. AcidRain's damage / debuff options instead set `ignoreTargetFree:1`; its separate
 area effect and an already-applied poison tick remain unchanged (`test/sim/cocoon-targeting.test.js`).
+See the [historical client-field capture](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/cocoon-client-fields-20261112.json).
 
 The parasite 假想敌：淤困 is an exception to the ordinary contact position: when it attaches, it blinks from the contact
 point to its blocker's tile centre and holds 自缚 (`selfBound` / `noMove`) until that block ends (PRTS 假想敌：淤困).
@@ -539,7 +560,7 @@ recorded for the player whose half contains the goal it reached, with `sourcePla
   that spawns on one half and leaks on the other is in one player's `total` and in the other's `leakedInTotal`, and each
   player's own `resolved` clamps it away (0 and 0 for an enemy the field resolved). Only the battle-level numbers are exact:
   the match never sums the per-player `resolved` — `validateClientResult` keeps the result's own and `m.public` publishes
-  it (design/network.md 顶栏胶囊).
+  it (PROTOCOL.md §8.2).
 - `killed` therefore may **exceed** `total` (it counts runtime children, they do not): 4 磨砻 killed plus one of their 8
   木制瑞印 reads `killed` 5 with `total` 4 and a capsule of 4/4. `spec.js compactResult` and the match's validation bound
   `killed` by the spec's content-spawn allowance (`4·spawns + 100`) instead of by `total`.
@@ -634,6 +655,12 @@ that died, became hidden / uncarryable or cannot path to the next cabin position
 returns their current `weight` (including modifiers). The same tick's count and weight limits use that cleaned
 list and budget (DESIGN §28.27); this is local to the kit, not a change to general displacement.
 
+**Enemy passengers.** [The shared carrier kit](../server/sim/content/enemies/passengers.js) keeps
+boarded enemies as hidden units with their identity, HP and bounty intact. Removing a carrier by
+death or leak releases its surviving passengers. The battle timeout counts each remaining unit once
+without releasing passengers into a second leak. See the kit for boarding eligibility, placement and
+route handling.
+
 **Hit areas (`body.js`, user playtest #5 item 10).** A regular enemy is a point with a collider: in an operator-side
 grid range (an attack range, a skill's or trait's range grid, the skill-range trigger, an aura over a range, a strike
 area) when its circle of radius 0.1 (`ENEMY_COLLIDER_RADIUS`, the client's CircleCollider2D; PRTS 作战机制 "索敌抬手等均使用
@@ -655,7 +682,7 @@ attacks, and splash centred on it, measure from it); body size plays no part in 
 `SELF_BOUND` gives it a persistent `noMove` + `unblockable` buff at spawn — it stands where it spawns, its route is never
 walked, so the rectangle stays on the pipe block). 三期茧／械的两形态同为 4.95×2.95、向上偏移 1；
 后兽则使用居中的 2.95×2.95 矩形，仍能正常移动，不因受击区域而添加 `SELF_BOUND`。
-来源为官方客户端根 BoxCollider2D，全部 39 个 Boss prefab 的记录见 [audit](research/boss-hit-areas-20261112.md)；
+来源为官方客户端根 BoxCollider2D，全部 39 个 Boss prefab 的记录见 [audit](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/boss-hit-areas-20261112.md)；
 `test/sim/cocoon-body.test.js` 与 `test/sim/boss-hit-areas.test.js` 覆盖逐格攻击、四侧越界及客户端预览。
 Content tests enemies only through the engine
 queries above or `body.js` (`bodyInRange` for a range, `bodyInKeys` / `bodyOnTile` for a tile rule, `bodyInRadius`,
@@ -728,7 +755,7 @@ damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPrio
   `shieldType` ('phys' | 'arts' | 'true' | 'elemental') = a 屏障 that absorbs that damage type only (夜莺 S2 法术护盾 "能吸收…
   法术伤害"), or a list of them = those types only (机械师's 屏障 `['phys', 'arts']`: BlockDamage PHYSICAL_AND_MAGICAL — true
   damage passes); none = every type (PRTS 术语释义 屏障 "若无特殊说明，屏障可吸收全种类伤害"). Shields are spent oldest first.
-- The injury fields (伤判效果, `attack/effects.js injuryEffects`; DESIGN §35.32, design/engine.md §5.5) run on the
+- The injury fields (伤判效果, `attack/effects.js injuryEffects`. See §4) run on the
   target after 限伤, in `injuryPriority` order (higher first, default 0; 斥罪's barrier −1000), then acquisition order:
   - `damageReduction` = `{ phys, arts, true, elemental }`: a fixed amount subtracted from that HP type (PRTS 伤害减免).
     Reductions of one name keep only the strongest per HP type; differently named ones stack. The name is
@@ -758,7 +785,7 @@ damageReduction, reductionGroup, injury(event), observeInjury(event), injuryPrio
 artsAttackAddition defIgnoreFlat defIgnorePct resIgnoreFlat resIgnorePct dodgePhys dodgeArts spRecoveryFlat maxTargets taunt hpRegen
 hpRegenRatio spCostFlat moveFlat massFlat blockRadiusScale` (重量 levels: 失重 = `massFlat: −1`; never edit `base.massLevel`;
 `blockRadiusScale` = 阻挡半径倍率 − 1, the air-block radius of §1.2; `artsAttackAddition` = 法术攻击加算, added to an arts
-hit's attack at the target's calculation, design/engine.md §5.5);
+hit's attack at the target's calculation, see §4);
 multiplicative: `atkMul defMul hpMul resMul moveMul dmgDealtMul dmgTakenMul physTakenMul artsTakenMul trueTakenMul
 elemTakenMul elementalTakenMul healingDealtMul healingTakenMul spRecoveryMul redeployMul atkScaleMul physDealtMul artsDealtMul`.
 A `rangeExtend` on a `persist` never-expiring buff is **permanent**: it also widens the initial range (§7.1). It widens
@@ -991,7 +1018,7 @@ ASPD +`attack_speed` and move ×`move_speed` (`stage.special.speedup`, official 
 flyers skip it. Glyph `w` (`tile_duel_grassland`) grants both sides' ground units Stealth through the independent
 `terrain:duelGrass` buff. Leaving clears only that source; blocked enemies are visible and regain it after
 `stage.special.duelGrass.enemyStealthRestoreSec` seconds (`stealthRestore`, fallback 0). The official value is 0, so
-release is immediate. Flyers skip it. Source: official tile/buff prefabs, [field receipt](research/regulation-map09-20261112.json). The 源石溶剂 drain also ticks on every 敌人类我方单位 of the field (炎佑, a
+release is immediate. Flyers skip it. Source: official tile/buff prefabs, [field receipt](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/regulation-map09-20261112.json). The 源石溶剂 drain also ticks on every 敌人类我方单位 of the field (炎佑, a
 partner's too: PRTS 备注 "全场范围内的所有敌人类我方单位也会获得此装备的…效果…无视目标可选性"), credited to nobody, once per
 second however many carriers (PRTS 作战机制 "同名buff的默认叠加策略buff只能表现出一个"), while a carrier is on the field
 [ASSUMED]. 奥术法阵 has the same 备注 for its rider: while a carrier is on the field, every damage instance of such a unit
@@ -1003,7 +1030,7 @@ removes no HP and never does.
 
 ---
 
-Content-specific rules, references and remaining assumptions: [DESIGN §5](design/engine.md#settlement-consumers-and-evidence).
+Historical settlement examples, source evidence and assumptions: [settlement consumers](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/design/engine.md#settlement-consumers-and-evidence).
 
 ## 5. Hook bus
 
@@ -1237,9 +1264,9 @@ node tools/bb-audit.mjs --strict
 ```
 
 Goldens are stored in `test/golden/<slug>/`. The audit still reports intentional differences; every surviving entry
-has a reason in [blackboard-review.json](research/versions/blackboard-review.json), enforced by a test. Unknown rules
+has a reason in [blackboard-review.json](../sources/arknights/versions/blackboard-review.json), enforced by a test. Unknown rules
 and unhandled version-only keys must be empty. The earlier M0 inventory below is superseded by
-[history §35.22.7–8](history/0.3.2.md#35227-historical-core-rules-m2); operator kits remain a separate workstream.
+[history §35.22.7–8](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2.md#35227-historical-core-rules-m2); operator kits remain a separate workstream.
 
 ### 7.2 Kits
 
@@ -1935,7 +1962,7 @@ server's digests (DESIGN §32.14.16). The match adds phase credits into its sing
 
 维什戴尔's `shadowTile` requires `Battle.onFieldBoard` before ranking summon candidates: a board of this field (a
 teammate's half), never a boss field's hand / 临时整备区 rows or an empty half (§31.10). `grid.inRect` alone also admits
-those bench rows. See [DESIGN §3](design/geometry-time.md#3-coordinates-fields-and-geometry) for the deployment boundary.
+those bench rows. See [§1.1](#11-coordinates-playerbattleinput-units) for the deployment boundary.
 
 
 ### Browser simulation hosts (DESIGN §32.11)
@@ -1952,7 +1979,7 @@ SDK-owned return records are immutable copies; live Battle/Unit callback objects
 
 ### Declarative operator traits (0.3.1, #671)
 
-The optional `public/js/battle/operatorTraits.js` loader adapter attaches operator-owned DSL after unit setup, using existing trigger/action helpers and the existing `elementBurst` event. Its fingerprint is pinned only in participating content sets; vanilla sim/shared bytes are unchanged. Server match hosts, studio trials and the browser loader install it; direct harness battles must call `installServerOperatorTraits(data)` from `server/plugins/operatorTraits.js` first and restore with vanilla data afterward. [ASSUMED] Layer caps are per holder/action/bond across redeploy, reset per battle. See [PLUGIN-DSL §10](PLUGIN-DSL.md#10-干员特质031671) for the fixed element vocabulary and filters.
+The optional `public/js/battle/operatorTraits.js` loader adapter attaches operator-owned DSL after unit setup, using existing trigger/action helpers and the existing `elementBurst` event. Its fingerprint is pinned only in participating content sets; vanilla sim/shared bytes are unchanged. Server match hosts, studio trials and the browser loader install it; direct harness battles must call `installServerOperatorTraits(data)` from `server/plugins/operatorTraits.js` first and restore with vanilla data afterward. [ASSUMED] Layer caps are per holder/action/bond across redeploy, reset per battle. See [PLUGIN-DSL §10](PLUGIN-DSL.md#10-operator-traits-031-671) for the fixed element vocabulary and filters.
 
 Attack pacing (PR #729): UnitInfo carries the actual attack interval in game seconds. A `rate` event after the ally
 phase and before projectiles carries changes; its baseline is seeded by birth info. The renderer looks ahead through
@@ -1977,7 +2004,7 @@ No damage/heal settlement or other guardian trigger changes.
 still returns the resulting DP balance; an attributed agent/charger/pioneer gain or merchant deduction emits only
 the actual signed change. `gainSp` keeps its original return contract and emits actual `spTotal` gained after the
 mutable hook and charge/cap normalization for `bond`, `talent`, `skill` only. The event is not a settlement hook.
-Browser hosts (including the worker) and server live battles enable it; previews do not. [§37.3](history/0.4.0.md).
+Browser hosts (including the worker) and server live battles enable it; previews do not. [§37.3](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md).
 
 ### Delayed enemy replacement and completion
 
@@ -1986,4 +2013,5 @@ an otherwise empty field must wait for it. A normal callback alone does not prev
 field. The flag lasts only until that one-shot callback fires (or is cancelled); living children then keep the field
 open normally. Ordinary cosmetic callbacks do not receive this flag. Regulation's `replaceLater` snapshots the
 remaining route and position at death, uses this flag for positive delays and spawns zero-delay replacements
-immediately. See [the source record](research/sarkaz-death-spawns-20261113.md).
+immediately. See the [source record](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/sarkaz-death-spawns-20261113.md) and
+[captured spawn data](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/sarkaz-death-spawns-20261113.json).

@@ -256,8 +256,8 @@ export function seasonMusicFiles(seasons) {
 
 /** Reuse the normal sound plan; local AudioClips fill only absent audio leaves, without a network request. */
 export function versionAudioJobs(root, all) {
-  const inputs = { assets07: 'docs/research/07-assets.json', ops03: 'docs/research/03-operators.json',
-    enemies05: 'docs/research/05-enemies.json', maps05: 'docs/research/05-maps.json',
+  const inputs = { assets07: 'sources/arknights/07-assets.json', ops03: 'sources/arknights/03-operators.json',
+    enemies05: 'sources/arknights/05-enemies.json', maps05: 'sources/arknights/05-maps.json',
     audioData: '.cache/gamedata/excel/audio_data.json', charword: '.cache/gamedata/excel/charword_table.json',
     modelsData: '.cache/ark-models/models_data.json' };
   if (Object.values(inputs).some((file) => !existsSync(join(root, file)))) return [];

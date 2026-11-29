@@ -1,0 +1,27 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: PR title format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            // Read the current title so a delayed event cannot validate an older edit.
+            const { data: pr } = await github.rest.pulls.get({
+              ...context.repo,
+              pull_number: context.issue.number,
+            });
+            const format = /^(?:fix|bug|docs|feat|feature|refactor|test|chore)(?:\([^()\s]+\))?(?:: +|： *)\S[^\r\n]*$/i;
+            if (!format.test(pr.title.trim())) {
+              core.setFailed('Use type: description, for example docs: update the plugin guide. Types: fix, bug, docs, feat, feature, refactor, test, chore.');
+            }

@@ -26,7 +26,7 @@ try {
   const playbook = buildPlaybook(data, { modeId, community });
   const codeHashes = Object.fromEntries(['../../server/ai/playbook.js', '../../server/ai/strategy.js', '../../server/ai/cycles.js',
     '../../server/ai/cycle-candidates.js', '../../server/ai/community-candidates.js', '../../server/match/gamedata.js',
-    '../../shared/bandBonds.js', '../../shared/constants.js', '../../docs/AI-STRATEGY.md'].map(p => [p, hash(readFileSync(new URL(p, import.meta.url)))]));
+    '../../shared/bandBonds.js', '../../shared/constants.js', '../../server/ai/strategy-community.js'].map(p => [p, hash(readFileSync(new URL(p, import.meta.url)))]));
   const observation = options['--observation'] ? JSON.parse(readFileSync(options['--observation'], 'utf8')) : null;
   process.stdout.write(`${JSON.stringify({ schema: 'sp-strategy-audit/1', inputHashes, codeHashes, community, playbook,
     ...(observation ? { observation, strategy: strategyCandidates(playbook, observation.digest || observation, observation.previousPlan) } : {}) }, null, 2)}\n`);

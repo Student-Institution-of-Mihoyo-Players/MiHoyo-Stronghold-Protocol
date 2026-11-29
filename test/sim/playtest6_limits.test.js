@@ -1,4 +1,4 @@
-// Official limits (docs/research/11-limits-official.md; the user asked for the co-op leaders to be as hard to kill as
+// Official limits (historical research/11-limits-official.md; the user asked for the co-op leaders to be as hard to kill as
 // officially): (1) bond layers stop at 999 per bond — the client's AutoChessBattleConst.MAX_GARRISON_STACK and
 // AddBondCount `min(L + n, 999)`; (2) the boss-hit limit "限伤" — in a boss battle outside training (our kinds 'boss' /
 // 'hidden'), a single hit on a leader (AutoChessBattleUtil.IsBossEnemy) whose ceil(damage) ≥ 300000
@@ -441,15 +441,9 @@ test('限伤 keeps the sim deterministic: a boss field whose hits cross the line
 // ---------------------------------------------------------------------------------------------------------------
 // the docs state the rules (kept here, next to the code, so they move together)
 
-test('docs: research 11 is indexed; SIM / META / DATA / PLAYING / BALANCE state the 999 cap and the 300000 cancel', async () => {
+test('docs: SIM / META / DATA state the 999 cap and the 300000 cancel', async () => {
   const { readFileSync } = await import('node:fs');
   const doc = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
-  const R11 = doc('docs/research/11-limits-official.md');
-  assert.match(R11, /^# 11 · Official limits/);
-  assert.match(R11, /MAX_GARRISON_STACK/);
-  assert.match(R11, /MAX_BATTLE_DAMAGE/);
-  assert.match(R11, /IsBossEnemy/);
-  assert.match(doc('docs/research/00-INDEX.md'), /`11-limits-official\.md`/);
   const SIM = doc('docs/SIM.md');
   assert.match(SIM, /限伤/);
   assert.match(SIM, /BOSS_HIT_LIMIT/);
@@ -459,8 +453,4 @@ test('docs: research 11 is indexed; SIM / META / DATA / PLAYING / BALANCE state 
   assert.match(META, /BOND_LAYER_CAP/);
   assert.match(META, /BOSS_HIT_LIMIT/);
   assert.match(doc('docs/DATA.md'), /IsBossEnemy/);
-  const PLAYING = doc('docs/PLAYING.md');
-  assert.match(PLAYING, /Stacks \(Cap 999\)/);
-  assert.match(PLAYING, /300,000/);
-  assert.match(doc('docs/BALANCE.md'), /Hit Cap 300000/);
 });

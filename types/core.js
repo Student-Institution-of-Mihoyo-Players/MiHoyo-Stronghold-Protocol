@@ -1,14 +1,14 @@
 /**
  * Core shapes for the sim and the wire protocol.
  *
- * Taken from docs/DESIGN.md §5.2 (Unit), §5.4 (DamageInfo), §8 (envelope, b.snap)
- * and docs/SIM.md §4 (DamageInfo as makeDamageInfo builds it) and §9 (snapshot tuples).
+ * See docs/SIM.md §§2, 4 and 9 for units, damage instances and snapshot tuples.
+ * See docs/PROTOCOL.md §8 for message envelopes and wire fields.
  * The sim does not import this file. It is here so the shapes have one JSDoc home
  * while server/sim is still being split.
  */
 
 /**
- * A unit inside one battle. Minimum fields from DESIGN §5.2.
+ * A unit inside one battle. Minimum fields from SIM §2.
  * Stats (`maxHp`, `atk`, …) are recomputed by the sim and are not all listed here.
  *
  * @typedef {Object} Unit
@@ -36,7 +36,7 @@
 
 /**
  * One damage instance, after `makeDamageInfo` (server/sim/attack/helpers.js).
- * DESIGN §5.4 and SIM §4 distinguish `'elemental'` HP damage from `'element'` gauge fill, which removes no HP.
+ * SIM §4 distinguishes `'elemental'` HP damage from `'element'` gauge fill, which removes no HP.
  *
  * @typedef {Object} DamageInfo
  * @property {number} amount pre-mitigation
@@ -70,7 +70,7 @@
 
 /**
  * One living unit in a snapshot.
- * `[id, x, y, hp, maxHp, sp, spMax, flags, anim]` (SIM §9, DESIGN §8.2).
+ * `[id, x, y, hp, maxHp, sp, spMax, flags, anim]` (SIM §9, PROTOCOL §8.2).
  * `flags` is the UF bitmask. `anim` is the ANIM code.
  *
  * @typedef {[number, number, number, number, number, number, number, number, number]} UnitSnap
@@ -106,7 +106,7 @@
 
 /**
  * `snapshot()` (SIM §9). On the wire this object is the payload of `b.snap`,
- * and `t` is sent as `gt` because the frame's `t` is the message type (DESIGN §8.2).
+ * and `t` is sent as `gt` because the frame's `t` is the message type (PROTOCOL §8.2).
  * `dp` is one number. `down`, `elem`, `ammo`, `wolves`, `neg`, `stand` and `standCut` are omitted when empty: `stand`
  * [id, until] = the game time an enemy's attack recovery ends, `standCut` [id, at] = the latest time it was cut or
  * ignored (enemies in the snapshot's death window included).
@@ -131,7 +131,7 @@
  */
 
 /**
- * One WebSocket JSON frame (DESIGN §8). Client requests may carry `rid`.
+ * One WebSocket JSON frame (PROTOCOL §8). Client requests may carry `rid`.
  * The server's `ok` or `error` echoes it. Server pushes omit it.
  * Other own fields are the payload. Inbound frames are capped at 64 KB.
  *

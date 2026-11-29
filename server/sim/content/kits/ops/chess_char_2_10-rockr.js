@@ -17,7 +17,7 @@ const firstTarget = (battle, unit) => {
 export default {
   // ---------------------------------------------------------------------------------------------------------------
   // 2_10 洛洛 自负此轭: ASPD +attack_speed. The skill releases its drone, which keeps the lock after the target leaves
-  // her range and returns only when that enemy dies or the skill ends (docs/research/03-operators.md, skchr_rockr_2).
+  // her range and returns only when that enemy dies or the skill ends (historical research/03-operators.md, skchr_rockr_2).
   // While it is out, the unreleased drone's additional damage is off and the drone's own hits are skill damage.
   // 过载 (term ba.overdrive "技能进行到一半时触发额外效果"): the second half of the duration — ATK +atk and the funnel cap
   // ×scale; when the skill ends she is stunned as long as the overload lasted. 立于磐石: ATK +atk per `interval` s on the

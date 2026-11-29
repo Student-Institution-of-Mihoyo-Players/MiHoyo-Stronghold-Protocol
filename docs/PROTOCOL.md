@@ -1,6 +1,11 @@
-# DESIGN §8, §14 — The network protocol and client-side combat
+# Network protocol and client-side combat
 
-Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
+[shared/protocol.js](../shared/protocol.js) defines the message schema. `C2S` holds the client-message validators
+and `S2C` lists server messages. The server endpoints live in [server/net.js](../server/net.js) and
+[server/lobby.js](../server/lobby.js). The browser handles them in [public/js/net.js](../public/js/net.js)
+and [public/js/battle/](../public/js/battle/).
+
+Sections 8 and 14 keep their original numbering so existing references to the protocol still point to the same sections.
 
 ## 8. Network protocol (shared/protocol.js is normative)
 
@@ -19,7 +24,7 @@ Local recovery arbitration (0.2.3, §28.27): `hello` also accepts optional `noRe
 welcome stamp sends `claimAt`. When that session is already connected to a different socket, `noReplace` or a later
 stamp than the attached holder causes `SESSION_IN_USE` before the old socket is touched. A same-stamp own reconnect
 can still replace its previous socket. Omitted hints retain legacy behavior; they are not authentication. Client
-selection/stamp rules live in design/client.md. In-flight protection requires the updated server as well as client.
+selection/stamp rules live in [RENDER.md](RENDER.md). In-flight protection requires the updated server as well as client.
 
 ### 8.2 Match
 C→S (all carry `rid`): `g.infoReady {setupRevision?}` · `g.bondGroup {idx:0|1, setupRevision}` (regulation SINGLE, INFO_CHECK only, one choice per setup revision; the other core group is greyed) · `g.band {bandId}` · `g.bandSkip` · `g.bandFocus {bandId?}` (the strategy highlighted in the draft screen — what a timed-out turn takes; absent / null clears it; `WRONG_PHASE` outside BAND_DRAFT, `ALREADY` after the pick, `BAD_TARGET` for a band not allowed; §18.2) · `g.buy {slot}` · `g.refresh` · `g.freeze` · `g.levelUp` · `g.sell {uid}` · `g.move {uid, to:{area:'board', row, col}|{area:'hand', idx}, dir?}` · `g.equip {itemUid, targetUid, replaceUid?}` (`replaceUid`: which equipped item a third one replaces, §6.2) · `g.art {itemUid, row, col, dir?}` (`dir` ∈ UP|RIGHT|DOWN|LEFT from the deploy wheel, §3; absent ⇒ `to.dir`, then RIGHT; `g.move` onto the piece's own tile re-orients it; board pieces in `m.private` / `m.field {prep:true}` carry `dir`) · `g.destroy {uid}` (hand / temp items only; equipped items are locked, §6.2) · `g.reward {idx}` · `g.choice {idx, choiceId?}` (with an ID: the recipient's PREP personal choice; without one: the public SP_DRAFT; stale or wrong IDs never fall through to the public draft) · `g.ready {ready}` · `g.emote {id}` · `g.watch {fieldId, playerId?}` (`playerId`: the player tapped — a shared 联防 / boss pair field shows two; what an eliminated viewer follows, §25) · `g.autoplay {on}` · `g.pause {on}` (solo battles only, §14 Solo pause) · `g.unitStats {seq?}` (ROUND_START / SP_DRAFT / PREP, else `WRONG_PHASE`; eliminated: `ELIMINATED`) → push `m.unitStats` (§18.5) · `g.leave` · `g.test {cmd, args?}` (the current host of a test match only, DESIGN §34.8; a normal match answers `TEST_FORBIDDEN`, a guest `NOT_HOST`, a spectator `SPECTATOR`; `args` omitted is `{}`)
@@ -319,7 +324,7 @@ addresses on its networks — typically private ranges such as `192.168.x.x` / `
 that room that are negotiating, which is the same as telling them your LAN address. The default `[]` adds no external
 STUN / TURN service; where the operator configures one, its credentials reach the browsers and are never logged. Use
 it the way you would share your network with friends, and leave `SP_P2P` unset where you would not.
-Deployment details: [DEPLOY.md](../../DEPLOY.md#26-p2p-公共状态转发).
+Deployment details: [DEPLOY.md](DEPLOY.md#26-p2p-public-state-relay-optional-off-by-default).
 
 ---
 
@@ -372,7 +377,7 @@ removed. It also clears tasks when leaving the match or losing its connection.
 - S→C `b.rehearsal { taskId, playerId, cap, specs, limits? }` — ask the host to test AI teammate `playerId`'s layouts when
   host rehearsal is enabled. `specs` contains one BattleSpec per candidate; `cap` is the per-candidate simulation tick limit.
   Optional `limits: { stage, tickBudget }` selects adaptive stopping and a strict total tick budget shared by server
-  and Worker. Omission preserves legacy behavior. See [BOT_STRATEGIES](../BOT_STRATEGIES.md).
+  and Worker. Omission preserves legacy behavior. See [BOT_STRATEGIES](BOT_STRATEGIES.md).
   `taskId` is `<prefix>.<round>.<seat>.<seq>` and identifies this prep task.
 - C→S `b.rehearsalResult { taskId, choice?, error? }` — return the chosen candidate's index, or `error: true` if the
   task failed. Only a valid index for the current host's live task is accepted. No answer within the configured
@@ -506,7 +511,7 @@ and sends `welcome.takeoverFrom` followed by ordinary room/match resynchronizati
 requires the existing acknowledgement before spectating. Isolated gameplay-plugin matches are unsupported.
 These remake-only cooperation rules were accepted by the maintainer on 2026-10-24 with the default-off host toggle; ordinary battle goldens are unaffected.
 
-The [0.3.2 AI handover revision](../history/0.3.2/ai-handover.md) binds requests to a match, round and
+The [0.3.2 AI handover revision](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2/ai-handover.md) binds requests to a match, round and
 unchanged electorate; disconnect/leave, autoplay eligibility, target elimination, phase changes and expiry cancel
 and clear timers. No shrinking-electorate auto-approval. `aiTakeoverRound` is optional in public/private and result
 player rows; local history retains it. [ASSUMED] inherited seat totals do not grant personal awards or aggregates.
@@ -518,4 +523,4 @@ The internal welcome preserves the socket’s negotiated delta version and clear
 Live display hosts opt into Battle `resourceNumbers`; optional `b.ev` tuples are
 `['resource', unitId, 'cost'|'sp', actualSignedDelta, reason]`. They carry post-settlement receipts, never mutable
 SP requests or bar differences sampled by the renderer. These cosmetic events may be dropped when stale; they
-change no gameplay state and are absent from headless/golden observation. See [§37.3](../history/0.4.0.md).
+change no gameplay state and are absent from headless/golden observation. See [§37.3](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md).

@@ -1,7 +1,7 @@
 // Editable advisory knowledge, NOT generated game data. Every recommendation is [ASSUMED].
 // Names below are source labels for the AI catalogue, not interface msgids.
 // i18n-ignore: maintainer's Chinese strategy names, retained alongside stable IDs
-const source = 'Maintainer first-hand/community guidance, 2026-10-19; docs/AI-STRATEGY.md';
+const source = 'Maintainer first-hand/community guidance, 2026-10-19';
 export const COMMUNITY = {
   revision: '2026-10-19',
   mains: [

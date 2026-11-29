@@ -2,7 +2,7 @@
 // tools/build-data.mjs — DATA BUILD PIPELINE (task F1).
 //
 // Reads the official zh_CN client data (Kengxxiao/ArknightsGameData) plus the research JSON in
-// docs/research/ and emits compact, game-ready JSON into data/:
+// sources/arknights/ and emits compact, game-ready JSON into data/:
 //   config, chess, bonds, garrisons, items, bands, effects, choices, enemies, factions, waves,
 //   stages, bosses, tokens, backups (every field is documented in docs/DATA.md).
 //
@@ -18,7 +18,7 @@
 //   --cache        official-data cache directory (default: <repo>/.cache/gamedata; a file pinned to a commit is cached
 //                  in <cache>@<sha>)
 //   --report       build report file (default: <repo>/.cache/build-data-report.json, or build-data-report.<slug>.json)
-//   --no-research  ignore docs/research (research-only fields fall back to defaults; for testing)
+//   --no-research  ignore sources/arknights (research-only fields fall back to defaults; for testing)
 //   --force        write the output even when integrity checks fail (default: keep the old files)
 // Unknown options are errors (exit code 2).
 //
@@ -59,7 +59,7 @@ import { composeRegulationStage, placeRegulationTemplate } from './versions/layo
 // ===== CLI & IO ==================================================================================
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const RESEARCH_DIR = join(ROOT, 'docs', 'research');
+const RESEARCH_DIR = join(ROOT, 'sources', 'arknights');
 const GAMEDATA_URL = 'https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/';
 const USAGE = 'usage: node tools/build-data.mjs [--version <id>] [--refresh | --offline] [--out <dir>] [--cache <dir>] [--report <file>] [--quiet] [--no-research] [--force]';
 
@@ -266,8 +266,8 @@ function referenceFiles(rel) {
 }
 
 /**
- * Load an optional research JSON (docs/research/<name>); returns null when absent/unreadable. A non-default version reads
- * its own copy from its profile's research directory when there is one, else docs/research/ [ASSUMED] with a warning.
+ * Load an optional research JSON (sources/arknights/<name>); returns null when absent/unreadable. A non-default version reads
+ * its own copy from its profile's research directory when there is one, else sources/arknights/ [ASSUMED] with a warning.
  */
 async function loadResearch(name) {
   if (OPTS.noResearch) return null;
@@ -275,7 +275,7 @@ async function loadResearch(name) {
   if (!IS_DEFAULT) {
     const own = PROFILE.research ? join(ROOT, PROFILE.research, name) : null;
     if (own && existsSync(own)) abs = own;
-    else warn(`research ${name}: no ${VERSION_SLUG} copy; using docs/research/${name} [ASSUMED]`);
+    else warn(`research ${name}: no ${VERSION_SLUG} copy; using sources/arknights/${name} [ASSUMED]`);
   }
   if (!existsSync(abs)) { warn(`research file ${name} not found; research-derived fields use defaults`); return null; }
   try { return JSON.parse(await readFile(abs, 'utf8')); } catch (e) { warn(`research file ${name} unreadable: ${e.message}`); return null; }
@@ -1784,7 +1784,7 @@ function enemyAttrPower(ctx, key, level) {
  * 茧 / 茧隐秘核心: official client 26-11-06-12-42-25-70182449, battle/enm_pfb_37.ab
  * (e425d05cdf83ee048cfb5e05a548b2a8), root BoxCollider2D size (4.949999809, 2.950000048), offset (0, 1), scale 1.
  * All 39 shipped Boss prefabs audited against that client: 械 ×2 has the same 5×3/up-1 body; 后兽 has a centred
- * 2.95×2.95 body. Other entries agree. See docs/research/boss-hit-areas-20261112.md and its reproducible snapshot.
+ * 2.95×2.95 body. Other entries agree. The measured snapshot is sources/arknights/boss-hit-areas-20261112.json.
  */
 const HIT_AREAS = Object.freeze({
   enemy_9013_acstmk: { w: 4.95, h: 2.95, dx: 0, dy: 1 },

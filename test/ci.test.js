@@ -168,9 +168,10 @@ test('PR and main pushes run sharded tests and tooling, and Full CI covers both 
     assert.equal(job.needs, undefined);
     assert.equal(job['continue-on-error'], undefined);
   }
-  for (const job of Object.values(automatic.jobs)) assert.equal(job['timeout-minutes'], 5);
+  for (const id of ['node24', 'tooling', 'pr-tests']) assert.equal(automatic.jobs[id]['timeout-minutes'], 5);
   for (const id of ['node24', 'tooling', 'pr-golden']) assert.equal(automatic.jobs[id].strategy, undefined);
   const prGolden = automatic.jobs['pr-golden'];
+  assert.equal(prGolden['timeout-minutes'], 15);
   assert.notEqual(prGolden.name, full.jobs.golden.name, 'automatic and manual checks have distinct names');
   assert.equal(prGolden['runs-on'], 'ubuntu-latest');
   assert.equal(String(prGolden.steps[1].with['node-version']), '22');

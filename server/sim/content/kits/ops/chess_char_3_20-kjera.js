@@ -39,7 +39,7 @@ function acquire(battle, unit, rel) {
 }
 
 /**
- * 心随意动 (skchr_kjera_2, docs/research/03-operators.md): release `1 + attack@cnt` drones that stay locked until the
+ * 心随意动 (skchr_kjera_2, historical research/03-operators.md): release `1 + attack@cnt` drones that stay locked until the
  * enemy dies or the skill ends, ATK +, and a cold roll on her own attack and on each drone hit. The body keeps its
  * ordinary attack inside her range; the unreleased addition is off while the drones are out.
  * `restart` (hidden form): each drone begins at the trait's initial scale and is not written back.

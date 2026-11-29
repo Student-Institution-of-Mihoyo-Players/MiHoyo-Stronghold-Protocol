@@ -1,5 +1,5 @@
 // Read-only audit of every id-keyed picture the client resolves through
-// public/js/ui/assetUrls.js and public/js/assets.js (docs/ASSETS.md, docs/research/07-assets.json).
+// public/js/ui/assetUrls.js and public/js/assets.js (docs/ASSETS.md, sources/arknights/07-assets.json).
 //
 // A picture is missing when the resolver returns null — the UI then draws its own fallback (an empty
 // circle, a letter, a glyph) — or when the URL is present but the file is not under public/. The
@@ -52,7 +52,7 @@ const EVENT_ICON = {
   SERVER_CHESS_SOLD: 's_icon_gold', SERVER_PRICE: 's_icon_gold', SERVER_REFRESH_SHOP: 's_icon_gold',
 };
 
-// Exact keys docs/research/07-assets.json autochessUi lists. A key outside the set uses the same folder
+// Exact keys sources/arknights/07-assets.json autochessUi lists. A key outside the set uses the same folder
 // (the sibling convention) and is [ASSUMED]: the research file does not name that png.
 const CATALOGUED = {
   enemyTypeIcon: ['dot_icon', 'element_icon', 'fly_icon', 'invisible_icon', 'reflection_icon', 'special_icon', 'times_icon'],
@@ -260,7 +260,7 @@ function checkFaction(ctx, typeId, rec) {
     localPath: `public/assets/ui/enemyTypeIcon/${icon}.png`,
     assumed: !catalogued,
     groups: ['ui:enemyTypeIcon'],
-    note: catalogued ? '' : '[ASSUMED] same folder as the catalogued enemyTypeIcon sprites; docs/research/07-assets.json autochessUi.enemyTypeIcon does not list this file',
+    note: catalogued ? '' : '[ASSUMED] same folder as the catalogued enemyTypeIcon sprites; sources/arknights/07-assets.json autochessUi.enemyTypeIcon does not list this file',
   });
 }
 

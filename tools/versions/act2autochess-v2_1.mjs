@@ -13,7 +13,7 @@
 //   adapters  launchModes: the 1457587e table already lists the 终极 modes (startTime 2026-03-27 16:00); they open with
 //             V2_2 and are left out. launchMilestones: so do 功勋 levels 36–60 (availableTime 2026-03-27 16:00), so V2_1
 //             has 35. The bond and shop schemas are 下半's, so the 上半 adapters do not apply.
-//   research  docs/research/ by id [ASSUMED]: the bond specs (02, by bondId), the item kinds (04, by trapId), the enemy
+//   research  sources/arknights/ by id [ASSUMED]: the bond specs (02, by bondId), the item kinds (04, by trapId), the enemy
 //             and stage notes (05, by id), the asset notes (07) and the core numbers (01: the enemy stat multipliers per
 //             mode and round, PRTS 下半, and the trophies), all written on V2_2; the build warns of none missing.
 //   tables    'default' [ASSUMED]: the 机变 events (effectChoiceInfoDict) and the shop rows (trapShopChessDatas) are
@@ -34,7 +34,7 @@ export default Object.freeze({
     default: '1457587e48fe65361f523821d24e6d14c3b91713',
   }),
   adapters: Object.freeze(['launchModes', 'launchMilestones']),
-  research: 'docs/research/versions/act2autochess-v2_1/',
+  research: 'sources/arknights/versions/act2autochess-v2_1/',
   tables: 'default',
   config: Object.freeze({
     hiddenCore: Object.freeze({ single: 350, multi: 1200 }),

@@ -411,10 +411,10 @@ async function main() {
   if (!skelParserAvailable()) throw new Error('@pixi-spine/runtime-3.8 not found — run `npm install` first');
 
   const [assets07, ops03, enemies05, maps05] = await Promise.all([
-    readJson('docs/research/07-assets.json'),
-    readJson('docs/research/03-operators.json'),
-    readJson('docs/research/05-enemies.json'),
-    readJson('docs/research/05-maps.json'),
+    readJson('sources/arknights/07-assets.json'),
+    readJson('sources/arknights/03-operators.json'),
+    readJson('sources/arknights/05-enemies.json'),
+    readJson('sources/arknights/05-maps.json'),
   ]);
   const proxyPrefix = resolveProxyPrefix(opts.source, opts.offline);
   const verifier = opts.sourceSnapshot ? new SourceVerifier(JSON.parse(await readFile(opts.sourceSnapshot, 'utf8'))) : undefined;

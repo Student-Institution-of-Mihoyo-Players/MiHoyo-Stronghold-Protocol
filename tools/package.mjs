@@ -36,7 +36,7 @@
 // decides whether the full zip carries the Japanese voice dub too (default: yes), FULL_ZIP_OPTIONAL_VOICE the English,
 // Korean and own-language dubs (default: yes, so the 0.3.0 full zip ships them; about +180 MB, measured after download).
 // Left out: test/ except test/helpers/battleHarness.js, the maintainer tools (build-data, golden, botbench, i18n, check-imports, this file …),
-// scripts/make-windows-bundle.mjs, the other docs (DESIGN, SIM, the research notes, docs/img …), public/dev/, handoff/,
+// scripts/make-windows-bundle.mjs, source references (ARCHITECTURE, SIM, META …), public/dev/, handoff/,
 // .github/, types/, lint / editor / Docker files (Docker builds from a git clone).
 // Also left out, by the maintainer's decision of 2026-10-23 (§35.66): the external-AI / LLM integration. The explicit
 // list is LLM_RELEASE_EXCLUDE in server/match/llmRelease.js (re-exported below). A release tree gets
@@ -45,7 +45,7 @@
 //   server/match/externalAI.js, server/match/externalConfig.js, server/match/aiDigest.js
 //   server/ai/transport.js, knowledge.js, playbook.js, strategy.js, strategy-community.js,
 //     community-candidates.js, cycle-candidates.js, cycles.js
-//   docs/AI-STRATEGY.md, docs/EXTERNAL_AI.md, docs/EXTERNAL_AI_ZH.md
+//   docs/EXTERNAL_AI.md, docs/EXTERNAL_AI_ZH.md
 //   tools/ai/   (the example agent and its knowledge / context / plan / playbook tools)
 //   test/fixtures/llm-advisor.json
 //
@@ -80,7 +80,7 @@
 // personal-info scan; it must hold exactly that) before it is zipped. --dry-run reads and checks the bases; the
 // comparison needs the built stage.
 //
-// --assets (docs/history/0.3.0.md §32.14.39) writes one folder, Stronghold-Protocol-v<version>-assets/, holding public/assets/…
+// --assets (historical history/0.3.0.md §32.14.39) writes one folder, Stronghold-Protocol-v<version>-assets/, holding public/assets/…
 // and public/fonts/… and README.txt (what the pack is, the version whose manifests it matches, how to import it). The
 // art is what public/js/assetPack.js accepts from a host that has every listed file: its own plan of the three served
 // manifests (data/assets.json, data/local-assets.json, data/local-fx.json; importableArt), with the full zip's voice and
@@ -125,6 +125,7 @@ export const FOLDER = 'Stronghold-Protocol';
 export const ROOT_FILES = ['package.json', 'package-lock.json', 'LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.md', 'README.md', 'CHANGELOG.md'];
 /** The player docs. */
 export const PLAYER_DOCS = ['docs/PLAYING.md', 'docs/DEPLOY.md', 'docs/PLUGINS.md', 'docs/PLUGIN-GUIDE.md',
+  'docs/PROTOCOL.md', 'docs/RENDER.md', 'docs/VFX-FORMAT.md',
   'docs/PLUGIN-DSL.md', 'docs/PLUGIN-API.md', 'docs/SKINS.md', 'docs/plugin-catalog.example.json',
   'docs/THEMES.md', 'docs/THEME-GUIDE.md', 'docs/examples/ui-theme/theme.json'];
 /** Player doc folders that ship whole: the theme guide's example pack, importable from the install (§37.234). */
@@ -142,7 +143,7 @@ const CURRENCY_PROTOCOL_FILES = [
 export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md'
   || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel) || CURRENCY_PROTOCOL_FILES.includes(rel);
 /** Research tables read at run time: server/sim/nodeData.js (the Node sim's fallback) and tools/fetch-assets.mjs. */
-export const RUNTIME_RESEARCH = ['docs/research/03-operators.json', 'docs/research/05-enemies.json', 'docs/research/05-maps.json', 'docs/research/07-assets.json'];
+export const RUNTIME_RESEARCH = ['sources/arknights/03-operators.json', 'sources/arknights/05-enemies.json', 'sources/arknights/05-maps.json', 'sources/arknights/07-assets.json'];
 /** The start scripts (scripts/make-windows-bundle.mjs is the maintainer's Windows pack, docs/WINDOWS.md). */
 export const PLAYER_SCRIPTS = ['scripts/install-service-windows.ps1', 'scripts/launch.mjs', 'scripts/open-browser.mjs',
   'scripts/run-server.cmd', 'scripts/start-windows-sandbox.bat', 'scripts/start-windows.bat', 'scripts/start-windows.ps1', 'scripts/start.sh'];
@@ -166,7 +167,7 @@ export const PLAYER_MARKDOWN = [
   ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
 ].filter((f) => f.endsWith('.md'));
 /** Where a packaged doc link points when the file itself is not in the zip. */
-export const GITHUB_REPO = 'https://github.com/sganggs/Stronghold-Protocol';
+export const GITHUB_REPO = 'https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol';
 
 /**
  * THE SWITCH for the Japanese voice dub in the full zip (`audio.voiceJp` of data/assets.json: 2674 files under
@@ -639,7 +640,7 @@ function prodModuleFiles(root, lock) {
 
 const sumBytes = (root, files) => files.reduce((n, f) => n + fileBytes(path.join(root, f)), 0);
 
-/** Group left-out paths for the summary: `test/`, `tools/`, `docs/research/`, `(root)` … */
+/** Group left-out paths for the summary: `test/`, `tools/`, `sources/arknights/`, `(root)` … */
 function groupOf(rel) {
   const s = rel.split('/');
   if (s.length === 1) return '(root)';

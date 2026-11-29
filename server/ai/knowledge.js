@@ -32,8 +32,8 @@ export function effectText(value) {
 }
 const cache = new WeakMap();
 let playing;
-// docs/PLAYING.md is absent from the Docker image (Dockerfile copies only the plugin docs): an install without it
-// still builds the pack from the authored summaries below, with the version hash taken over an empty source.
+// A development checkout without the guide can still build the pack from the authored summaries below,
+// with the version hash taken over an empty source.
 const playingSource = () => {
   if (playing === undefined) {
     try { playing = readFileSync(new URL('../../docs/PLAYING.md', import.meta.url), 'utf8'); } catch { playing = ''; }

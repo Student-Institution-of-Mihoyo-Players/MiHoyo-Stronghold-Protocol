@@ -444,7 +444,7 @@ describe('impostor refresh slots', () => {
 // Player report 2026-10-05: 「无人机等飞行单位贴图位置明显偏低」, and the follow-up "绝对不止 0.35" with an official
 // screenshot of 帝国炮火先兆者 over a tile (PR #211 by @xcdoge; the owner's decision of 2026-10-06). The lift is the
 // official client's own single constant — Vector3(0, 0.35, 0) written by Torappu.Battle.CharacterAnimator's constructor
-// (docs/research/12-flying-visuals-official.md) — measured in the client's character space, whose unit is the standard
+// (historical research/12-flying-visuals-official.md) — measured in the client's character space, whose unit is the standard
 // battle-prefab scale 0.27, so the tile-space lift is 0.35 / 0.27 ≈ 1.3 tiles (the screenshot measures 1.2–1.4). The
 // client applies it to the model's root transform and nothing per model (its battle prefabs carry no flyer-specific
 // vertical offset), so a model whose art hangs below its origin keeps that hang and flies with it — 妖怪 at ≈ 0.9 tiles
@@ -510,7 +510,7 @@ describe('flying units hover FLY_HOVER above the ground, whatever their model', 
 
 // GitHub #277 (@FrogThai): 飞机经过一格方块时会跟走楼梯一样，有高低差 — a flyer crossing one raised tile (high ground,
 // a forbidden block) rose onto the block and dropped back like a step, because the view added the tile's height under
-// it before its FLY_HOVER. The official lift is one constant over the route (docs/research/12: Vector3(0, 0.35, 0) added
+// it before its FLY_HOVER. The official lift is one constant over the route (historical flight measurements: Vector3(0, 0.35, 0) added
 // while flying), so an enemy flyer hovers from the road (z 0) whatever tile it crosses; its shadow lies on the tile top
 // under it. Ground enemies keep to the road as before, and an operator on high ground keeps standing on the block.
 describe('an enemy flyer crossing a raised tile keeps its height (GitHub #277)', () => {
