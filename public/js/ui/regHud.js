@@ -605,20 +605,28 @@ function groupUrl(groups, group, name) {
   return officialAssetUrl(group, entry) || '';
 }
 
+/**
+ * The official sprite groups the regulation shop draws, best first. Only an official-art theme draws them (its own group,
+ * then ac_n_initial under it). The built-in look (Astral), the colour presets and imported packs draw the CSS shapes,
+ * even when the official art is installed (docs/UI-STYLE.md: the Currency Wars look is native; the Arknights chrome is
+ * the 卫戍协议终端（官方贴图） card).
+ * @param {string|null|undefined} themeId
+ */
 function chainOf(themeId) {
   const theme = officialThemeById(themeId);
-  const primary = theme?.group || INITIAL_GROUP;
-  return primary === INITIAL_GROUP ? [INITIAL_GROUP] : [primary, INITIAL_GROUP];
+  if (!theme?.group) return [];
+  return theme.group === INITIAL_GROUP ? [INITIAL_GROUP] : [theme.group, INITIAL_GROUP];
 }
 
 /** Only the active pack (no ac_n_initial fallback). */
 function pickOwn(groups, themeId, name) {
-  return groupUrl(groups, chainOf(themeId)[0], name);
+  const own = chainOf(themeId)[0];
+  return own ? groupUrl(groups, own, name) : '';
 }
 
 /**
- * The official pack whose shop chrome is drawn: the selected official theme when installed, else ac_n_initial when
- * installed, else '' (the CSS shapes). Its prefab decides where the button words and icons sit (css data-reg-theme).
+ * The official pack whose shop chrome is drawn: the selected official theme when installed, else '' (the CSS shapes,
+ * also when no theme is selected). Its prefab decides where the button words and icons sit (css data-reg-theme).
  * @param {Record<string, Record<string, { path?: string }>>|null|undefined} groups
  * @param {string|null|undefined} themeId
  */
@@ -626,7 +634,7 @@ export function regChromeTheme(groups, themeId) {
   const has = (group) => !!(groups && groups[group] && Object.keys(groups[group]).length);
   const theme = officialThemeById(themeId);
   if (theme?.group && has(theme.group)) return theme.group.replace(/^themes\//, '');
-  return has(INITIAL_GROUP) ? INITIAL_GROUP.replace(/^themes\//, '') : '';
+  return '';
 }
 
 function pickSprite(groups, themeId, names) {
@@ -932,13 +940,15 @@ export function regChromeStyle(urls) {
 
 /**
  * Character drawn in the regulation funds card.
- * A selected theme's character wins. Otherwise the default shop-up spine when that
- * pack is installed. Null keeps the plate without a portrait (lite zip).
+ * A selected theme's character wins. Otherwise, under an official-art theme, the default shop-up spine when that
+ * pack is installed. Null keeps the plate without a portrait (the built-in look, a lite zip).
  * @param {Record<string, Record<string, { path?: string }>>|null|undefined} groups
  * @param {{ imageUrl?: string, spine?: { skel?: string }, key?: string }|null|undefined} themeCharacter
+ * @param {string|null|undefined} [themeId]
  */
-export function regulationCharacter(groups, themeCharacter) {
+export function regulationCharacter(groups, themeCharacter, themeId) {
   if (themeCharacterKey(themeCharacter)) return themeCharacter;
+  if (!chainOf(themeId).length) return null;
   const skel = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.skel);
   const atlas = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.atlas);
   const png = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.png);

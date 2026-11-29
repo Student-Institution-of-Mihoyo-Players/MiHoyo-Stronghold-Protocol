@@ -153,7 +153,7 @@ test('regCardModel is null outside 规程 and describes the official face inside
   assert.deepEqual(regCardModel('regulation', { bonds: [1, 'yanShip'] }).bonds, ['yanShip']);
 });
 
-test('chrome sprites prefer the active official pack, then ac_n_initial, and skip the iron tip placeholder; the freeze states follow the prefab', () => {
+test('chrome sprites: the built-in look draws the CSS shapes; an official theme prefers its pack, then ac_n_initial, and skip the iron tip placeholder; the freeze states follow the prefab', () => {
   const groups = {
     'themes/ac_n_initial': group('ac_n_initial', INITIAL_FILES),
     'themes/ac_n_iron': group('ac_n_iron', [
@@ -165,7 +165,11 @@ test('chrome sprites prefer the active official pack, then ac_n_initial, and ski
       'sprites/frozen_bg_disable.webp', 'sprites/refresh_icon.webp', 'sprites/refresh_icon_bg.webp',
     ]),
   };
-  const initial = regChromeUrls(groups, {});
+  // the Astral look is native: no theme (and a colour preset) draws no official sprite, installed or not
+  for (const themeId of [undefined, '', 'preset:classic', 'my-pack']) {
+    assert.deepEqual(Object.values(regChromeUrls(groups, { themeId })).filter(Boolean), [], String(themeId));
+  }
+  const initial = regChromeUrls(groups, { themeId: 'ac_n_initial' });
   assert.equal(initial.refresh, '/assets/local/themes/ac_n_initial/sprites/refresh_bg_normal.webp');
   assert.equal(initial.char, '/assets/local/themes/ac_n_initial/sprites/bg_close.webp');
   // not frozen (reads 冻结) = frozen_bg_normal; frozen (解冻) = frozen_bg_unselect; unavailable = bg_lock
@@ -205,10 +209,11 @@ test('chrome sprites prefer the active official pack, then ac_n_initial, and ski
   assert.equal(closur.refreshIconBg, '/assets/local/themes/ac_s_closur/sprites/refresh_icon_bg.webp');
   assert.equal(closur.frozenIcon, '');
 
-  // the pack whose prefab places the words: the selected official one when installed, else ac_n_initial, else none
-  assert.equal(regChromeTheme(groups, null), 'ac_n_initial');
+  // the pack whose prefab places the words: the selected official one when installed, else none (the CSS shapes)
+  assert.equal(regChromeTheme(groups, null), '');
+  assert.equal(regChromeTheme(groups, 'ac_n_initial'), 'ac_n_initial');
   assert.equal(regChromeTheme(groups, 'ac_s_closur'), 'ac_s_closur');
-  assert.equal(regChromeTheme(groups, 'my-pack'), 'ac_n_initial');
+  assert.equal(regChromeTheme(groups, 'my-pack'), '');
   assert.equal(regChromeTheme({ 'themes/ac_n_initial': {} }, 'ac_n_iron'), '');
   assert.equal(regChromeTheme(null, 'ac_n_iron'), '');
 
@@ -234,8 +239,9 @@ const bg = (part) => part.style.backgroundImage || part.style.maskImage || part.
 test('升级 is each pack\'s group_upgrade: prefab rects, the numeral, the caption and the price on the top edge', () => {
   const groups = upGroups();
   // ac_n_initial: teal plate layers, the Roman numeral as text, 升级 under it, the price centred 15 units under the top
-  const initial = regUpgradeModel(groups, null, { level: 2, state: 'normal' });
+  const initial = regUpgradeModel(groups, 'ac_n_initial', { level: 2, state: 'normal' });
   assert.equal(initial.theme, 'ac_n_initial');
+  assert.equal(regUpgradeModel(groups, null, { level: 2, state: 'normal' }).theme, 'css', 'the built-in look: the CSS level card');
   assert.equal(initial.cost, '0.15rem');
   assert.deepEqual(initial.parts[0].style, { left: '0rem', top: '0.02rem', width: '1.12rem', height: '1.88rem', backgroundColor: '#107463' });
   const num = initial.parts.find((p) => p.kind === 'num');
@@ -248,11 +254,11 @@ test('升级 is each pack\'s group_upgrade: prefab rects, the numeral, the capti
   assert.equal(initial.parts.find((p) => /icon\.webp/.test(bg(p))).style.backgroundColor, 'rgba(2, 5, 5, .3)');
   assert.equal(initial.parts.some((p) => /check_/.test(bg(p))), false, 'the double check waits for the first tap');
   // the first tap: root_double_check on, 确认升级 in place of 升级
-  const armed = regUpgradeModel(groups, null, { level: 2, state: 'normal', armed: true });
+  const armed = regUpgradeModel(groups, 'ac_n_initial', { level: 2, state: 'normal', armed: true });
   assert.deepEqual(armed.parts.filter((p) => /check_(grad|frame|arrow)/.test(bg(p))).length, 3);
   assert.deepEqual(armed.parts.filter((p) => p.kind === 'tip').map((p) => p.tip), ['confirm']);
   // funds short / max: the pack's own plates, grey or teal numeral; armed means nothing there
-  const disable = regUpgradeModel(groups, null, { level: 3, state: 'disable', armed: true });
+  const disable = regUpgradeModel(groups, 'ac_n_initial', { level: 3, state: 'disable', armed: true });
   assert.match(bg(disable.parts[0]), /ac_n_initial\/sprites\/upgrade_disable\.webp/);
   assert.equal(disable.parts.find((p) => p.kind === 'num').style.color, '#a0a0a0');
   assert.deepEqual(disable.parts.filter((p) => p.kind === 'tip').map((p) => p.tip), ['tip']);
@@ -294,8 +300,8 @@ test('升级 is each pack\'s group_upgrade: prefab rects, the numeral, the capti
     assert.equal(css.parts.find((p) => p.kind === 'num').text, 'III');
     assert.equal(css.parts.find((p) => p.kind === 'text').text, 'LEVEL');
   }
-  // a selected non-official theme draws ac_n_initial's
-  assert.equal(regUpgradeModel(groups, 'my-pack', { level: 1 }).theme, 'ac_n_initial');
+  // an imported (non-official) pack sits on the built-in look: the CSS level card, not ac_n_initial's
+  assert.equal(regUpgradeModel(groups, 'my-pack', { level: 1 }).theme, 'css');
 });
 
 test('a css url rejects a breakout and the style object never sets background-image', () => {
@@ -309,16 +315,18 @@ test('a css url rejects a breakout and the style object never sets background-im
   assert.deepEqual(regChromeStyle(null), {});
 });
 
-test('the default shop-up spine is used only when the three files exist and no theme character is set', () => {
+test('the default shop-up spine is used only under an official theme, when the three files exist and no theme character is set', () => {
   const groups = { 'themes/ac_n_initial': group('ac_n_initial', INITIAL_FILES) };
   const theme = { imageUrl: '/assets/local/themes/ac_n_iron/sprites/char_2.webp' };
   assert.equal(regulationCharacter(groups, theme), theme);
-  const spine = regulationCharacter(groups, null);
+  assert.equal(regulationCharacter(groups, null), null, 'the built-in look has no official character');
+  assert.equal(regulationCharacter(groups, null, 'preset:classic'), null);
+  const spine = regulationCharacter(groups, null, 'ac_n_initial');
   assert.equal(spine.spine.skel, '/assets/local/themes/ac_n_initial/spine/trap_1096_acshopup.json');
   assert.equal(spine.anims.idle, 'Idle');
   assert.equal(spine.spine.textures.length, 1);
   const missing = { 'themes/ac_n_initial': group('ac_n_initial', ['spine/trap_1096_acshopup.json', 'spine/trap_1096_acshopup.atlas']) };
-  assert.equal(regulationCharacter(missing, null), null);
+  assert.equal(regulationCharacter(missing, null, 'ac_n_initial'), null);
   assert.equal(regulationCharacter(null, { spine: { skel: '/x.skel' } }).spine.skel, '/x.skel');
 });
 
