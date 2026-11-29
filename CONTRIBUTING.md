@@ -67,7 +67,8 @@ Existing *Arknights* modes aim to follow official rules faithfully, while future
 
 ## 4. Commits & Pull Requests
 
-- Branch names: `[author]/[work-done-by-branch]`.
+- Use `[author]/[work-done-by-branch]` for branch names, with your chosen user ID as the author. For AI-assisted work,
+  give the assistant your ID once. It can remember the ID in context or in the Git-ignored `.work/branch-author` file.
 - PR titles: `[PR-type]: [work done by PR]`, e.g. `feat: add March7th plugin`.
 - Keep one topic per PR, and one operator/character per kit PR for clean review.
 - Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.

@@ -17,6 +17,10 @@ First prepare the game assets (`public/assets`, `public/fonts`, and `public/vend
 node tools/setup.mjs
 ```
 
+Keep the verified March 7th ZIP in `.cache/plugin-assets/`, or install its release media with setup before building.
+The bundler verifies the release archive and installs its files into `app/plugins/hsr-march-test/` so the portable
+launcher can use them offline.
+
 Then run the bundler from the repo (on **any OS** with Node 22+ and internet access to download the official Node archive):
 
 ```bash

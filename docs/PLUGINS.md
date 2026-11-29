@@ -187,6 +187,35 @@ files per plugin, except that a cosmetic pack may hold 512 MB (`PLUGIN_CLASSES.c
 hundreds of kilobytes. The registry checks the manifest, the files and the paths whenever it scans; `tools/plugin.mjs
 check` also parses every JSON file against the limits.
 
+### Plugin asset locations
+
+Put runtime media inside `plugins/<id>/`, beside the manifest and its data files. These are the directory
+conventions for new character plugins:
+
+| Media | Path relative to `plugins/<id>/` |
+| --- | --- |
+| Avatars, portraits, illustrations, and icons | `assets/art/<character>/` |
+| Spine skeletons, atlases, and texture pages | `assets/spine/<character>/` |
+| Effect textures and definitions | `fx/` |
+| Voice clips | `voice/` |
+
+Reference files in `plugin.json` by plugin-relative path, such as `assets/art/example/avatar.png`. Keep each Spine
+skeleton, atlas, and its texture pages together. Use `{ "ref": "<key>" }` for supported slots that borrow an asset
+already installed with the base game. Shared game downloads live in `public/assets/`. Keep source files used only to
+produce the runtime media in a local, Git-ignored directory outside the plugin, such as `.cache/plugin-authoring/<id>/`.
+
+For a standalone plugin, use `node tools/plugin.mjs pack <id> --zip` to generate the lock and the installable ZIP
+under `plugins/_dist/`. Include only media you have permission to distribute. To install the ZIP on another server,
+use `node tools/plugin.mjs install <zip>`. HTTPS installs also require `--sha256 <hash>`.
+
+For a plugin maintained in this fork and delivered with the game, track its definition, code or data, and
+`plugin.lock.json`. Run `node tools/plugin.mjs pack <id>` to refresh the lock after media changes. Keep the runtime
+media paths Git-ignored and publish the media as a separate ZIP on the matching
+GitHub Release. March 7th is the working example. `npm run package:march7` builds
+`hsr-march-test-<plugin-version>-assets.zip`, and `npm run setup` caches it in `.cache/plugin-assets/`, verifies the
+files against the release lock, and extracts them into `plugins/hsr-march-test/`. Each new first-party plugin that needs
+automatic installation requires its own setup and release-packaging integration. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
+
 ## 6. Content identity (`cs`)
 
 Every server names the content its rooms play with a hash, **`cs`** (`shared/plugins/identity.js`):

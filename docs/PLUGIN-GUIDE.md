@@ -15,6 +15,11 @@ This guide is written for **non-programmers and players who prefer avoiding the 
 
 Plugins live in `plugins/<id>/`, where the folder name acts as the plugin's **ID**.
 
+Plugin Studio saves uploaded media inside that folder. When adding files by hand, use `assets/art/<character>/` for
+images, `assets/spine/<character>/` for Spine files, `fx/` for effects, and `voice/` for voice clips. Use paths relative
+to the plugin folder in `plugin.json`. See [plugin asset locations](PLUGINS.md#plugin-asset-locations) for the
+standalone ZIP workflow and the separate release ZIP used by first-party plugins.
+
 ## Method 1: Using Plugin Studio (No Coding)
 
 ### Themes & Notices (Manifest Fields)

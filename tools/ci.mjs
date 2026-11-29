@@ -65,6 +65,7 @@ const GUARD_TEST_FILES = [
   'test/ci-shards.test.js',
   'test/test-run.test.js',
   'test/local-extract-python-ci.test.js',
+  'test/plugin-media-guard.test.js',
 ];
 
 /** Runner setup / install steps, and the full Golden check run separately (scoped to its job and command). */
