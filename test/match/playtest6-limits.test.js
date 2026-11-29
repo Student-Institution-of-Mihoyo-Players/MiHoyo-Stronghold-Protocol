@@ -1,4 +1,4 @@
-// Official limits on the match side (docs/research/11-limits-official.md): bond layers stop at 999 per bond
+// Official limits on the match side (historical research/11-limits-official.md): bond layers stop at 999 per bond
 // (shared/constants.js BOND_LAYER_CAP: PlayerState.addLayers, the settle of the in-battle gains, the client-result
 // check, the invariants) and the boss-hit limit 限伤 (BOSS_HIT_LIMIT 300000) in a real Final Assault / Hidden Core with a
 // 999-layer board.

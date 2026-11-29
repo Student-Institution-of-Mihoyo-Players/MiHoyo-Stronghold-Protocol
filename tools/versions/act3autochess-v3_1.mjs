@@ -9,8 +9,8 @@
 //   layout    'regulation': every player's field is in one scene, so the stage levels are atlases of three pieces and the
 //             round templates the road only; tools/versions/layouts.mjs rebuilds the 盟约 19×21 levels from them
 //   adapters  none: the bond and shop schemas are 下半's
-//   research  docs/research/versions/act3autochess-v3_1/ — not written yet: every research file falls back to
-//             docs/research/ (第二期下半) [ASSUMED] with a warning
+//   research  sources/arknights/versions/act3autochess-v3_1/ — not written yet: every research file falls back to
+//             sources/arknights/ (第二期下半) [ASSUMED] with a warning
 //   tables    stock left out [ASSUMED] (no 规程 stock recording). shopDraft, tacticDraft and bountyDrafts are
 //             tools/versions/tables/act3autochess-v3_1.mjs, measured on BV13LWM6BEvY (15 co-op 终极 matches,
 //             2026-11-10/11). Each inference is marked [ASSUMED] in that module.
@@ -30,7 +30,7 @@ export default Object.freeze({
     default: '6f63c14e27b847ef74b53b00fe51fc322b3cd7ff', // Kengxxiao, 2026-11-09, CN data 79.2.0 (change 127796 of 2026-11-05)
   }),
   adapters: Object.freeze([]),
-  research: 'docs/research/versions/act3autochess-v3_1/',
+  research: 'sources/arknights/versions/act3autochess-v3_1/',
   tables: Object.freeze({
     stock: null,
     shopDraft: 'act3autochess-v3_1',

@@ -17,7 +17,7 @@ Rooms and matches reside strictly in memory (no database or disk match saves). R
 
 **Host-Assisted AI Placement Rehearsal (Optional):** By default (`SP_BOT_REHEARSAL` unset or `server`), the server evaluates candidate formations for AI teammates. Setting `SP_BOT_REHEARSAL=host` delegates that search during Rest Phase to the room host's browser via a same-origin module Worker (`/js/battle/rehearsalWorker.js`, no rendering, no `eval`), returning only the chosen candidate index. On disconnect, host change, error, invalid index, or timeout (3s default), the server falls back seamlessly to evaluating the same candidates itself. Rehearsal cancels cleanly if Rest Phase ends early. Actual combat and AFK human seats are unaffected. Gameplay-plugin rooms keep rehearsal on the server.
 
-**External AI (Dev Branch Only, Excluded from Releases):** Per maintainer decision (2026-10-23), external AI / advisor modes remain off release zips, update zips, and Docker images (`§35.66`) until LLM win rates on Ultimate approach 100%. Release builds ignore `SP_BOT_STRATEGY=external`, `external` seats in `SP_BOT_STRATEGY_SEATS`, `SP_EXTERNAL_AI_*`, and `SP_LLM_*` safely with one log notice, using built-in AI instead. Running from source on dev branches can follow [External AI ZH Guide](EXTERNAL_AI_ZH.md) and [External AI API](EXTERNAL_AI.md); note that local adapters hold server permissions and third-party APIs receive that seat's view.
+**External AI (Dev Branch Only, Excluded from Releases):** Per maintainer decision (2026-10-23), external AI / advisor modes remain off release zips, update zips, and Docker images (`§35.66`) until LLM win rates on Ultimate approach 100%. Release builds ignore `SP_BOT_STRATEGY=external`, `external` seats in `SP_BOT_STRATEGY_SEATS`, `SP_EXTERNAL_AI_*`, and `SP_LLM_*` safely with one log notice, using built-in AI instead. Running from source on dev branches can follow [External AI ZH Guide](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/main/docs/EXTERNAL_AI_ZH.md) and [External AI API](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/main/docs/EXTERNAL_AI.md); note that local adapters hold server permissions and third-party APIs receive that seat's view.
 
 ## 1. Windows Mini-PC: Step-by-Step
 
@@ -29,9 +29,9 @@ Rooms and matches reside strictly in memory (no database or disk match saves). R
    winget install Git.Git
    ```
    Close and reopen the terminal afterward and verify `node -v` shows v22+ (winget LTS may install v24.x, which works as well). Or install manually from <https://nodejs.org/en/download> and <https://git-scm.com/download/win>.
-2. Download one of the following into a short, fixed path **outside OneDrive sync** (e.g. `C:\Stronghold-Protocol`):
-   - **Full Bundle (Recommended)**: download `Stronghold-Protocol-v<version>.zip` from [Releases](../../releases/latest) (~800 MB zip, ~1.16 GB extracted; bundles runtime deps, frontend libraries, and all artwork/audio including CN/JP/EN/KR/regional operator voices plus locally extracted 3D boards, scenes, and VFX) and extract the `Stronghold-Protocol` folder into that path. No Git or first-run asset download required. See [NOTICE.md](../NOTICE.md) for asset terms.
-   - **Lite Bundle**: `Stronghold-Protocol-v<version>-lite.zip` (~25 MB). Same code and dependencies without art/audio; setup downloads ~720 MB from public mirrors on first launch (resumable; see mirror options below). Official 3D boards and local extras must be extracted from a local client or copied from a matching Full Bundle (Section 6).
+2. Clone the source or, when bundles are published, download one of the following into a short, fixed path **outside OneDrive sync** (e.g. `C:\Stronghold-Protocol`):
+   - **Full Bundle (Recommended)**: download `Stronghold-Protocol-v<version>.zip` from [Releases](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/releases) (~800 MB zip, ~1.16 GB extracted; bundles runtime deps, frontend libraries, and all artwork/audio including CN/JP/EN/KR/regional operator voices plus locally extracted 3D boards, scenes, and VFX) and extract the `Stronghold-Protocol` folder into that path. No Git or first-run asset download required. See [NOTICE.md](../NOTICE.md) for asset terms.
+   - **Lite Bundle**: `Stronghold-Protocol-v<version>-lite.zip` (~25 MB). Same code and dependencies without art/audio; setup downloads art, Spine models, audio, fonts, emotes, and tutorial images (~720 MB) from public mirrors on first launch (resumable; see mirror options below). Official 3D boards and local extras must be extracted from a local client or copied from a matching Full Bundle (Section 6).
    - **Source**:
      ```powershell
      git clone https://github.com/Student-Institution-of-Mihoyo-Players/MiHoYo-Stronghold-Protocol.git C:\Stronghold-Protocol
@@ -41,14 +41,14 @@ Rooms and matches reside strictly in memory (no database or disk match saves). R
 
 Equivalent manual steps: `npm ci`, `node tools/setup.mjs`, `npm start`.
 
-The March 7th plugin's portraits, Spine model, effects and Chinese battle voices ship in a separate
+When published, the March 7th plugin's portraits, Spine model, effects and Chinese battle voices use a separate
 `hsr-march-test-<plugin-version>-assets.zip` attachment on the matching game release. Setup caches the ZIP in
 `.cache/plugin-assets/`, verifies each file against the release lock, and installs the media under
 `plugins/hsr-march-test/`. Setup can restore missing media while keeping files that match the local plugin lock,
 including replacement voice clips. To install just this archive from disk, run
 `npm run setup -- --no-assets --no-local --no-scenes --march7-assets <zip-path>`.
 
-**Official Tables Needed for Plugins (0.3.1):** Neither Full nor Lite bundles ship the cached Excel data tables. Only when Forge import resolves out-of-roster official operators, or setup detects an installed plugin referencing one, does setup fetch `character_table.json`, `skill_table.json`, `range_table.json`, `uniequip_table.json`, `battle_equip_table.json`, and `activity_table.json` into `.cache/gamedata/excel/` (~50 MB uncompressed, sourced from `Kengxxiao/ArknightsGameData` zh_CN via direct/jsDelivr/configured mirror). Existing tables are cached unless `--refresh-index` is passed; `--check`, `--no-assets`, and `--offline` / `--no-network` skip network requests completely. Failed downloads never block setup/import cleanly. See [§34.33](history/0.3.1.md#3433-official-tables-for-plugin-operators-outside-the-roster-downloaded-when-needed) (owner decision 2026-10-17).
+**Official Tables Needed for Plugins (0.3.1):** Neither Full nor Lite bundles ship the cached Excel data tables. Only when Forge import resolves out-of-roster official operators, or setup detects an installed plugin referencing one, does setup fetch `character_table.json`, `skill_table.json`, `range_table.json`, `uniequip_table.json`, `battle_equip_table.json`, and `activity_table.json` into `.cache/gamedata/excel/` (~50 MB uncompressed, sourced from `Kengxxiao/ArknightsGameData` zh_CN via direct/jsDelivr/configured mirror). Existing tables are cached unless `--refresh-index` is passed; `--check`, `--no-assets`, and `--offline` / `--no-network` skip network requests completely. Failed downloads never block setup/import cleanly. See [§34.33](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.1.md#3433-official-tables-for-plugin-operators-outside-the-roster-downloaded-when-needed) (owner decision 2026-10-17).
 
 #### GitHub Mirror / Proxy Option (Mainland China)
 
@@ -142,6 +142,39 @@ powershell -ExecutionPolicy Bypass -File scripts\install-service-windows.ps1 -Re
 ```
 
 On macOS/Linux, extract with `unzip -o Stronghold-Protocol-v<version>-update.zip -d <parent-of-Stronghold-Protocol>` rather than Finder drag-and-drop (Finder replaces entire folders). On next boot, `server/update.js` validates `MANIFEST.json`, removes files listed in `UPDATE.json`'s `removed` only if unmodified (custom files, `plugins/`, `logs/`, `.cache/` are untouched), renames `UPDATE.json` to `.update-applied.json`, and refuses to start with a clear file mismatch list if applied over the wrong base version.
+
+### 1.6 Ports & Configuration
+
+Listens on **TCP 3000** by default. Pass `--port 3001` or set `PORT` to change it. To pin an Alliance Key on a private server, pass `--room-code ARK1` (`npm start -- --room-code ARK1`); this lasts for the current process only.
+
+| Env Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3000` | Listening port |
+| `HOST` | `::` | Bind address (`::` dual-stack IPv6+IPv4; `0.0.0.0` IPv4 only; `127.0.0.1` loopback behind reverse proxy) |
+| `SP_COMBAT` | `client` | `client`: players simulate combat locally in-browser (minimal server CPU); `server`: server simulates & streams |
+| `SP_VERIFY` | `off` | Server re-verification of client combat results: `off` / `sample` (~1/8) / `all` (higher CPU) |
+| `SP_BOT_REHEARSAL` | unset (server) | `host`: lets room host's browser rehearse AI teammate placements in a Worker; unset/`server` stays on server. Gameplay-plugin rooms stay on server |
+| `SP_P2P` | unset (off) | Set `1`/`true` to relay signed public state (`m.public`) over WebRTC in Team rooms with WebSocket watchdog fallback ([docs/DEPLOY.md §2.6](#26-p2p-public-state-relay-optional-off-by-default)) |
+| `SP_P2P_ICE_SERVERS` | `[]` | Optional STUN/TURN JSON array when `SP_P2P` is enabled ([docs/DEPLOY.md §2.6](#26-p2p-public-state-relay-optional-off-by-default)) |
+| `TRUST_PROXY` | `auto` | Trust `X-Forwarded-For`: `auto` (loopback/LAN proxies only), `1` (always), `0` (never) |
+| `DEBUG` | empty | Set non-empty for verbose logs |
+| `SP_NO_BROWSER` | empty | Set `1` to prevent launcher scripts from opening a browser automatically |
+| `SP_BOT_EMOTES` | empty | AI teammate reactive emotes during matches; set `0` to disable globally |
+| `SP_ASSET_INDEX` | empty | Content-hashed asset URLs for long-term browser caching (enabled by default since `0.2.6`, cached in `.cache/asset-hashes.json`); set `0` to disable |
+| `SP_VERSIONS` | unset (all 5 official versions enabled) | Restrict enabled official versions (`act2autochess` hides the version picker; or comma-separated IDs like `act1autochess,act2autochess@V2_1`). `SP_VERSION_DEFAULT` sets default; `SP_MAX_VERSION_HOSTS` caps child processes. See [DEPLOY.md](DEPLOY.md) §11 |
+| `SP_BOT_STRATEGY_SEATS` | unset | Per-seat AI strategy overrides: comma-separated `seat:id` (`0–3`), e.g. `1:ioleta,3:adaptive`; validated on startup. See [BOT_STRATEGIES.md](BOT_STRATEGIES.md) |
+| `SP_BOT_STRATEGY` / `SP_EXTERNAL_AI_*` / `SP_LLM_*` | unset (built-in AI) | External AI & advisor modes are dev-branch only; release bundles and Docker images ignore them and log one notice. See [DEPLOY.md](DEPLOY.md) |
+
+`--room-code` takes a 4-character alphanumeric code (not persisted across restarts; one active room per key). Fixed keys are easier to guess — use only on private/LAN servers.
+
+Examples: macOS/Linux `PORT=8080 npm start`; PowerShell `$env:PORT=8080; npm start`; cmd `set "PORT=8080" && npm start`. Health check: `GET /healthz`.
+
+### 1.7 Playing with Friends (LAN)
+
+1. Open the page -> enter your nickname -> **Team Simulation** -> **Create Team** (uses your last selected difficulty; host can change difficulty, add/remove AI teammates, or kick players pre-match).
+2. Share the 4-letter **Alliance Key**, or copy the invite link `http://<address>:3000/?room=KEY`.
+3. Once everyone clicks **Ready**, the host starts the match.
+4. Friends on the same Wi-Fi/router open the LAN URL printed in the server console (e.g. `http://192.168.x.x:3000`). If unreachable, check your firewall (allow Private networks on Windows, or run `npm run doctor`); guest Wi-Fi often blocks peer connections via AP isolation.
 
 ## 2. Letting Friends Join Remotely
 
@@ -348,8 +381,7 @@ using the game version tag, such as `v0.4.0`. To release changed media, bump the
 `npm run package:march7 -- --refresh-release-lock`. Commit the updated plugin lock and
 `tools/assets/march7-release.json` before building the attachment.
 
-
-- **Included**: git-tracked `server/`, `shared/`, `data/`, `public/` (excluding `public/dev/`), tracked `packs/`, `plugins/{README.md,AGENTS.md,_template/}`, March 7th plugin definitions (see [plugin asset locations](PLUGINS.md#plugin-asset-locations)), launch scripts, player tools (`setup`, `vendor`, `fetch-assets`, `tools/assets/`, `doctor`, `tools/local-extract/`, `crop-board-atlas.mjs`, `plugin.mjs`), `schemas/`, plugin author docs (`PLUGINS.md`, `PLUGIN-GUIDE.md`, `PLUGIN-DSL.md`, `PLUGIN-API.md`), `test/helpers/battleHarness.js`, 4 runtime research JSONs, `package.json`/`package-lock.json`, notices, `docs/PLAYING.md`, `docs/DEPLOY.md`, generated `packs/index.json`, production `node_modules` (`npm ci --omit=dev`), and `public/vendor`. Full zips add `data/assets.json` art, `public/fonts`, `public/assets/local/`, and `data/local-assets.json`. Japanese operator voices (`audio.voiceJp`, 2,674 files / ~85 MB / ~76 MB zipped) are controlled by `FULL_ZIP_JP_VOICE` in `tools/package.mjs` (default `true`; when set to `false`, Lite setup downloads them on demand and players fall back to CN voices beforehand). EN/KR/Regional voices (`audio.voiceEn` / `audio.voiceKr` / `audio.voiceNative`, 5,712 files / ~169 MB / ~157 MB zipped) are controlled by `FULL_ZIP_OPTIONAL_VOICE` (default `true`).
+- **Included**: git-tracked `server/`, `shared/`, `data/`, `public/` (excluding `public/dev/`), tracked `packs/`, `plugins/{README.md,AGENTS.md,_template/}`, March 7th plugin definitions (see [plugin asset locations](PLUGINS.md#plugin-asset-locations)), launch scripts, player tools (`setup`, `vendor`, `fetch-assets`, `tools/assets/`, `doctor`, `tools/local-extract/`, `crop-board-atlas.mjs`, `plugin.mjs`), `schemas/`, plugin author docs (`PLUGINS.md`, `PLUGIN-GUIDE.md`, `PLUGIN-DSL.md`, `PLUGIN-API.md`, `PROTOCOL.md`, `RENDER.md`, `VFX-FORMAT.md`), `test/helpers/battleHarness.js`, four runtime tables in `sources/arknights/`, `package.json`/`package-lock.json`, notices, the [Playing Guide](PLAYING.md), `docs/DEPLOY.md`, generated `packs/index.json`, production `node_modules` (`npm ci --omit=dev`), and `public/vendor`. Full zips add `data/assets.json` art, `public/fonts`, `public/assets/local/`, and `data/local-assets.json`. Japanese operator voices (`audio.voiceJp`, 2,674 files / ~85 MB / ~76 MB zipped) are controlled by `FULL_ZIP_JP_VOICE` in `tools/package.mjs` (default `true`; when set to `false`, Lite setup downloads them on demand and players fall back to CN voices beforehand). EN/KR/Regional voices (`audio.voiceEn` / `audio.voiceKr` / `audio.voiceNative`, 5,712 files / ~169 MB / ~157 MB zipped) are controlled by `FULL_ZIP_OPTIONAL_VOICE` (default `true`).
 - **Excluded**: dev tests, build/check tools, `make-windows-bundle.mjs`, `docs/img/`, `handoff/`, `.github/`, `types/`, Docker/lint configs, personal host paths, untracked plugins, and unstaged tracked edits.
 - **Closure Theme Pack (`--theme-packs`, 0.4.0+)**: keeps `ac_s_closur` and 12 `ui/outer` images out of standard zips per owner decision (2026-11-15, §37.232) and packages `Stronghold-Protocol-v<version>-theme-ac_s_closur.zip` separately for Settings -> UI Themes import.
 

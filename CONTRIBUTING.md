@@ -1,9 +1,9 @@
 # Contributing
 
-Issues and Pull Requests are welcome — bug fixes, official rule corrections, operator/character kits, translations, and documentation. Before editing code, skim [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code map showing where each rule lives.
+Issues are welcome for bug reports, rule corrections, and suggestions. The project is temporarily not accepting unsolicited external Pull Requests. This guide describes the workflow for the project team and invited contributors. Before editing code, skim [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code map showing where each rule lives.
 
 > [!NOTE]
-> **Fork & Language Policy**: This fork (`MiHoYo-Stronghold-Protocol`) is evolving from the *Arknights: Stronghold Protocol* remake toward a **MiHoYo / Honkai: Star Rail** edition, reusing the deterministic battle simulation engine and match backend while adding *Honkai: Star Rail* characters and effects. Repository docs, code, comments, and agent workflows default to **English**, while **preserving full Chinese support** (both in-game UI/data and for Chinese-speaking contributors and PRs).
+> **Fork & Language Policy**: This fork adds *Honkai: Star Rail* content through plugins on the engine and match backend inherited from [upstream Stronghold Protocol](https://github.com/sganggs/Stronghold-Protocol). Repository docs, code, comments, and agent workflows default to **English**, while **preserving full Chinese support** (both in-game UI/data and for Chinese-speaking contributors and PRs).
 
 ## 1. Development Setup
 
@@ -12,7 +12,7 @@ Requires Node.js 22 or 24 (the versions tested in CI).
 ```bash
 git clone https://github.com/Student-Institution-of-Mihoyo-Players/MiHoYo-Stronghold-Protocol.git
 cd MiHoYo-Stronghold-Protocol
-npm install        # postinstall copies pixi / preact / three to public/vendor
+npm ci             # postinstall copies pixi / preact / three to public/vendor
 npm run setup      # downloads art / audio (optional for running unit/sim tests)
 npm run dev        # starts server with node --watch at http://localhost:3000
 ```
@@ -21,27 +21,16 @@ npm run dev        # starts server with node --watch at http://localhost:3000
 
 ## 2. Running Tests
 
-Run targeted tests while iterating, then run the full suite before opening a PR:
+Run the relevant tests while iterating, then run local CI and the full Golden comparisons before opening a PR.
 
 ```bash
-node --test test/content/op_siege.test.js                           # single test file
-node --test --test-name-pattern="S3" test/content/op_siege.test.js  # matching test cases
-npm test                                                            # full suite (missing Chrome/assets auto-skip; bare `node --test` picks up helpers)
-npm run golden                                                      # Golden corpus: fixed-seed battle & match digests
-GOLDEN_FULL=1 node --test test/golden.test.js                       # same as above via node:test
-npm run golden:update                                               # regenerate Golden digests after intentional gameplay changes
-npm run lint && npm run check:imports && npm run typecheck          # lint, import boundaries, JSDoc types
+node --test test/content/op_siege.test.js
+node --test test/docs-consistency.test.js test/docs-paths.test.js
+npm run ci
+npm run golden
 ```
 
-To run the full local CI pipeline (Full CI test suite + automatic CI guards/tooling) in one command: `npm run ci` (`node tools/ci.mjs`).
-It runs setup checks, `npm test`, server smoke tests (starts on an ephemeral port, hits `/healthz` and `/`, runs doctor, and shuts down), CI guards, lint, import boundaries, and type checks, stopping at the first failure (`--keep-going`, `--only lint,test`, `--list`). It does not run `npm ci` or the multi-OS matrix. Both GitHub CI workflows run full Golden checks in a separate Ubuntu / Node 22 job; locally run `npm run golden` alongside `npm run ci`.
-
-A separate Python 3.8 syntax check `local-extract (Python 3.8 syntax)` (`.github/workflows/local-extract-python.yml`) runs `python -m compileall -q -f tools/local-extract` without installing extraction dependencies or assets.
-
-Automatic CI's 16 shards and Full CI's 4 shards share timing weights in `ci-shards.json`. `npm run shards -- --check` prints load balance across both matrices; `--print 0` and `--run 0` list or run Full CI shard 0. New test files join both automatically under default weight.
-When a file slows down, re-weight with `node tools/ci-shards.mjs --write --timings report.xml` (generated via `node --test --test-reporter=junit --test-reporter-destination=report.xml …`). `test/ci-shards.test.js` enforces 100% file coverage and `<= 1.3×` imbalance; see [docs/CI.md](docs/CI.md) for timing details and pitfalls.
-
-Locally replicate CI shards via `PR_SHARD=2 npm test` (automatic CI) or `SHARD=2 npm test` (Full CI). `npm run ci` clears inherited shard and reporter variables before running everything.
+Use `npm run ci -- --list` to see the steps, `--only lint,test` to select steps, or `--keep-going` to collect all failures. The CI guide covers GitHub workflows, Python checks, and running or reweighing shards. [CI guide](docs/CI.md)
 
 Browser tests are off by default and require local Chrome (`CHROME_PATH` if non-standard):
 
@@ -58,25 +47,34 @@ After modifying `server/sim/`, verify bit-exact parity across browser engines: `
 
 ## 3. Fidelity Rules
 
-Existing *Arknights* modes aim to follow official rules faithfully, while future *Honkai: Star Rail* content should similarly cite authoritative sources:
+Implement Honkai characters and gameplay from the design team’s approved specs. Keep the existing *Arknights* modes faithful to their official sources:
 
 - **Sources**: official data tables (`.cache/gamedata/excel/`: `character_table`, `skill_table`, `uniequip_table` / `battle_equip_table`, `activity_table`'s `act2autochess`, `enemy_database`, stage files) and [PRTS](https://prts.wiki/) (operator pages, skill/talent notes, Stronghold Protocol pages). Pull numbers from `blackboard` fields rather than memory, and attach official screenshots or recordings in Issues/PRs when helpful.
-- **`[ASSUMED]`**: details not settled by any source should take the simplest faithful approach and be marked `[ASSUMED]` in both code comments and the PR description. Maintainer rulings are noted as `"the owner's decision of YYYY-MM-DD"`. Intentional deviations from official behavior require maintainer sign-off and go into the design doc ([docs/DESIGN.md](docs/DESIGN.md) -> `docs/design/` and `docs/history/`).
+- **`[ASSUMED]`**: details not settled by any source should take the simplest faithful approach and be marked `[ASSUMED]` in both code comments and the PR description. Maintainer rulings are noted as `"the owner's decision of YYYY-MM-DD"`. Intentional deviations from official behavior require maintainer sign-off and are recorded by the design team.
 - **Copyright**: never paste long copyrighted skill/story text into code, docs, or PRs — quote briefly and cite the source. Never commit game art/audio files (`public/assets/` is gitignored).
 - **Data**: never hand-edit `data/*.json`. Modify `tools/build-data.mjs`, regenerate with `node tools/build-data.mjs --offline`, and diff the JSON to confirm only the intended fields changed.
+
+For host integration, see [the network protocol](docs/PROTOCOL.md), [rendering](docs/RENDER.md), and [the extracted VFX format](docs/VFX-FORMAT.md).
+The [March 7th plugin](plugins/hsr-march-test/README.md) shows the content plugin layout.
+
+Keep implementation contracts in the engineering guides and approved gameplay specs with the design team.
+Keep machine-readable Arknights host inputs in [sources/arknights/](sources/arknights/README.md).
+Cite the exact historical revision when an older design decision or measurement explains current code.
 
 ## 4. Commits & Pull Requests
 
 - Use `[author]/[work-done-by-branch]` for branch names, with your chosen user ID as the author. For AI-assisted work,
   give the assistant your ID once. It can remember the ID in context or in the Git-ignored `.work/branch-author` file.
-- PR titles: `[PR-type]: [work done by PR]`, e.g. `feat: add March7th plugin`.
+- PR titles use `type: description`, for example `feat: add March7th plugin`. Accepted types are `fix`, `docs`,
+  `feat`, `refactor`, `test`, and `chore`. The check also accepts `bug` and `feature`, optional scopes
+  such as `fix(ui)`, and the Chinese colon `：`. The description must contain text.
 - Keep one topic per PR, and one operator/character per kit PR for clean review.
 - Commit messages: a single concise line describing what changed (English or Chinese) with any issue number, e.g. `Yu S2 casts with an enemy on its x-1 (#32)`. Do not add `Co-Authored-By:` or `Generated with …` trailers. Merged PRs are credited in `CHANGELOG.md`.
 - Fill out the [PR template](.github/pull_request_template.md) for every PR description (including drafts prepared in chat): select one change type, keep all sections, write `None` or `N/A` where inapplicable, and only tick completed boxes. Attach screenshots for UI changes.
-- Keep docs synced with rule changes: `docs/design/` (`docs/DESIGN.md` index), the active `docs/history/` file, `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
+- Keep docs synced with rule changes: `docs/SIM.md`, `docs/META.md`, `docs/DATA.md`, etc. Run `node --test test/docs-consistency.test.js test/docs-paths.test.js` afterward.
 - JavaScript uses **two-space indentation** — no Tabs.
 - Battle settlement: content kits call settlement operations directly on `battle` (`dealDamage`, `dealElementDamage`, `dealHPLose`, `heal`, `healElement`) and import shared helpers only from `server/sim/attack.js`, never from internal `server/sim/attack/` files (enforced by ESLint). See [server/sim/AGENTS.md](server/sim/AGENTS.md) and `docs/SIM.md` §4.
-- **Language & i18n**: code, comments, and primary documentation use English (while Chinese contributor notes/PRs remain welcome). Player-facing strings use Chinese msgids wrapped in `t('…')` so `public/i18n/en.json` and all shipped packs (`zh`, `en`, `ja`, `ko`, `zh-TW`) stay compatible ([docs/I18N.md](docs/I18N.md)).
+- **Language & i18n**: code, comments, and primary documentation use English; contributor notes and PRs may also use Chinese. Player-facing strings use Chinese msgids wrapped in `t('…')` so `public/i18n/en.json` and all shipped packs (`zh`, `en`, `ja`, `ko`, `zh-TW`) stay compatible ([docs/I18N.md](docs/I18N.md)).
 - Adding a new UI language requires only adding a file under `public/i18n/` (`node tools/i18n.mjs template <code>`, translate, `node tools/i18n.mjs check <code>` — see [docs/I18N.md](docs/I18N.md) "Adding a language" and [docs/PACKS.md](docs/PACKS.md)).
 - Submitted code is licensed under `GPL-3.0-or-later`. Keep the project strictly non-commercial — no ads, paid features, or monetization.
 
@@ -96,7 +94,7 @@ All 71 operators in the base Custom Squad pool already have kits; improvements f
 
 ## 中文说明
 
-欢迎使用中文或英文提交 Issue 与 Pull Request（修复 bug、规则校正、新角色 kit、翻译或文档改进均欢迎）：
+欢迎使用中文或英文提交 Issue，报告问题、规则差异或提出建议。项目暂时不接受未经邀请的外部 Pull Request。本指南供项目团队和受邀贡献者使用。
 
 - 修改代码前请先阅读 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)；JavaScript 使用 2 空格缩进，不得改变非玩法重构的 Golden 结果。
 - 本项目主文档已切换为英文默认，但**完整保留简体中文支持**（UI 语言包 `zh`、官方中文数据及中文 Issue / PR 贡献流程）。界面字符串仍使用中文原文作为 `t('…')` 的 msgid 键，并同步维护 `public/i18n/en.json`。

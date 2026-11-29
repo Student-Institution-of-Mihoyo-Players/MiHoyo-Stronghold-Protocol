@@ -41,7 +41,7 @@ export default {
   // Stages 2 / 3 (the tier-6 forms; the tier-5 elite fields stage 1) also change T1: respawn_time 0.75, and ATK +atk for
   // the ops left of the eye and himself, granted with the +4 SP at their deployment and kept for it [ASSUMED]; stage 3's
   // multiplier_max_offset (「撤退后部署费用的增加上限减少25%」) has nothing to act on — this mode never raises a redeploy
-  // cost (docs/design/engine.md DP: base cost × costMul).
+  // cost (historical design/engine.md DP: base cost × costMul).
   chess_char_5_14_a: (bb, chess, def) => {
     const t0 = talent(chess, 0), t1 = talent(chess, 1), tm = talent(chess, -1);
     const grid = skillGrid(chess, def) ?? [[0, 0], [0, 1]];

@@ -94,13 +94,13 @@ export const PIECE_KIND = Object.freeze({ CHESS: 'chess', ITEM: 'item', TOKEN: '
  * playtest #4 reading ("是赫默开技能释放一次，不是开局直接就部署了"): it takes its tile only when the owner's skill gives one.
  * Either way the piece re-appears on its tile each time the owner's skill gives one.
  * One switch for everything that depends on it: the sim (server/sim/content/tokens.js dockSkillSummons) and the summon
- * card's hint (public/js/ui/detailPanel.js summonDeployHint). docs/PLAYING.md §4 and docs/SIM.md (token pieces) state
+ * card's hint (public/js/ui/detailPanel.js summonDeployHint). docs/SIM.md (token pieces) states
  * the rule in prose — test/ui/playtest6_summons.test.js fails until they match the value.
  */
 export const SKILL_SUMMON_START_DEPLOY = true;
 
 /**
- * Official per-bond layer cap (docs/research/11-limits-official.md §1): the client's
+ * Official per-bond layer cap (historical research/11-limits-official.md §1): the client's
  * `Torappu.Battle.AutoChessBattleConst.MAX_GARRISON_STACK = 999`, and its bond counter (`AddBondCount`) stores
  * `min(L + n, 999)` — each bond stops at 999 on its own; the community reports bonds sitting at 999 while fed (巴哈姆特
  * 12534 "每把都能999层", 12316 "999謝"; research 02 §layers). The only implementation of the cap (DESIGN §20.12). Every
@@ -150,7 +150,7 @@ export function layerGainRoom(before, n) {
 }
 
 /**
- * Official boss-hit limit "限伤" (docs/research/11-limits-official.md §2): `AutoChessBattleConst.MAX_BATTLE_DAMAGE =
+ * Official boss-hit limit "限伤" (historical research/11-limits-official.md §2): `AutoChessBattleConst.MAX_BATTLE_DAMAGE =
  * 300000`. In a boss battle outside training — our battle kinds 'boss' (Final Assault) and 'hidden' (Hidden Core) — a
  * single hit on a leader (`AutoChessBattleUtil.IsBossEnemy`: an enemyId of activity_table autoChessData.bossInfoDict
  * = data/bosses.json `enemyKey`; in the sim the tag-'boss' units: those leaders and their mirrored copies, never parts,

@@ -11,7 +11,7 @@ import { leaderStand } from '../../public/js/render/prepfield.js';
 import { makeBattle, flatStage, chessRec, checkInvariants } from '../helpers/battleHarness.js';
 
 // Independent root Collider2D measurements, not a copy of the generator's HIT_AREAS map.
-const measured = JSON.parse(fs.readFileSync(new URL('../../docs/research/boss-hit-areas-20261112.json', import.meta.url)));
+const measured = JSON.parse(fs.readFileSync(new URL('../../sources/arknights/boss-hit-areas-20261112.json', import.meta.url)));
 const byPrefab = new Map(measured.prefabs.map(row => [row.prefab, row]));
 const raw = getVersionData('act3autochess@V3_1');
 const fixes = ['enemy_9029_acfnc', 'enemy_9029_acfnc_2', 'enemy_2123_dyjsww'];

@@ -2,6 +2,9 @@
 
 Primary CI triggers on pull request updates and pushes to `main`. Routine pushes to development branches do not trigger primary CI.
 
+The separate **PR title format** check validates [the contribution title format](../CONTRIBUTING.md#4-commits--pull-requests)
+when a PR is opened, edited, reopened, or receives new commits.
+
 - `pr-tests` (automatic CI) runs 16 parallel shards on Ubuntu / Node 22, covering all `npm test` files except the separate Golden job, including the two battle smoke test files.
 - `pr-golden` (automatic CI) runs the full `test/golden.test.js` scenario suite with 4 workers in a dedicated Ubuntu / Node 22 job, including test-file structure and error checks.
 - `node24` (automatic CI) runs `npm run test:guards` on Ubuntu / Node 24, covering sharding, workflows, the test runner, and tracked plugin media.
@@ -9,7 +12,7 @@ Primary CI triggers on pull request updates and pushes to `main`. Routine pushes
 - `test` (manual Full CI) runs 4 shards on both Ubuntu and Windows with Node 22, covering the full `npm test`, setup, and server smoke tests. The slowest completed job in the old Windows matrix took 29m 36s (run 45998283062), with a 35-minute job limit.
 - `golden` (manual Full CI) runs full Golden comparisons in a dedicated Ubuntu / Node 22 job and fails with scenario/field diffs on mismatch.
 
-Automatic CI runs 19 parallel jobs, each with a 5-minute timeout. Total wall-clock targets measure from workflow creation to completion of the last job, alongside slowest job duration and test-step timing. Runner queue wait time does not count against the job timeout. Tests requiring Chrome, local assets, or local game data keep their existing opt-in environment conditions. Automatic CI jobs can be configured as required branch-protection checks.
+Automatic CI runs 19 parallel jobs, with a 15-minute timeout for the full Golden job and a 5-minute timeout for each other job. Total wall-clock targets measure from workflow creation to completion of the last job, alongside slowest job duration and test-step timing. Runner queue wait time does not count against the job timeout. Tests requiring Chrome, local assets, or local game data keep their existing opt-in environment conditions. Automatic CI jobs can be configured as required branch-protection checks.
 
 Before a release, select Actions -> Full CI -> Run workflow for the target branch to run full Ubuntu/Windows tests, server smoke tests, and Golden checks. A newly added workflow only appears in GitHub's manual trigger UI once it reaches the default branch. Full CI uses its own concurrency group so automatic checks will not cancel it. Always verify the run's commit SHA before accepting manual CI results.
 Python 3.8 syntax checks run when unpacker tools, `tools/setup.mjs`, related tests, or workflows change, and can also be triggered manually.

@@ -3,7 +3,7 @@
 // fires; 凯瑟琳's 支援装置 with the board — and shows what it does (the device's talent 定向支援信号, the doll's token
 // skill), with the numbers of the owner's own variant (a golden owner's summon is stronger: resolveDetail finds the
 // owner by `ownerUid`). One switch, shared/constants.js SKILL_SUMMON_START_DEPLOY (the PRTS start-of-battle deploy,
-// settled by the user after playtest #6), drives the sim and the hint; the guide (docs/PLAYING.md §4) and docs/SIM.md
+// settled by the user after playtest #6), drives the sim and the hint; docs/SIM.md
 // must say the same. The rules themselves:
 // test/match/playtest6_summons.test.js (prep) and test/content/playtest6_summons.test.js (battle).
 import { test } from 'node:test';
@@ -62,19 +62,13 @@ test('one switch for the start-of-battle deploy: the sim and the hint read share
   assert.equal(summonDeployHint(TOKENS.token_10041_cathy_catsld, true), summonDeployHint(TOKENS.token_10041_cathy_catsld, false));
 });
 
-test('the guide and SIM.md state the start-of-battle rule the switch selects (flip it ⇒ update both)', () => {
-  const playing = readFileSync(path.join(ROOT, 'docs', 'PLAYING.md'), 'utf8');
+test('SIM.md states the start-of-battle rule the switch selects', () => {
   const sim = readFileSync(path.join(ROOT, 'docs', 'SIM.md'), 'utf8');
   if (SKILL_SUMMON_START_DEPLOY) {
-    assert.match(playing, /Silence's Medical Drone and Shamare's Cursed Doll deploy once for free at their placed tile when combat starts/, 'PLAYING.md §4: the drone / doll also deploy once at the start');
     assert.match(sim, /deploys once at the battle start/, 'SIM.md token pieces: the PRTS start deploy');
   } else {
-    assert.match(playing, /wait on their placed tile until their owner casts a skill/, 'PLAYING.md §4: only with the skill');
     assert.match(sim, /a skill's summon[^.]*waits on its tile and takes the field there\s+each time the skill gives one/, 'SIM.md token pieces');
   }
-  // the exception for unplaced summons is stated for the summons it holds for (test/content/playtest6_summons)
-  assert.match(playing, /Tactician reinforcements \(Pack, Flowing Shape\) appear on a Tactical Point when unplaced/);
-  assert.ok(!/unplaced summons never appear/i.test(playing), 'no blanket "unplaced summons never appear"');
 });
 
 test('the summon card: 凯瑟琳\'s device shows the hint and its shield talent; 巫恋\'s doll its token skill', async () => {

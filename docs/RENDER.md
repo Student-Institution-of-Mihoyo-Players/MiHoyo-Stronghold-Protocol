@@ -1,6 +1,8 @@
-# DESIGN §9, §10, §13, §15 — Rendering, UI, local-client art, the 3D board
+# Rendering, UI, client assets, and the 3D board
 
-Part of [DESIGN.md](../DESIGN.md) (the index; section numbers are global).
+The client implementation lives in [public/js/render/](../public/js/render/), [public/js/ui/](../public/js/ui/)
+and [public/js/screens/](../public/js/screens/). [ASSETS.md](ASSETS.md) describes the asset pipeline.
+The section numbers match the original technical references.
 
 ## 9. Client rendering contract (public/js/render)
 
@@ -33,7 +35,7 @@ current command line, each replacement the battle uses, and a retained opening p
 opening band's. A zero-count mapped row is popup data only; the strip does not draw it. A mode-off bond stays the
 grey disc and does not take the replacement text.
 
-**Operator skins (§34.23, [SKINS.md](../SKINS.md)).** [ASSUMED] Retain received skin IDs separately from displayed
+**Operator skins (§34.23, [SKINS.md](SKINS.md)).** [ASSUMED] Retain received skin IDs separately from displayed
 skins so the other-player switch restores loaded units when re-enabled, including boss prep partners. Any-phase
 `room.skins` refreshes owner/private and existing scout views; public seat choices update current battle rendering
 without restarting playback or changing the sim / BattleSpec. Resolve every surface's skin from the effective
@@ -43,7 +45,7 @@ Outfits following that body and live refresh timing are cosmetic UI assumptions;
 **Studio test console (0.3.1).**
 
 The maintainer's standalone battle sandbox is `/studio/console.html` (history §34.8; format and limits in
-[PLUGINS.md](../PLUGINS.md#test-console)). Its options/build API uses the existing local-network studio gate and key.
+[PLUGINS.md](PLUGINS.md#test-console)). Its options/build API uses the existing local-network studio gate and key.
 The server validates and builds a vanilla BattleSpec using match wave/placement helpers; the browser's real sim and
 field view run it without rooms or result submissions. Editing resets to tick zero, runs start paused, stepping is
 one or thirty fixed ticks, speed is 0.25×–8×, and a hidden tab pauses. JSON saves the setup and seed; the last valid
@@ -150,12 +152,12 @@ Picture-only outfits (B6, §35.4): per the maintainer's 2026-10-18 option A, a `
 Spine is wearable, labelled 「仅更换头像与立绘」. Owner-specific cards / panels / results read that seat's choice;
 missing pictures and the battle model use the effective operator's defaults. #686's visibility switch and
 stand-in / DIY resolution remain in force. [ASSUMED] E2 picture and illustration fields count too; metadata alone
-does not. Official field separation and the exact fallback / live-update contract: [SKINS.md](../SKINS.md).
+does not. Official field separation and the exact fallback / live-update contract: [SKINS.md](SKINS.md).
 
 ### Official battle effects (官方特效; render/vfx, 0.3.0)
 
 `public/js/render/vfx/` plays the official battle effect prefabs that `tools/local-extract/fx.py` extracts from the
-player's own client (the format: DESIGN §33, docs/design/vfx-format.md) on the 3D board. It is client-only: it draws
+player's own client (the format: [VFX-FORMAT.md](VFX-FORMAT.md)) on the 3D board. It is client-only: it draws
 events the field view already receives, and the simulation, the protocol and the golden results do not change. The
 history and the open points: DESIGN §32.14.25.
 
@@ -307,7 +309,7 @@ history and the open points: DESIGN §32.14.25.
   extraction (`tools/local-extract`), served to every player of that server: a remote player sees the host's effects,
   whatever client they have. The effects draw on the 3D board with WebGL2 only; the 2D board and the simplified board
   keep the procedural effects. A tier switch clears the effects; the skill loops that should run start again quietly.
-- **Plugin effects** (0.3.1, [§34.18](../history/0.3.1.md#3418-plugin-operator-effects)). Explicit `fx.unit` requires
+- **Plugin effects** (0.3.1, [§34.18](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.1.md#3418-plugin-operator-effects)). Explicit `fx.unit` requires
   an exact index key for both skills and attack/talent wiring; a miss skips `fx.skills` and keeps the old fallback.
   [ASSUMED] Borrowed talents use the borrower's equipped indices and active module. Author flipbooks draw on both
   boards; compiled prefabs remain 3D-only. The browser rechecks unit ownership and prefab bodies before merge.
@@ -400,7 +402,7 @@ missing server files remain visible failures. Closing the dialog pauses the queu
 do not retain a permanent completion flag. The same dialog can import a local folder or zip. Only bytes whose
 SHA-256 matches the served manifest are kept (a Spine model only as a whole group). They are stored in Cache
 Storage and served by `public/sw.js` for hashed `/assets/`, `/fonts/` and `/media/` URLs alone. Import requires
-HTTPS or localhost. Files already imported are not requested again. See [ASSETS.md](../ASSETS.md#player-initiated-predownload).
+HTTPS or localhost. Files already imported are not requested again. See [ASSETS.md](ASSETS.md#player-initiated-predownload).
 
 `tools/local-extract/extract.py` (Python: UnityPy + lz4 + Pillow; decodes Arknights' custom **LZ4AK** bundle compression via `aklz4.py`) extracts the art the web download does not include (some of it, most official HUD sprites among it, is on the public mirror too — §22.5) from a locally installed client (CrossOver Windows build or PlayCover iOS build) into `public/assets/local/**` and writes `data/local-assets.json` (`{ groups: { '<subdir>': { name: { path, w, h, kind } } } }`). Everything here is **optional**: clients must render correctly when the file or any entry is missing (fall back to the web assets / procedural art). The emotes and the guide pages below are on the public mirror too (§22.5): fetch-assets downloads them (data/assets.json `ui['emoticon/<dir>/<picId>']`, `ui['guide/<key>']`) and the client shows the local copy first, then that one (`data.js artUrls`); docs/DEPLOY.md §6 lists what still needs the client.
 - `map/autochess/TX_autochessi_*` — the real autochess board atlas (`_D` diffuse 2048² with floor tiles, gold-framed high-ground plates, REINFORCEMENTS bench pads, EQUIPMENTS pads, crates, gates; `_N/_M/_E` normal/mask/emission; `common_D` device icons; `BG` backdrop). `map/autochesssand/*` — the textures and materials of the sand theme (the theme of nine of the eleven battlefield scenes, §15).
@@ -498,7 +500,7 @@ sliding, so a block — which freezes velocity — still turns it with the front
 ### Local preferences and recovery (§28.14, §28.18–20)
 
 Room seat cards isolate their internal layers so remove-player / AI buttons remain below the top-bar settings
-dialog and its backdrop, including after entry animations finish (#888, [0.4.0](../history/0.4.0.md)).
+dialog and its backdrop, including after entry animations finish (#888, [0.4.0](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md)).
 
 Settings persist `textSize` (sm/md/lg/xl; default sm), `voiceLang` (cn/jp/en/kr; default cn), `voiceNative` (the
 本土语言 switch; default false), `voiceOverrides` (charId → cn/jp/en/kr/native; default empty), `prepDeployFold`
@@ -521,7 +523,7 @@ when some operators must retain it. Older empty or stale selections resolve to C
 Starting/resuming after a download selection change rebuilds the queue; existing cached files are retained.
 
 The selected-piece underframe uses fixed viewport positioning, matching `tileScreen` client coordinates; screen-fit
-insets must not be added again by the HUD containing block (#889, [0.4.0](../history/0.4.0.md)).
+insets must not be added again by the HUD containing block (#889, [0.4.0](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md)).
 
 异形屏适配 (`ui/screenFit.js`) persists `sp.pref.screenFit` — four whole pixel offsets `{ l, r, t, b }` in ±100 (inward
 positive; the settings show each as a 0–100 slider, 50 = 0, 2 px a step) — on this device only. While any offset is
@@ -688,7 +690,7 @@ entry field without entering the lobby. Entering a nickname and server welcome a
 Display 未知 while no current or usable imported name is available. 
 The trophies icon uses the existing asset manifest. Compaction and export/import retain trophy awards; older already-compacted rows whose awards were discarded cannot be restored by this display. This is local recorded data, not an official account trophy balance.
 
-A strategy earns its corner badge after 3 successful defenses (`bands.victorCount`; [research 01](../research/01-core-rules.md)).
+A strategy earns its corner badge after 3 successful defenses (`bands.victorCount`; [research 01](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/research/01-core-rules.md)).
 The stats page, the lobby's achievement dialog and the strategy draft's wall (`screens/bandDraft.js` draftRecords) all read
 `strategyBadgeIds`, so the three never disagree.
 
@@ -968,7 +970,7 @@ lands in a hidden tab. Battle deploys keep the silent `onDeploy`; audio.handleBa
 
 ### Optional ammo and stored-energy counts (§31.9, §32.14.28, §34.3)
 
-Selected-unit bond timers (#746, [§35.3](../history/0.3.2.md#353-optional-selected-unit-bond-timers-746)) are a separate
+Selected-unit bond timers (#746, [§35.3](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2.md#353-optional-selected-unit-bond-timers-746)) are a separate
 设置「盟约效果剩余时间」switch, default off (`sp.pref.settings.bondTimers`, only boolean true enables it).
 The maintainer approved it on 2026-10-18. [ASSUMED] A convenience readout absent from the official HUD, like the
 ammo count: labels, next-stack-expiry summary and upward rounding to 0.1 seconds are presentation choices.
@@ -1087,13 +1089,13 @@ Forge import (CLI and the studio's explicit preview/import) and setup's startup/
 official tables only when out-of-roster operators need them (maintainer decision 2026-10-17, §34.33). The cache uses
 the voice indexes' source/mirror policy; offline flags refuse downloads and failures retain the reported local fallback.
 The studio's offline box clears the previous report and applies to preview and confirm. Gameplay never fetches tables.
-The table set, validation limits and installation options are specified in [PLUGINS §16](../PLUGINS.md#16-forge-import).
+The table set, validation limits and installation options are specified in [PLUGINS §16](PLUGINS.md#16-forge-import).
 
 Compact operators may declare `chess.hidden`, explicit `chess.ids.normal/elite`, exact `art.assets` and official
-`origin` references ([PLUGINS §16](../PLUGINS.md#16-forge-import)). Hidden records remain addressable for grants,
+`origin` references ([PLUGINS §16](PLUGINS.md#16-forge-import)). Hidden records remain addressable for grants,
 but never enter shops, visible handbook/loadout lists or owned DIY selection. Explicit pair IDs drive upgrades.
 [ASSUMED] Provenance is descriptive only, hiding applies to both forms and both identities, and borrowed voice
-preferences belong to the borrowed bank. Evidence and migration: [0.3.1 history](../history/0.3.1.md).
+preferences belong to the borrowed bank. Evidence and migration: [0.3.1 history](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.1.md).
 
 [ASSUMED] One installed lang plugin may overlay each built-in language, in sorted plugin order; supplied UI/game-text
 keys override and missing/invalid entries retain built-in text. Scope remains browser-local choice, independent of
@@ -1137,7 +1139,7 @@ CHANGELOG section, never during room/match play or session restoration. Dismissa
 The title footer reopens it, with newer/older navigation limited to the running release and its predecessors.
 `/CHANGELOG.md` is revalidated, including after update overlays; only that root document is served. Text-only Markdown
 supports headings, lists, code, emphasis and safe links; the document stays in its authored language. A failed fetch
-never marks it read. Unavailable storage falls back to once per page. Revision: [§37.1](../history/0.4.0.md).
+never marks it read. Unavailable storage falls back to once per page. Revision: [§37.1](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md).
 
 ### COST / SP receipts (#657)
 
@@ -1146,7 +1148,7 @@ switch. Official mode permits agent skill/charger kill COST gains and actual mer
 permits pioneer skill gains ([ASSUMED] scope approved in #657). SP permits extra bond/talent/skill recovery only,
 excluding time, ordinary attack/hurt and initial SP. Full/locked bars and zero receipts show nothing. White COST,
 red deductions and cyan SP follow the issue examples; exact colours, 80% numeric size, centred placement, 0.9 s
-lifetime and up to two decimals are [ASSUMED]. Receipts do not merge. Revision: [§37.3](../history/0.4.0.md).
+lifetime and up to two decimals are [ASSUMED]. Receipts do not merge. Revision: [§37.3](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md).
 
 ### Preparation progress displays (§37.13)
 
@@ -1163,7 +1165,7 @@ manifest replacement. Downloads/catalogue entries use the 512 MB outer cap until
 
 ### Summon outfits (§37.18)
 
-召唤物时装沿用主人干员的公开选择，自选主人显式使用所选干员 `charId`；备战、手牌、临时整备、侦察与战斗一致，缺失资源回退默认模型。来源、显示层边界和插件格式见 [SKINS.md](../SKINS.md) 与 [0.4.0 §37.18](../history/0.4.0.md)。
+召唤物时装沿用主人干员的公开选择，自选主人显式使用所选干员 `charId`；备战、手牌、临时整备、侦察与战斗一致，缺失资源回退默认模型。来源、显示层边界和插件格式见 [SKINS.md](SKINS.md) 与 [0.4.0 §37.18](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md)。
 
 ### Regulation equipment row
 

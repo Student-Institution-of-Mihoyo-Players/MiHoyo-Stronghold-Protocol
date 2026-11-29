@@ -51,8 +51,8 @@ function plan(localEnemySpines) {
   const modelsData = { data: { '1007_slime': { assetList: { '.skel': 'enemy_1007_slime.skel', '.atlas': 'enemy_1007_slime.atlas', '.png': 'enemy_1007_slime.png' } },
     '1305_mhslim': { assetList: {} }, '1305_mhslim_2': { assetList: {} } } };
   return buildPlan({
-    assets07: readJson('docs/research/07-assets.json'), ops03: readJson('docs/research/03-operators.json'),
-    enemies05: readJson('docs/research/05-enemies.json'), maps05: readJson('docs/research/05-maps.json'),
+    assets07: readJson('sources/arknights/07-assets.json'), ops03: readJson('sources/arknights/03-operators.json'),
+    enemies05: readJson('sources/arknights/05-enemies.json'), maps05: readJson('sources/arknights/05-maps.json'),
     audio: indexAudio({}), modelsData, extraEnemyIds: SLUGS, localEnemySpines,
   });
 }

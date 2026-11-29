@@ -442,8 +442,8 @@ describe('audio banks and plan id sets', () => {
   });
 
   test('enemy set covers 07 list, bosses and their summons', () => {
-    const assets07 = readJson('docs/research/07-assets.json');
-    const ids = new Set(collectEnemyIds({ assets07, enemies05: readJson('docs/research/05-enemies.json'), maps05: readJson('docs/research/05-maps.json'), ops03: readJson('docs/research/03-operators.json') }));
+    const assets07 = readJson('sources/arknights/07-assets.json');
+    const ids = new Set(collectEnemyIds({ assets07, enemies05: readJson('sources/arknights/05-enemies.json'), maps05: readJson('sources/arknights/05-maps.json'), ops03: readJson('sources/arknights/03-operators.json') }));
     for (const id of Object.keys(assets07.enemies)) assert.ok(ids.has(id), id);
     for (const id of ['enemy_9013_acstmk', 'enemy_9016_acstmr', 'enemy_9017_achunt', 'enemy_9021_acduml', 'enemy_9023_acdums', 'enemy_1521_dslily',
       'enemy_2016_csphtm', 'enemy_9032_aclionk', 'enemy_10028_vtswd', 'enemy_9033_acdeer', 'enemy_9013_acstmk_2', 'enemy_9012_acloon',
@@ -453,7 +453,7 @@ describe('audio banks and plan id sets', () => {
   });
 
   test('skill indices per char (primary first, backups included)', () => {
-    const m = skillIndicesByChar(readJson('docs/research/03-operators.json'));
+    const m = skillIndicesByChar(readJson('sources/arknights/03-operators.json'));
     assert.deepEqual(m.get('char_102_texas'), [1]);
     assert.equal(m.size, 138);
     assert.deepEqual([...m.get('char_603_csnipe')].sort(), [1, 2]);
@@ -785,7 +785,7 @@ describe('generated manifest data/assets.json', () => {
   });
 
   test('every visible chess operator has avatar, portrait and a Front Spine', { skip }, () => {
-    const ops = readJson('docs/research/03-operators.json');
+    const ops = readJson('sources/arknights/03-operators.json');
     const ids = new Set(ops.chess.filter((c) => !c.isHidden && c.chessType !== 'DIY' && c.charId).map((c) => c.charId));
     assert.ok(ids.size >= 100);
     for (const id of ids) {
@@ -798,7 +798,7 @@ describe('generated manifest data/assets.json', () => {
   });
 
   test('all pool chars, bonds, items and bands are covered', { skip }, () => {
-    const a07 = readJson('docs/research/07-assets.json');
+    const a07 = readJson('sources/arknights/07-assets.json');
     for (const id of Object.keys(a07.operators)) assert.ok(manifest.chars[id]?.avatar && manifest.chars[id]?.spine?.front, id);
     for (const id of Object.keys(a07.bonds)) assert.ok(manifest.bonds[id], id);
     for (const id of Object.keys(a07.items)) assert.ok(manifest.items[id], id);

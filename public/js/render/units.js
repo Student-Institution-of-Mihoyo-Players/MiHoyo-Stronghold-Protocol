@@ -114,7 +114,7 @@ export function enemyModelScale(rec) {
  * Graphic / FaceSwitcher / Spine, so a model whose prefab has a non-uniform scale is drawn too short without this.
  * Two enemies have one — 帝国炮火先兆者 and 帝国炮火中枢先兆者 at 1.263 (Graphic (0.19, 0.24, 0.24): the official draws
  * them 26 % taller than their width implies); a sweep of all 242 readable enemy prefabs found no other
- * (tools/local-extract/enemy_model_offsets.py, docs/research/12 §3.1; PR #211 by @xcdoge).
+ * (tools/local-extract/enemy_model_offsets.py, historical flight measurements §3.1; PR #211 by @xcdoge).
  */
 export function enemyModelScaleY(rec) {
   const k = Number(rec && rec.modelScaleY);
@@ -180,7 +180,7 @@ export const START_CLIP_FALLBACK = 1;
 const RAISED_Z = 0.12;
 /**
  * Flying units hover this many tiles up (PR #211 by @xcdoge; the owner's decision of 2026-10-06;
- * docs/research/12-flying-visuals-official.md): an enemy flyer above the road (z 0) whatever tile it crosses — a raised
+ * historical research/12-flying-visuals-official.md): an enemy flyer above the road (z 0) whatever tile it crosses — a raised
  * block under it is no step (GitHub #277) —, an operator or summon above its tile.
  *
  * The official client's fly offset is a **single constant, `Vector3(0, 0.35f, 0)`**: `Torappu.Battle.CharacterAnimator`'s
@@ -222,7 +222,7 @@ export const SLIDE_FRICTION = 1;
 /**
  * Seconds of the death fade that follows the Die clip in `dying` (die(): the clip, then this tail). A flying unit keeps
  * its lift for the whole clip and drops only inside this tail (PR #380: the official client removes its fly offset in
- * `CharacterAnimator.OnFinish`, when the finish state ends — docs/research/14-death-animations.md).
+ * `CharacterAnimator.OnFinish`, when the finish state ends — historical research/14-death-animations.md).
  */
 const DIE_FADE_TAIL = 0.55;
 /**
@@ -1200,7 +1200,7 @@ export class UnitView {
     this.flying = !!(s.flags & UF.FLYING) || this.info.motion === 'FLY';
     // enemies keep to the road plane: ground enemies only ever walk low tiles (a rounding step onto a block edge must not
     // pop them up), and a flyer hovers FLY_HOVER above the road whatever tile it crosses — the official lift is one
-    // constant over the route (docs/research/12), so a block under it is no step (GitHub #277: a flyer passing over one
+    // constant over the route (historical flight measurements), so a block under it is no step (GitHub #277: a flyer passing over one
     // high-ground / forbidden block rose and dropped like stairs). Its shadow still lies on the tile top under it.
     // While sliding, the floor is read under the view's own (mid-flight) position, not the destination's.
     const floor = this.slide ? groundZ(this.ctx, this.x, this.y) : groundZ(this.ctx, s.x, s.y);

@@ -3,7 +3,7 @@ import { BOSS_HIT_LIMIT } from '../../../shared/constants.js';
 import { mitigate } from './calculation.js';
 
 /**
- * 限伤 — the official boss-hit limit (shared/constants.js BOSS_HIT_LIMIT, docs/research/11-limits-official.md §2;
+ * 限伤 — the official boss-hit limit (shared/constants.js BOSS_HIT_LIMIT, historical research/11-limits-official.md §2;
  * client `AutoChessStepModeManager._OnBossEnemyTakeDamage`: `d = ceil(value); if (d >= 300000) modifier.Cancel()`).
  * True when the hit of `amount` HP about to land on `target` is cancelled: the target is a leader (`isBoss`: the
  * tag-'boss' units — data/bosses.json enemyKey, the official IsBossEnemy list — and their mirrored copies; never a part,
