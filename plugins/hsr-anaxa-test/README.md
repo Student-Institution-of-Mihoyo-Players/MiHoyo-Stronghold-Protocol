@@ -16,7 +16,7 @@ The battle sprite uses the supplied seated anniversary rig. `Attack` raises an o
 
 The build crops the supplied square illustration into three assets. `avatar.png` is the square head icon for operator loadout. `shop-portrait.png` is a head and shoulders crop for the shop. `illustration.png` keeps the full figure centered for character details and the room card.
 
-To rebuild the local media, run this from the repository root with PowerShell:
+To rebuild the local media, run this from a source checkout with PowerShell:
 
 ```powershell
 & ./local-art/anaxa-spine-3.8/build-media.ps1 -Source '<1405_那刻夏 folder>' -Illustration '<supplied PNG>'
@@ -24,5 +24,7 @@ node tools/plugin.mjs pack hsr-anaxa-test
 ```
 
 The build reads the original through its supplied 3.8 JSON conversion and writes the editable attack rig to `.cache/anaxa-work/anaxa.json`. The binary, atlas pages and illustration live under this plugin's Git-ignored `assets/`. Extract the separate assets ZIP at the plugin root when setting up an existing checkout.
+
+The full and lite game releases include the plugin definition. Extract the separate `hsr-anaxa-test-1.0.0-assets.zip` into `plugins/hsr-anaxa-test/` to install its media in a release.
 
 Run `node tools/plugin.mjs check hsr-anaxa-test --strict`, `node tools/plugin.mjs pack hsr-anaxa-test` and `node tools/plugin.mjs test hsr-anaxa-test` while iterating. See `docs/PLUGINS.md` and `docs/PLUGIN-GUIDE.md`.
