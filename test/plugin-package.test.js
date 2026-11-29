@@ -123,6 +123,14 @@ test('Docker copies real production dependencies and separate author resources w
   assert.match(docker, /SP_PLUGIN_RESOURCES=\/app\/plugin-resources/);
   assert.match(docker, /COPY --from=build \/app\/plugin-resources \.\/plugin-resources/);
   assert.match(docker, /chown node:node \/app\/plugins/);
+  const images = docker.split(/^FROM /m);
+  const buildDocs = images.at(-2).split(/\r?\n/).filter(line => line.startsWith('COPY docs/')).join(' ');
+  const runtimeDocs = images.at(-1).split(/\r?\n/)
+    .filter(line => line.startsWith('COPY --from=build /app/docs/')).join(' ');
+  for (const file of ['ASSETS.md', 'BOT_STRATEGIES.md', 'DEPLOY.md', 'SKINS.md']) {
+    assert.ok(buildDocs.includes(`docs/${file}`), `${file} is missing from the build stage`);
+    assert.ok(runtimeDocs.includes(`/app/docs/${file}`), `${file} is missing from the runtime image`);
+  }
   for (const file of ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas']) assert.ok(docker.includes(`COPY --from=build /app/${file} ./${file}`), file);
   for (const rule of ['node_modules', 'public/vendor', 'plugins/*', '!plugins/_template/', '!plugins/README.md', '!plugins/AGENTS.md',
     'test/*', '!test/helpers/', 'test/helpers/*', '!test/helpers/battleHarness.js', 'handoff', 'pv', '3，9，11回合情况']) assert.ok(ignore.includes(rule), rule);

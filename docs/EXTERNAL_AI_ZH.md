@@ -290,7 +290,7 @@ transport 错误只增加数字 `status` 和解析后的 `retryAfterMs`，不保
 `minimal` 映射到 `low`，`medium` 映射到 `high`，默认启用思考且强度为 high；关闭思考用
 `thinking:{type:"disabled"}`。这些映射只适用于该服务商。round54 小探针测到低强度更快，但关闭
 思考出现较差的资金选择；首轮回放和 A/B 曾因 HTTP 402（余额不足）中断，后续 cycle5 完整结果如下。
-数字和限制见 [0.4.0 历史记录](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development)。
+数字和限制见 [0.4.0 历史记录](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#3721-llm-latency-and-json-recovery-round54-in-development)。
 
 可选诊断均默认关闭：`SP_LLM_DEBUG_FULL_REPLY=1` 配合 `SP_LLM_DEBUG_FILE` 保存最终失败回复的完整
 content（受原响应大小限制），不保存思考正文；`SP_LLM_CAPTURE_FILE` 保存实际请求 body（含完整
@@ -319,7 +319,7 @@ messages、模型和控制参数）及对局／席位／请求／回合，用于
 low 没有同时满足 FA share／漏怪不差、合作回复采用更多的预定条件，暂不推荐固定合作 low。
 自适应可作为下一步显式实验：预算充裕时保留默认，短合作预算才用 low；尚无自适应真实对局结果。
 这是描述性小样本，不能证明总体胜率或因果；中断和分时服务负载会影响延迟，仍未达到发布目标。
-完整计数、费用、选样和限制见[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5)。
+完整计数、费用、选样和限制见[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#3723-bounded-llm-rate-limit-retries-round54-cycle-5)。
 
 ### 自适应思考（cycle5，实验性选项）
 

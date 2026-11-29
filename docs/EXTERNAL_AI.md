@@ -677,7 +677,7 @@ switch is `thinking:{type:"disabled"}`. These are provider facts, not portable p
 The small round54 probe found lower latency with low effort, but non-thinking made worse spending choices;
 the first replay and A/B attempt were blocked by HTTP 402 (insufficient balance). Cycle 5 below completed
 the comparison on OpenCode Go. See
-[the measurement and limitations](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#371-llm-latency-and-json-recovery-round54-in-development).
+[the measurement and limitations](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#3721-llm-latency-and-json-recovery-round54-in-development).
 
 Optional local diagnostics (never enabled by default):
 
@@ -719,7 +719,7 @@ from this run.
 Adaptive effort is an explicit next experiment: keep default when the budget permits, use low only for short
 co-op budgets. It has no real-match result yet. This is a descriptive small sample, not a win-rate or causal
 claim; outages and sequential service conditions affect latency. The release target remains unmet. See
-[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#373-bounded-llm-rate-limit-retries-round54-cycle-5) for counts, costs, selection and limits.
+[§37.23](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.4.0.md#3723-bounded-llm-rate-limit-retries-round54-cycle-5) for counts, costs, selection and limits.
 
 #### Adaptive effort (experimental opt-in, cycle 5)
 
