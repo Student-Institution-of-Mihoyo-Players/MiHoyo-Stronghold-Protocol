@@ -21,7 +21,36 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not build the attack timeline.' }
 node (Join-Path $PSScriptRoot 'export-skeleton.mjs') $authored $skel
 if ($LASTEXITCODE -ne 0) { throw 'Could not encode the Spine skeleton.' }
 
-Copy-Item -LiteralPath $image -Destination (Join-Path $artDir 'illustration.png') -Force
+# The original 1000 × 1000 composition places Anaxa right of center.
+# Keep separate crops for small square icons, shop cards and large illustrations.
+$artwork = [Drawing.Image]::FromFile($image)
+function Save-ArtCrop([string] $Name, [int[]] $Crop, [int] $Width, [int] $Height) {
+  $scale = $artwork.Width / 1000.0
+  $sourceRect = [Drawing.RectangleF]::new(
+    ($Crop[0] * $scale), ($Crop[1] * $scale), ($Crop[2] * $scale), ($Crop[3] * $scale)
+  )
+  $result = [Drawing.Bitmap]::new($Width, $Height, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $canvas = [Drawing.Graphics]::FromImage($result)
+  try {
+    $canvas.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceCopy
+    $canvas.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $destRect = [Drawing.RectangleF]::new(0, 0, $Width, $Height)
+    $canvas.DrawImage($artwork, $destRect, $sourceRect, [Drawing.GraphicsUnit]::Pixel)
+    $result.Save((Join-Path $artDir $Name), [Drawing.Imaging.ImageFormat]::Png)
+  }
+  finally {
+    $canvas.Dispose()
+    $result.Dispose()
+  }
+}
+try {
+  if ($artwork.Width -ne $artwork.Height) { throw 'Use the original square Anaxa illustration for these crops.' }
+  Save-ArtCrop 'avatar.png' @(518, 257, 150, 150) 180 180
+  Save-ArtCrop 'shop-portrait.png' @(518, 252, 152, 304) 180 360
+  Save-ArtCrop 'illustration.png' @(310, 0, 560, 1000) 560 1000
+}
+finally { $artwork.Dispose() }
+
 Copy-Item -LiteralPath (Join-Path $sourceDir '1405.png') -Destination (Join-Path $spineDir '1405.png') -Force
 $atlas = [IO.File]::ReadAllText((Join-Path $sourceDir '1405.atlas')).TrimEnd()
 $props = @'

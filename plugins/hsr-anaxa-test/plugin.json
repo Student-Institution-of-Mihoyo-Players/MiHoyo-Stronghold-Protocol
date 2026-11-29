@@ -29,7 +29,8 @@
   "assets": {
     "chars": {
       "char_x_hsr_anaxa_test_anaxa": {
-        "portrait": "assets/art/anaxa/illustration.png",
+        "avatar": "assets/art/anaxa/avatar.png",
+        "portrait": "assets/art/anaxa/shop-portrait.png",
         "illust": "assets/art/anaxa/illustration.png",
         "spine": {
           "front": {

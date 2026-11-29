@@ -7,6 +7,7 @@
 // comment_icon_N_M titles and trophy_level6–8 (the owner's report of 2026-11-14, §37.201).
 
 import { localAsset } from '../data.js';
+import { illustUrl } from '../assets.js';
 
 const str = (v) => (typeof v === 'string' && v ? v : null);
 const obj = (v) => (v && typeof v === 'object' ? v : null);
@@ -76,6 +77,14 @@ export function chessPortraitUrl(m, chess, { skin = null } = {}) {
   const byChar = chess?.charId ? chars[chess.charId] : null;
   if (!byChar) return null;
   return (chess?.isGolden ? str(byChar.portraitE2) : null) || str(byChar.portrait);
+}
+
+/** Large artwork for details and room cards. Outfits can supply a portrait in place of an illustration. */
+export function chessIllustrationUrl(m, chess, { skin = null } = {}) {
+  return skinPicture(m, chess, skin, 'illust')
+    || skinPicture(m, chess, skin, 'portrait')
+    || illustUrl(m, chess?.charId || chess?.assets?.portrait)
+    || chessPortraitUrl(m, chess);
 }
 
 /** Skill icon of a chess record (manifest `skills[iconId]`, else the empty skill sprite). */

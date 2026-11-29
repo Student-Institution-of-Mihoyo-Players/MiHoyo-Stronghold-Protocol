@@ -12,7 +12,9 @@ Standalone character development plugin. It depends on the shared `currency-prot
 
 ## Art and Spine
 
-The battle sprite uses the supplied seated anniversary rig. `Attack` raises an original pistol, flashes at the `OnAttack` frame (frame 6 at 30 fps), kicks the shoulder, elbow and wrist upward, and settles back to the seated pose. The original idle and emotes are retained. The supplied illustration is mapped to the shop card and character portrait.
+The battle sprite uses the supplied seated anniversary rig. `Attack` raises an original pistol, flashes at the `OnAttack` frame (frame 6 at 30 fps), kicks the shoulder, elbow and wrist upward, and settles back to the seated pose. The original idle and emotes are retained.
+
+The build crops the supplied square illustration into three assets. `avatar.png` is the square head icon for operator loadout. `shop-portrait.png` is a head and shoulders crop for the shop. `illustration.png` keeps the full figure centered for character details and the room card.
 
 To rebuild the local media, run this from the repository root with PowerShell:
 

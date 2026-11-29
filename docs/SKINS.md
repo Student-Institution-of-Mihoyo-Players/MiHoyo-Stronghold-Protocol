@@ -86,7 +86,9 @@ That table does not prescribe missing-plugin behavior; wearability and the note 
 [ASSUMED] Any of `avatar`, `avatarE2`, `portrait`, `portraitE2`, `illust` counts as a picture; metadata alone does not.
 An unfinished Spine map without Front uses both default views.
 An E2-only picture is offered in the picker but only replaces elite art during play; the normal image falls back.
-The existing portrait → illustration preference is retained; an illustration never substitutes for an in-game avatar.
+Shop cards prefer portraits. Character details and room or draft name cards prefer illustrations. For large art,
+the selected outfit's illustration or portrait takes precedence over the operator's default illustration or portrait.
+An illustration never substitutes for an in-game avatar.
 
 [ASSUMED] Card images follow the same latest-public-choice rule as the renderer, including clears and the
 「显示其他玩家的皮肤」 switch. A local picker reads the browser's choice; an explicit owner reads that seat's public
@@ -109,7 +111,7 @@ draft's name cards (`public/js/screens/bandDraft.js`) wears the player's outfit 
   during a match the match carries it, and the `room.state` at its end;
 - with **「显示其他玩家的皮肤」 off** the others' cards draw the default and one's own keeps its outfit;
 - an outfit **this page does not have** (a teammate's appearance plugin this browser lacks, or switched off) draws the
-  operator's own art — `chessPortraitUrl(m, chess, { skin })` falls back — never a placeholder; an outfit picture that
+  operator's own art — `chessIllustrationUrl(m, chess, { skin })` falls back — never a placeholder; an outfit picture that
   **fails to load** falls back to the operator's default one on both (`seatArtSrc`; the draft's name cards since §35.51).
 
 `ui/seatArt.js seatCardSkin` is that rule, on top of `ownerSkin`. The 名片干员 picker is one's own picker: its tiles wear

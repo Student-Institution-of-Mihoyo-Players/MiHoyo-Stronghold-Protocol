@@ -2,7 +2,7 @@
 // strategy draft's name cards (screens/bandDraft.js) — the operator the player picked (room.card; everybody sees it as
 // room.state seats[].card), else one of the 5★/6★ operators chosen by the player id, the same on every client — worn in
 // the player's outfit (seatCardSkin, the maintainer's decision 4 of 2026-10-21). The rules are pure: the screen passes
-// the chess records (ui/assetUrls.js chessPortraitUrl turns the operator into its portrait; without the art pack the
+// the chess records (ui/assetUrls.js chessIllustrationUrl resolves the operator's artwork; without an image the
 // card keeps its avatar frame). The pick itself lives in `cardStore` (a pref; ui/loadoutSync.js installCardSync sends it).
 // [ASSUMED] The event's card shows the account's assistant (名片形象, display_meta_table avatarTypeData ASSISTANT): this
 // remake has no accounts, so the pick is made on one's own seat card and kept in this browser (CARD_PREF 'room.card').
@@ -111,7 +111,7 @@ export function seatOperator(seat, { byChar, pool, pending = false }, { myId, my
  * another doctor's the choice that seat published — `players` holds `{ playerId, skins }`: the room's seats
  * (room.state seats[].skins) or a match's public players — unless 「显示其他玩家的皮肤」 is off. null = the default art;
  * a skinId the local manifest does not hold (an appearance plugin this page lacks) also draws the default
- * (ui/assetUrls.js chessPortraitUrl falls back).
+ * (ui/assetUrls.js chessIllustrationUrl falls back).
  * @param {any} seat a seat or player record (`playerId`, `isBot`)
  * @param {string | null | undefined} charId the operator the card shows (seatOperator)
  * @param {{ myId?: any, localSkins?: Record<string, string>, players?: any[], otherSkins?: boolean }} ctx

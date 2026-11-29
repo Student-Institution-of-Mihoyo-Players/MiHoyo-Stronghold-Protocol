@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CARD_PREF, CARD_KEY, cardStore, setCard, parseStoredCard, cardOperators, cardContext, seatOperator, seatCardSkin, seatArtSrc } from '../../public/js/ui/seatArt.js';
-import { chessPortraitUrl } from '../../public/js/ui/assetUrls.js';
+import { chessIllustrationUrl } from '../../public/js/ui/assetUrls.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CHESS = Object.values(JSON.parse(readFileSync(path.join(ROOT, 'data/chess.json'), 'utf8')));
@@ -144,10 +144,14 @@ test('the outfit a seat card wears (decision 4 of 2026-10-21): one\'s own choice
   assert.equal(seatCardSkin(mate, null, ctx), null);
   // the picture: the outfit's when this page's manifest has it, else the operator's own (an appearance plugin missing here)
   const rec = { charId: OP, isGolden: true, assets: { portrait: `${OP}_2` } };
-  const withSkin = { chars: { [OP]: { portrait: '/p/skadi_1.png', portraitE2: '/p/skadi_2.png', skins: { [SKIN]: { name: 'T', portrait: '/p/skin.png' } } } } };
+  const withSkin = { chars: { [OP]: { portrait: '/p/skadi_1.png', portraitE2: '/p/skadi_2.png', illust: '/p/skadi-full.png',
+    skins: { [SKIN]: { name: 'T', portrait: '/p/skin.png', illust: '/p/skin-full.png' },
+      portraitOnly: { name: 'P', portrait: '/p/skin-portrait.png' } } } } };
   const without = { chars: { [OP]: { portrait: '/p/skadi_1.png', portraitE2: '/p/skadi_2.png' } } };
-  assert.equal(chessPortraitUrl(withSkin, rec, { skin: seatCardSkin(mate, OP, ctx) }), '/p/skin.png');
-  assert.equal(chessPortraitUrl(without, rec, { skin: seatCardSkin(mate, OP, ctx) }), '/p/skadi_2.png');
+  assert.equal(chessIllustrationUrl(withSkin, rec, { skin: seatCardSkin(mate, OP, ctx) }), '/p/skin-full.png');
+  assert.equal(chessIllustrationUrl(withSkin, rec, { skin: 'portraitOnly' }), '/p/skin-portrait.png');
+  assert.equal(chessIllustrationUrl(withSkin, rec, { skin: 'missing' }), '/p/skadi-full.png');
+  assert.equal(chessIllustrationUrl(without, rec, { skin: seatCardSkin(mate, OP, ctx) }), '/p/skadi_2.png');
 });
 
 test('a picture that fails to load: the outfit gives way to the default portrait, that to the avatar frame (§35.18)', () => {
@@ -164,7 +168,7 @@ test('a picture that fails to load: the outfit gives way to the default portrait
   const room = readFileSync(path.join(ROOT, 'public/js/screens/room.js'), 'utf8');
   assert.match(room, /const art = seat\.isBot \? null : seatArtSrc\(\[portrait, portraitDefault\], badArt\);/);
   assert.match(room, /onError=\$\{\(\) => setBadArt\(\(b\) => \(b\.includes\(art\) \? b : \[\.\.\.b, art\]\)\)\}/);
-  assert.match(room, /portraitDefault=\$\{op && skin \? chessPortraitUrl\(data\.get\('assets'\), op\.chess\) : null\}/);
+  assert.match(room, /portraitDefault=\$\{op && skin \? chessIllustrationUrl\(data\.get\('assets'\), op\.chess\) : null\}/);
 });
 
 test('the pick\'s store: a string pref, \'\' for 默认; setCard persists and tells the store', () => {
