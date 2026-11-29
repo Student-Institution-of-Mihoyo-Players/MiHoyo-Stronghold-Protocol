@@ -87,7 +87,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* filled variants carry a hatch strip on the right end (in-game "准备就绪" look) */
-.btn--primary, .btn--amber, .btn--info, .btn--danger {
+.btn--primary, .btn--amber, .btn--ice, .btn--danger {
   background-image:
     repeating-linear-gradient(-55deg, rgb(var(--bg-0-rgb) / .16) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%);
@@ -113,7 +113,7 @@
   --btn-glow: rgb(var(--amber-rgb) / .45);
   --bk-c: var(--amber);
 }
-.btn--info {
+.btn--ice {
   --btn-bg: var(--info);
   --btn-bg-hover: #b9e0ff;
   --btn-fg: #0b1b29;
@@ -192,7 +192,7 @@
 .panel--amber { --bk-c: var(--amber); }
 .panel--orange { --bk-c: var(--orange-hi); }
 .panel--red { --bk-c: var(--red-premium); }
-.panel--info { --bk-c: var(--info); }
+.panel--ice { --bk-c: var(--info); }
 .panel--dim { --bk-c: var(--line-3); }
 .panel--glow { border-color: var(--accent-800); box-shadow: 0 0 0 1px rgb(var(--accent-500-rgb) / .12), 0 0 .3rem rgb(var(--accent-glow-rgb) / .12), 0 .12rem .3rem rgba(0, 0, 0, .35); }
 .panel__head {
@@ -218,7 +218,7 @@
 .chevrons--amber { --cv: var(--amber); }
 .chevrons--orange { --cv: var(--orange-hi); }
 .chevrons--red { --cv: var(--red-premium); }
-.chevrons--info { --cv: var(--info); }
+.chevrons--ice { --cv: var(--info); }
 .chevrons--dim { --cv: var(--line-3); }
 @keyframes chev-flow { 0% { opacity: .15; } 25% { opacity: 1; } 55%, 100% { opacity: .15; } }
 
@@ -257,7 +257,7 @@
 .hex--premium { --hex-c: var(--red-premium); --hex-fg: var(--red-premium); --hex-bg: #1b0c0b; }
 .hex--red { --hex-c: var(--red); --hex-fg: #fff; --hex-bg: #6d170e; }
 .hex--amber { --hex-c: var(--amber); --hex-fg: var(--amber); --hex-bg: #1b1307; }
-.hex--info { --hex-c: var(--info); --hex-fg: var(--info); --hex-bg: #0c1823; }
+.hex--ice { --hex-c: var(--info); --hex-fg: var(--info); --hex-bg: #0c1823; }
 .hex--dark { --hex-c: var(--line-3); --hex-fg: var(--text-hi); --hex-bg: var(--bg-1); }
 
 /* ---- tier chip ------------------------------------------------------------------------------------- */
@@ -415,7 +415,7 @@
 .seg--orange { --seg-on: var(--orange-hi); --seg-glow: rgba(255, 110, 40, .6); }
 .seg--gold { --seg-on: var(--gold); --seg-glow: rgb(var(--gold-rgb) / .5); }
 .seg--red { --seg-on: var(--red-premium); --seg-glow: rgb(var(--red-premium-rgb) / .55); }
-.seg--info { --seg-on: var(--info); --seg-glow: rgb(var(--info-rgb) / .5); }
+.seg--ice { --seg-on: var(--info); --seg-glow: rgb(var(--info-rgb) / .5); }
 .seg.is-flicker { animation: seg-flicker 1s steps(1, end) infinite; }
 @keyframes seg-flicker {
   0%, 44% { opacity: 1; }
@@ -480,7 +480,7 @@
 .modal__box--amber { --bk-c: var(--amber); --mstripe: var(--amber); }
 .modal__box--orange { --bk-c: var(--orange-hi); --mstripe: var(--orange); }
 .modal__box--gold { --bk-c: var(--gold); --mstripe: var(--gold); }
-.modal__box--info { --bk-c: var(--info); --mstripe: var(--info); }
+.modal__box--ice { --bk-c: var(--info); --mstripe: var(--info); }
 .modal__stripe {
   flex: none;
   height: .05rem;
@@ -559,7 +559,7 @@
 .pbar--amber { --pc: var(--amber); }
 .pbar--orange { --pc: var(--orange-hi); }
 .pbar--red { --pc: var(--red-premium); }
-.pbar--info { --pc: var(--info); }
+.pbar--ice { --pc: var(--info); }
 .pbar--sm { --ph: .06rem; }
 .pbar--lg { --ph: .16rem; }
 
@@ -687,7 +687,7 @@
 .pbanner--orange { --pb: var(--orange-hi); --pb-glow: rgba(255, 110, 40, .45); }
 .pbanner--red { --pb: var(--red-premium); --pb-glow: rgba(255, 60, 60, .45); }
 .pbanner--gold { --pb: var(--gold); --pb-glow: rgb(var(--gold-rgb) / .4); }
-.pbanner--info { --pb: var(--info); --pb-glow: rgb(var(--info-rgb) / .4); }
+.pbanner--ice { --pb: var(--info); --pb-glow: rgb(var(--info-rgb) / .4); }
 .pbanner__band {
   position: relative;
   display: flex;

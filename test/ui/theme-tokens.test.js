@@ -67,3 +67,75 @@ test('an official-art pack paints over the Classic palette; other packs and the 
   assert.equal(withPresetBase(imported), imported);
   assert.equal(withPresetBase(null), null);
 });
+
+/** Every page source under public/ (not vendored code, not local art). */
+function pageSources() {
+  const out = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) { if (!['public/assets', 'public/vendor', 'public/i18n'].includes(rel)) walk(rel); continue; }
+      if (/\.(css|html|js|mjs)$/.test(e.name)) out.push(rel);
+    }
+  };
+  walk('public');
+  return out;
+}
+
+test('no page source reads a 0.4 token name or an undefined twin, inline styles and dev pages included', () => {
+  const files = pageSources();
+  assert.ok(files.some((f) => f.startsWith('public/dev/')) && files.some((f) => f.endsWith('.html')));
+  for (const file of files) {
+    const text = readFileSync(join(ROOT, file), 'utf8');
+    for (const [, name] of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
+      assert.equal(Object.hasOwn(LEGACY_TOKEN_NAMES, name), false, `${file}: var(${name}) → var(${LEGACY_TOKEN_NAMES[name]})`);
+      if (/-rgb$/.test(name)) assert.ok(root[name], `${file}: ${name} is defined on :root`);
+    }
+  }
+});
+
+test('a role name is never a class modifier: the --ice / --mint variants keep the classes the renderers emit', () => {
+  const css = sheets.map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+  // role tokens are custom properties only; .x--info / .x--accent would be a selector nothing renders
+  assert.deepEqual(css.match(/\.[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*(?:__[\w-]+)?--(?:info|accent|paper)\b/g) ?? [], []);
+  const shop = readFileSync(join(ROOT, 'public/js/ui/shopBar.js'), 'utf8');
+  assert.match(shop, /'toolbtn--ice'/);
+  for (const sel of ['.toolbtn--ice', '.shopbar--reg .toolbtn--ice', '.btn--ice']) assert.ok(css.includes(sel), `${sel} is styled`);
+  assert.match(readFileSync(join(ROOT, 'public/js/ui/matchChrome.js'), 'utf8'), /variant="ice"/);
+});
+
+/** A fake <html>: a style map with setProperty / removeProperty and a dataset. */
+function fakeRoot() {
+  const props = new Map();
+  return { props, dataset: {}, style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) } };
+}
+
+test('a cosmetic plugin layers over the selected preset: switching it off shows the preset again, not the built-in look', async () => {
+  const { applyThemeTo } = await import('../../shared/uiTheme.js');
+  const { applyThemeProperties } = await import('../../public/js/themeVars.js');
+  const el = fakeRoot();
+  applyThemeTo(el, CLASSIC_PACK);
+  let applied = applyThemeProperties(el, [{ name: '--accent-500', value: '#123456' }], new Set());
+  assert.equal(el.props.get('--accent-500'), '#123456');
+  assert.equal(el.props.get('--accent-500-rgb'), '18 52 86');
+  applied = applyThemeProperties(el, [], applied);
+  assert.equal(el.props.get('--accent-500'), '#4ed8af', 'the Classic value is back');
+  assert.equal(el.props.get('--accent-500-rgb'), '78 216 175');
+  // the other order: a plugin set first survives a theme switch, and the theme's own values go with the theme
+  applyThemeProperties(el, [{ name: '--mint-500', value: '#abcdef' }], applied);
+  applyThemeTo(el, null);
+  assert.equal(el.props.get('--accent-500'), '#abcdef');
+  assert.equal(el.props.has('--bg-0'), false, 'the built-in look sets nothing of its own');
+  applyThemeTo(el, CLASSIC_PACK);
+  assert.equal(el.props.get('--accent-500'), '#abcdef', 'a plugin still wins over a preset');
+  assert.equal(el.props.get('--bg-0'), '#0c0f0e');
+});
+
+test('presets have their own id namespace: a stored pack named classic is not shadowed, and the setting keeps preset ids', async () => {
+  const { sanitizeSettings } = await import('../../public/js/ui/gameLogic/settings.js');
+  assert.match(CLASSIC_ID, /^preset:/);
+  assert.equal(/^[a-z0-9][a-z0-9_-]{0,39}$/.test(CLASSIC_ID), false, 'no imported pack can take a preset id');
+  assert.equal(sanitizeSettings({ uiTheme: CLASSIC_ID }).uiTheme, CLASSIC_ID);
+  assert.equal(sanitizeSettings({ uiTheme: 'classic' }).uiTheme, 'classic', 'an imported pack id stays itself');
+  assert.equal(sanitizeSettings({ uiTheme: 'preset:nope' }).uiTheme, '');
+});

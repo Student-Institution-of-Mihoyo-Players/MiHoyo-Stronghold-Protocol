@@ -10,8 +10,8 @@ operator art, models and voices. A theme cannot change gameplay, the battle reco
 enemy art. It restyles panels, colours, phase plates and a few voice lines on this screen only.
 
 The built-in look is *Astral Terminal* (星穹终端, [UI-STYLE.md](UI-STYLE.md)). Choosing it clears the pack. The card
-*Protocol Terminal (Classic)* (`classic`, a reserved id) is a built-in colour preset: the 0.4 palette, with the same
-shapes and layout (`shared/uiThemePresets.js`). It cannot be deleted. The official art is a separate card,
+*Protocol Terminal (Classic)* (`preset:classic`) is a built-in colour preset: the 0.4 palette, with the same
+shapes and layout (`shared/uiThemePresets.js`). It cannot be deleted. Presets have their own `preset:` namespace, which no pack id can match, so an imported pack of any id (`classic` included) stays itself. The official art is a separate card,
 *Stronghold Terminal (Official Art)*, shown only when that pack is installed. An official pack is painted over the
 Classic palette, because its pictures are the original game's.
 
@@ -76,7 +76,7 @@ built-in look). Every storage call is caught. When storage is blocked, the impor
 the page says so. Switching applies at once. A missing file falls back to the built-in look for that slot only.
 
 Design tokens (`tokens`) use the same allowlist and grammar as a cosmetic plugin (`shared/plugins/theme.js`,
-`THEME_TOKENS` / `tokenWrites`; the roles are [UI-STYLE.md](UI-STYLE.md) §1). They are written on `<html>`, a colour with its `-rgb` twin, and recolor every screen this player sees,
+`THEME_TOKENS` / `tokenWrites`; the roles are [UI-STYLE.md](UI-STYLE.md) §1). They are written on `<html>`, a colour with its `-rgb` twin, as the theme layer under the player's cosmetic plugins (`shared/themeLayers.js`), and recolor every screen this player sees,
 including the lobby. They do not recolor anyone else's screen.
 
 ## Colours

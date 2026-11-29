@@ -7,7 +7,7 @@
 // ac_n_initial 「卫戍协议终端」. The cd unit and "lower priority wins" are not in that table — see VOICE_TRIGGERS.
 
 import { acceptColour, acceptThemeValue, THEME_VAR_LIMIT, tokenWrites } from './plugins/theme.js';
-import { CLASSIC_ID } from './uiThemePresets.js';
+import { setThemeLayer } from './themeLayers.js';
 import { N_ } from './i18n.js';
 import { splitHashedPath } from './assetPaths.js';
 import { utf8 } from './sha256.js';
@@ -476,7 +476,7 @@ function parseThemeJson(jsonText) {
   if (!isObj(doc)) return { ok: false, code: 'bad-json' };
   if (doc.spTheme !== 1) return { ok: false, code: 'bad-version' };
   if (typeof doc.id !== 'string' || !ID_RE.test(doc.id)) return { ok: false, code: 'bad-id' };
-  if (doc.id === BUILTIN_ID || doc.id === CLASSIC_ID) return { ok: false, code: 'reserved-id' };
+  if (doc.id === BUILTIN_ID) return { ok: false, code: 'reserved-id' };
   if (cleanText(doc.name, THEME_LIMITS.name, { required: true }) == null) return { ok: false, code: 'name' };
   if (doc.author != null && doc.author !== '' && cleanText(doc.author, THEME_LIMITS.author) == null) return { ok: false, code: 'name' };
   if (doc.description != null && doc.description !== '' && cleanText(doc.description, THEME_LIMITS.description) == null) return { ok: false, code: 'name' };
@@ -872,8 +872,6 @@ export function themeStyleText(pack) {
   return names.map((name) => `${name}:${decl.props[name]}`).join(';');
 }
 
-const appliedProps = new WeakMap();
-
 function setList(dataset, key, list) {
   if (list.length) dataset[key] = list.join(' ');
   else delete dataset[key];
@@ -886,12 +884,9 @@ function setList(dataset, key, list) {
  */
 export function applyThemeTo(root, pack) {
   if (!root?.style?.setProperty || !root.dataset) return;
-  const prev = appliedProps.get(root) || [];
-  for (const name of prev) root.style.removeProperty(name);
   const decl = themeDeclarations(pack);
-  const names = Object.keys(decl.props);
-  for (const name of names) root.style.setProperty(name, decl.props[name]);
-  appliedProps.set(root, names);
+  // the theme layer: a cosmetic plugin's token stays above it, and clearing that plugin shows this pack's value again
+  setThemeLayer(root, 'theme', decl.props);
   if (!decl.id) {
     delete root.dataset.spTheme;
     delete root.dataset.spSlot;

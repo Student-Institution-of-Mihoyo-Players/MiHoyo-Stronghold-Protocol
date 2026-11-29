@@ -548,15 +548,15 @@ html[data-sp-slot~="shop_refresh_lock"] .shopbar--reg .toolbtn--amber:disabled {
   background-image: var(--sp-img-shop_refresh_lock);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen"] .shopbar--reg .toolbtn--info:not(.is-on) {
+html[data-sp-slot~="shop_frozen"] .shopbar--reg .toolbtn--ice:not(.is-on) {
   background-color: transparent; background-image: var(--sp-img-shop_frozen);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen_on"] .shopbar--reg .toolbtn--info.is-on {
+html[data-sp-slot~="shop_frozen_on"] .shopbar--reg .toolbtn--ice.is-on {
   background-color: transparent; background-image: var(--sp-img-shop_frozen_on);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen_lock"] .shopbar--reg .toolbtn--info:disabled {
+html[data-sp-slot~="shop_frozen_lock"] .shopbar--reg .toolbtn--ice:disabled {
   background-color: transparent; background-image: var(--sp-img-shop_frozen_lock);
   background-size: 100% 100%; background-repeat: no-repeat;
 }

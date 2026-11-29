@@ -8,13 +8,14 @@
 // of the studio and the repository's cosmetic and ui templates are accepted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { schemaValidator } from '../helpers/jsonSchema.js';
 import { readPluginManifest } from '../../shared/plugins/manifest.js';
 import { readAssetOverlay } from '../../shared/plugins/visual.js';
 import { PLUGIN_API } from '../../shared/constants.js';
+import { THEME_TOKENS } from '../../shared/plugins/theme.js';
 import { TEMPLATES, createPlugin } from '../../server/studio/templates/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -181,6 +182,17 @@ test('the manifest schema accepts exactly what the checks find clean (no problem
   assert.deepEqual(disagree, []);
   const clean = MANIFESTS.filter(([, m]) => !v.validate('plugin.schema.json', m).length).length;
   assert.ok(clean >= 10 && MANIFESTS.length - clean >= 30, `${clean} valid, ${MANIFESTS.length - clean} broken fixtures`);
+});
+
+test('the manifest schema names exactly the runtime theme tokens (THEME_TOKENS) in both map shapes', () => {
+  const schema = JSON.parse(readFileSync(new URL('../../schemas/plugin.schema.json', import.meta.url), 'utf8'));
+  const [flat, wrapped] = schema.properties.theme.anyOf[1].anyOf;
+  const want = Object.keys(THEME_TOKENS).sort();
+  assert.deepEqual([...flat.propertyNames.enum].sort(), want);
+  assert.deepEqual([...wrapped.properties.vars.propertyNames.enum].sort(), want);
+  for (const name of ['--accent-500', '--info', '--paper', '--mint-500']) {
+    assert.deepEqual(v.validate('plugin.schema.json', C({ permissions: ['assets.override', 'theme'], theme: { vars: { [name]: '#123456' } } })), [], name);
+  }
 });
 
 test('the manifest schema bounds raw theme strings in both accepted map shapes', () => {

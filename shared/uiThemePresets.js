@@ -2,8 +2,20 @@
 // The built-in look (public/css/theme.css :root) is the Astral palette. A preset repaints the same role tokens and
 // nothing else: shapes, layout and art stay the built-in ones. No Node builtin: the page and the tests share it.
 
-/** The preset id of the original look. Reserved: an imported pack cannot use it. */
-export const CLASSIC_ID = 'classic';
+/**
+ * Built-in presets live in their own namespace, `preset:<name>`. An imported pack's id is [a-z0-9_-] only
+ * (shared/uiTheme.js), so a preset can never shadow a pack this browser already stored, whatever its id.
+ */
+export const PRESET_PREFIX = 'preset:';
+
+/** The preset id of the original look. */
+export const CLASSIC_ID = 'preset:classic';
+
+/** Every built-in preset id (the uiTheme setting keeps these as well as stored pack ids). */
+export const PRESET_IDS = Object.freeze([CLASSIC_ID]);
+
+/** @param {unknown} id */
+export const isPresetId = (id) => typeof id === 'string' && PRESET_IDS.includes(id);
 
 /**
  * Stronghold Terminal (Classic): the 0.4 palette, research 06 §12 (near-black green-grey, mint accents, gold prices).

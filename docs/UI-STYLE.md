@@ -46,11 +46,16 @@ moves that screen's remaining literals onto roles.
 ## 2. Presets
 
 A preset is a set of values for the roles and nothing else. Shapes, layout and art stay the built-in ones. Presets live
-in `shared/uiThemePresets.js`, and the theme page lists them next to the built-in card. Classic (`classic`, a reserved
-pack id) holds the 0.4 palette. An official-art theme pack (THEMES.md §Official packs) draws the original game's
+in `shared/uiThemePresets.js`, and the theme page lists them next to the built-in card. A preset id is `preset:<name>`,
+which no pack id can match, so a preset never shadows a stored pack. Classic (`preset:classic`) holds the 0.4 palette. An official-art theme pack (THEMES.md §Official packs) draws the original game's
 pictures, so the Classic palette is painted under it, and the pack's own tokens still win (`withPresetBase`).
 
-Adding a role means giving it a value on `:root` and in every preset. The test fails until both are there.
+Adding a role means giving it a value on `:root` and in every preset. It also goes in `THEME_TOKENS` and in both
+token lists of `schemas/plugin.schema.json`. The tests fail until all of these are there.
+
+**Layers.** The theme (a pack or a preset) and the player's cosmetic plugins write `<html>` as two layers
+(`shared/themeLayers.js`): a plugin's token wins, and switching the plugin off shows the theme's value again. The
+studio's live preview writes through `tokenWrites` too, and leaving the editor restores every property it wrote.
 
 ## 3. Changing the design later
 

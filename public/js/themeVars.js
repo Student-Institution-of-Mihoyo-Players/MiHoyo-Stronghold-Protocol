@@ -2,30 +2,27 @@
 // Applied on this page only, with element.style.setProperty — no stylesheet, so a page's CSP stays as it is.
 // A value is checked again here (shared/plugins/theme.js tokenWrites) before it is written, under the role it names,
 // with its -rgb channel twin. Switching a plugin off removes
-// the properties it was the last to set. Nothing here is sent to the server or to another player.
+// the properties it was the last to set, and the interface theme's value under it shows again. Nothing here is sent to the server or to another player.
 
 import { tokenWrites } from '../../shared/plugins/theme.js';
+import { setThemeLayer } from '../../shared/themeLayers.js';
 
 /**
- * Write `winners` onto `root` and remove names in `previous` that are no longer set.
+ * Write `winners` as the plugin layer of `root` (shared/themeLayers.js): above the interface theme, so a name no
+ * longer set shows the selected theme or preset again, not the built-in default.
  * A missing root, or a root without a style, applies nothing and returns an empty set.
  * @param {HTMLElement | null | undefined} root
  * @param {{ name?: string, value?: string }[]} winners
- * @param {Set<string> | null | undefined} previous
+ * @param {Set<string> | null | undefined} [_previous] kept for callers; the layer remembers what it wrote
  * @returns {Set<string>} the names now set
  */
-export function applyThemeProperties(root, winners, previous) {
-  const prev = previous instanceof Set ? previous : new Set();
-  const next = new Set();
-  if (!root?.style?.setProperty || !root.style.removeProperty) return next;
-  const list = Array.isArray(winners) ? winners : [];
-  for (const w of list) {
+export function applyThemeProperties(root, winners, _previous) {
+  if (!root?.style?.setProperty || !root.style.removeProperty) return new Set();
+  /** @type {Record<string, string>} */
+  const props = {};
+  for (const w of Array.isArray(winners) ? winners : []) {
     if (typeof w?.name !== 'string') continue;
-    for (const [name, value] of tokenWrites(w.name, w.value)) {
-      root.style.setProperty(name, value);
-      next.add(name);
-    }
+    for (const [name, value] of tokenWrites(w.name, w.value)) props[name] = value;
   }
-  for (const name of prev) if (!next.has(name)) root.style.removeProperty(name);
-  return next;
+  return setThemeLayer(/** @type {any} */ (root), 'plugins', props);
 }

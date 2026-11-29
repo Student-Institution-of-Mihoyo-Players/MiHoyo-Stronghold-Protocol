@@ -18,7 +18,7 @@ import { createTrialBench } from '../../server/studio/trial.js';
 import { createStudio } from '../../server/studio/index.js';
 import { presentationOptions, validatePresentation, emptyBook } from '../../public/studio/js/presentation.js';
 import { validateDraft } from '../../public/studio/js/validateDraft.js';
-import { readThemeDeclaration, THEME_TOKENS } from '../../shared/plugins/theme.js';
+import { readThemeDeclaration, LEGACY_TOKEN_NAMES, THEME_TOKENS } from '../../shared/plugins/theme.js';
 import { readNotices, localizeNotice } from '../../shared/plugins/notices.js';
 import { flipbookProblems, flipbookFrame } from '../../public/js/render/vfx/pluginFormat.js';
 import { options as preact } from '../../public/vendor/preact.module.js';
@@ -119,7 +119,11 @@ test('all four real editor forms update drafts consumed by their templates; nati
     const props = () => ({ draft, state: { id: m.id, authoring: draft, files: [] }, onChange: next => { draft = next; } });
     const tree = nodes(form(EDITORS[template].Component, props()));
     if (template === 'theme') {
-      assert.equal(tree.filter(n => n.props?.['data-token']).length, Object.keys(THEME_TOKENS).length);
+      // the current roles, and a 0.4 name only while the draft sets it
+      const rows = tree.filter(n => n.props?.['data-token']).map(n => n.props['data-token']);
+      const legacyInDraft = Object.keys(draft.options.vars).filter(k => Object.hasOwn(LEGACY_TOKEN_NAMES, k));
+      assert.equal(rows.length, Object.keys(THEME_TOKENS).length - Object.keys(LEGACY_TOKEN_NAMES).length + legacyInDraft.length);
+      for (const k of legacyInDraft) assert.ok(rows.includes(k), `${k} is still editable`);
       tree.find(n => n.props?.type === 'color').props.onInput({ currentTarget: { value: '#112233' } });
       assert.equal(draft.options.vars['--bg-0'], '#112233');
     }
@@ -147,6 +151,10 @@ test('theme preview only writes accepted tokens and restores prior inline values
     setProperty: (k, v, p = '') => values.set(k, [v, p]), removeProperty: k => values.delete(k) };
   const restore = previewTheme(style, { '--bg-0': '#112233', '--mint-500': '#ffffff', '--line': 'url(bad)', '--bad': '#fff' });
   assert.equal(values.get('--bg-0')[0], '#112233'); assert.equal(values.has('--line'), false); assert.equal(values.has('--bad'), false);
+  assert.equal(values.get('--bg-0-rgb')[0], '17 34 51', 'a colour repaints its twin');
+  assert.equal(values.get('--accent-500')[0], '#ffffff', 'a 0.4 name repaints its role');
+  assert.equal(values.get('--accent-500-rgb')[0], '255 255 255');
+  assert.equal(values.has('--mint-500'), false);
   restore(); assert.deepEqual([...values], [['--bg-0', ['#abcdef', 'important']]]);
 });
 

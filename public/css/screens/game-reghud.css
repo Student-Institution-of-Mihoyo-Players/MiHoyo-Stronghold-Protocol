@@ -61,25 +61,25 @@
    colour behind it is transparent (--reg-*-bg), so a pill or a shadow edge shows no box.
    Hover in game-shop.css sets the `background` shorthand, which would drop the plate; a theme slot's --sp-img-* wins
    over the pack sprite when that slot is set. */
-.shopbar--reg .toolbtn--info {
+.shopbar--reg .toolbtn--ice {
   color: #e7f4ff;
   background-color: var(--reg-frozen-bg, #2f6f9a);
   background-image: var(--reg-frozen, none);
 }
-.shopbar--reg .toolbtn--info.is-on {
+.shopbar--reg .toolbtn--ice.is-on {
   color: #041018;
   background-color: var(--reg-frozen-bg, #8ec8f0);
   background-image: var(--reg-frozen-on, var(--reg-frozen, none));
 }
-.shopbar--reg .toolbtn--info:disabled {
+.shopbar--reg .toolbtn--ice:disabled {
   background-image: var(--reg-frozen-lock, var(--reg-frozen, none));
 }
-.shopbar--reg .toolbtn--info:not(.is-on):hover:not(:disabled) {
+.shopbar--reg .toolbtn--ice:not(.is-on):hover:not(:disabled) {
   background-color: var(--reg-frozen-bg, #3d86b4);
   background-image: var(--sp-img-shop_frozen, var(--reg-frozen, none));
   filter: brightness(1.08);
 }
-.shopbar--reg .toolbtn--info.is-on:hover:not(:disabled) {
+.shopbar--reg .toolbtn--ice.is-on:hover:not(:disabled) {
   background-color: var(--reg-frozen-bg, #c2e5ff); color: #041018;
   background-image: var(--sp-img-shop_frozen_on, var(--reg-frozen-on, var(--reg-frozen, none)));
 }
@@ -136,8 +136,8 @@
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn > .toolbtn__img,
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn > .icon { display: none; }
 .shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn--amber { width: 1.78rem; height: .83rem; --lbl-y: .14rem; }
-.shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn--info { width: 1.77rem; height: .81rem; --lbl-x: .205rem; --lbl-y: .14rem; color: #f4eee2; }
-.shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn--info:disabled { color: #a09d96; }
+.shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn--ice { width: 1.77rem; height: .81rem; --lbl-x: .205rem; --lbl-y: .14rem; color: #f4eee2; }
+.shopbar--reg[data-reg-theme="ac_n_iron"] .toolbtn--ice:disabled { color: #a09d96; }
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn--amber { --lbl-x: .25rem; --lbl-y: .04rem; }
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn--amber:disabled { color: #1f1f1f; }
 .shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn--amber > .toolbtn__ticon {
@@ -145,7 +145,7 @@
   width: .58rem; height: .58rem;
   background: var(--reg-refresh-icon, none) center / .48rem .48rem no-repeat, var(--reg-refresh-icon-bg, none) center / contain no-repeat;
 }
-.shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn--info { width: 1.72rem; height: .76rem; --lbl-x: .27rem; --lbl-y: .02rem; color: #e8e8e8; }
+.shopbar--reg[data-reg-theme="ac_s_closur"] .toolbtn--ice { width: 1.72rem; height: .76rem; --lbl-x: .27rem; --lbl-y: .02rem; color: #e8e8e8; }
 
 /* 升级 is the drawn pack's group_upgrade (ui/regHud.js regUpgradeModel): a 112×190 stage whose layers are absolute
    boxes from the prefab (the plates run past the box as they do in the official shop), the level numeral, the caption
