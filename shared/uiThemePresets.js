@@ -28,7 +28,7 @@ export const CLASSIC_TOKENS = Object.freeze({
   // the 0.4 frames: hairlines were --line, a hovered edge the dark mint
   '--rim': '#2f3a35', '--rim-hi': '#2a9e7f',
   // the 0.4 primary button: mint with dark ink
-  '--action': '#4ed8af', '--action-2': '#4ed8af', '--text-on-action': '#06110d',
+  '--action': '#4ed8af', '--text-on-action': '#06110d',
   '--accent-300': '#8ff0d2', '--accent-400': '#59f4ca', '--accent-500': '#4ed8af', '--accent-600': '#35d8b4',
   '--accent-glow': '#17f9b7', '--accent-700': '#2a9e7f', '--accent-800': '#145443', '--accent-900': '#0d2c24',
   '--gold': '#ffc600', '--gold-2': '#f2bd3e', '--amber': '#f6a329', '--orange': '#e85a1a', '--orange-hi': '#ff7a33',

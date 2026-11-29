@@ -20,7 +20,7 @@ stylesheet, because a literal would not follow a preset, a pack or a plugin (`te
 | `--bg-0` … `--bg-4`, `--bg-glass` | surfaces, darkest first; `--bg-glass` is the see-through panel fill |
 | `--line`, `--line-2`, `--line-3` | hairlines and frames, quietest first |
 | `--rim`, `--rim-hi` | the edge of a glass surface (panel, modal, button, field), resting and hovered |
-| `--action`, `--action-2`, `--text-on-action` | the primary button's face (top and bottom stop) and its ink: the white pill in Astral, mint in Classic |
+| `--action`, `--text-on-action` | the primary button's face and its ink: the white pill in Astral, mint in Classic |
 | `--paper`, `--paper-2` | light surfaces: the face of a light button, plate or card, and its lower gradient stop |
 | `--accent-300` … `--accent-900`, `--accent-glow` | selection, focus, the player's own side, progress |
 | `--accent-a10` / `-a20` / `-a35` | accent washes |
@@ -75,7 +75,9 @@ studio's live preview writes through `tokenWrites` too, and leaving the editor r
 - **A component's look** (button, panel, modal, tooltip, tabs, progress bar, field, avatar, toast, top bar) lives in
   `public/css/components.css`. Screens use those components rather than one-off styles, so a change there reaches
   every screen. A variant sets only its tokens: `.btn--primary` sets `--btn-bg`, `--btn-fg`, `--btn-bd`,
-  `--btn-sheen` and `--btn-r`, never a new rule set. The tone frame `.brackets` (Panel, Modal, Avatar) tints a box's
+  `--btn-sheen` and `--btn-r`, never a new rule set. A button's face is always `--btn-bg` (`--btn-bg-hover` on
+  hover), so a screen that sets it repaints every state. `--btn-sheen` is only see-through light and shade over that
+  face. A screen that sets a face also sets the ink that belongs on it (`--btn-fg`). The tone frame `.brackets` (Panel, Modal, Avatar) tints a box's
   edge with its tone colour `--bk-c`.
 - **A screen's layout** lives in `public/css/screens/<screen>.css`. Many layout values are pinned by tests (the HUD
   bands, the phone fit; see the comments at each rule), because the field camera and touch targets depend on them.

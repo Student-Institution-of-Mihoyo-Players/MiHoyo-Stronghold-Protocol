@@ -66,9 +66,8 @@
   --text-on-accent: #07102a;
   --text-on-paper: #0f1337;
 
-  /* the primary action's face (Button primary): the Astral white pill; Classic paints it mint */
+  /* the primary action's face and ink (Button primary): the Astral white pill; Classic paints it mint */
   --action: #f3f5ff;
-  --action-2: #c8cdee;
   --text-on-action: #0f1337;
 
   /* difficulty (shared/constants.js DIFFICULTY_COLORS) */

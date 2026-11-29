@@ -8,7 +8,10 @@
 
 /* ---- button ------------------------------------------------------------------------------------ */
 /* Astral buttons (docs/UI-STYLE.md §3): dark glass with a rim, a soft top sheen, rounded corners; the primary action is
-   the light pill (--action). Variants only set the --btn-* tokens and --btn-r; sizes are the 0.4 ones. */
+   the light pill (--action). Variants only set the --btn-* tokens and --btn-r; sizes are the 0.4 ones.
+   The face is always --btn-bg (and --btn-bg-hover): a screen that sets them repaints the button in every state.
+   --btn-sheen is only see-through light and shade laid over that face, never a colour of its own
+   (test/ui/button-tokens.test.js). */
 .btn {
   --btn-bg: rgb(var(--bg-2-rgb) / .88);
   --btn-bg-hover: rgb(var(--bg-3-rgb) / .94);
@@ -92,7 +95,8 @@
   --btn-bd: transparent;
   --btn-bd-hover: var(--accent-300);
   --btn-glow: rgb(var(--accent-glow-rgb) / .45);
-  --btn-sheen: linear-gradient(180deg, var(--action), var(--action-2));
+  /* the pill's light top and its cooler foot, over whatever face --btn-bg is */
+  --btn-sheen: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 48%, rgb(var(--bg-0-rgb) / .14));
   --btn-r: var(--radius-pill);
   --bk-c: var(--accent-400);
 }
@@ -137,7 +141,11 @@
 }
 .btn--ghost:not(:disabled):hover { color: var(--text-hi); }
 .btn.is-active { --btn-bd: var(--accent-500); --btn-fg: var(--accent-400); box-shadow: inset 0 0 0 1px var(--accent-a35); }
+/* a filled button keeps its own ink when active (the accent ink above is for glass buttons) */
 .btn--primary.is-active { --btn-fg: var(--text-on-action); }
+.btn--amber.is-active { --btn-fg: #1d1203; }
+.btn--ice.is-active { --btn-fg: #0b1b29; }
+.btn--danger.is-active { --btn-fg: #fff; }
 
 .btn:disabled {
   cursor: not-allowed;
@@ -149,7 +157,8 @@
 }
 .btn--primary:disabled { --btn-fg: var(--text-lo); }
 .btn.is-loading { cursor: default; --btn-fg: var(--text-lo); }
-.btn--primary.is-loading { --btn-sheen: linear-gradient(180deg, var(--action-2), var(--action-2)); --btn-fg: var(--text-on-action); filter: saturate(.7); }
+/* a primary request in flight stays the pill, dimmed (a screen's own --btn-bg / --btn-fg for it still win) */
+.btn--primary.is-loading { --btn-bg: var(--action); --btn-fg: var(--text-on-action); --btn-sheen: none; filter: saturate(.7) brightness(.82); }
 
 .btn--sm { height: .36rem; min-width: .36rem; padding: 0 .16rem; font-size: calc(.15 * var(--t)); gap: .07rem; }
 .btn--lg { height: .64rem; min-width: .64rem; padding: 0 .34rem; font-size: calc(.22 * var(--t)); gap: .12rem; }
