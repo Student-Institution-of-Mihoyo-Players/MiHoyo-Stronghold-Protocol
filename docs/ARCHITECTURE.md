@@ -127,7 +127,7 @@ external service. Invalid configuration disables P2P and logs a warning that nev
 can opt out with `?p2p=off` or `new Net({ p2p: { enabled: false } })`. HTTPS (or localhost) provides WebCrypto;
 other deployments automatically use WebSocket. Deployment details — including what the optional relay path exposes to
 the other members of the room (the ICE host candidates, hence your LAN address) and the 2.5-second fallback gap — are in
-[DEPLOY.md](DEPLOY.md#26-p2p-public-state-relay).
+[DEPLOY.md](DEPLOY.md#26-p2p-public-state-relay-optional-off-by-default).
 
 ## 3. The directory layout
 

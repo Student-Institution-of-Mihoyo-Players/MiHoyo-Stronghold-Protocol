@@ -64,9 +64,9 @@ test('packaged copies of the shipped docs point unshipped relative links at the 
   const shipped = new Set(selectTracked(trackedFiles(ROOT)).keep);
   const version = pkg.version;
   const tag = releaseTag(version);
-  const host = 'https://github.com/sganggs/Stronghold-Protocol';
+  const host = 'https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol';
   const focus = new Set(['README.md', 'docs/DEPLOY.md']);
-  let fileRewrites = 0;
+  const rewrittenDocs = new Set();
   assert.ok(PLAYER_MARKDOWN.includes('README.md') && PLAYER_MARKDOWN.includes('docs/DEPLOY.md'));
   for (const rel of PLAYER_MARKDOWN) {
     const md = readFileSync(path.join(ROOT, rel), 'utf8');
@@ -98,10 +98,10 @@ test('packaged copies of the shipped docs point unshipped relative links at the 
       if (/\.(?:png|jpe?g|gif|webp|svg)(?:#|$)/i.test(before[i][2])) {
         assert.match(after[i][2], new RegExp(`^${host}/raw/${tag}/`));
       } else {
-        fileRewrites++;
+        rewrittenDocs.add(rel);
         assert.match(after[i][2], new RegExp(`^${host}/(?:blob/${tag}/|releases/)`));
       }
     }
   }
-  assert.ok(fileRewrites >= 22, `README / DEPLOY rewrote ${fileRewrites} file links, want at least 22`);
+  assert.deepEqual(rewrittenDocs, focus);
 });

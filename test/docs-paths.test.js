@@ -1,5 +1,5 @@
 // The newcomer docs name only paths that exist: every repository path in docs/ARCHITECTURE.md and CONTRIBUTING.md
-// (inline code, the diagrams and commands in fenced blocks) and every relative Markdown link. A path with a
+// (inline code, the diagrams and commands in fenced blocks) and tracked Markdown inline links to local files and headings. A path with a
 // placeholder (`<codename>`, `{a,b}`) or a glob (`*`) is checked up to its last fixed directory; a path ending in `/`
 // must be a directory. Outputs that a fresh checkout does not have (downloaded art, vendored libraries) are exempt.
 import { test } from 'node:test';
@@ -65,20 +65,45 @@ for (const [docPath, least] of DOCS) {
   });
 }
 
-test('maintained guides resolve relative file links and keep the retired design directories absent', () => {
+// GitHub removes heading punctuation and adds a numeric suffix for duplicate IDs.
+function markdownAnchors(md) {
+  const anchors = new Set();
+  const headings = new Set();
+  for (const line of md.split('\n')) {
+    const explicit = line.match(/<a\s+(?:name|id)="([^"]+)"/i);
+    if (explicit) anchors.add(explicit[1]);
+    const heading = line.match(/^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/);
+    if (!heading) continue;
+    const base = heading[1].toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replace(/ /g, '-');
+    let id = base;
+    for (let suffix = 1; headings.has(id); suffix++) id = `${base}-${suffix}`;
+    headings.add(id);
+    anchors.add(id);
+  }
+  return anchors;
+}
+
+function withoutFences(md) {
+  return md.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '');
+}
+
+test('tracked Markdown resolves local file links and headings and keeps the retired design directories absent', () => {
   for (const dir of ['docs/design', 'docs/history', 'docs/research']) {
     assert.ok(!existsSync(join(ROOT, dir)), `${dir} is part of the retired design corpus`);
   }
-  const entryPoints = ['AGENTS.md', 'README.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'NOTICE.md'];
-  const docs = trackedFiles(ROOT).filter(path => /^docs\/.*\.md$/.test(path) || path === 'sources/arknights/README.md');
+  const docs = trackedFiles(ROOT).filter(path => path.endsWith('.md'));
   const bad = [];
-  for (const docPath of [...entryPoints, ...docs]) {
-    const md = readFileSync(join(ROOT, docPath), 'utf8');
+  const markdown = new Map(docs.map(path => [path, withoutFences(readFileSync(join(ROOT, path), 'utf8'))]));
+  const anchors = new Map([...markdown].map(([path, md]) => [path, markdownAnchors(md)]));
+  for (const [docPath, md] of markdown) {
     for (const [, href] of md.matchAll(/\]\(([^)\s]+)\)/g)) {
-      if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(href)) continue;
-      const target = normalize(join(dirname(docPath), href.split('#')[0])).split('\\').join('/');
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+      const [file, fragment] = href.split('#');
+      const target = file ? normalize(join(dirname(docPath), decodeURIComponent(file))) : docPath;
       if (/^(?:\.\.\/)+releases\/latest$/.test(target)) continue;
-      if (target === '..' || target.startsWith('../') || !existsSync(join(ROOT, target))) bad.push(`${docPath} → ${href}`);
+      const absent = target === '..' || target.startsWith('../') || !existsSync(join(ROOT, target));
+      const missingAnchor = fragment && anchors.has(target) && !anchors.get(target).has(decodeURIComponent(fragment));
+      if (absent || missingAnchor) bad.push(`${docPath} → ${href}`);
     }
   }
   assert.deepEqual(bad, []);

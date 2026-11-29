@@ -130,9 +130,19 @@ test('Docker copies real production dependencies and separate author resources w
   const buildDocs = images.at(-2).split(/\r?\n/).filter(line => line.startsWith('COPY docs/')).join(' ');
   const runtimeDocs = images.at(-1).split(/\r?\n/)
     .filter(line => line.startsWith('COPY --from=build /app/docs/')).join(' ');
-  for (const file of ['ASSETS.md', 'BOT_STRATEGIES.md', 'DEPLOY.md', 'SKINS.md']) {
+  for (const file of ['ASSETS.md', 'BOT_STRATEGIES.md', 'DEPLOY.md', 'PLAYING.md', 'SKINS.md']) {
     assert.ok(buildDocs.includes(`docs/${file}`), `${file} is missing from the build stage`);
     assert.ok(runtimeDocs.includes(`/app/docs/${file}`), `${file} is missing from the runtime image`);
+  }
+  const noticeCopy = images.at(-1).split(/\r?\n/).find(line => /^COPY LICENSE NOTICE\.md THIRD-PARTY-NOTICES\.md \.\/$/.test(line));
+  assert.ok(noticeCopy, 'the deployment guide and notices must ship with their license files');
+  const docPatterns = runtimeDocs.split(' ').filter(token => token.startsWith('/app/docs/'));
+  const deploy = fs.readFileSync(path.join(ROOT, 'docs/DEPLOY.md'), 'utf8');
+  for (const [, href] of deploy.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^(?:https?:|#)/.test(href)) continue;
+    const target = path.posix.normalize(path.posix.join('docs', href.split('#')[0]));
+    assert.ok(docPatterns.some(pattern => path.posix.matchesGlob(`/app/${target}`, pattern)) || noticeCopy.split(' ').includes(target),
+      `Docker deployment guide link target is missing: ${href}`);
   }
   for (const file of ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas']) assert.ok(docker.includes(`COPY --from=build /app/${file} ./${file}`), file);
   for (const rule of ['node_modules', 'public/vendor', 'plugins/*', '!plugins/_template/', '!plugins/README.md', '!plugins/AGENTS.md',

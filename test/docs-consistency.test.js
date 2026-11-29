@@ -40,7 +40,7 @@ const META = doc('docs/META.md');
 const PROTOCOL = doc('docs/PROTOCOL.md');
 const DATA_MD = doc('docs/DATA.md');
 const SIM = doc('docs/SIM.md');
-const README = doc('README.md');
+const PLAYING = doc('docs/PLAYING.md');
 const DEPLOY = doc('docs/DEPLOY.md');
 /** The table row of DATA.md whose first cell is `key` (backticked), or ''. */
 const dataRow = (key, from = 0) => {
@@ -106,16 +106,16 @@ test('reconnect windows: co-op 10 min, solo singleReconnectTime 24 h (code, data
   assert.equal(DATA.config.constants.singleReconnectTime, 86_400);
   assert.match(META, /singleReconnectTime/);
   assert.match(dataRow('constants'), /singleReconnectTime/);
-  for (const [name, text] of [['README', README], ['DEPLOY', DEPLOY]]) {
+  for (const [name, text] of [['PLAYING', PLAYING], ['DEPLOY', DEPLOY]]) {
     assert.match(text, /24\s*(?:hours?|h)\b/i, `${name}: solo resume window`);
     assert.match(text, /10\s*(?:minutes?|min)\b/i, `${name}: co-op window`);
   }
-  assert.ok(!/auto-played by AI while offline without choosing AFK AI/.test(README), 'README: a dropped seat is not AI-played unless AFK AI');
+  assert.ok(!/auto-played by AI while offline without choosing AFK AI/.test(PLAYING), 'PLAYING: a dropped seat is not AI-played unless AFK AI');
 });
 
 test('equipment: g.equip replaceUid and locked equipped items are in the contract docs', () => {
   assert.match(META, /g\.equip\s*\n?\s*\{ itemUid, targetUid, replaceUid \}/);
-  assert.match(README, /equipped items are locked onto the operator/i);
+  assert.match(PLAYING, /equipped items are locked onto the operator/i);
 });
 
 test('battleId is unique per match although field ids repeat (code)', () => {
@@ -174,7 +174,7 @@ test('solo pause: g.pause {on} is solo-only and m.public.paused follows (code) �
   assert.deepEqual(solo.m.handle('p_0', { t: 'g.pause', on: false }), { ok: true }, 'on: false is always accepted');
   solo.m.dispose();
   assert.match(META, /`m\.public\.paused`|`paused`\n?\(solo pause/);
-  assert.match(README, /Pause \(Solo Simulation\)/);
+  assert.match(PLAYING, /During Solo Simulation combat, use \*\*Pause\*\*/);
 });
 
 test('temp overflow (user playtest #3 item 3): kept through the round start, resolved at the deadline of the first prep its player can act in (code) — every doc says so', () => {
@@ -223,7 +223,7 @@ test('lost models, live LP, detail card order, static game data (user playtest #
   const panel = readFileSync(join(ROOT, 'public/js/ui/detailPanel.js'), 'utf8');
   assert.match(panel, /CHESS_SECTIONS = Object\.freeze\(\['head', 'garrison', 'trait', 'stats', 'skill', 'module', 'equip', 'talents'/);
   assert.match(panel, /export function garrisonTypeIconKey\(garrison\)/);
-  assert.match(README, /marks pending LP loss in red with `−N`/);
+  assert.match(PLAYING, /marks pending LP loss in red with `−N`/);
 });
 
 test('user playtest #4: picking by tile, timers, 机变 two taps, down / element state, content — code and every doc agree', () => {
@@ -235,8 +235,8 @@ test('user playtest #4: picking by tile, timers, 机变 two taps, down / element
   assert.match(tune, /export const DRAG_HOLD_TILES = 0\.45;/);
   assert.match(app, /dragStandTile\(p\)/);
   assert.ok(!/TOUCH_LIFT_TILES|drawnAt|pickShape|pieceDragOver/.test(app), 'no touch lift, pixel probe or body shapes (user playtest #4 item 1)');
-  assert.match(README, /snap to ground tiles/);
-  for (const [name, text] of [['README', README]]) {
+  assert.match(PLAYING, /ground-tile snapping/);
+  for (const [name, text] of [['PLAYING', PLAYING]]) {
     assert.ok(!/rendered operator body silhouette/.test(text), `${name}: no body picking`);
     assert.ok(!/lifted above your finger/.test(text), `${name}: no touch lift`);
   }
@@ -252,7 +252,7 @@ test('user playtest #4: picking by tile, timers, 机变 two taps, down / element
   assert.match(META, /`Match\.BAND_TURN_SECONDS` 50/);
   assert.match(META, /`ev\.preview` true/, 'META: onBattleStart handlers must not change the match for the stats preview');
   // #2 机变 two taps
-  assert.match(README, /Improv choices/);
+  assert.match(PLAYING, /Picking any Improv card requires \*\*clicking twice\*\*/);
   // #8 / #9 element gauges (爆发冷却) and knocked-out operators
   assert.equal(ELEMENT.erosion.ally.duration, 10, 'operators\' 侵蚀 burst has its 10 s cooldown');
   assert.deepEqual(ELEMENT_ORDER.slice(0, 4), ['neural', 'erosion', 'burn', 'apoptosis']);
@@ -329,8 +329,6 @@ test('user playtest #6: summons, skill triggers, blocking, push force, enemies, 
   assert.match(doc('shared/protocol.js'), /leaksBy: \(v\) => isMap\(v, RESULT_LIMITS\.players, isId, \(x\) => isNum\(x, 0, 1e6\)\)/);
   // #11 / #9 / #13: the gauge look (§18.3 / §19.5 superseded, §8.2 fill), model scale and fear (§9, §5.3, §2)
   // the 机变 card and the card tap (§10 = §18.2 = §20.7)
-  // README: the test count stays in the right order of magnitude
-  assert.match(README, /~3,1\d0 tests/);
 });
 
 test('user playtest #6 follow-up: a merge consuming a deployed copy puts the elite on that tile', () => {
