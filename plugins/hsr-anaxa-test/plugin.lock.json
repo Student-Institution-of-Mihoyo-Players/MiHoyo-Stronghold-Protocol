@@ -1,0 +1,116 @@
+{
+  "lock": 1,
+  "id": "hsr-anaxa-test",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "3004cbb5a72156181ca17132329bef93888631ae08c00819c01d7940b2032f43",
+      "bytes": 2080
+    },
+    "assets/art/anaxa/illustration.png": {
+      "sha256": "6b76012c63ffa0d48015a76e59b5488e1848e36061666b53b8d1855cfd0f26d0",
+      "bytes": 1536422
+    },
+    "assets/spine/anaxa/1405.png": {
+      "sha256": "ce0d01d13be55980fe41f1ed6df5275c5991b7b50b93bf0876b994f23546fdda",
+      "bytes": 235501
+    },
+    "assets/spine/anaxa/anaxa-fx.png": {
+      "sha256": "2cea3274fec198fb4d8b0dd803cb19d3802a4f312cb8fbc553ffcc1223aebb9b",
+      "bytes": 2389
+    },
+    "assets/spine/anaxa/anaxa.atlas": {
+      "sha256": "86dd46a72763d24205a6e925fe3c499420bc6c607879568002ec5ac2b1675d02",
+      "bytes": 1794
+    },
+    "assets/spine/anaxa/anaxa.skel": {
+      "sha256": "b96242056becd27094ecf0a5a768c53924f0dbbf7a9269917c31987e0e3c0790",
+      "bytes": 141812
+    },
+    "data/operator.json": {
+      "sha256": "aca6e6b10ca1ef9133e1302c9cd68f6c1b10f573a93a1f94b6a34b2b15e717e6",
+      "bytes": 1347
+    },
+    "plugin.json": {
+      "sha256": "b4ef6c5c2c9527aa8256d4d2a882c80fc1410df7eb43eadbd838e6d81e0fa363",
+      "bytes": 1063
+    }
+  },
+  "spine": {
+    "assets/spine/anaxa/anaxa.skel": {
+      "sha256": "b96242056becd27094ecf0a5a768c53924f0dbbf7a9269917c31987e0e3c0790",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 3.333,
+        "emoji_0": 3.333,
+        "emoji_1": 0,
+        "emoji_2": 3.333,
+        "emoji_3": 3.333,
+        "emoji_4": 3.333,
+        "emoji_5": 3.333,
+        "Attack": 0.733
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.2
+        ]
+      },
+      "bounds": {
+        "x": -145.1,
+        "y": -67.72,
+        "width": 270.2,
+        "height": 382
+      }
+    }
+  }
+}
