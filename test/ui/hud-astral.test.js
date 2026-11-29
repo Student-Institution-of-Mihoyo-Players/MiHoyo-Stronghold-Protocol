@@ -196,3 +196,133 @@ test('a frozen card keeps its ice frame in both shops (a rarity frame never hide
   }
   assert.match(rule(/\.scard\.scard--reg\.is-frozen::after$/).background, /--info-rgb/);
 });
+
+// ---- combined card states (review of #12): resolved through the real cascade -------------------------------------------
+// The three sheets that style a shop card, in page order, read for the selectors they use: descendant compounds of
+// tags, classes, attributes, :not(simple), :hover, :disabled and ::after; !important beats specificity, then order.
+const SHEETS = ['public/css/screens/game-shop.css', 'public/css/screens/game-reghud.css', 'public/css/screens/game-astral.css'];
+const CASCADE = [];
+for (const file of SHEETS) {
+  const text = strip(read(file)).replace(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g, '').replace(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g, '');
+  for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const decls = [...m[2].matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map(([, p, v]) => ({ prop: p.trim(), value: v.replace(/\s*!important\s*$/, '').trim(), important: /!important\s*$/.test(v) }));
+    for (const sel of m[1].split(/,(?![^(]*\))/).map((s) => s.trim()).filter(Boolean)) CASCADE.push({ sel, decls, order: CASCADE.length });
+  }
+}
+/** One simple selector against a node: { tag, classes:Set, attrs:{}, hover, disabled }. */
+function simple(part, node) {
+  if (part.startsWith('.')) return node.classes.has(part.slice(1));
+  if (part.startsWith('[')) {
+    const m = /^\[([\w-]+)(?:([~*]?=)"([^"]*)")?\]$/.exec(part); if (!m) return false;
+    const v = node.attrs[m[1]];
+    if (!m[2]) return v != null;
+    if (v == null) return false;
+    return m[2] === '=' ? v === m[3] : m[2] === '~=' ? v.split(/\s+/).includes(m[3]) : v.includes(m[3]);
+  }
+  if (part === ':hover') return !!node.hover;
+  if (part === ':disabled') return !!node.disabled;
+  if (part.startsWith(':not(')) return !simple(part.slice(5, -1), node);
+  return part === node.tag;
+}
+const PARTS = /\.[\w-]+|\[[^\]]+\]|:not\((?:[^()]|\([^()]*\))*\)|:hover|:disabled|::after|^[a-z]+/g;
+function compound(c, node, pseudo) {
+  const parts = c.match(PARTS) || [];
+  if (parts.join('') !== c) return false; // a selector form this resolver does not read
+  const wantsAfter = parts.includes('::after');
+  if (wantsAfter !== (pseudo === '::after')) return false;
+  return parts.filter((p) => p !== '::after').every((p) => simple(p, node));
+}
+/** The selector matches the last node of `chain` (and its pseudo), its earlier compounds the ancestors in order. */
+function matches(sel, chain, pseudo) {
+  const comps = sel.split(/\s*>\s*|\s+/).filter(Boolean);
+  if (!compound(comps[comps.length - 1], chain[chain.length - 1], pseudo)) return false;
+  let i = chain.length - 2;
+  for (let c = comps.length - 2; c >= 0; c--) {
+    while (i >= 0 && !compound(comps[c], chain[i], null)) i--;
+    if (i < 0) return false;
+    i--;
+  }
+  return true;
+}
+function specificity(sel) {
+  let a = 0; let b = 0;
+  for (const part of sel.match(/\.[\w-]+|\[[^\]]+\]|:not\((?:[^()]|\([^()]*\))*\)|:hover|:disabled|::after|(?:^|\s)[a-z]+/g) || []) {
+    if (part.startsWith(':not(')) b += 1; // its argument: one class, attribute or pseudo-class here
+    else if (part === '::after' || /^\s?[a-z]+$/.test(part)) a += 1;
+    else b += 1;
+  }
+  return b * 100 + a;
+}
+function resolve(chain, prop, pseudo = null) {
+  let best = null;
+  for (const r of CASCADE) {
+    for (const d of r.decls) {
+      if (d.prop !== prop && !(prop === 'border-color' && d.prop === 'border')) continue;
+      if (!matches(r.sel, chain, pseudo)) continue;
+      const value = d.prop === 'border' ? (d.value.match(/(var\([^)]+\)|rgba?\([^)]*\)|#[0-9a-f]{3,8})\s*$/i) || [])[1] : d.value;
+      if (value == null) continue;
+      const rank = [d.important ? 1 : 0, specificity(r.sel), r.order];
+      if (!best || rank[0] > best.rank[0] || (rank[0] === best.rank[0] && (rank[1] > best.rank[1] || (rank[1] === best.rank[1] && rank[2] >= best.rank[2])))) best = { rank, value, sel: r.sel };
+    }
+  }
+  return best;
+}
+const node = (classes, extra = {}) => ({ tag: '', classes: new Set(classes), attrs: {}, ...extra });
+const HTML = { tag: 'html', classes: new Set(), attrs: {} };
+const SHOPS = {
+  regulation: (cardClasses, card = {}) => [HTML, node(['gm']), node(['shopbar', 'shopbar--reg', ...(cardClasses.includes('is-armed') ? ['has-armed'] : [])]), node(['shopbar__row']), node(['scard', 'scard--reg', ...cardClasses], { tag: 'button', ...card })],
+  covenant: (cardClasses, card = {}) => [HTML, node(['gm']), node(['shopbar', ...(cardClasses.includes('is-armed') ? ['has-armed'] : [])]), node(['shopbar__row']), node(['scard', ...cardClasses], { tag: 'button', ...card })],
+};
+const STATES = {
+  frozen: [['scard--t3', 'is-frozen'], {}],
+  'frozen + hovered': [['scard--t3', 'is-frozen'], { hover: true }],
+  'frozen + armed': [['scard--t3', 'is-frozen', 'is-armed'], {}],
+  'tier VI frozen': [['scard--t6', 'is-frozen'], {}],
+  'tier VI frozen + hovered': [['scard--t6', 'is-frozen'], { hover: true }],
+  'tier VI frozen + armed + hovered': [['scard--t6', 'is-frozen', 'is-armed'], { hover: true }],
+};
+
+test('the cascade resolver reads the shop rules (a sanity check of the resolver itself)', () => {
+  const plain = resolve(SHOPS.regulation(['scard--t3']), 'border-color');
+  assert.equal(plain.value, 'rgba(255, 255, 255, .16)', 'a plain regulation card has the Astral rim');
+  const six = resolve(SHOPS.regulation(['scard--t6']), 'border-color');
+  assert.equal(six.value, 'var(--tc)', 'a tier VI card has its rarity frame');
+  const hover = resolve(SHOPS.regulation(['scard--t3'], { hover: true }), 'border-color');
+  assert.equal(hover.value, '#fff', 'a hovered card has the white outline');
+  assert.match(resolve(SHOPS.covenant(['scard--t3', 'is-armed']), 'box-shadow').value, /var\(--gold\)/, 'armed is the gold ring');
+});
+
+test('a frozen card stays visibly frozen in every combined state, in both shops, and armed keeps its gold ring', () => {
+  const failures = [];
+  for (const [shop, chainOf] of Object.entries(SHOPS)) {
+    for (const [state, [classes, extra]] of Object.entries(STATES)) {
+      const chain = chainOf(classes, extra);
+      const border = resolve(chain, 'border-color');
+      const shadow = resolve(chain, 'box-shadow');
+      if (border?.value !== 'var(--info)') failures.push(`${shop} · ${state}: border ${border?.value} (${border?.sel})`);
+      if (!/var\(--info\)/.test(shadow?.value || '')) failures.push(`${shop} · ${state}: shadow ${shadow?.value}`);
+      if (classes.includes('is-armed') && !/var\(--gold\)/.test(shadow?.value || '')) failures.push(`${shop} · ${state}: lost the armed gold ring`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('the frozen tint lies under every text layer of the card (it never paints over a name, alliance, price, tier or skill)', () => {
+  const failures = [];
+  const z = (v) => (v == null || v === 'auto' ? 0 : Number(v));
+  const layers = {
+    regulation: ['scard__namebar', 'scard__bonds', 'scard__cost', 'scard__tierbox', 'scard__skill', 'scard__pips'],
+    covenant: ['scard__body', 'scard__top'],
+  };
+  for (const [shop, chainOf] of Object.entries(SHOPS)) {
+    for (const [state, [classes, extra]] of Object.entries(STATES)) {
+      const chain = chainOf(classes, extra);
+      const tint = z(resolve(chain, 'z-index', '::after')?.value);
+      for (const child of layers[shop]) {
+        const layer = z(resolve([...chain, node([child], { tag: 'span' })], 'z-index')?.value);
+        if (!(tint < layer)) failures.push(`${shop} · ${state}: tint ${tint} ≥ .${child} ${layer}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
