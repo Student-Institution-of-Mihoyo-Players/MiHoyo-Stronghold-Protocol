@@ -1,0 +1,41 @@
+{
+  "lock": 1,
+  "id": "currency-protocol",
+  "version": "0.1.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "e7272b3ab893eb79ed7440d13832a0c91f6e8c1a04a49f552d0d0c0e34c9908a",
+      "bytes": 1928
+    },
+    "assets/bonds/chimera-garden.png": {
+      "sha256": "3dcf169bcd2d1a3410b75f492bacb19fab865689b2dcd1a09ea7a461697d6b3b",
+      "bytes": 5678
+    },
+    "assets/bonds/express-rail.png": {
+      "sha256": "2eb95a70851ecf76e77da88779f52b1756823ad8a27dda80266a5f21898392fc",
+      "bytes": 3388
+    },
+    "modules/bonds/chimera-garden/README.md": {
+      "sha256": "69bdd1be8f9e27e8f6bf6b74ad746c1c74341de0a0a9321628221879961d46c8",
+      "bytes": 1484
+    },
+    "modules/bonds/chimera-garden/bond.json": {
+      "sha256": "e4723fb975515d337ca2f8bc02f36362c3ac8410a3647f2c5a5d2601216f759b",
+      "bytes": 477
+    },
+    "modules/bonds/express-rail/README.md": {
+      "sha256": "88f04cb9c80a8d7fbfa7714c841b073c73fab52a08b75c07b9389b2ced44959a",
+      "bytes": 647
+    },
+    "modules/bonds/express-rail/bond.json": {
+      "sha256": "19e3da60c79f1f2b1a2fc724b7162e63f98a05aae8d309280a73ee90fe88d890",
+      "bytes": 412
+    },
+    "plugin.json": {
+      "sha256": "bf5ab46547924f7b6df3c082caedd7710d556f105cc8d4b7140ec1f09b173b91",
+      "bytes": 986
+    }
+  },
+  "spine": {}
+}

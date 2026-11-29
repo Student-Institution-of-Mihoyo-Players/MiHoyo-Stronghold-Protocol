@@ -1,0 +1,20 @@
+# 货币协议 | Currency Protocol
+
+This is the shared bond/system plugin for the Currency Protocol project. It owns reusable bond definitions and, as those systems are implemented, their preparation and battle rules.
+
+## Development packaging
+
+During development, keep each character in a separate content plugin so different contributors can work and exchange one character package at a time. A character plugin declares the shared bond ID and should depend on `currency-protocol` (`requires`) so the bond record is present during testing. Enable the bond plugin and the character plugin together for development matches.
+
+Do not move character records or art into this plugin yet. After the roster and systems are stable, consolidate the character records and their media into this integration plugin for the intended single-plugin player experience. Preserve character IDs and bond IDs during that packaging step.
+
+## Current module
+
+- `modules/bonds/chimera-garden/`: 奇兽花园 bond definition and design/implementation boundary.
+- `modules/bonds/express-rail/`: temporary 开拓银轨 bond definition, referenced by March 7th's separate character plugin during development.
+- `assets/bonds/chimera-garden.png`: supplied bond icon (local, Git-ignored runtime media).
+- `assets/bonds/express-rail.png`: supplied 开拓银轨 icon (local, Git-ignored runtime media).
+
+No character currently declares the bond. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
+
+Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy. Build its icons ZIP with `npm run package:currency-protocol`; install a received ZIP with `npm run setup -- --currency-protocol-assets <ZIP>`.

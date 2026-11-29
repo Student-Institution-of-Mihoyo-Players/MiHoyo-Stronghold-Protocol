@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "677202126ee0ca317f7bdaa903e365a7e62e85260919e630622e674deb32f332",
-      "bytes": 2902
+      "sha256": "309f2b51fd61bad0d02446a4b66a87401018c17e0639acd8b8ab192728c43150",
+      "bytes": 3087
     },
     "assets/art/march7/avatar.png": {
       "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
@@ -32,29 +32,33 @@
       "sha256": "516d2040cefc16d0a378fc3e735691d086f84cd3183707cd81987dfa6fda01de",
       "bytes": 281557
     },
-    "data/bond.json": {
-      "sha256": "f5ce0f47c13734fde6dca62af1defcc9221a3db3c90a9e9a79dfacb97cc1adae",
-      "bytes": 358
-    },
     "data/operator.json": {
-      "sha256": "725b001b72bd71783781562acb8ab4dd80ee8c8d0420e751fc20bc66cf697818",
-      "bytes": 3788
+      "sha256": "0e17a81e0a0765565b241bc844e3fa5af69cdafcbf4e669e27bb96121e3bf463",
+      "bytes": 3800
     },
     "fx/ice-hit-muted.png": {
       "sha256": "bdb79a7a66f6689fcebe381e8f807eac951bfdab1becc8c387c1dd8a8e914372",
       "bytes": 20921
     },
+    "fx/ice-hit-v2.png": {
+      "sha256": "cc34b94bea9d3c0f43fc2bceb2ec5f18c1aa73596368cb9f8c7e39747af52cb8",
+      "bytes": 54596
+    },
     "fx/ice-hit.png": {
       "sha256": "cdbbff24a6ce2d67906c8d29890c38b5f3dff47c7293c017db22a9a02b2d64dd",
       "bytes": 112824
+    },
+    "fx/ice-shard-v2.png": {
+      "sha256": "cc2312c32a239b520816f315863b993396e67d33d01819b33e90c55fd1a81fea",
+      "bytes": 32606
     },
     "fx/ice-shard.png": {
       "sha256": "6c0b2b198ab06ff5e66d25ba064fcef36a5f8089c82406541e84e14c3a43d177",
       "bytes": 22100
     },
     "plugin.json": {
-      "sha256": "bb910ee5a4de0ecb68702c70907cc8a8b63411164448b90887dde36d1d18f836",
-      "bytes": 2506
+      "sha256": "fbdd27fcea2c2125c25a088f3f83a8d571acecddc180890485f7e15637d328a4",
+      "bytes": 2529
     },
     "voice/VO_ZH_Archive_March_7th_1.ogg": {
       "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",

@@ -79,3 +79,11 @@ public/dev/simcheck/data/
 
 # Local work files
 /.work/
+
+# Local Currency Protocol art previews and Spine assets stay out of Git.
+/local-art/currency-protocol/
+
+# First-party Currency Protocol plugin media stays out of Git.
+!plugins/currency-protocol/
+plugins/currency-protocol/assets/
+plugins/currency-protocol/.studio.json

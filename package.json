@@ -43,7 +43,8 @@
     "shards": "node tools/ci-shards.mjs",
     "package": "node tools/package.mjs",
     "package:lite": "node tools/package.mjs --lite",
-    "package:march7": "node tools/assets/march7.mjs"
+    "package:march7": "node tools/assets/march7.mjs",
+    "package:currency-protocol": "node tools/plugin.mjs pack currency-protocol && node tools/assets/currency-protocol.mjs --refresh-release-lock && node tools/assets/currency-protocol.mjs"
   },
   "engines": {
     "node": ">=22"
