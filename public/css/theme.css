@@ -1,6 +1,6 @@
 /* ==========================================================================================
    theme.css — design tokens, fonts, root scale, base reset, shared backdrops & utilities.
-   Look: research 06 §12 (near-black green-grey, mint accents, gold prices, bracket frames).
+   Look: the Astral palette (docs/UI-STYLE.md); the Classic preset keeps research 06 §12 (mint on green-grey).
 
    Root scale: 1rem = 100 design px at 1920×1080 and scales with min(vw/1920, vh/1080), so the
    whole UI is authored in design pixels ÷ 100 (e.g. 24px → .24rem). The rule never drops below
@@ -13,50 +13,54 @@
 :root {
   color-scheme: dark;
 
-  /* surfaces */
-  --bg-0: #0c0f0e;
-  --bg-1: #141816;
-  --bg-2: #1e2421;
-  --bg-3: #252c29;
-  --bg-4: #2d3632;
-  --bg-glass: rgba(16, 20, 18, .82);
-  --line: #2f3a35;
-  --line-2: #3e4b45;
-  --line-3: #58675f;
+  /* The palette is the Astral look (docs/UI-STYLE.md): deep indigo glass, starlight accents, gold currency. Every
+     colour on every screen comes from these tokens. A token is a role, not a hue: --accent-* is the selection and
+     focus colour whatever it is painted. The Classic preset (shared/uiThemePresets.js) repaints the same roles in
+     the original Stronghold Terminal colours; a theme pack or cosmetic plugin can set any of them
+     (shared/plugins/theme.js THEME_TOKENS). Each colour that is also drawn see-through has a channel twin
+     `--<name>-rgb: r g b`, used as rgb(var(--<name>-rgb) / .2). A pack never writes a twin: the page derives it
+     (shared/plugins/theme.js tokenWrites), so a single colour value repaints its washes too. */
 
-  /* accents (official hex values where research marks [DATA]) */
-  --mint-500: #4ed8af;
-  --mint-400: #59f4ca;
-  --mint-600: #35d8b4;
-  --mint-glow: #17f9b7;
-  --mint-700: #2a9e7f;
-  --mint-800: #145443;
-  --mint-900: #0d2c24;
-  --mint-a10: rgba(78, 216, 175, .10);
-  --mint-a20: rgba(78, 216, 175, .20);
-  --mint-a35: rgba(78, 216, 175, .35);
-  --gold: #ffc600;
-  --gold-2: #f2bd3e;
-  --gold-a20: rgba(255, 198, 0, .2);
+  /* surfaces, darkest first */
+  --bg-0: #080a22;
+  --bg-1: #0f1337;
+  --bg-2: #171d4a;
+  --bg-3: #1f275c;
+  --bg-4: #29336f;
+  --bg-glass: rgba(13, 17, 50, .84);
+  --line: #2b3470;
+  --line-2: #3b4790;
+  --line-3: #5664ad;
+  --paper: #f3f5ff;
+
+  /* accent: selection, focus, the player's own side */
+  --accent-300: #c4e8ff;
+  --accent-400: #a9d8ff;
+  --accent-500: #7cc4ff;
+  --accent-600: #5aaef5;
+  --accent-glow: #8fe3ff;
+  --accent-700: #3f82d0;
+  --accent-800: #1f3f86;
+  --accent-900: #121f4d;
+
+  /* status hues (gold is the currency) */
+  --gold: #f5c84c;
+  --gold-2: #e9b53f;
   --amber: #f6a329;
-  --amber-a20: rgba(246, 163, 41, .2);
-  --orange: #e85a1a;
-  --orange-hi: #ff7a33;
-  --orange-a20: rgba(232, 90, 26, .22);
+  --orange: #f0693a;
+  --orange-hi: #ff8a4c;
   --red: #e73118;
   --red-abyss: #ff0024;
-  --red-premium: #ff5454;
-  --red-a20: rgba(231, 49, 24, .22);
-  --ice: #9fd4ff;
-  --ice-a20: rgba(159, 212, 255, .2);
-  --ice-900: #14283a;
+  --red-premium: #ff5f6d;
+  --info: #9fd4ff;
+  --info-900: #142a4a;
 
   /* text */
-  --text-hi: #f2f2f2;
-  --text-md: #c3cbc7;
-  --text-lo: #8a948f;
-  --text-dim: #5d6863;
-  --text-on-mint: #06110d;
+  --text-hi: #f5f6ff;
+  --text-md: #c8cdee;
+  --text-lo: #8e96c6;
+  --text-dim: #5e679b;
+  --text-on-accent: #07102a;
 
   /* difficulty (shared/constants.js DIFFICULTY_COLORS) */
   --diff-funny: #f6a329;
@@ -64,21 +68,59 @@
   --diff-hard: #e73118;
   --diff-abyss: #ff0024;
 
-  /* chess tier accents (I–VI), sampled from the official tier chips (img_chess_level_1..6) */
-  --tier-1: #a8a8a8;
-  --tier-2: #f2f2f2;
-  --tier-3: #34e6b2;
-  --tier-4: #34b8d8;
-  --tier-5: #f8bf00;
-  --tier-6: #f88000;
+  /* chess tier accents (I–VI): the rarity scale grey → green → blue → purple → gold → red */
+  --tier-1: #9aa0b4;
+  --tier-2: #4cc27e;
+  --tier-3: #4a9cf0;
+  --tier-4: #b06cf0;
+  --tier-5: #f5c84c;
+  --tier-6: #ff6a4a;
 
-  /* shop level tag colours (shopLevelDisplayDataDict) */
-  --lv-1: #434343;
-  --lv-2: #626654;
-  --lv-3: #445760;
-  --lv-4: #615b74;
-  --lv-5: #6c5e41;
-  --lv-6: #5d341e;
+  /* shop level tags (shopLevelDisplayDataDict roles) */
+  --lv-1: #3d4258;
+  --lv-2: #2f5a48;
+  --lv-3: #2f4a78;
+  --lv-4: #4f3b78;
+  --lv-5: #6a5530;
+  --lv-6: #6a3524;
+
+  /* channel twins (keep equal to the colours above) */
+  --bg-0-rgb: 8 10 34;
+  --bg-1-rgb: 15 19 55;
+  --bg-2-rgb: 23 29 74;
+  --bg-3-rgb: 31 39 92;
+  --bg-4-rgb: 41 51 111;
+  --line-rgb: 43 52 112;
+  --paper-rgb: 243 245 255;
+  --accent-400-rgb: 169 216 255;
+  --accent-500-rgb: 124 196 255;
+  --accent-600-rgb: 90 174 245;
+  --accent-glow-rgb: 143 227 255;
+  --accent-700-rgb: 63 130 208;
+  --accent-800-rgb: 31 63 134;
+  --accent-900-rgb: 18 31 77;
+  --gold-rgb: 245 200 76;
+  --gold-2-rgb: 233 181 63;
+  --amber-rgb: 246 163 41;
+  --orange-rgb: 240 105 58;
+  --orange-hi-rgb: 255 138 76;
+  --red-rgb: 231 49 24;
+  --red-premium-rgb: 255 95 109;
+  --info-rgb: 159 212 255;
+  --text-hi-rgb: 245 246 255;
+  --text-md-rgb: 200 205 238;
+  --text-lo-rgb: 142 150 198;
+  --text-on-accent-rgb: 7 16 42;
+
+  /* washes, derived from the twins */
+  --accent-a10: rgb(var(--accent-500-rgb) / .10);
+  --accent-a20: rgb(var(--accent-500-rgb) / .20);
+  --accent-a35: rgb(var(--accent-500-rgb) / .35);
+  --gold-a20: rgb(var(--gold-rgb) / .2);
+  --amber-a20: rgb(var(--amber-rgb) / .2);
+  --orange-a20: rgb(var(--orange-rgb) / .22);
+  --red-a20: rgb(var(--red-rgb) / .22);
+  --info-a20: rgb(var(--info-rgb) / .2);
 
   /* type */
   /* the Han / Hangul faces follow <html lang> (ui/lang.js htmlLang; the :lang() rules below): Simplified Chinese by default */
@@ -105,7 +147,7 @@
   --z-rotate: 100;
 
   /* bracket corners (see .brackets) */
-  --bk-c: var(--mint-500);
+  --bk-c: var(--accent-500);
   --bk-l: .14rem;
   --bk-w: 2px;
 }
@@ -177,14 +219,14 @@ button { cursor: pointer; }
 img { max-width: 100%; }
 h1, h2, h3, h4, p { margin: 0; }
 :focus { outline: none; }
-:focus-visible { outline: 2px solid var(--mint-400); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
 
-::selection { background: var(--mint-500); color: var(--text-on-mint); }
+::selection { background: var(--accent-500); color: var(--text-on-accent); }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); }
-::-webkit-scrollbar-thumb:hover { background: var(--mint-700); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-700); }
 
 .sr-only {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -203,15 +245,15 @@ h1, h2, h3, h4, p { margin: 0; }
   color: var(--text-dim);
   white-space: nowrap;
 }
-.micro--mint { color: var(--mint-700); }
+.micro--mint { color: var(--accent-700); }
 .micro--gold { color: #9c7c16; }
 .micro--hi { color: var(--text-lo); }
-.t-mint { color: var(--mint-500); }
+.t-mint { color: var(--accent-500); }
 .t-gold { color: var(--gold); }
 .t-amber { color: var(--amber); }
 .t-orange { color: var(--orange-hi); }
 .t-red { color: var(--red-premium); }
-.t-ice { color: var(--ice); }
+.t-ice { color: var(--info); }
 .t-lo { color: var(--text-lo); }
 .t-dim { color: var(--text-dim); }
 
@@ -264,9 +306,9 @@ h1, h2, h3, h4, p { margin: 0; }
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(120% 80% at 50% 110%, rgba(23, 249, 183, .10), transparent 55%),
-    radial-gradient(80% 60% at 50% 40%, rgba(40, 60, 52, .35), transparent 70%),
-    linear-gradient(180deg, #0b0e0d 0%, #0e1311 55%, #0a0d0c 100%);
+    radial-gradient(120% 80% at 50% 110%, rgb(var(--accent-glow-rgb) / .1), transparent 55%),
+    radial-gradient(80% 60% at 50% 40%, rgb(var(--line-rgb) / .35), transparent 70%),
+    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-0) 55%, var(--bg-0) 100%);
 }
 .app-bg::before {
   /* faint survey grid */
@@ -274,8 +316,8 @@ h1, h2, h3, h4, p { margin: 0; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(rgba(78, 216, 175, .045) 1px, transparent 1px) 0 0 / .8rem .8rem,
-    linear-gradient(90deg, rgba(78, 216, 175, .045) 1px, transparent 1px) 0 0 / .8rem .8rem;
+    linear-gradient(rgb(var(--accent-500-rgb) / .045) 1px, transparent 1px) 0 0 / .8rem .8rem,
+    linear-gradient(90deg, rgb(var(--accent-500-rgb) / .045) 1px, transparent 1px) 0 0 / .8rem .8rem;
   -webkit-mask-image: radial-gradient(90% 80% at 50% 50%, #000 30%, transparent 85%);
   mask-image: radial-gradient(90% 80% at 50% 50%, #000 30%, transparent 85%);
 }
@@ -286,7 +328,7 @@ h1, h2, h3, h4, p { margin: 0; }
   inset: 0;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 3px),
-    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, .65) 100%),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgb(var(--bg-0-rgb) / .65) 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .75  0 0 0 0 .85  0 0 0 0 .8  0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/></svg>");
   opacity: .9;
 }
@@ -317,8 +359,8 @@ h1, h2, h3, h4, p { margin: 0; }
   height: .22rem;
   pointer-events: none;
   background:
-    linear-gradient(var(--mint-700), var(--mint-700)) center / 100% 1px no-repeat,
-    linear-gradient(var(--mint-700), var(--mint-700)) center / 1px 100% no-repeat;
+    linear-gradient(var(--accent-700), var(--accent-700)) center / 100% 1px no-repeat,
+    linear-gradient(var(--accent-700), var(--accent-700)) center / 1px 100% no-repeat;
   opacity: .7;
 }
 
@@ -337,12 +379,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .boot__hex {
   width: .64rem;
   height: .64rem;
-  border: 2px solid var(--mint-500);
+  border: 2px solid var(--accent-500);
   clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
   animation: boot-spin 1.4s linear infinite;
-  background: linear-gradient(135deg, transparent 45%, rgba(78, 216, 175, .35) 50%, transparent 55%);
+  background: linear-gradient(135deg, transparent 45%, rgb(var(--accent-500-rgb) / .35) 50%, transparent 55%);
 }
-.boot__text { font-family: var(--font-display); font-size: .13rem; letter-spacing: .4em; color: var(--mint-700); }
+.boot__text { font-family: var(--font-display); font-size: .13rem; letter-spacing: .4em; color: var(--accent-700); }
 .boot__err { max-width: 6rem; text-align: center; color: var(--text-lo); font-size: .16rem; }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 
@@ -364,11 +406,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .rotate-hint__phone {
   width: 54px;
   height: 90px;
-  border: 3px solid var(--mint-500);
+  border: 3px solid var(--accent-500);
   border-radius: 9px;
   position: relative;
   animation: rotate-phone 2.4s var(--ease-in-out) infinite;
-  box-shadow: 0 0 24px rgba(23, 249, 183, .25);
+  box-shadow: 0 0 24px rgb(var(--accent-glow-rgb) / .25);
 }
 .rotate-hint__phone::after {
   content: '';
@@ -378,11 +420,11 @@ h1, h2, h3, h4, p { margin: 0; }
   width: 14px;
   height: 3px;
   margin-left: -7px;
-  background: var(--mint-500);
+  background: var(--accent-500);
   border-radius: 2px;
 }
 .rotate-hint__title { font-size: 20px; font-weight: 700; color: var(--text-hi); }
-.rotate-hint__micro { font-family: var(--font-display); font-size: 11px; letter-spacing: .3em; color: var(--mint-700); }
+.rotate-hint__micro { font-family: var(--font-display); font-size: 11px; letter-spacing: .3em; color: var(--accent-700); }
 @keyframes rotate-phone {
   0%, 20% { transform: rotate(0deg); }
   50%, 75% { transform: rotate(-90deg); }

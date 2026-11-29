@@ -6,7 +6,8 @@
 // skinColorDataDict, skinEffectPreviewDict, skinVoiceTriggerDataDict, skinConsts.defaultAutoChessSkinId
 // ac_n_initial 「卫戍协议终端」. The cd unit and "lower priority wins" are not in that table — see VOICE_TRIGGERS.
 
-import { acceptColour, acceptThemeValue, THEME_VAR_LIMIT } from './plugins/theme.js';
+import { acceptColour, acceptThemeValue, THEME_VAR_LIMIT, tokenWrites } from './plugins/theme.js';
+import { CLASSIC_ID } from './uiThemePresets.js';
 import { N_ } from './i18n.js';
 import { splitHashedPath } from './assetPaths.js';
 import { utf8 } from './sha256.js';
@@ -475,7 +476,7 @@ function parseThemeJson(jsonText) {
   if (!isObj(doc)) return { ok: false, code: 'bad-json' };
   if (doc.spTheme !== 1) return { ok: false, code: 'bad-version' };
   if (typeof doc.id !== 'string' || !ID_RE.test(doc.id)) return { ok: false, code: 'bad-id' };
-  if (doc.id === BUILTIN_ID) return { ok: false, code: 'reserved-id' };
+  if (doc.id === BUILTIN_ID || doc.id === CLASSIC_ID) return { ok: false, code: 'reserved-id' };
   if (cleanText(doc.name, THEME_LIMITS.name, { required: true }) == null) return { ok: false, code: 'name' };
   if (doc.author != null && doc.author !== '' && cleanText(doc.author, THEME_LIMITS.author) == null) return { ok: false, code: 'name' };
   if (doc.description != null && doc.description !== '' && cleanText(doc.description, THEME_LIMITS.description) == null) return { ok: false, code: 'name' };
@@ -823,8 +824,7 @@ export function themeDeclarations(pack) {
   }
   if (isObj(pack.tokens)) {
     for (const key of own(pack.tokens)) {
-      const value = acceptThemeValue(key, pack.tokens[key]);
-      if (value) props[key] = value;
+      for (const [name, value] of tokenWrites(key, pack.tokens[key])) props[name] = value;
     }
   }
   if (isObj(pack.images)) {

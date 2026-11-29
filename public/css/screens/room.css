@@ -4,7 +4,7 @@
    开始模拟 / 准备就绪 — `.proto-start`, screens/lobby.css). Text follows 文字大小 (calc(k * var(--t))).
    ========================================================================================== */
 
-.rs { background: #0a0b0b; color: #eef0ef; }
+.rs { background: #0a0b0b; color: var(--paper); }
 /* Korean breaks between words, not between the syllables of one (§35.18 review: 「시뮬레이션 시|작」 on the big button, and
    the seat cards' labels once they wrap); a word too long for its box still breaks rather than running out of it */
 .rs:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
@@ -30,11 +30,11 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(60% 50% at 30% 40%, rgba(23, 249, 183, .05), transparent 70%),
+    radial-gradient(60% 50% at 30% 40%, rgb(var(--accent-glow-rgb) / .05), transparent 70%),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 4px),
     linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 1.1rem 1.1rem,
     linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 1.1rem 1.1rem,
-    radial-gradient(120% 90% at 50% 30%, #161818, #070808);
+    radial-gradient(120% 90% at 50% 30%, #161818, var(--bg-0));
 }
 .rs-top, .rs-seats, .rs .specbar, .rs-foot { position: relative; }
 
@@ -58,8 +58,8 @@
   width: max(.6rem, 32px, calc(36px * var(--sp-ui, 1)));
   height: max(.6rem, 32px, calc(36px * var(--sp-ui, 1)));
   padding: 0;
-  color: #1b1e1d;
-  background: linear-gradient(180deg, #e3e7e5, #b7bfbc);
+  color: var(--bg-2);
+  background: linear-gradient(180deg, var(--paper), var(--text-md));
   border: 0;
   border-radius: .06rem;
   box-shadow: 0 .03rem .1rem rgba(0, 0, 0, .5);
@@ -88,18 +88,18 @@
 .rs-tools { display: flex; gap: .08rem; margin-left: .1rem; }
 .rs-top__right { display: flex; align-items: center; gap: .14rem; }
 .rs .rs-loadout {
-  --pl-ink: #222b28;
+  --pl-ink: var(--bg-3);
   display: flex;
   align-items: center;
   gap: .1rem;
   height: max(.56rem, 32px, calc(34px * var(--sp-ui, 1)));
   padding: 0 .2rem 0 .14rem;
   font-size: calc(.18 * var(--t));
-  color: #111816;
+  color: var(--bg-1);
   background:
     linear-gradient(var(--pl-ink), var(--pl-ink)) left .05rem center / 2px 54% no-repeat,
     linear-gradient(var(--pl-ink), var(--pl-ink)) right .05rem center / 2px 54% no-repeat,
-    linear-gradient(180deg, #e8edea, #c6cfcb);
+    linear-gradient(180deg, var(--paper), var(--text-md));
   border: 1px solid rgba(255, 255, 255, .5);
   box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .5);
 }
@@ -109,10 +109,10 @@
   height: max(.36rem, 22px);
   padding: .04rem;
   box-sizing: border-box;
-  color: var(--mint-400);
-  background: #182120;
+  color: var(--accent-400);
+  background: var(--bg-2);
 }
-.rs .rs-loadout .btn__label { font-weight: 900; color: #111816; }
+.rs .rs-loadout .btn__label { font-weight: 900; color: var(--bg-1); }
 .rs-key {
   display: flex;
   align-items: center;
@@ -124,7 +124,7 @@
   border-radius: .06rem;
 }
 .rs-key__k { padding-right: .14rem; font-size: calc(.17 * var(--t)); color: #b7bdbb; border-right: 1px solid rgba(255, 255, 255, .25); white-space: nowrap; }
-.rs-key__code { font-size: calc(.28 * var(--t)); letter-spacing: .06em; color: #f2f4f3; white-space: nowrap; }
+.rs-key__code { font-size: calc(.28 * var(--t)); letter-spacing: .06em; color: var(--text-hi); white-space: nowrap; }
 .rs-key__copy {
   height: 78%;
   padding: 0 .26rem;
@@ -135,8 +135,8 @@
      at 大 / 特大 on a phone (§35.18 review) */
   line-height: 1;
   white-space: nowrap;
-  color: #1b1e1d;
-  background: linear-gradient(180deg, #e9edeb, #c3cac7);
+  color: var(--bg-2);
+  background: linear-gradient(180deg, var(--paper), var(--text-md));
   border: 0;
   border-radius: .05rem;
 }
@@ -198,10 +198,10 @@
 .rseat.is-flash .rseat__art { animation: rseat-glow 700ms ease-out; }
 @keyframes rseat-glow { 20% { box-shadow: 0 0 .5rem rgba(120, 255, 215, .9), 0 0 .12rem #b9ffe9; border-color: #b9ffe9; } }
 .rseat.is-flash .rseat__art::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, rgba(214, 255, 243, .95), rgba(79, 232, 192, .7)); animation: rseat-wash 700ms ease-out forwards; }
+  background: linear-gradient(180deg, rgba(214, 255, 243, .95), rgb(var(--accent-400-rgb) / .7)); animation: rseat-wash 700ms ease-out forwards; }
 @keyframes rseat-wash { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
 .rseat.is-flash .rseat__clip::after { content: ''; position: absolute; left: 50%; bottom: 100%; width: 6px; height: .16rem; transform-origin: 50% 100%;
-  background: linear-gradient(0deg, #c9fff0, rgba(93, 240, 198, 0)); box-shadow: 0 0 8px #5df0c6; animation: rseat-beam 700ms ease-out forwards; }
+  background: linear-gradient(0deg, #c9fff0, rgb(var(--accent-400-rgb) / 0)); box-shadow: 0 0 8px var(--accent-400); animation: rseat-beam 700ms ease-out forwards; }
 @keyframes rseat-beam { 0% { opacity: 0; transform: translateX(-50%) scaleY(0); } 22% { opacity: 1; transform: translateX(-50%) scaleY(1); }
   100% { opacity: 0; transform: translateX(-50%) scaleY(1.3); } }
 .rseat.is-flash .rseat__state { animation: rseat-pop 380ms cubic-bezier(.3, 1.7, .5, 1) 100ms backwards; }
@@ -210,13 +210,13 @@
    narrowest, and its 「Standing by」 broke inside the word at 特大 in an 800–1100 px window) */
 .rs--solo .rseat { --w: min(calc(2.7 * var(--t)), 34vw); }  /* (capped on a short screen: below) */
 .rseat__clip { position: absolute; left: 50%; top: -.14rem; z-index: 2; width: .16rem; height: .2rem; transform: translateX(-50%); background: #3a3e3d; border: 2px solid #1a1c1c; }
-.rseat.is-lit .rseat__clip { background: #4fe8c0; }
+.rseat.is-lit .rseat__clip { background: var(--accent-400); }
 .rseat__strip { position: relative; display: flex; align-items: center; justify-content: space-between; height: max(.26rem, 16px); padding: 0 .08rem; background: #2b2e2e; }
 .rseat__strip i { width: .5rem; height: 4px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .45) 0 3px, transparent 3px 5px); }
 .rseat__strip span { font-size: calc(.12 * var(--t)); color: #8d9391; }
-.rseat.is-lit .rseat__strip { background: #4fe8c0; }
-.rseat.is-lit .rseat__strip i { background: repeating-linear-gradient(90deg, rgba(8, 34, 27, .6) 0 3px, transparent 3px 5px); }
-.rseat.is-lit .rseat__strip span { color: #08221b; }
+.rseat.is-lit .rseat__strip { background: var(--accent-400); }
+.rseat.is-lit .rseat__strip i { background: repeating-linear-gradient(90deg, rgb(var(--accent-900-rgb) / .6) 0 3px, transparent 3px 5px); }
+.rseat.is-lit .rseat__strip span { color: var(--accent-900); }
 .rseat__art {
   position: relative;
   flex: 1 1 auto;
@@ -228,7 +228,7 @@
   border: 2px solid #2b2e2e;
   border-top: 0;
 }
-.rseat.is-lit .rseat__art { border-color: #4fe8c0; box-shadow: 0 0 .2rem rgba(79, 232, 192, .35); }
+.rseat.is-lit .rseat__art { border-color: var(--accent-400); box-shadow: 0 0 .2rem rgb(var(--accent-400-rgb) / .35); }
 /* an occupied card's art: the badge (创建者 / AI 队友), 更换立绘 and the tags at the top, the avatar frame (a bot, no art pack)
    between, the operator's name and the state at the bottom — in flow, so a larger 文字大小 or a longer language pushes
    them apart and wraps them instead of drawing one over another (§35.18 review: they were placed by fixed offsets, and on
@@ -255,9 +255,9 @@
   padding: .02rem .08rem;
   font-size: calc(.14 * var(--t));
   font-weight: 700;
-  color: #eef0ef;
-  background: rgba(0, 0, 0, .5);
-  border-left: 2px solid #4fe8c0;
+  color: var(--paper);
+  background: rgb(var(--bg-0-rgb) / .5);
+  border-left: 2px solid var(--accent-400);
 }
 .rseat__host, .rseat__bot {
   display: inline-flex;
@@ -270,8 +270,8 @@
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
-  color: #08221b;
-  background: #4fe8c0;
+  color: var(--accent-900);
+  background: var(--accent-400);
   border-radius: .04rem;
 }
 .rseat__bot { background: #c9cecc; }
@@ -281,11 +281,11 @@
   max-width: 100%;
   padding: .02rem .08rem;
   font-size: calc(.13 * var(--t));
-  color: #eef0ef;
-  background: rgba(0, 0, 0, .6);
+  color: var(--paper);
+  background: rgb(var(--bg-0-rgb) / .6);
   border: 1px solid rgba(255, 255, 255, .25);
 }
-.seat__content.is-ready { border-color: #4fe8c0; color: #8ff3d6; }
+.seat__content.is-ready { border-color: var(--accent-400); color: #8ff3d6; }
 .seat__content.is-failed { border-color: #ff7a8a; color: #ff9aa6; }
 .rseat__lost {
   /* in flow between the top and the bottom text, across the art (§35.18 review: at 40% from the top it ran over the state
@@ -321,7 +321,7 @@
 }
 .rseat:not(.is-lit) .rseat__state { font-size: calc(.2 * var(--t)); color: #c9cecc; }
 .rseat__said { min-width: 0; overflow-wrap: break-word; }
-.rseat__box { flex: none; display: grid; place-items: center; width: max(.34rem, 20px); height: max(.34rem, 20px); background: rgba(0, 0, 0, .25); border: 2px solid currentColor; border-radius: 4px; }
+.rseat__box { flex: none; display: grid; place-items: center; width: max(.34rem, 20px); height: max(.34rem, 20px); background: rgb(var(--bg-0-rgb) / .25); border: 2px solid currentColor; border-radius: 4px; }
 .rseat__box .icon { width: 80%; height: 80%; }
 .rseat__kick {
   position: absolute;
@@ -351,13 +351,13 @@
   width: max(.4rem, 24px);
   height: max(.4rem, 24px);
   padding: 0;
-  color: #eef0ef;
-  background: rgba(0, 0, 0, .7);
+  color: var(--paper);
+  background: rgb(var(--bg-0-rgb) / .7);
   border: 1px solid rgba(255, 255, 255, .45);
   border-radius: 999px;
 }
 .rseat__spectate .icon { width: max(.2rem, 12px); height: max(.2rem, 12px); }
-.rseat__spectate:hover:not(:disabled), .rseat__spectate:focus-visible { border-color: var(--mint-400); }
+.rseat__spectate:hover:not(:disabled), .rseat__spectate:focus-visible { border-color: var(--accent-400); }
 .rseat__spectate:disabled { opacity: .45; }
 .rseat__kick .icon + .icon { width: max(.14rem, 9px); margin-left: -2px; }
 .rseat__kick:hover:not(:disabled), .rseat__kick:focus-visible { filter: brightness(1.3); }
@@ -374,15 +374,15 @@
   font-weight: 700;
   line-height: 1.1;
   text-align: left;
-  color: #eef0ef;
-  background: rgba(0, 0, 0, .55);
+  color: var(--paper);
+  background: rgb(var(--bg-0-rgb) / .55);
   border: 1px solid rgba(255, 255, 255, .3);
   border-radius: max(.18rem, calc(11px * var(--sp-ui, 1)));
   opacity: .8;
   transition: opacity var(--t-fast), border-color var(--t-fast);
 }
 .rseat__pick .icon { flex: none; width: 1.1em; height: 1.1em; }
-.rseat__art:hover .rseat__pick, .rseat__pick:focus-visible { opacity: 1; border-color: #5df0c6; }
+.rseat__art:hover .rseat__pick, .rseat__pick:focus-visible { opacity: 1; border-color: var(--accent-400); }
 .rseat__plate {
   position: relative;
   display: grid;
@@ -396,33 +396,33 @@
   background: linear-gradient(90deg, #232626, #161818);
   border: 1px solid rgba(255, 255, 255, .1);
 }
-.rseat.is-lit .rseat__plate { border-color: rgba(79, 232, 192, .55); }
-.rseat.is-me .rseat__plate { background: linear-gradient(90deg, #26302d, #161a19); }
+.rseat.is-lit .rseat__plate { border-color: rgb(var(--accent-400-rgb) / .55); }
+.rseat.is-me .rseat__plate { background: linear-gradient(90deg, var(--bg-3), var(--bg-1)); }
 .rseat__plate .avatar { grid-row: 1 / 3; }
 .rseat__who { display: flex; align-items: center; gap: .06rem; min-width: 0; font-size: calc(.18 * var(--t)); }
 .seat__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.seat__you { flex: none; padding: 0 .06rem; font-size: calc(.12 * var(--t)); font-weight: 700; color: var(--text-on-mint); background: var(--mint-500); }
+.seat__you { flex: none; padding: 0 .06rem; font-size: calc(.12 * var(--t)); font-weight: 700; color: var(--text-on-accent); background: var(--accent-500); }
 .rseat__doc { font-size: calc(.11 * var(--t)); letter-spacing: .1em; color: #7f8583; }
-.rseat__me { position: absolute; left: -.1rem; top: -.1rem; display: grid; place-items: center; width: max(.26rem, 16px); height: max(.26rem, 16px); color: #08221b; background: #4fe8c0; border-radius: 3px; }
+.rseat__me { position: absolute; left: -.1rem; top: -.1rem; display: grid; place-items: center; width: max(.26rem, 16px); height: max(.26rem, 16px); color: var(--accent-900); background: var(--accent-400); border-radius: 3px; }
 .rseat__me .icon { width: 80%; height: 80%; }
 .rseat__plate--empty { display: flex; justify-content: center; border-style: dashed; border-color: rgba(255, 255, 255, .12); background: none; font-size: calc(.15 * var(--t)); }
 .rseat--empty .rseat__art { grid-template-rows: 1fr auto; padding-bottom: .5rem; background: linear-gradient(135deg, transparent 47%, rgba(255, 255, 255, .06) 50%, transparent 53%), #141616; }
-.rseat__invite { align-self: end; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .2rem .1rem; font: inherit; color: #eef0ef; background: none; border: 0; }
+.rseat__invite { align-self: end; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .2rem .1rem; font: inherit; color: var(--paper); background: none; border: 0; }
 .rseat__plus { position: relative; width: max(.9rem, 32px, calc(46px * var(--sp-ui, 1))); height: max(.9rem, 32px, calc(46px * var(--sp-ui, 1))); }
-.rseat__plus::before, .rseat__plus::after { content: ''; position: absolute; background: #f2f4f3; box-shadow: 0 0 .1rem rgba(255, 255, 255, .5); }
+.rseat__plus::before, .rseat__plus::after { content: ''; position: absolute; background: var(--text-hi); box-shadow: 0 0 .1rem rgba(255, 255, 255, .5); }
 .rseat__plus::before { left: 50%; top: 0; bottom: 0; width: 7px; transform: translateX(-50%); }
 .rseat__plus::after { top: 50%; left: 0; right: 0; height: 7px; transform: translateY(-50%); }
 .rseat__invite b { font-size: calc(.26 * var(--t)); }
 .rseat__invite small { font-size: calc(.15 * var(--t)); color: #8d9391; text-align: center; }
 .rseat__invite:hover .rseat__plus::before, .rseat__invite:hover .rseat__plus::after,
-.rseat__invite:focus-visible .rseat__plus::before, .rseat__invite:focus-visible .rseat__plus::after { background: #5df0c6; }
+.rseat__invite:focus-visible .rseat__plus::before, .rseat__invite:focus-visible .rseat__plus::after { background: var(--accent-400); }
 .rseat__add { align-self: start; max-width: calc(100% - .12rem); height: auto; min-height: .36rem; padding-block: .03rem; margin-top: .1rem; white-space: normal; line-height: 1.1; text-align: center; }
 .rseat__wait { display: flex; flex-direction: column; align-items: center; gap: .1rem; color: #b7bdbb; }
 .rseat__wait small { font-size: calc(.16 * var(--t)); text-align: center; }
 .rseat__noinfo { position: absolute; right: .12rem; bottom: .14rem; font-family: var(--font-display); font-size: calc(.12 * var(--t)); letter-spacing: .1em; color: rgba(255, 255, 255, .15); }
 
 /* 独立模拟: the briefing beside the single seat */
-.rs-brief { align-self: center; max-width: min(5rem, 46vw); max-height: 100%; overflow-y: auto; scrollbar-width: thin; padding: .24rem .3rem; background: rgba(10, 13, 12, .8); border: 1px solid var(--line); }
+.rs-brief { align-self: center; max-width: min(5rem, 46vw); max-height: 100%; overflow-y: auto; scrollbar-width: thin; padding: .24rem .3rem; background: rgb(var(--bg-0-rgb) / .8); border: 1px solid var(--line); }
 .rs-brief h2 { margin: .06rem 0; font-size: calc(.32 * var(--t)); color: var(--d-color); }
 /* the difficulty's code on one line: the title breaks before it, not after its hyphen (§35.18 review of the text-fit fixes:
    「Perilous Simulation AC-」 / 「2」 in a window ≤ 640 px tall at 特大, the briefing wider since its review). The title
@@ -452,8 +452,8 @@
   color: var(--text-lo);
 }
 .specbar__label { display: flex; align-items: baseline; gap: .06rem; font-weight: 700; color: var(--text-md); }
-.specbar__label .icon { width: .18rem; height: .18rem; align-self: center; color: var(--mint-500); }
-.specbar__label b { color: var(--mint-400); }
+.specbar__label .icon { width: .18rem; height: .18rem; align-self: center; color: var(--accent-500); }
+.specbar__label b { color: var(--accent-400); }
 .specbar__who {
   display: inline-flex;
   align-items: center;
@@ -461,10 +461,10 @@
   min-height: .36rem;
   padding: 0 .14rem;
   border: 1px solid var(--line-2);
-  background: rgba(0, 0, 0, .32);
+  background: rgb(var(--bg-0-rgb) / .32);
   color: var(--text-hi);
 }
-.specbar__who.is-me { border-color: var(--mint-600); }
+.specbar__who.is-me { border-color: var(--accent-600); }
 .specbar__who.is-offline { color: var(--text-dim); }
 .specbar__who > .icon { width: .16rem; height: .16rem; }
 
@@ -472,7 +472,7 @@
 .cardpick .modal__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .12rem; overflow: hidden; }
 .cardpick__bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .12rem; }
 .cardpick__search { flex: 1 1 2.6rem; min-width: 0; }
-.cardpick__stars { display: inline-flex; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .3); }
+.cardpick__stars { display: inline-flex; border: 1px solid var(--line-2); background: rgb(var(--bg-0-rgb) / .3); }
 .cardpick__stars button {
   min-height: .44rem;
   padding: 0 .16rem;
@@ -485,7 +485,7 @@
 }
 .cardpick__stars button:last-child { border-right: 0; }
 .cardpick__stars button:hover { color: var(--text-hi); }
-.cardpick__stars button.is-on { background: var(--mint-500); color: var(--text-on-mint); }
+.cardpick__stars button.is-on { background: var(--accent-500); color: var(--text-on-accent); }
 .cardpick__grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -509,15 +509,15 @@
   gap: .03rem;
   padding: .03rem;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, .3);
+  background: rgb(var(--bg-0-rgb) / .3);
   color: var(--text-md);
   transition: border-color var(--t-fast), color var(--t-fast);
 }
 .cardpick__op:hover { border-color: var(--line-3); color: var(--text-hi); }
-.cardpick__op.is-on { border-color: var(--mint-400); box-shadow: 0 0 0 1px var(--mint-400); color: var(--text-hi); }
-.cardpick__img { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: linear-gradient(180deg, #2a302d, #151917); }
+.cardpick__op.is-on { border-color: var(--accent-400); box-shadow: 0 0 0 1px var(--accent-400); color: var(--text-hi); }
+.cardpick__img { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: linear-gradient(180deg, var(--bg-3), var(--bg-1)); }
 .cardpick__img img { width: 100%; height: 100%; object-fit: cover; }
-.cardpick__img .icon { width: 45%; height: 45%; color: var(--mint-400); }
+.cardpick__img .icon { width: 45%; height: 45%; color: var(--accent-400); }
 .cardpick__glyph { font-size: calc(.36 * var(--t)); font-weight: 900; color: rgba(255, 255, 255, .3); }
 .cardpick__name { text-align: center; font-size: calc(.14 * var(--t)); line-height: 1.15; }
 /* a name's lines balanced, so none ends in one character (§35.18 review: 「アンジェリー|ナ」, 「维娜·维多利|亚」 at 小, and
@@ -554,8 +554,8 @@
 .room-bar__status .icon { width: 1.1em; height: 1.1em; margin-right: 4px; vertical-align: -2px; }
 .rs-ready { display: inline-flex; align-items: center; gap: 2px; margin-right: .14rem; font-size: calc(.16 * var(--t)); color: #9aa19e; vertical-align: middle; }
 .rs-ready .icon { width: max(.2rem, 13px); height: max(.2rem, 13px); color: #4b504e; }
-.rs-ready .icon.is-on { color: #4fe8c0; }
-.rs-ready b { margin-left: .06rem; color: #eef0ef; }
+.rs-ready .icon.is-on { color: var(--accent-400); }
+.rs-ready b { margin-left: .06rem; color: var(--paper); }
 .rs-pill {
   position: relative;
   display: inline-flex;
@@ -599,8 +599,8 @@
   width: max(.52rem, 32px);
   height: max(.52rem, 32px);
   padding: 0;
-  color: #1b1e1d;
-  background: linear-gradient(180deg, #e9edeb, #c3cac7);
+  color: var(--bg-2);
+  background: linear-gradient(180deg, var(--paper), var(--text-md));
   border: 2px solid #0e0f0f;
   border-radius: 50%;
 }
@@ -629,7 +629,7 @@
 .rs-opts__diff {
   display: inline-flex; align-items: center; gap: .06rem; min-height: .36rem; padding: .02rem .14rem;
   font: inherit; font-size: calc(.15 * var(--t)); font-weight: 700; white-space: nowrap;
-  color: var(--d-color); background: rgba(0, 0, 0, .3); border: 1px solid var(--line-2);
+  color: var(--d-color); background: rgb(var(--bg-0-rgb) / .3); border: 1px solid var(--line-2);
 }
 .rs-opts__diff .icon { width: 1.1em; height: 1.1em; }
 .rs-opts__diff em { margin-left: .06rem; font-style: normal; color: var(--text-hi); text-decoration: underline; text-underline-offset: 2px; }
@@ -651,10 +651,10 @@
 .rs-go__box .icon { width: 80%; height: 80%; }
 .rs-go__icon { flex: none; display: grid; place-items: center; width: max(.5rem, 28px); height: max(.5rem, 28px); }
 .rs-go__icon .icon { width: 100%; height: 100%; }
-.rs-go.is-ready { background: linear-gradient(180deg, #7ff3d4, #4fe0bf); }
+.rs-go.is-ready { background: linear-gradient(180deg, #7ff3d4, var(--accent-500)); }
 
 /* the plugin panel's mode picker (ui/pluginPanel.js) and the 「AI 队友最后选择」 switch share these */
-.dpick { display: flex; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .3); }
+.dpick { display: flex; border: 1px solid var(--line-2); background: rgb(var(--bg-0-rgb) / .3); }
 .dpick__opt {
   --d-color: var(--amber);
   position: relative;
@@ -685,7 +685,7 @@
 .dpick__opt.is-active .icon { opacity: 1; filter: drop-shadow(0 0 5px var(--d-color)); }
 .dpick--ro { border: 0; background: none; gap: .18rem; align-items: center; font-size: calc(.14 * var(--t)); }
 .ailast { display: flex; align-items: center; gap: .12rem; font-size: calc(.14 * var(--t)); }
-.ailast__opt { --d-color: var(--mint-400); height: auto; min-height: .36rem; padding: .02rem .14rem; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .3); font-size: calc(.15 * var(--t)); letter-spacing: .04em; }
+.ailast__opt { --d-color: var(--accent-400); height: auto; min-height: .36rem; padding: .02rem .14rem; border: 1px solid var(--line-2); background: rgb(var(--bg-0-rgb) / .3); font-size: calc(.15 * var(--t)); letter-spacing: .04em; }
 .ailast__opt:last-child { border-right: 1px solid var(--line-2); }
 .ailast__opt .icon { opacity: .25; }
 .ailast__opt .icon.is-on { opacity: 1; }
@@ -870,16 +870,16 @@
 /* 规程·序列Ⅰ's room (data-season="act3autochess", as the lobby's — lobby.css): the room's mint turns the season's red, its
    ground the season's dark red with scan lines; the seat cards and controls stay the room's own */
 .rs[data-season="act3autochess"] {
-  --mint-400: #ff5b41;
-  --mint-500: #e2412c;
-  --mint-600: #e2412c;
-  --mint-glow: #ff7a52;
-  --mint-a10: rgba(226, 65, 44, .10);
-  --mint-a20: rgba(226, 65, 44, .22);
-  --mint-a35: rgba(226, 65, 44, .38);
-  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px), radial-gradient(120% 95% at 50% 35%, #2c0f0b 0%, #120807 60%, #0d0b0a 100%);
+  --accent-400: #ff5b41;
+  --accent-500: #e2412c;
+  --accent-600: #e2412c;
+  --accent-glow: #ff7a52;
+  --accent-a10: rgba(226, 65, 44, .10);
+  --accent-a20: rgba(226, 65, 44, .22);
+  --accent-a35: rgba(226, 65, 44, .38);
+  background: repeating-linear-gradient(180deg, rgb(var(--bg-0-rgb) / .18) 0 1px, transparent 1px 3px), radial-gradient(120% 95% at 50% 35%, #2c0f0b 0%, #120807 60%, #0d0b0a 100%);
 }
-/* the lit seat (#4fe8c0 above) and the go plate in the season's colours: the red frame, the cream plate of its banners */
+/* the lit seat (var(--accent-400) above) and the go plate in the season's colours: the red frame, the cream plate of its banners */
 .rs[data-season="act3autochess"] .rseat.is-lit .rseat__clip, .rs[data-season="act3autochess"] .rseat.is-lit .rseat__strip { background: #e2412c; }
 .rs[data-season="act3autochess"] .rseat.is-lit .rseat__strip span { color: #1a0d0a; }
 .rs[data-season="act3autochess"] .rseat.is-lit .rseat__art { border-color: #e2412c; box-shadow: 0 0 .2rem rgba(226, 65, 44, .4); }

@@ -1,6 +1,7 @@
 // shared/plugins/theme.js — cosmetic theme variables (DESIGN §34.14, docs/PLUGINS.md §9.1).
 // A cosmetic (or trusted) plugin may set design tokens on this player's screen only. The allowlist is the
-// custom properties :root defines in public/css/theme.css whose defaults are a colour, a time or an easing.
+// custom properties :root defines in public/css/theme.css whose defaults are a colour, a time or an easing, plus
+// the 0.4 names those roles replaced (LEGACY_TOKEN_NAMES). The `-rgb` channel twins are derived, never set.
 // [ASSUMED] Fonts (--cjk-faces, --font-*), z-index (--z-*), the text scale (--t), bracket lengths (--bk-l,
 // --bk-w), safe-area (--sa-*) and --tap-min are not settable: they are not those kinds, and quotes / var() /
 // env() / calc() would fail this grammar or move layout. --bk-c is a colour (the plugin writes a colour
@@ -17,23 +18,49 @@ const THEME_VALUE_LIMIT = 400;
 /** @type {Readonly<Record<string, ThemeKind>>} token name → the grammar its value must match */
 export const THEME_TOKENS = Object.freeze({
   '--bg-0': 'colour', '--bg-1': 'colour', '--bg-2': 'colour', '--bg-3': 'colour', '--bg-4': 'colour', '--bg-glass': 'colour',
-  '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour',
-  '--mint-500': 'colour', '--mint-400': 'colour', '--mint-600': 'colour', '--mint-glow': 'colour',
-  '--mint-700': 'colour', '--mint-800': 'colour', '--mint-900': 'colour',
-  '--mint-a10': 'colour', '--mint-a20': 'colour', '--mint-a35': 'colour',
+  '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour', '--paper': 'colour',
+  '--accent-300': 'colour', '--accent-400': 'colour', '--accent-500': 'colour', '--accent-600': 'colour', '--accent-glow': 'colour',
+  '--accent-700': 'colour', '--accent-800': 'colour', '--accent-900': 'colour',
+  '--accent-a10': 'colour', '--accent-a20': 'colour', '--accent-a35': 'colour',
   '--gold': 'colour', '--gold-2': 'colour', '--gold-a20': 'colour',
   '--amber': 'colour', '--amber-a20': 'colour',
   '--orange': 'colour', '--orange-hi': 'colour', '--orange-a20': 'colour',
   '--red': 'colour', '--red-abyss': 'colour', '--red-premium': 'colour', '--red-a20': 'colour',
-  '--ice': 'colour', '--ice-a20': 'colour', '--ice-900': 'colour',
-  '--text-hi': 'colour', '--text-md': 'colour', '--text-lo': 'colour', '--text-dim': 'colour', '--text-on-mint': 'colour',
+  '--info': 'colour', '--info-a20': 'colour', '--info-900': 'colour',
+  '--text-hi': 'colour', '--text-md': 'colour', '--text-lo': 'colour', '--text-dim': 'colour', '--text-on-accent': 'colour',
   '--diff-funny': 'colour', '--diff-normal': 'colour', '--diff-hard': 'colour', '--diff-abyss': 'colour',
   '--tier-1': 'colour', '--tier-2': 'colour', '--tier-3': 'colour', '--tier-4': 'colour', '--tier-5': 'colour', '--tier-6': 'colour',
   '--lv-1': 'colour', '--lv-2': 'colour', '--lv-3': 'colour', '--lv-4': 'colour', '--lv-5': 'colour', '--lv-6': 'colour',
   '--bk-c': 'colour',
   '--ease-out': 'easing', '--ease-in-out': 'easing',
   '--t-fast': 'time', '--t-med': 'time', '--t-slow': 'time',
+  // the 0.4 names (before the Astral look): still accepted, written as the token they became (LEGACY_TOKEN_NAMES)
+  '--mint-500': 'colour', '--mint-400': 'colour', '--mint-600': 'colour', '--mint-glow': 'colour',
+  '--mint-700': 'colour', '--mint-800': 'colour', '--mint-900': 'colour',
+  '--mint-a10': 'colour', '--mint-a20': 'colour', '--mint-a35': 'colour',
+  '--ice': 'colour', '--ice-a20': 'colour', '--ice-900': 'colour', '--text-on-mint': 'colour',
 });
+
+/** A 0.4 token name → the role token that replaced it (public/css/theme.css). Packs and plugins keep working. */
+export const LEGACY_TOKEN_NAMES = Object.freeze({
+  '--mint-400': '--accent-400', '--mint-500': '--accent-500', '--mint-600': '--accent-600', '--mint-glow': '--accent-glow',
+  '--mint-700': '--accent-700', '--mint-800': '--accent-800', '--mint-900': '--accent-900',
+  '--mint-a10': '--accent-a10', '--mint-a20': '--accent-a20', '--mint-a35': '--accent-a35',
+  '--ice': '--info', '--ice-a20': '--info-a20', '--ice-900': '--info-900', '--text-on-mint': '--text-on-accent',
+});
+
+/** Colour tokens that the stylesheets also draw see-through, through the twin `--<name>-rgb: r g b`. */
+export const CHANNEL_TOKENS = Object.freeze(new Set([
+  '--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--line', '--paper',
+  '--accent-400', '--accent-500', '--accent-600', '--accent-glow', '--accent-700', '--accent-800', '--accent-900',
+  '--gold', '--gold-2', '--amber', '--orange', '--orange-hi', '--red', '--red-premium', '--info',
+  '--text-hi', '--text-md', '--text-lo', '--text-on-accent',
+]));
+
+/** The token a name is written as: itself, or the role a 0.4 name became. */
+export function canonicalToken(name) {
+  return Object.hasOwn(LEGACY_TOKEN_NAMES, name) ? LEGACY_TOKEN_NAMES[name] : name;
+}
 
 const EASING = new Set(['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'step-start', 'step-end']);
 // [ASSUMED] Decimal numbers only (no exponents or explicit plus); whitespace is CSS ASCII whitespace.
@@ -137,6 +164,54 @@ export function acceptThemeValue(name, value) {
   return null;
 }
 
+/**
+ * The `r g b` channels (0–255 integers) of an accepted colour literal, or null. Alpha is dropped: a twin is the hue only.
+ * @param {string} v
+ * @returns {string | null}
+ */
+export function colourChannels(v) {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (HEX_RE.test(s)) {
+    let h = s.slice(1);
+    if (h.length <= 4) h = [...h].map((c) => c + c).join('');
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
+  }
+  const fn = /^(rgb|rgba|hsl|hsla)\(([^)]*)\)$/.exec(s);
+  const args = fn && colourArgs(fn[2]);
+  if (!args || args.parts.length !== 3) return null;
+  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+  if (fn[1].startsWith('rgb')) {
+    return args.parts.map((p) => clamp(p.endsWith('%') ? Number(p.slice(0, -1)) * 2.55 : Number(p))).join(' ');
+  }
+  const hue = ((Number(args.parts[0]) % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(1, Number(args.parts[1].slice(0, -1)) / 100));
+  const lig = Math.max(0, Math.min(1, Number(args.parts[2].slice(0, -1)) / 100));
+  const k = (n) => (n + hue / 30) % 12;
+  const a = sat * Math.min(lig, 1 - lig);
+  const f = (n) => lig - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0), f(8), f(4)].map((x) => clamp(x * 255)).join(' ');
+}
+
+/**
+ * The custom properties one token writes: the role it names (a 0.4 name is written as its new role) and, for a
+ * colour drawn see-through, its `-rgb` twin. Empty when the name or the value is refused.
+ * @param {unknown} name @param {unknown} value
+ * @returns {[string, string][]}
+ */
+export function tokenWrites(name, value) {
+  const ok = acceptThemeValue(name, value);
+  if (!ok || typeof name !== 'string') return [];
+  const target = canonicalToken(name);
+  /** @type {[string, string][]} */
+  const out = [[target, ok]];
+  if (CHANNEL_TOKENS.has(target)) {
+    const ch = colourChannels(ok);
+    if (ch) out.push([`${target}-rgb`, ch]);
+  }
+  return out;
+}
+
 /** Whether any string in a bad declaration names a URL. */
 function treeHasUrl(v) {
   const stack = [v];
@@ -224,7 +299,9 @@ export function resolveThemeVars(plugins) {
     for (const name of Object.keys(p.vars)) {
       const value = acceptThemeValue(name, p.vars[name]);
       if (!value) continue;
-      won.set(name, { name, value, pluginId: p.id });
+      const key = canonicalToken(name);
+      won.delete(key); // a later plugin wins a role whichever name (0.4 or current) it used
+      won.set(key, { name, value, pluginId: p.id });
     }
   }
   return [...won.values()];

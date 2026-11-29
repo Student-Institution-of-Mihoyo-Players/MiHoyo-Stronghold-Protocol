@@ -1,0 +1,72 @@
+# UI-STYLE.md — the interface look and how to change it
+
+The built-in look is **Astral Terminal** (星穹终端). It keeps the Stronghold Protocol layout: every control stays
+where players of the official mode expect it. It paints that layout in the visual language of Honkai: Star Rail's
+Currency Wars: deep indigo glass, starlight-blue selection, gold currency, a rarity scale on the operator tiers, and one
+warm colour for the action that commits. The original Arknights look is the **Classic** colour preset
+(卫戍协议终端（经典）, *Settings → Interface theme*).
+
+This page is the contract for changing the look. Theme packs and cosmetic plugins use the same tokens:
+[THEMES.md](THEMES.md), [PLUGINS.md](PLUGINS.md) §9.1.
+
+## 1. Colour roles
+
+Every colour on every screen comes from a role token on `:root` in `public/css/theme.css`. A role names what a colour
+does, not its hue. To change the look, edit a role's value. A role's value is never repeated as a literal in a
+stylesheet, because a literal would not follow a preset, a pack or a plugin (`test/ui/theme-tokens.test.js`).
+
+| roles | use |
+|---|---|
+| `--bg-0` … `--bg-4`, `--bg-glass` | surfaces, darkest first; `--bg-glass` is the see-through panel fill |
+| `--line`, `--line-2`, `--line-3` | hairlines and frames, quietest first |
+| `--paper` | the light face of a light button or card, and near-white text on art |
+| `--accent-300` … `--accent-900`, `--accent-glow` | selection, focus, the player's own side, progress |
+| `--accent-a10` / `-a20` / `-a35` | accent washes |
+| `--gold`, `--gold-2` | currency and prices |
+| `--amber`, `--orange`, `--orange-hi`, `--red`, `--red-premium`, `--red-abyss`, `--info`, `--info-900` | status: warning, the commit action, danger, the enemy, information |
+| `--text-hi` / `-md` / `-lo` / `-dim`, `--text-on-accent` | text, strongest first; text drawn on an accent fill |
+| `--tier-1` … `--tier-6` | operator tiers I–VI: grey, green, blue, purple, gold, red |
+| `--lv-1` … `--lv-6`, `--diff-*` | shop level tags and difficulty |
+
+**Channel twins.** A colour drawn see-through has a twin `--<role>-rgb: r g b`. Stylesheets write
+`rgb(var(--accent-500-rgb) / .2)`, not `rgba(124, 196, 255, .2)`. `color-mix()` is not used for this, because the
+supported browsers include Safari before 16.2. The twin on `:root` must equal its colour; the test checks it. A pack or
+plugin never writes a twin. The page derives it from the colour it sets (`shared/plugins/theme.js`, `tokenWrites`),
+so one value also repaints that role's washes. `CHANNEL_TOKENS` lists the roles that have a twin. To give a role a
+twin, add it there and on `:root`.
+
+**Names before 0.4.x.** `--mint-*`, `--ice*` and `--text-on-mint` were the names before the Astral look. A pack or
+plugin may still use them, and they are written as the roles they became (`LEGACY_TOKEN_NAMES`). Stylesheets use only
+the current names.
+
+**Literals that stay.** Pure black and white, shadows (`box-shadow`, `text-shadow`, `drop-shadow`), mask gradients, and
+colours that mean something of their own, such as an HP green or a skill's element colour. Each screen's restyle PR
+moves that screen's remaining literals onto roles.
+
+## 2. Presets
+
+A preset is a set of values for the roles and nothing else. Shapes, layout and art stay the built-in ones. Presets live
+in `shared/uiThemePresets.js`, and the theme page lists them next to the built-in card. Classic (`classic`, a reserved
+pack id) holds the 0.4 palette. An official-art theme pack (THEMES.md §Official packs) draws the original game's
+pictures, so the Classic palette is painted under it, and the pack's own tokens still win (`withPresetBase`).
+
+Adding a role means giving it a value on `:root` and in every preset. The test fails until both are there.
+
+## 3. Changing the design later
+
+- **A colour** is one value on `:root`, and the same value in a preset if that preset should change too.
+- **A component's look** (panel, button, card, chip, tooltip) lives in `public/css/components.css`. Screens use those
+  components rather than one-off styles, so a change there reaches every screen.
+- **A screen's layout** lives in `public/css/screens/<screen>.css`. Many layout values are pinned by tests (the HUD
+  bands, the phone fit; see the comments at each rule), because the field camera and touch targets depend on them.
+  A restyle changes colours, materials and type, not those sizes, unless the PR says why.
+
+## 4. The overhaul, PR by PR
+
+| PR | scope |
+|---|---|
+| #9 | colour roles, channel twins, the Astral palette, the Classic preset (this document) |
+| next | components: panels, buttons, cards, chips, tooltips, tabs, modals in the Astral shapes |
+| then | match HUD → match panels → pre-match flow → lobby and title → field overlays → motion and accessibility |
+
+No reference screenshot or extracted game file is committed. Icons and textures are drawn here, in CSS or SVG.

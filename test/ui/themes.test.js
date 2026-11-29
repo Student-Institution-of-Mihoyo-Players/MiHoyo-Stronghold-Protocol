@@ -128,6 +128,7 @@ test('the whole pack is refused for a bad manifest, a reserved id, a path, or a 
   assert.equal(assess({ id: 'Iron' }).code, 'bad-id');
   assert.equal(assess({ id: '' }).code, 'bad-id');
   assert.equal(assess({ id: BUILTIN_ID }).code, 'reserved-id');
+  assert.equal(assess({ id: 'classic' }).code, 'reserved-id', 'the Classic preset id');
   assert.equal(assess({ name: '' }).code, 'name');
   assert.equal(assess({ name: 'x'.repeat(41) }).code, 'name');
   assert.equal(assess({ author: 'a\nb' }).code, 'name');

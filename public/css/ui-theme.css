@@ -15,23 +15,23 @@
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 3.2rem), 1fr)); gap: .12rem; margin-top: .12rem; }
 .theme-card {
   min-width: 0; display: grid; grid-template-columns: .72rem minmax(0, 1fr); grid-template-rows: auto auto;
-  gap: .06rem .1rem; padding: .1rem; border: 1px solid var(--line-2); background: rgba(8, 11, 10, .45);
+  gap: .06rem .1rem; padding: .1rem; border: 1px solid var(--line-2); background: rgb(var(--bg-0-rgb) / .45);
 }
-.theme-card.is-on { border-color: var(--mint-600); }
+.theme-card.is-on { border-color: var(--accent-600); }
 .theme-card__thumb {
   grid-row: 1 / span 2; width: .72rem; height: .72rem; object-fit: cover; display: grid; place-items: center;
-  background: rgba(0, 0, 0, .35); color: var(--text-hi); font-size: calc(.22 * var(--t));
+  background: rgb(var(--bg-0-rgb) / .35); color: var(--text-hi); font-size: calc(.22 * var(--t));
 }
 .theme-card__meta { min-width: 0; }
 .theme-card__name { display: block; font-size: calc(.16 * var(--t)); color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .theme-card__by { display: block; font-size: calc(.13 * var(--t)); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .theme-card__by--official { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .theme-card__mark {
-  display: inline-block; margin-right: .06rem; padding: 0 .06rem; border: 1px solid var(--mint-700);
-  color: var(--mint-400); font-size: calc(.12 * var(--t)); letter-spacing: .08em; vertical-align: baseline;
+  display: inline-block; margin-right: .06rem; padding: 0 .06rem; border: 1px solid var(--accent-700);
+  color: var(--accent-400); font-size: calc(.12 * var(--t)); letter-spacing: .08em; vertical-align: baseline;
 }
 .theme-card__actions { display: flex; flex-wrap: wrap; gap: .06rem; align-items: center; }
-.theme-card__using { font-size: calc(.14 * var(--t)); color: var(--mint-400); }
+.theme-card__using { font-size: calc(.14 * var(--t)); color: var(--accent-400); }
 .theme-report { margin-top: .1rem; font-size: calc(.14 * var(--t)); color: var(--text-md); line-height: 1.6; overflow-wrap: anywhere; }
 .sp-coarse .theme-page .btn { min-height: var(--tap-min); }
 
@@ -85,7 +85,7 @@ html[data-sp-slot~="effect_choose_self_select"] .spov__inner {
 html[data-sp-slot~="img_check_player"] .gtop__iconbtn {
   background-image: var(--sp-img-img_check_player);
   background-size: 100% 100%; background-repeat: no-repeat;
-  background-color: rgba(78, 216, 175, .06);
+  background-color: rgb(var(--accent-500-rgb) / .06);
 }
 html[data-sp-slot~="img_check_enemy"] .enemybtn {
   background-image: var(--sp-img-img_check_enemy);
@@ -109,7 +109,7 @@ html[data-sp-slot~="countdown_outer"] .gtop__clock:not(.gtop__clock--pf) {
   background-size: contain; background-position: center; background-repeat: no-repeat;
 }
 html[data-sp-slot~="shop_main"] .shopbar__row {
-  background-image: var(--sp-img-shop_main), linear-gradient(180deg, rgba(14, 19, 17, .94), rgba(8, 11, 10, .97));
+  background-image: var(--sp-img-shop_main), linear-gradient(180deg, rgb(var(--bg-0-rgb) / .94), rgb(var(--bg-0-rgb) / .97));
   background-size: 100% 100%, auto; background-repeat: no-repeat;
 }
 /* shop_level_N carries 「LEVEL」 and the numeral: it sits in the middle of the 盟约 level box (1rem; the sprite is 85×85), our
@@ -137,7 +137,7 @@ html[data-sp-slot~="shop_level_6"] .lvcard.lvcard--6 .lvcard__frame {
 }
 html[data-sp-slot~="boss_damage"]:not([data-sp-slice~="boss_damage"]) .bossbar {
   background-image: var(--sp-img-boss_damage);
-  background-color: rgba(0, 0, 0, .6);
+  background-color: rgb(var(--bg-0-rgb) / .6);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
 
@@ -197,7 +197,7 @@ html[data-sp-slot~="detail_panel"] .dpanel {
   background-size: 100% 100%; background-repeat: no-repeat;
 }
 html[data-sp-slot~="prep_ready"]:not([data-sp-slice~="prep_ready"]) .readybtn:not(.readybtn--pf) {
-  background-image: var(--sp-img-prep_ready), rgba(10, 14, 12, .9);
+  background-image: var(--sp-img-prep_ready), rgb(var(--bg-0-rgb) / .9);
   background-size: 100% 100%, auto; background-repeat: no-repeat;
 }
 
@@ -246,7 +246,7 @@ html[data-sp-slice~="round_result"] .rdialog__box {
 html[data-sp-slot~="round_result"]:not([data-sp-slice~="round_result"]) .rdialog__box {
   background-image: var(--sp-img-round_result),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, rgba(9, 13, 12, .96), rgba(6, 9, 8, .97));
+    linear-gradient(180deg, rgb(var(--bg-0-rgb) / .96), rgb(var(--bg-0-rgb) / .97));
   background-size: 100% 100%, auto, auto; background-repeat: no-repeat;
 }
 
@@ -347,7 +347,7 @@ html[data-sp-slice~="char_spine_outer"] .funds__char {
 }
 
 html[data-sp-banner~="gameStart"]:not([data-sp-slice~="gameStart"]) .pboot[data-banner="gameStart"] {
-  background-image: var(--sp-banner-gameStart), radial-gradient(ellipse at 50% 42%, #0d2621, #040b0a 70%);
+  background-image: var(--sp-banner-gameStart), radial-gradient(ellipse at 50% 42%, var(--accent-900), var(--text-on-accent) 70%);
   background-size: cover, auto; background-position: center; background-repeat: no-repeat;
 }
 html[data-sp-banner~="gameStart"]:not([data-sp-slice~="gameStart"]) .pbanner[data-banner="gameStart"] .pbanner__band,
@@ -358,17 +358,17 @@ html[data-sp-banner~="effectChoose"]:not([data-sp-slice~="effectChoose"]) .pbann
 html[data-sp-banner~="gameStart"]:not([data-sp-slice~="gameStart"]) .pbanner[data-banner="gameStart"] .pbanner__band {
   background-image: var(--sp-banner-gameStart),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, transparent, rgba(7, 10, 9, .72) 16%, rgba(7, 10, 9, .72) 84%, transparent);
+    linear-gradient(90deg, transparent, rgb(var(--bg-0-rgb) / .72) 16%, rgb(var(--bg-0-rgb) / .72) 84%, transparent);
 }
 html[data-sp-banner~="rest"]:not([data-sp-slice~="rest"]) .pbanner[data-banner="rest"] .pbanner__band {
   background-image: var(--sp-banner-rest),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, transparent, rgba(7, 10, 9, .72) 16%, rgba(7, 10, 9, .72) 84%, transparent);
+    linear-gradient(90deg, transparent, rgb(var(--bg-0-rgb) / .72) 16%, rgb(var(--bg-0-rgb) / .72) 84%, transparent);
 }
 html[data-sp-banner~="effectChoose"]:not([data-sp-slice~="effectChoose"]) .pbanner[data-banner="effectChoose"] .pbanner__band {
   background-image: var(--sp-banner-effectChoose),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, transparent, rgba(7, 10, 9, .72) 16%, rgba(7, 10, 9, .72) 84%, transparent);
+    linear-gradient(90deg, transparent, rgb(var(--bg-0-rgb) / .72) 16%, rgb(var(--bg-0-rgb) / .72) 84%, transparent);
 }
 html[data-sp-banner~="coop"]:not([data-sp-slice~="coop"]) .mpop[data-banner="coop"] .mpop__panel {
   background-image: var(--sp-banner-coop);
@@ -378,13 +378,13 @@ html[data-sp-banner~="coop"]:not([data-sp-slice~="coop"]) .mpop[data-banner="coo
 html[data-sp-banner~="battleEnd"]:not([data-sp-slice~="battleEnd"]) .rdialog[data-banner="battleEnd"] .rdialog__box {
   background-image: var(--sp-banner-battleEnd),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, rgba(9, 13, 12, .55), rgba(6, 9, 8, .72));
+    linear-gradient(180deg, rgb(var(--bg-0-rgb) / .55), rgb(var(--bg-0-rgb) / .72));
   background-size: cover, auto, auto; background-position: center, 0 0, 0 0; background-repeat: no-repeat;
 }
 html[data-sp-banner~="perfect"]:not([data-sp-slice~="perfect"]) .rdialog[data-banner="battleEnd"][data-perfect="1"] .rdialog__box {
   background-image: var(--sp-banner-perfect),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, rgba(9, 13, 12, .55), rgba(6, 9, 8, .72));
+    linear-gradient(180deg, rgb(var(--bg-0-rgb) / .55), rgb(var(--bg-0-rgb) / .72));
   background-size: cover, auto, auto; background-position: center, 0 0, 0 0; background-repeat: no-repeat;
 }
 html[data-sp-banner~="finalAssault"]:not([data-sp-slice~="finalAssault"]) .bpl--final[data-banner="finalAssault"] {
@@ -472,13 +472,13 @@ html[data-sp-slot~="chess_frame_normal"] .scard.scard--reg.scard--t1,
 html[data-sp-slot~="chess_frame_normal"] .scard.scard--reg.scard--t2,
 html[data-sp-slot~="chess_frame_normal"] .scard.scard--reg.scard--t3,
 html[data-sp-slot~="chess_frame_normal"] .scard.scard--reg.scard--t4 {
-  background-image: var(--sp-img-chess_frame_normal), var(--scard-under, linear-gradient(180deg, #1a2422, #101614));
+  background-image: var(--sp-img-chess_frame_normal), var(--scard-under, linear-gradient(180deg, var(--bg-2), var(--bg-1)));
 }
 html[data-sp-slot~="chess_frame_level_five"] .scard.scard--reg.scard--t5 {
-  background-image: var(--sp-img-chess_frame_level_five), var(--scard-under, linear-gradient(180deg, #1a2422, #101614));
+  background-image: var(--sp-img-chess_frame_level_five), var(--scard-under, linear-gradient(180deg, var(--bg-2), var(--bg-1)));
 }
 html[data-sp-slot~="chess_frame_level_six"] .scard.scard--reg.scard--t6 {
-  background-image: var(--sp-img-chess_frame_level_six), var(--scard-under, linear-gradient(180deg, #1a2422, #101614));
+  background-image: var(--sp-img-chess_frame_level_six), var(--scard-under, linear-gradient(180deg, var(--bg-2), var(--bg-1)));
 }
 /* 盟约 cards with those two face sprites: the face full-bleed under the card's art and text as well. The hollow slice above
    cut an 8 px ring out of a face (no Unity border) and read as stray strips off the card (the owner, 2026-11-14
@@ -491,13 +491,13 @@ html[data-sp-slot~="chess_frame_level_six"]:is([data-sp-theme="ac_n_iron"], [dat
   border-width: 0; border-image: none;
 }
 html[data-sp-slot~="chess_frame_normal"]:is([data-sp-theme="ac_n_iron"], [data-sp-theme="ac_s_closur"]) .scard:not(.scard--reg):is(.scard--t1, .scard--t2, .scard--t3, .scard--t4) {
-  background-image: var(--sp-img-chess_frame_normal), linear-gradient(180deg, #1a2422, #101614);
+  background-image: var(--sp-img-chess_frame_normal), linear-gradient(180deg, var(--bg-2), var(--bg-1));
 }
 html[data-sp-slot~="chess_frame_level_five"]:is([data-sp-theme="ac_n_iron"], [data-sp-theme="ac_s_closur"]) .scard:not(.scard--reg).scard--t5 {
-  background-image: var(--sp-img-chess_frame_level_five), linear-gradient(180deg, #1a2422, #101614);
+  background-image: var(--sp-img-chess_frame_level_five), linear-gradient(180deg, var(--bg-2), var(--bg-1));
 }
 html[data-sp-slot~="chess_frame_level_six"]:is([data-sp-theme="ac_n_iron"], [data-sp-theme="ac_s_closur"]) .scard:not(.scard--reg).scard--t6 {
-  background-image: var(--sp-img-chess_frame_level_six), linear-gradient(180deg, #1a2422, #101614);
+  background-image: var(--sp-img-chess_frame_level_six), linear-gradient(180deg, var(--bg-2), var(--bg-1));
 }
 html[data-sp-slot~="chess_frame_normal"]:is([data-sp-theme="ac_n_iron"], [data-sp-theme="ac_s_closur"]) .scard:not(.scard--reg):is(.scard--t1, .scard--t2, .scard--t3, .scard--t4) .scard__bg,
 html[data-sp-slot~="chess_frame_level_five"]:is([data-sp-theme="ac_n_iron"], [data-sp-theme="ac_s_closur"]) .scard:not(.scard--reg).scard--t5 .scard__bg,
@@ -548,15 +548,15 @@ html[data-sp-slot~="shop_refresh_lock"] .shopbar--reg .toolbtn--amber:disabled {
   background-image: var(--sp-img-shop_refresh_lock);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen"] .shopbar--reg .toolbtn--ice:not(.is-on) {
+html[data-sp-slot~="shop_frozen"] .shopbar--reg .toolbtn--info:not(.is-on) {
   background-color: transparent; background-image: var(--sp-img-shop_frozen);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen_on"] .shopbar--reg .toolbtn--ice.is-on {
+html[data-sp-slot~="shop_frozen_on"] .shopbar--reg .toolbtn--info.is-on {
   background-color: transparent; background-image: var(--sp-img-shop_frozen_on);
   background-size: 100% 100%; background-repeat: no-repeat;
 }
-html[data-sp-slot~="shop_frozen_lock"] .shopbar--reg .toolbtn--ice:disabled {
+html[data-sp-slot~="shop_frozen_lock"] .shopbar--reg .toolbtn--info:disabled {
   background-color: transparent; background-image: var(--sp-img-shop_frozen_lock);
   background-size: 100% 100%; background-repeat: no-repeat;
 }

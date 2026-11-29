@@ -1,9 +1,10 @@
 // Theme variables of the player's switched-on cosmetic plugins (DESIGN §34.14).
 // Applied on this page only, with element.style.setProperty — no stylesheet, so a page's CSP stays as it is.
-// A value is checked again here (shared/plugins/theme.js) before it is written. Switching a plugin off removes
+// A value is checked again here (shared/plugins/theme.js tokenWrites) before it is written, under the role it names,
+// with its -rgb channel twin. Switching a plugin off removes
 // the properties it was the last to set. Nothing here is sent to the server or to another player.
 
-import { acceptThemeValue } from '../../shared/plugins/theme.js';
+import { tokenWrites } from '../../shared/plugins/theme.js';
 
 /**
  * Write `winners` onto `root` and remove names in `previous` that are no longer set.
@@ -20,10 +21,10 @@ export function applyThemeProperties(root, winners, previous) {
   const list = Array.isArray(winners) ? winners : [];
   for (const w of list) {
     if (typeof w?.name !== 'string') continue;
-    const value = acceptThemeValue(w.name, w.value);
-    if (!value) continue;
-    root.style.setProperty(w.name, value);
-    next.add(w.name);
+    for (const [name, value] of tokenWrites(w.name, w.value)) {
+      root.style.setProperty(name, value);
+      next.add(name);
+    }
   }
   for (const name of prev) if (!next.has(name)) root.style.removeProperty(name);
   return next;

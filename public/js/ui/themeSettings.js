@@ -146,12 +146,12 @@ export function ThemeSection({ activeId = '' }) {
     <input ref=${dirRef} type="file" class="theme-file" data-testid="theme-import-dir" webkitdirectory=${true} multiple=${true} onChange=${onDir} />
     <p class="set-hint">${t('主题包只保存在这台设备的浏览器里，不会上传，其他玩家看不到，也不改变对局。')}</p>
     ${notice === 'session' ? html`<p class="set-keys__note is-warn" role="status">${t('浏览器存储不可用，主题只在本次打开期间保留。')}</p>` : null}
-    ${notice === 'broken' ? html`<p class="set-keys__note is-warn" role="status">${t('这个主题已损坏，已回到卫戍协议终端。')}</p>` : null}
+    ${notice === 'broken' ? html`<p class="set-keys__note is-warn" role="status">${t('这个主题已损坏，已回到星穹终端。')}</p>` : null}
     <div class="theme-grid">
       <article class=${cx('theme-card', usingBuiltin && 'is-on')} data-theme-id=${BUILTIN_ID}>
-        <span class="theme-card__thumb" aria-hidden="true">${[...t('卫戍协议终端')][0]}</span>
+        <span class="theme-card__thumb" aria-hidden="true">${[...t('星穹终端')][0]}</span>
         <div class="theme-card__meta">
-          <b class="theme-card__name">${t('卫戍协议终端')}</b>
+          <b class="theme-card__name">${t('星穹终端')}</b>
           <span class="theme-card__by">${t('内置')}</span>
         </div>
         <div class="theme-card__actions">
@@ -162,14 +162,16 @@ export function ThemeSection({ activeId = '' }) {
       </article>
       ${cards.map((card) => {
         const on = activeId === card.id;
-        const title = card.official ? t(card.name) : card.name;
-        return html`<article key=${card.official ? `official:${card.id}` : card.id} class=${cx('theme-card', on && 'is-on', card.official && 'is-official')} data-theme-id=${card.id} data-official=${card.official ? '1' : '0'}>
+        const title = card.preset ? t('卫戍协议终端（经典）') : card.official ? t(card.name) : card.name;
+        return html`<article key=${card.preset ? `preset:${card.id}` : card.official ? `official:${card.id}` : card.id} class=${cx('theme-card', on && 'is-on', card.official && 'is-official')} data-theme-id=${card.id} data-official=${card.official ? '1' : '0'}>
           ${card.thumbnailUrl
             ? html`<img class="theme-card__thumb" src=${card.thumbnailUrl} alt="" />`
             : html`<span class="theme-card__thumb" aria-hidden="true">${(title || '?').slice(0, 1)}</span>`}
           <div class="theme-card__meta">
             <b class="theme-card__name">${title}</b>
-            ${card.official
+            ${card.preset
+              ? html`<span class="theme-card__by">${t('内置 · 仅配色')}</span>`
+              : card.official
               ? html`<span class="theme-card__by theme-card__by--official"><span class="theme-card__mark">${t('官方')}</span>${t(card.description)}</span>`
               : html`<span class="theme-card__by">${t('作者 {author} · {version}', { author: card.author || t('无'), version: card.version || t('无') })}</span>`}
           </div>
@@ -177,7 +179,7 @@ export function ThemeSection({ activeId = '' }) {
             ${on
               ? html`<span class="theme-card__using">${t('使用中')}</span>`
               : html`<${Button} variant="secondary" size="sm" disabled=${busy} onClick=${() => useTheme(card.id)}>${t('使用')}<//>`}
-            ${card.official && !card.imported ? null : html`<${Button} variant="ghost" size="sm" disabled=${busy} onClick=${() => remove(card)}>${t('删除')}<//>`}
+            ${card.preset || (card.official && !card.imported) ? null : html`<${Button} variant="ghost" size="sm" disabled=${busy} onClick=${() => remove(card)}>${t('删除')}<//>`}
           </div>
         </article>`;
       })}
