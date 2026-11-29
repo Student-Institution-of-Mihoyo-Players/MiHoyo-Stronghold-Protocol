@@ -54,6 +54,8 @@ const CODE = /\.(?:[cm]?js|json|wasm|node|css|html?)$/i;
 export function affectsRuntime(rel) {
   if (rel.startsWith('scripts/') || rel.startsWith('tools/')) return false;
   if (rel === 'package-lock.json' || rel === 'node_modules/.package-lock.json') return false;
+  // March 7th is optional, and its local voice installer edits these two bundled defaults.
+  if (rel === 'plugins/hsr-march-test/plugin.json' || rel === 'plugins/hsr-march-test/plugin.lock.json') return false;
   return CODE.test(rel) || !DOC.test(rel);
 }
 
@@ -319,7 +321,7 @@ function applyUpdate(base, log) {
     log.warn(`[update] ${UPDATE_FILE} 无法改名为 ${APPLIED_FILE}（${e?.code || e?.message}），下次启动会再检查一遍 · could not rename ${UPDATE_FILE}: the next start checks again`);
   }
   log.log(`[update] 已更新到 ${app}：${v.checked} 个文件校验通过，删除 ${removal.deleted.length} 个旧文件 · updated to ${app}: ${v.checked} files verified, ${removal.deleted.length} old files deleted`);
-  if (notes.length) log.warn(`[update] ${notes.length} 个说明 / 脚本文件与 ${app} 不一致（不影响运行，例：${named(notes, '、')}）· ${notes.length} doc / script files differ from ${app} (the server is not affected)`);
+  if (notes.length) log.warn(`[update] ${notes.length} 个非必需文件与 ${app} 不一致（例：${named(notes, '、')}）· ${notes.length} optional files differ from ${app} (e.g. ${named(notes, ', ')})`);
   if (art.length) log.warn(`[update] ${art.length} 个素材文件没有完整解压（例：${named(art, '、')}），画面会缺图：重新解压更新包即可 · ${art.length} art files of the update are missing or damaged: extract the update package again`);
   if (removal.kept.length) log.warn(`[update] 保留了 ${removal.kept.length} 个在这台电脑上改过的旧文件（新版本已不再使用，可以手动删除）：${named(removal.kept, '、')} · kept ${removal.kept.length} old files changed on this machine (no longer used)`);
   if (removal.skipped.length) log.warn(`[update] ${removal.skipped.length} 个旧文件没有删除：${named(removal.skipped, '、')} · ${removal.skipped.length} old files were not deleted`);

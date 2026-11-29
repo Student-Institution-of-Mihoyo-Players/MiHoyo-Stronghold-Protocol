@@ -103,7 +103,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSpecifiers } from './check-imports.mjs';
 import { rewriteManifest } from '../server/http/assetViews.js';
 import { mergeLocalManifests, planFromManifests } from '../public/js/assetPack.js';
-import { MARCH7_LOCK, packageMarch7 } from './assets/march7.mjs';
+import { MARCH7_LOCK, MARCH7_RELEASE_LOCK, packageMarch7 } from './assets/march7.mjs';
 import { writePackIndex } from './packs.mjs';
 import { OFFICIAL_PACK_EXT, OFFICIAL_PACK_LIMITS, THEME_LIMITS, officialThemeById } from '../shared/uiTheme.js';
 import { compareVersions, diffBases, manifestText, readBase, updateText } from './package-update.mjs';
@@ -1456,6 +1456,7 @@ async function main(argv) {
   try {
     if (p.tracked.includes(MARCH7_LOCK)) {
       if (packageOutIsUnsafe(opts.out, o.root)) throw new Error('output directory must be outside the repository');
+      if (!p.tracked.includes(MARCH7_RELEASE_LOCK)) throw new Error(`Missing tracked release lock: ${MARCH7_RELEASE_LOCK}`);
       console.log(`release attachment: ${packageMarch7(o.root, opts.out, { force: o.force })}`);
     }
     if (o.update) {

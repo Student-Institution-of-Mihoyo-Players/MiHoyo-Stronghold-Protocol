@@ -37,6 +37,9 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
   ([test/golden/README.md](test/golden/README.md)).
 - **Generated data.** Never hand-edit `data/*.json`: change `tools/build-data.mjs` and regenerate.
 - **No game art in git.** `public/assets/` is ignored; never commit extracted or downloaded game files.
+- **Plugin media.** Before creating or updating a plugin, read [the plugin author instructions](plugins/AGENTS.md)
+  and [plugin asset locations](docs/PLUGINS.md#plugin-asset-locations). Keep plugin-owned runtime media inside its
+  plugin folder. For first-party plugins, keep the media Git-ignored and deliver it as a separate release ZIP.
 - **Language.** Repository documentation, PRs, and agent defaults use **English** while **preserving full Chinese support** (both in-game UI/data packs and for Chinese-speaking contributors and agents).
 - **Interface strings** go through `t('…')` (using Chinese msgids as source keys), with entries in every pack under `public/i18n/`
   (`node tools/i18n.mjs check --all --strict`). The UI defaults to English on first visit and prompts players to choose a language via the startup language picker.

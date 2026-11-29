@@ -21,6 +21,17 @@ people read [docs/PLUGIN-GUIDE.md](../docs/PLUGIN-GUIDE.md).
 4. **Pack:** `node tools/plugin.mjs pack <id> --zip` writes `plugin.lock.json` (file hashes, each Spine model's clips
    parsed from the skeleton) and `plugins/_dist/<id>-<version>.zip`. Pack again after any change to a skeleton.
 
+## Where to put media
+
+Put runtime files inside `plugins/<id>/`. Use `assets/art/<character>/` for images,
+`assets/spine/<character>/` for skeletons, atlases, and texture pages, `fx/` for effects, and `voice/` for voice clips.
+Reference them with plugin-relative paths in the manifest. Use supported `{ "ref": "<key>" }` slots to reuse installed
+base-game assets.
+
+For first-party plugins, keep the media Git-ignored and distribute it in a separate GitHub Release ZIP. Track the
+plugin definition and generated lock. March 7th has setup and release packaging already wired up. Use the standard
+plugin ZIP to distribute a standalone plugin. [Plugin asset locations](../docs/PLUGINS.md#plugin-asset-locations)
+
 ## Rules the checker enforces (so you can plan, not guess)
 
 - A cosmetic plugin carries `assets` (and `theme`, not applied yet); permissions: `assets.override` to change an entry the
@@ -48,8 +59,8 @@ plugin's state with `check.issues` (the same coded issues as `check --json`).
 - Do not invent fields or permissions (unknown fields are warnings; unknown permissions are problems).
 - Do not copy plugin folders across with links (a link inside a plugin folder keeps it out; a plugin folder that is
   itself a link is never opened by the studio).
-- Do not commit a server's plugins to this repository (`plugins/*` is git-ignored but for this file, the readme and the
-  templates).
+- Keep locally installed plugins out of Git. The repository tracks the templates and the first-party plugin
+  definitions it ships.
 
 
 ## Script plugins
