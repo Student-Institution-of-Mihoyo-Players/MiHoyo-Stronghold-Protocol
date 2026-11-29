@@ -26,17 +26,13 @@
       "sha256": "516d2040cefc16d0a378fc3e735691d086f84cd3183707cd81987dfa6fda01de",
       "bytes": 281557
     },
-    "fx/ice-hit-muted.png": {
-      "sha256": "bdb79a7a66f6689fcebe381e8f807eac951bfdab1becc8c387c1dd8a8e914372",
-      "bytes": 20921
+    "fx/ice-hit-v2.png": {
+      "sha256": "cc34b94bea9d3c0f43fc2bceb2ec5f18c1aa73596368cb9f8c7e39747af52cb8",
+      "bytes": 54596
     },
-    "fx/ice-hit.png": {
-      "sha256": "cdbbff24a6ce2d67906c8d29890c38b5f3dff47c7293c017db22a9a02b2d64dd",
-      "bytes": 112824
-    },
-    "fx/ice-shard.png": {
-      "sha256": "6c0b2b198ab06ff5e66d25ba064fcef36a5f8089c82406541e84e14c3a43d177",
-      "bytes": 22100
+    "fx/ice-shard-v2.png": {
+      "sha256": "cc2312c32a239b520816f315863b993396e67d33d01819b33e90c55fd1a81fea",
+      "bytes": 32606
     },
     "voice/VO_ZH_Archive_March_7th_1.ogg": {
       "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",

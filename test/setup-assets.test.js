@@ -7,8 +7,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { zipFiles } from '../server/plugins/zip.js';
+import { readPluginZip, zipFiles } from '../server/plugins/zip.js';
 import { MARCH7_LOCK, MARCH7_RELEASE_LOCK, packageMarch7, setupMarch7 } from '../tools/assets/march7.mjs';
+import { packageCurrencyProtocol, refreshCurrencyProtocolReleaseLock } from '../tools/assets/currency-protocol.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URLS = ['/assets/sample%20art.png', '/fonts/sample.woff2'];
@@ -76,6 +77,20 @@ for (const [script, flags] of [['setup', ['--check', '--no-local', '--no-scenes'
   });
 }
 
+test('March 7th release media pins the FX textures referenced by the plugin manifest', () => {
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const manifest = read(path.join(path.dirname(MARCH7_LOCK), 'plugin.json'));
+  const release = read(MARCH7_RELEASE_LOCK);
+  const lock = read(MARCH7_LOCK);
+  for (const { image } of Object.values(manifest.assets.fx.flipbooks)) {
+    assert.ok(release.files[image], `Missing March 7th release texture: ${image}`);
+    assert.deepEqual(release.files[image], lock.files[image], image);
+  }
+  for (const image of ['fx/ice-hit-muted.png', 'fx/ice-hit.png', 'fx/ice-shard.png']) {
+    assert.ok(!release.files[image], `Retired March 7th effect is still in the release: ${image}`);
+  }
+});
+
 test('March 7th release media installs from a matching attachment and repairs from cache', async t => {
   const { root, put } = await fixture(t, 'file');
   const dir = path.join(root, path.dirname(MARCH7_LOCK));
@@ -124,4 +139,22 @@ test('March 7th release media installs from a matching attachment and repairs fr
   assert.equal(fs.readFileSync(path.join(root, MARCH7_LOCK), 'utf8'), localLock);
   assert.equal(await setupMarch7(root, { download: noDownload }), 'ready');
   assert.equal(packageMarch7(root), output);
+});
+
+test('Currency Protocol packages the declared icon even when the old icon is still installed', async t => {
+  const { root, put } = await fixture(t, 'file');
+  const dir = 'plugins/currency-protocol';
+  const previous = 'assets/bonds/chimera-garden.png';
+  const current = 'assets/bonds/beast-garden.png';
+  const data = Buffer.from('bond icon');
+  const pin = { bytes: data.length, sha256: createHash('sha256').update(data).digest('hex') };
+
+  put(`${dir}/plugin.json`, JSON.stringify({ version: '0.1.0', assets: { bonds: { bond_x_currency_protocol_chimera_garden: current } } }));
+  put(`${dir}/plugin.lock.json`, JSON.stringify({ id: 'currency-protocol', version: '0.1.0', files: { [previous]: pin, [current]: pin } }));
+  put(`${dir}/${previous}`, data);
+  put(`${dir}/${current}`, data);
+
+  refreshCurrencyProtocolReleaseLock(root);
+  const entries = readPluginZip(fs.readFileSync(packageCurrencyProtocol(root)), { maxBytes: 65536, maxFiles: 2 });
+  assert.deepEqual(entries.map(({ name }) => name), [current]);
 });

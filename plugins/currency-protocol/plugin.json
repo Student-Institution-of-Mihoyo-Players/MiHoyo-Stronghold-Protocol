@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": {
+    "zh": "货币协议",
+    "en": "Currency Protocol"
+  },
+  "version": "0.1.0",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "versions": [
+    "act2autochess",
+    "act2autochess@V2_1",
+    "act1autochess",
+    "act1autochess@V1_1",
+    "act3autochess@V3_1"
+  ],
+  "scope": [
+    "room"
+  ],
+  "permissions": [
+    "data.add",
+    "assets.add"
+  ],
+  "assets": {
+    "bonds": {
+      "bond_x_currency_protocol_chimera_garden": "assets/bonds/beast-garden.png",
+      "bond_x_currency_protocol_express_rail": "assets/bonds/trailblaze-silver-rail.png"
+    }
+  },
+  "data": [
+    "modules/bonds/chimera-garden/bond.json",
+    "modules/bonds/express-rail/bond.json"
+  ],
+  "i18n": {
+    "en": "i18n/en.json"
+  },
+  "description": {
+    "zh": "货币协议整合插件；首个羁绊模块为奇兽花园。",
+    "en": "The Currency Protocol integration plugin. Its first bond module is Beast Garden."
+  }
+}

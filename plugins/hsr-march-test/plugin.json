@@ -44,7 +44,7 @@
     "fx": {
       "flipbooks": {
         "ice_shard": {
-          "image": "fx/ice-shard.png",
+          "image": "fx/ice-shard-v2.png",
           "frames": 1,
           "cols": 1,
           "fps": 24,
@@ -52,10 +52,10 @@
           "blend": "add"
         },
         "ice_hit": {
-          "image": "fx/ice-hit.png",
-          "frames": 8,
-          "cols": 4,
-          "fps": 24,
+          "image": "fx/ice-hit-v2.png",
+          "frames": 4,
+          "cols": 2,
+          "fps": 12,
           "scale": 0.95,
           "blend": "add"
         }
@@ -99,9 +99,9 @@
       }
     }
   },
-  "data": [
-    "data/bond.json"
-  ],
+  "requires": {
+    "currency-protocol": "^0.1.0"
+  },
   "operators": [
     "data/operator.json"
   ],

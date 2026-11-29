@@ -34,6 +34,7 @@
 //   --offline        same read-only checks as --check; --no-network is an alias
 //   --no-assets      skip art/audio and optional plugin asset downloads
 //   --march7-assets <zip>  install the March 7th assets from a local release ZIP
+//   --currency-protocol-assets <zip>  install Currency Protocol icons from a local release ZIP
 //   --refresh-index  re-download needed official tables (otherwise existing tables are reused)
 //   --asset-source=M direct (default) or mirror (opt-in; no public-IP lookup)
 //                    SP_ASSET_SOURCE sets the default; SP_GITHUB_PROXY sets the HTTPS prefix (https://gh-proxy.com/)
@@ -863,7 +864,7 @@ function ensureVenv(py, log) {
 // ---------------------------------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const o = { check: false, offline: false, refresh: false, assets: true, march7Archive: '', local: 'ask', scenes: 'ask', game: null, yes: false, quiet: false, help: false, source: process.env.SP_ASSET_SOURCE || 'direct' };
+  const o = { check: false, offline: false, refresh: false, assets: true, march7Archive: '', currencyProtocolArchive: '', local: 'ask', scenes: 'ask', game: null, yes: false, quiet: false, help: false, source: process.env.SP_ASSET_SOURCE || 'direct' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--check') o.check = true;
@@ -874,6 +875,11 @@ function parseArgs(argv) {
       o.march7Archive = argv[++i];
       if (!o.march7Archive || o.march7Archive.startsWith('--')) throw new Error('--march7-assets 需要一个本地 ZIP 路径');
       o.march7Archive = path.resolve(o.march7Archive);
+    }
+    else if (a === '--currency-protocol-assets') {
+      o.currencyProtocolArchive = argv[++i];
+      if (!o.currencyProtocolArchive || o.currencyProtocolArchive.startsWith('--')) throw new Error('--currency-protocol-assets 需要一个本地 ZIP 路径');
+      o.currencyProtocolArchive = path.resolve(o.currencyProtocolArchive);
     }
     else if (a === '--asset-source') o.source = argv[++i];
     else if (a.startsWith('--asset-source=')) o.source = a.slice('--asset-source='.length);
@@ -981,6 +987,19 @@ async function main() {
     } catch (error) {
       add(opts.march7Archive && !opts.check ? 'err' : 'warn', label, `${error.message} → npm run setup -- --march7-assets <ZIP>`);
       if (opts.march7Archive && !opts.check) fatal = true;
+    }
+  }
+
+  if (opts.currencyProtocolArchive) {
+    const label = '货币协议插件图标';
+    try {
+      const { setupCurrencyProtocol } = await import('./assets/currency-protocol.mjs');
+      const state = setupCurrencyProtocol(ROOT, { archive: opts.currencyProtocolArchive, check: opts.check });
+      if (state === 'missing') add('warn', label, '图标缺失；检查模式未写入 ZIP 内容');
+      else add('ok', label, state === 'installed' ? '已从 ZIP 安装' : '已安装');
+    } catch (error) {
+      add(opts.check ? 'warn' : 'err', label, `${error.message} → npm run setup -- --currency-protocol-assets <ZIP>`);
+      if (!opts.check) fatal = true;
     }
   }
 

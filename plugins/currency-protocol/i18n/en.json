@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "lang": "en",
+  "files": {
+    "bonds": {
+      "bond_x_currency_protocol_chimera_garden": {
+        "name": "Beast Garden"
+      },
+      "bond_x_currency_protocol_express_rail": {
+        "name": "Trailblaze Silver Rail"
+      }
+    }
+  }
+}
