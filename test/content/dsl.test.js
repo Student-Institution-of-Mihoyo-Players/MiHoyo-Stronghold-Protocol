@@ -170,6 +170,16 @@ test('validator and schema agree on the fixtures, and compileDsl throws the code
     ['lee key', LEE_KEY, null],
     ['every tick', { dsl: 1, talents: [{ when: 'every', seconds: 1 / 30, do: [{ dp: { amount: 1 } }] }] }, null],
     ['div ok', { dsl: 1, skill: { kind: 'instant', on: { start: [{ damage: { target: 'self', amount: { div: [0, 2] } } }] } } }, null],
+    ['periodic damage', { dsl: 1, skill: { kind: 'duration', attack: { noAttack: true }, on: {
+      start: [{ damage: { target: 'enemiesInRange', amount: 10, interval: 1, times: 4 } }],
+    } } }, null],
+    ['invalid damage interval', { dsl: 1, skill: { kind: 'instant', on: {
+      start: [{ damage: { amount: 10, interval: 0 } }],
+    } } }, 'PLUGIN_DSL_NUMBER'],
+    ['periodic HP loss', { dsl: 1, skill: { kind: 'instant', on: {
+      start: [{ damage: { amount: 10, interval: 1, lose: true } }],
+    } } }, 'PLUGIN_DSL_ACTION'],
+    ['instant attack lock', { dsl: 1, skill: { kind: 'instant', attack: { noAttack: true } } }, 'PLUGIN_DSL_SKILL'],
     ['one value op', { dsl: 1, skill: { kind: 'duration', mods: { atkPct: { bb: 'atk', default: 0 } } } }, null],
     ['stat of', { dsl: 1, skill: { kind: 'duration', mods: { atkPct: { stat: 'atk', of: 'self' } } } }, null],
     ['version', { dsl: 2, skill: { kind: 'duration' } }, 'PLUGIN_DSL_VERSION'],

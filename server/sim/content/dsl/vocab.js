@@ -345,6 +345,29 @@ function doDamage(body, target, rt) {
   if (!(amount > 0) || !finite(amount)) return;
   const tags = Array.isArray(body.tags) ? body.tags.slice() : [];
   if (!tags.includes('dsl')) tags.push('dsl');
+  if (body.interval != null) {
+    const interval = body.interval;
+    const times = body.times ?? 1;
+    if (!tags.includes('dot')) tags.push('dot');
+    const { battle, pluginId, skill } = rt;
+    battle.addBuff(target, {
+      key: `dsl:${pluginId}:dot:${src.id}:${skill?.id ?? ''}`,
+      source: src,
+      duration: times * interval,
+      interval,
+      visible: true,
+      tags: ['plugin:' + pluginId, 'dot'],
+      onTick({ unit }) {
+        battle.dealDamage({
+          source: src, target: unit, amount, type: body.type || 'phys',
+          attackType: 'BUFF', calculation: 'precomputed',
+          canDodge: body.canDodge ?? false, ignoreSelect: true,
+          isSkill: !!body.isSkill, tags: tags.slice(),
+        });
+      },
+    });
+    return;
+  }
   if (body.lose) {
     // [ASSUMED] `lose: true` calls battle.loseHp (流失). `minRemain` skips the loss when it would leave HP below
     // that remainder (风丸 pays half her current HP only while at least 1 remains). The dsl tag is still applied.

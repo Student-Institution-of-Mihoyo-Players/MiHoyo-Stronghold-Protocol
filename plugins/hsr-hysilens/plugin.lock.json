@@ -1,0 +1,157 @@
+{
+  "lock": 1,
+  "id": "hsr-hysilens",
+  "version": "1.0.4",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "8b5375b9d6aa2d08ffa566e7924efc49e7dc8b0b770d548a69e1df51efd9f613",
+      "bytes": 3280
+    },
+    "assets/art/hysilens/avatar.png": {
+      "sha256": "b60725c9a2e9b86406e4ae5a2b182d0f47779823678929b07aa140e2f9b49e54",
+      "bytes": 60803
+    },
+    "assets/art/hysilens/illustration.png": {
+      "sha256": "792c1199a5916b96febf18b23a4608891b4ca048174bd8b86b8b4de0f2025d6a",
+      "bytes": 283591
+    },
+    "assets/art/hysilens/shop-portrait.png": {
+      "sha256": "34abe0de716d8d49c84fc507b7a52bf973a1f84ef65c9830078eff1dbed54c23",
+      "bytes": 123712
+    },
+    "assets/spine/hysilens/1410.png": {
+      "sha256": "c46c54acc6c5055306c6afd3e03ae8cdec112f8988645248d4794cb7f06b30b5",
+      "bytes": 262224
+    },
+    "assets/spine/hysilens/hysilens.atlas": {
+      "sha256": "6e755822c6297aa8a8127c7b0cfd6ab7f080cbc7e3a95646001e28e4a8e71e6a",
+      "bytes": 3301
+    },
+    "assets/spine/hysilens/hysilens.skel": {
+      "sha256": "6789cc9956a937070b28e251f1270b054412ea33d079e58cae39016a8aaa0d84",
+      "bytes": 151414
+    },
+    "assets/spine/hysilens/props.png": {
+      "sha256": "ce5e90300549c597d7c0a0e28b8126d4ae9b276ba6cc774cdb8f3ba0a2b2981a",
+      "bytes": 27398
+    },
+    "data/operator.json": {
+      "sha256": "30edf5fc3d0d27387fb12cfc0698fbf13a3dd866433fe9060d8185669e4126e7",
+      "bytes": 1852
+    },
+    "i18n/en.json": {
+      "sha256": "c1411e36344279b0ffdb0d1d0b5eed78d711ab05de9e9947d48d2df7527b3f69",
+      "bytes": 2271
+    },
+    "plugin.json": {
+      "sha256": "9c24a7556281b91bee90f053b977eafe91cb48619367f3deb138c2afd9da6258",
+      "bytes": 1770
+    },
+    "voice/basic-attack.mp3": {
+      "sha256": "2c061f86fe67c5553e6fb5d70ed6deefa591f7710609e836fb5e56b5e03b2000",
+      "bytes": 50924
+    },
+    "voice/downed.mp3": {
+      "sha256": "6618873e21bf378dde607d721d938fe4076cf595ac7cdc418f81e0c2ae89169a",
+      "bytes": 95084
+    },
+    "voice/face-enemy.mp3": {
+      "sha256": "6741342b59105020f796ce239f2962e7bd7886f14af6ab9aeb00ef366b37b575",
+      "bytes": 108524
+    },
+    "voice/place.mp3": {
+      "sha256": "8437f7352d0ca9b0e6af655301ffab5a49bd34782df05264f97b2976b199ac82",
+      "bytes": 69164
+    },
+    "voice/select.mp3": {
+      "sha256": "8735ebb83a88b2fc9579d82493c2211bd5fdc921a0e268ebf809cd35d37c403d",
+      "bytes": 118124
+    },
+    "voice/start.mp3": {
+      "sha256": "ae10f91ee7e925080bf6f79f19a64aef97ad61afa3fef8523d0ffef16dbd0b27",
+      "bytes": 117164
+    },
+    "voice/tide-strings-01.mp3": {
+      "sha256": "e94c9d0c7c01044533c90ac25bafc91de2a5587825df58414e84661739c9c4b7",
+      "bytes": 117164
+    },
+    "voice/tide-strings-02.mp3": {
+      "sha256": "2100627f07e6bc8e51d7063ee1fa6343671f49d5feb62815e4bdf8bb3cd6d734",
+      "bytes": 118124
+    }
+  },
+  "spine": {
+    "assets/spine/hysilens/hysilens.skel": {
+      "sha256": "6789cc9956a937070b28e251f1270b054412ea33d079e58cae39016a8aaa0d84",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 3.333,
+        "emoji_0": 3.333,
+        "emoji_1": 0,
+        "emoji_2": 3.333,
+        "emoji_3": 0,
+        "emoji_4": 3.333,
+        "emoji_5": 3.333,
+        "Attack": 0.733,
+        "Skill": 1.3
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.267
+        ]
+      },
+      "bounds": {
+        "x": -176,
+        "y": 0,
+        "width": 382,
+        "height": 420
+      }
+    }
+  }
+}
