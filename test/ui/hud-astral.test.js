@@ -55,6 +55,9 @@ const SLOTS = [
   [/\.funds(?![\w-])/, ['~="shop_money"', '~="shop_char_card"']],
   [/\.shopbar__row(?![\w-])/, ['~="shop_main"']],
   [/\.scard--(sold|vacant)(?![\w-])/, ['~="shop_card_empty"']],
+  [/\.dpanel(?![\w-])/, ['~="detail_panel"']],
+  [/\.edrawer(?![\w-])|\.edrawer__top(?![\w-])/, ['~="help_battle"']],
+  [/\.rdialog(__box|__title|__sub)?(?![\w-])/, ['~="round_result"']],
 ];
 test('a control a theme pack paints is left to the pack: each rule on it is gated by that slot', () => {
   const missing = [];
@@ -361,4 +364,62 @@ test('the frozen tint lies under every text layer of the card (it never paints o
     }
   }
   assert.deepEqual(failures, []);
+});
+
+// ---- match panels, banners, the round result (Currency Wars' info popups and announcement washes) --------------------
+test('a theme\'s banner plate and round result plate are left to the theme (data-sp-banner, battleEnd, round_result)', () => {
+  const missing = [];
+  for (const { sel } of RULES) {
+    const bare = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
+    if (/\.pbanner/.test(bare) && !sel.includes(':not([data-sp-banner])')) missing.push(sel);
+    if (/\.rdialog/.test(bare)) {
+      for (const g of [':not([data-sp-banner~="battleEnd"])', ':not([data-sp-slot~="round_result"])', ':not([data-sp-slice~="round_result"])']) {
+        if (!sel.includes(g)) missing.push(`${sel} — ${g}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('the panels\' section tags, name band and result plate keep their ink (Astral, Classic)', () => {
+  const failures = [];
+  const slab = (theme) => over(colour('rgb(14 14 20 / .95)', theme), colour('var(--bg-0)', theme));
+  const check = (label, theme, ink, face, need) => {
+    const f = over(colour(face, theme), slab(theme));
+    const r = ratio(over(colour(ink, theme), f), f);
+    if (r < need) failures.push(`${label}: ${r.toFixed(2)}:1`);
+  };
+  const tagInk = rule(/\.dsec__title \.sw-sec__name$/).color;
+  for (const [themeName, theme] of Object.entries({ astral: THEMES.astral, classic: THEMES.classic })) {
+    for (const sec of ['skill', 'talent', 'module']) check(`${themeName} · ${sec} tag`, theme, tagInk, rule(new RegExp(`\\.dsec--${sec} \\.dsec__title$`))['--sec'], 4.5);
+    const gold = rule(/\.dsec--equip \.dsec__title \.sw-sec__name$/);
+    check(`${themeName} · equipment tag`, theme, gold.color, gold.background, 4.5);
+    const now = rule(/\.bpop__sec--now h4 \.sw-sec__name$/);
+    check(`${themeName} · current effect tag`, theme, now.color, now.background, 4.5);
+    // the name over its cost band: the band's strongest stop, in every cost colour
+    const name = rule(/\.dhead__name$/);
+    for (const tier of TIERS) {
+      const band = stops(name.background.replace(/var\(--dtc\)/g, `var(${tier})`))[0];
+      check(`${themeName} · name on ${tier}`, theme, name.color, band, 4.5);
+    }
+    const sub = rule(/\.rdialog__sub$/);
+    for (const rd of ['var(--gold)', 'var(--orange-hi)', 'var(--red-premium)']) {
+      const wash = over(colour(`color-mix(in srgb, ${rd} 72%, rgb(var(--bg-0-rgb) / .88))`, theme), colour('var(--bg-0)', theme));
+      const plate = over(colour(sub.background, theme), wash);
+      const r = ratio(colour(sub.color, theme), plate);
+      if (r < 4.5) failures.push(`${themeName} · result sub on ${rd}: ${r.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('the detail card and its popups keep their boxes: the layer only repaints them', () => {
+  const moved = [];
+  for (const { sel, decls } of RULES) {
+    // the styled element is the last compound: the panel itself, not a tag inside it
+    const subject = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').split(/\s+/).pop() || '';
+    if (!/\.(dpanel|bpop|edrawer)(?![\w-])/.test(subject)) continue;
+    for (const p of Object.keys(decls)) if (/^(position|left|right|top|bottom|inset|width|height|max-height|margin|padding|transform)/.test(p)) moved.push(`${sel} — ${p}`);
+  }
+  assert.deepEqual(moved, []);
 });
