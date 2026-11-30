@@ -248,6 +248,8 @@
 @media (prefers-reduced-motion: reduce) { .otwarn, .otwarn--drain, .otwarn__tick, .otwarn--pending .otwarn__icon { animation: none; } }
 
 .roundbox { display: flex; align-items: center; gap: .08rem; }
+/* the round timeline (ui/roundTimeline.js): drawn by the built-in layout only (css/screens/game-astral.css) */
+.rtl { display: none; }
 .roundbox__label { font-size: .16rem; color: var(--text-lo); letter-spacing: .08em; }
 .roundbox__num {
   min-width: .54rem; height: .44rem; display: grid; place-items: center; padding: 0 .08rem;

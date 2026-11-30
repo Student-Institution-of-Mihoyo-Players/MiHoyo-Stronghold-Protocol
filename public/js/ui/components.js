@@ -384,9 +384,12 @@ export function Countdown({ deadline, seconds, total, warnAt = 10, label = 'COUN
 
   // untimed phase: no timer on screen (hooks above run unconditionally, so the component may toggle freely)
   if (remain == null) return null;
-  return html`<div class=${cx('countdown', `countdown--${size}`, warn && 'is-warn', cls)} role="timer" aria-label=${remain == null ? t('无倒计时') : t('剩余{remain}秒', { remain })}>
+  // .countdown__num: the same seconds as plain numerals — the built-in match look draws them instead of the segments
+  // (css/screens/game-astral.css); hidden from assistive tech, the timer's aria-label says it
+  return html`<div class=${cx('countdown', `countdown--${size}`, warn && 'is-warn', label && label !== 'COUNTDOWN' && 'has-note', cls)} role="timer" aria-label=${remain == null ? t('无倒计时') : t('剩余{remain}秒', { remain })}>
     <div class="countdown__main">
       <${SevenSeg} text=${text} tone=${warn ? 'orange' : 'mint'} flicker=${warn && remain > 0} />
+      <b class="countdown__num num" aria-hidden="true">${text}</b>
       ${label ? html`<span class="countdown__label">${label}</span>` : null}
     </div>
     ${gauge ? html`<div class="countdown__gauge" aria-hidden="true">

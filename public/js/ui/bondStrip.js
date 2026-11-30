@@ -54,11 +54,19 @@ function OwnerTag({ owner }) {
 export const BOND_DRAG_SLOP = 5;
 
 /**
- * The strip's horizontal scroller. No arrow buttons any more (the owner, 2026-11-14 「盟约行左右箭头取消吧，直接鼠标拖动
+ * The strip's scroller, along the strip's own axis: a row under the top bar, or a column down the left in the built-in
+ * layout (css/screens/game-astral.css: flex-direction column; read at each event, so a theme change needs no remount).
+ * No arrow buttons any more (the owner, 2026-11-14 「盟约行左右箭头取消吧，直接鼠标拖动
  * 或者手指滑动就好，收起的小箭头还保留」, §37.201): a finger swipes it natively (touch-action pan-x), a mouse drags it
  * (past BOND_DRAG_SLOP the press is a drag and the click that ends it opens no popup), the wheel scrolls it sideways, the
  * keyboard's arrows still scroll the focused strip; a fading edge says more bonds wait on that side.
  */
+/** The scroller's axis: the strip's flex direction (a column scrolls vertically). */
+const columnOf = (el) => { try { return getComputedStyle(el).flexDirection.startsWith('column'); } catch { return false; } };
+const axisOf = (el) => (columnOf(el)
+  ? { pos: 'scrollTop', size: 'clientHeight', full: 'scrollHeight', at: (e) => e.clientY }
+  : { pos: 'scrollLeft', size: 'clientWidth', full: 'scrollWidth', at: (e) => e.clientX });
+
 function BondScroller({ count, children }) {
   const viewport = useRef(null);
   const [edges, setEdges] = useState({ left: false, right: false });
@@ -67,7 +75,9 @@ function BondScroller({ count, children }) {
     const el = viewport.current;
     if (!el) return;
     const update = () => {
-      const left = el.scrollLeft > 1, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      // is-l / is-r: more bonds before / after (left / right in a row, above / below in a column)
+      const a = axisOf(el);
+      const left = el[a.pos] > 1, right = el[a.pos] + el[a.size] < el[a.full] - 1;
       setEdges((old) => old.left === left && old.right === right ? old : { left, right });
     };
     // A render can resize the observed slots too. Update after observer delivery, so those changes are measured in the
@@ -90,23 +100,24 @@ function BondScroller({ count, children }) {
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    /** @type {{ id: number, x: number, left: number, moved: boolean }|null} */
+    /** @type {{ id: number, x: number, left: number, moved: boolean, a: ReturnType<typeof axisOf> }|null} */
     let press = null;
     let swallow = false;
     const down = (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth + 1) return;
-      press = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false };
+      const a = axisOf(el);
+      if (e.pointerType !== 'mouse' || e.button !== 0 || el[a.full] <= el[a.size] + 1) return;
+      press = { id: e.pointerId, x: a.at(e), left: el[a.pos], moved: false, a };
     };
     const move = (e) => {
       if (!press || e.pointerId !== press.id) return;
-      const dx = e.clientX - press.x;
+      const dx = press.a.at(e) - press.x;
       if (!press.moved) {
         if (Math.abs(dx) < BOND_DRAG_SLOP) return;
         press.moved = true;
         try { el.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
         setDragging(true);
       }
-      el.scrollLeft = press.left - dx;
+      el[press.a.pos] = press.left - dx;
       e.preventDefault();
     };
     const up = (e) => {
@@ -122,13 +133,15 @@ function BondScroller({ count, children }) {
       e.stopPropagation();
       e.preventDefault();
     };
-    // a vertical wheel scrolls the row sideways while it has room that way (the board's own wheel zoom never sees it)
+    // a vertical wheel scrolls the row sideways (the column down) while it has room that way (the board's own wheel zoom
+    // never sees it)
     const wheel = (e) => {
+      const a = axisOf(el);
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (!d || el.scrollWidth <= el.clientWidth + 1) return;
-      const max = el.scrollWidth - el.clientWidth;
-      if ((d < 0 && el.scrollLeft <= 0) || (d > 0 && el.scrollLeft >= max - 1)) return;
-      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + d));
+      if (!d || el[a.full] <= el[a.size] + 1) return;
+      const max = el[a.full] - el[a.size];
+      if ((d < 0 && el[a.pos] <= 0) || (d > 0 && el[a.pos] >= max - 1)) return;
+      el[a.pos] = Math.max(0, Math.min(max, el[a.pos] + d));
       e.preventDefault();
       e.stopPropagation();
     };
@@ -187,6 +200,7 @@ export function BondStrip({ bonds, layersDisabled = false, onOpen, openId = null
       const next = nextThreshold(b.count ?? 0, th);
       const tier = b.effectId ? bondTier(b.count ?? 0, th, rec?.maxCount) : b.tier ?? 0;
       return html`<div key=${b.bondId} role="listitem" data-bond=${b.bondId} data-harmony=${b.harmony > 0 ? b.harmony : null}
+          data-metal=${!b.active || !tier ? null : tier >= Math.max(1, th.length) ? 'gold' : tier >= 2 ? 'silver' : 'bronze'}
           class=${cx('bslot', b.active && 'is-active', openId === b.bondId && 'is-open')}>
         <${BondDisc} name=${rec?.name || b.bondId} icon=${bondIconUrl(m, b.bondId)} layers=${rec?.noStack ? undefined : b.layers ?? 0}
           tier=${tier} maxTier=${Math.max(1, th.length)} active=${!!b.active} size="sm" showName=${true}

@@ -2567,5 +2567,7 @@
   "星穹终端": "Astral Terminal",
   "卫戍协议终端（经典）": "Protocol Terminal (Classic)",
   "内置 · 仅配色": "Built-in · colours only",
-  "这个主题已损坏，已回到星穹终端。": "This theme is damaged. The Astral Terminal look is back."
+  "这个主题已损坏，已回到星穹终端。": "This theme is damaged. The Astral Terminal look is back.",
+  "观战中 · 点击成员头像切换查看": "Spectating · tap a member's avatar to switch",
+  "观战中，可点击成员头像前往查看": "Spectating · tap a member's avatar to view their field"
 }
