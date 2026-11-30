@@ -97,7 +97,10 @@ export function useLeaderRankSpot(active) {
       const hud = box(document.querySelector('.gm__hud'));
       // room under the column down to the bottom bar's band (1.4rem: the camera switch and the corner buttons)
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const next = leaderRankSpot({ panel: box(panel), column, hud, bonds: box(document.querySelector('.gm__bonds')),
+      // the fallback spot goes under the bond strip; in the built-in layout the alliances are a column down the left, and
+      // what spans the top is the timeline strip
+      const strip = sideLayout() ? box(document.querySelector('.gtop__center')) : box(document.querySelector('.gm__bonds'));
+      const next = leaderRankSpot({ panel: box(panel), column, hud, bonds: strip,
         dp: box(document.querySelector('.dpbox')), floor: hud ? hud.bottom - 1.4 * rem : null });
       if (panel && keep) { panel.style.top = keep[0]; panel.style.right = keep[1]; }
       setSpot((old) => (old?.top === next?.top && old?.right === next?.right ? old : next));

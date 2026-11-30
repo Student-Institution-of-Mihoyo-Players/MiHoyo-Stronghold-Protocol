@@ -56,8 +56,16 @@ test('sideSlots: Ready above the shop\'s tools, left of the squad when it reache
   // a short phone: the squad reaches below Ready's top → Ready goes left of the squad column
   const p = sideSlots({ hud: R(0, 0, 756, 366), tools: R(609, 206, 746, 253), team: R(672, 47, 748, 185), corner: R(10, 284, 120, 356), ready: R(652, 0, 744, 34), rem: 40 });
   assert.ok(p.readyRight > 756 - 672, 'clear of the squad');
-  // folded shop / combat: no tools → Ready keeps its CSS place; no corner → no effects or column slot
-  assert.deepEqual(sideSlots({ hud, tools: null, team: null, corner: null, ready: null, rem }), { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null });
+  // no shop on screen (scouting a teammate's board in prep — Ready stays): Ready at the bottom edge, its CSS width; no corner
+  // → no effects or column slot
+  const edge = 0.3 * rem;
+  assert.deepEqual(sideSlots({ hud, tools: null, team: null, corner: null, ready: null, rem }), { readyBottom: edge, readyRight: edge, readyWidth: null, effectsBottom: null, bondsBottom: null });
+  // …and the squad check still runs there: a squad column reaching down to Ready moves it left of the column (review of #17)
+  const scout = sideSlots({ hud: R(0, 0, 756, 366), tools: null, team: R(672, 47, 748, 330), corner: null, ready: R(0, 0, 96, 40), rem: 40 });
+  assert.equal(scout.readyBottom, 12);
+  assert.ok(scout.readyRight >= 756 - 672, `left of the squad (${scout.readyRight})`);
+  const clear = sideSlots({ hud: R(0, 0, 1600, 900), tools: null, team: R(1424, 98, 1583, 385), corner: null, ready: R(0, 0, 200, 71), rem });
+  assert.equal(clear.readyRight, edge, 'a short squad column leaves Ready at the right edge');
   assert.deepEqual(sideSlots({ hud: null, rem }), { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null });
 });
 

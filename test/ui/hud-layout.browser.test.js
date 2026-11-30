@@ -55,7 +55,7 @@ describe('the built-in HUD layout in headless Chrome', { skip }, () => {
   /** The HUD blocks on the page that overlap each other, and those not wholly inside the viewport. */
   const blockIssues = (page, extra = []) => page.evaluate((extra) => {
     const sels = ['.gm__bonds .bstrip', '.team', '.gtop__center', '.gtop__right .countdown', '.gtop__right > .readywrap', '.shopbar__tools', '.shopbar-tab',
-      '.gm__effects .effects', '.gm__corner', '.dpbox', '.ldmg', '.chud__bottom', ...extra];
+      '.gm__effects .effects', '.gm__corner', '.dpbox', '.ldmg', '.chud__bottom', '.gm__watching', ...extra];
     const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { s, e, l: r.left, r: r.right, t: r.top, b: r.bottom } : null; };
     const blocks = sels.map(box).filter(Boolean);
     const out = [];
@@ -209,6 +209,81 @@ describe('the built-in HUD layout in headless Chrome', { skip }, () => {
     const back = await read();
     assert.equal(back.side, true);
     assert.equal(back.band, before.band);
+    await page.close();
+  });
+
+  // ---- the re-review of #17: Ready's touch target and height, scouting, the paused clock, the emote tail -------------
+  test('844×390 touch: Ready keeps the 32 px floor and its whole expanded touch target (the raked edge is paint only)', async () => {
+    const page = await open('version=regulation&phase=PREP', 844, 390, true);
+    // what ui/device.js installDeviceSupport sets on a touch screen (the mock page does not run main.js)
+    await page.evaluate(() => document.documentElement.classList.add('sp-coarse'));
+    await new Promise((r) => setTimeout(r, 300));
+    const r = await page.evaluate(() => {
+      const b = document.querySelector('.gtop__right .readybtn'); const rr = b.getBoundingClientRect();
+      const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap-min')) || 44;
+      const hits = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
+      return {
+        height: rr.height, tap,
+        // the raked top-left corner (masked out, still the button), and just above / below the slab (the expanded area)
+        corner: hits(rr.left + 2, rr.top + 2),
+        above: hits(rr.left + rr.width / 2, rr.top - Math.max(0, (tap - rr.height) / 2) + 1),
+        below: hits(rr.left + rr.width / 2, rr.bottom + Math.max(0, (tap - rr.height) / 2) - 1),
+        clip: getComputedStyle(b).clipPath, mask: getComputedStyle(b).maskImage,
+        // the raked face is painted on ::after
+        faceClip: getComputedStyle(b, '::after').clipPath,
+      };
+    });
+    assert.ok(r.height >= 32, `at least 32 px high (${r.height})`);
+    assert.equal(r.clip, 'none', 'no clip-path on the button (it would clip hit-testing)');
+    assert.equal(r.mask, 'none', 'no mask on the button either (Chrome hit-tests through masks too)');
+    assert.match(r.faceClip, /polygon/, 'the raked edge lives on the face (::after)');
+    assert.equal(r.corner, true, 'the raked corner still takes the tap');
+    assert.equal(r.above, true, 'the expanded touch area above');
+    assert.equal(r.below, true, 'the expanded touch area below');
+    await page.close();
+  });
+
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true], [756, 366, true]]) {
+    test(`${w}×${h}: scouting a teammate's board in prep (no shop, Ready still up) keeps Ready clear of the squad`, async () => {
+      const page = await open('version=regulation&phase=PREP', w, h, mobile);
+      // a teammate's portrait (the second row): its board shows, the shop goes, Ready stays
+      const rows = await page.$$('.team__btn');
+      await rows[1].click();
+      await page.waitForFunction(() => !document.querySelector('.shopbar') && document.querySelector('.gtop__right > .readywrap'), { timeout: 10000 });
+      await new Promise((r) => setTimeout(r, 800));
+      assert.deepEqual(await blockIssues(page), []);
+      await page.close();
+    });
+  }
+
+  test('a paused solo clock keeps its PAUSED note on the countdown tile', async () => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 1600, height: 900 });
+    await page.goto(`http://127.0.0.1:${srv.port}/dev/game-mock.html?shot=1&version=regulation&phase=COMBAT&variant=solo,paused`, { waitUntil: 'load' });
+    await page.waitForSelector('.gtop__right .countdown', { timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 800));
+    const r = await page.$eval('.gtop__right .countdown', (c) => {
+      const l = c.querySelector('.countdown__label'); const cs = l && getComputedStyle(l);
+      return { text: l?.textContent, shown: !!cs && cs.display !== 'none' && l.getBoundingClientRect().height > 0, num: getComputedStyle(c.querySelector('.countdown__num')).display };
+    });
+    assert.equal(r.text, 'PAUSED');
+    assert.equal(r.shown, true, 'the note shows');
+    assert.notEqual(r.num, 'none', 'the numerals show');
+    await page.close();
+  });
+
+  test('the emote bubble left of the squad points its tail at the portrait and pops from that side', async () => {
+    const page = await open('version=regulation&phase=PREP', 1600, 900, false);
+    const r = await page.evaluate(() => {
+      const row = document.querySelector('.team__row'); const b = document.createElement('div');
+      b.className = 'ebubble team__bubble'; b.innerHTML = '<span class="ebubble__icon"></span>'; row.append(b);
+      const box = b.getBoundingClientRect(); const portrait = row.querySelector('.team__btn').getBoundingClientRect();
+      const tail = getComputedStyle(b, '::after'); const origin = getComputedStyle(b).transformOrigin.split(' ').map(parseFloat);
+      return { right: box.right, portraitLeft: portrait.left, tailRight: parseFloat(tail.right), width: box.width, originX: origin[0] };
+    });
+    assert.ok(r.right <= r.portraitLeft + 1, 'left of the portrait');
+    assert.ok(r.tailRight < r.width / 2, `the tail on the right edge (right ${r.tailRight})`);
+    assert.ok(r.originX > r.width / 2, `the pop grows from the right (origin x ${r.originX} of ${r.width})`);
     await page.close();
   });
 });

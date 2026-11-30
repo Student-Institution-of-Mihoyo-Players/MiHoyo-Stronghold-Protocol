@@ -70,16 +70,17 @@ export function sideSlots({ hud, tools, team, corner, ready, effects = null, car
   if (!hud) return { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null };
   const gap = Math.max(6, 0.1 * rem);
   const edge = 0.3 * rem;
-  const readyBottom = tools ? Math.max(edge, hud.bottom - tools.top + gap) : null;
+  // no shop on screen (scouting a teammate's board in prep: Ready stays, the shop does not): Ready sits at the bottom edge
+  const readyBottom = tools ? Math.max(edge, hud.bottom - tools.top + gap) : edge;
   // one action stack: Ready shares the tools' right edge and stands over the store card's column, as wide as that card
   // (Currency Wars' Battle over its Store card; at least 2.4rem: a narrow card would make it a stub)
-  let readyRight = tools ? Math.max(0, hud.right - tools.right) : null;
+  let readyRight = tools ? Math.max(0, hud.right - tools.right) : edge;
   const readyWidth = tools ? Math.max(card ? card.width : 0, 2.4 * rem) : null;
-  if (readyBottom != null && team && ready) {
+  if (team && ready) {
     // `ready`: the whole wrapper (the button, the refusal reason, the ready count)
     const top = hud.bottom - readyBottom - ready.height;
     // the squad column reaches below Ready's top edge: Ready goes left of it
-    if (team.bottom + gap > top && team.left < hud.right - (readyRight ?? edge)) readyRight = Math.max(edge, hud.right - team.left + gap);
+    if (team.bottom + gap > top && team.left < hud.right - readyRight) readyRight = Math.max(edge, hud.right - team.left + gap);
   }
   const effectsBottom = corner ? Math.max(rem, hud.bottom - corner.top + gap) : null;
   // the column stops above the effects row (where it will sit), else above the corner
