@@ -80,10 +80,19 @@ test('no box moves or resizes: the layer only repaints (a transform only on a ta
   assert.deepEqual(moved, []);
 });
 
-test('Ready restyles only while it can be pressed: ready, disabled and loading keep their own faces', () => {
-  const sels = RULES.filter((r) => /\.brief-go/.test(r.sel) && r.decls['--btn-bg']).map((r) => r.sel);
-  assert.ok(sels.length > 0);
-  for (const s of sels) for (const state of [':not(.is-active)', ':not(:disabled)', ':not(.is-loading)']) assert.ok(s.includes(state), `${s} — ${state}`);
+test('Ready: the action face while pressable, the dimmed action face while loading, ready and disabled left alone', () => {
+  const sels = RULES.filter((r) => /\.brief-go/.test(r.sel) && r.decls['--btn-bg']);
+  const pressable = sels.filter((r) => !/\.is-loading(?!\))/.test(r.sel));
+  assert.ok(pressable.length > 0);
+  for (const { sel } of pressable) for (const state of [':not(.is-active)', ':not(:disabled)', ':not(.is-loading)']) assert.ok(sel.includes(state), `${sel} — ${state}`);
+  // loading pairs the action face with the action ink (components.css .btn--primary.is-loading: the dimming filter)
+  const loading = sels.find((r) => /\.is-loading$/.test(r.sel));
+  assert.ok(loading, 'a loading rule');
+  assert.equal(loading.decls['--btn-bg'], 'var(--action)');
+  assert.equal(loading.decls['--btn-fg'], 'var(--text-on-action)');
+  assert.match(read('public/css/components.css'), /\.btn--primary\.is-loading \{[^}]*filter:/, 'the shared rule dims it');
+  // nothing here restyles the ready (pressed) or disabled faces: briefing.css keeps them
+  assert.ok(!RULES.some((r) => /\.brief-go[^ ]*(\.is-active|:disabled)(?!\))/.test(r.sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ''))), 'ready / disabled untouched');
 });
 
 // ---- inks ------------------------------------------------------------------------------------------------------------
@@ -140,4 +149,20 @@ test('the tabs, chip, Ready and strategy names keep their ink (Astral, Classic, 
     check('strategy name', nm.color, stops(nm.background).pop(), 4.5);
   }
   assert.deepEqual(failures, []);
+});
+
+test('a strategy card\'s states keep their own channels (review of #15; test/ui/prematch.browser.test.js renders them)', () => {
+  const ring = (re) => RULES.filter((r) => re.test(r.sel) && r.decls['box-shadow']).map((r) => r.sel);
+  // hover lights the ring only on a free card that is neither selected nor yours
+  for (const sel of ring(/\.dband[^ ]*:hover$/)) {
+    if (/\.is-taken/.test(sel.replace(/:not\([^)]*\)/g, ''))) continue;
+    for (const not of [':not(.is-taken)', ':not(.is-sel)', ':not(.is-mine)']) assert.ok(sel.includes(not), `${sel} — ${not}`);
+  }
+  // selection and ownership never paint over a taken card's ring; the taken ring holds while hovered too
+  for (const sel of ring(/\.dband\.is-(sel|mine)/)) assert.ok(sel.includes(':not(.is-taken)'), sel);
+  const taken = ring(/\.dband\.is-taken(:hover)?$/);
+  assert.ok(taken.some((s) => s.endsWith('.is-taken')) && taken.some((s) => s.endsWith('.is-taken:hover')), 'the taken ring, hovered or not');
+  // keyboard focus is an outline: it never replaces the ring
+  const focus = RULES.filter((r) => /\.dband[^ ]*:focus-visible$/.test(r.sel));
+  assert.ok(focus.length > 0 && focus.every((r) => r.decls.outline && !r.decls['box-shadow']), 'focus outline');
 });

@@ -52,6 +52,8 @@ html:not([data-sp-official]) .stephead__sep { background: linear-gradient(180deg
 /* the exit: a dark square with a white glyph (Currency Wars' corner exit), not a red block */
 html:not([data-sp-official]) .stephead__exit .btn--danger:not(:disabled) {
   --btn-bg: rgb(var(--bg-0-rgb) / .72); --btn-bg-hover: rgb(var(--bg-0-rgb) / .9); --btn-fg: var(--text-hi); --btn-sheen: none;
+  --btn-bd: var(--rim-hi); --btn-bd-hover: var(--text-hi); --bk-c: var(--text-hi);
+  background-image: none; /* briefing.css lays its own white gradient on this button, not through --btn-sheen */
   box-shadow: inset 0 0 0 1px var(--rim-hi);
 }
 
@@ -105,6 +107,9 @@ html:not([data-sp-official]) .brief-go.btn--xl:not(.is-active):not(:disabled):no
 /* the reroll consent: the same dark slab and hairline (border colour only: its width stays) */
 html:not([data-sp-official]) .brief-reroll { background: rgb(var(--bg-0-rgb) / .82); /* fallback: no color-mix() */ background: color-mix(in srgb, rgb(var(--bg-0-rgb) / .82) 60%, rgb(16 14 34 / .82)); border-color: var(--rim-hi); }
 html:not([data-sp-official]) .brief-reroll__text strong { color: var(--text-hi); }
+/* loading (the press is on its way): the action face dimmed with its own ink — components.css .btn--primary.is-loading,
+   the shared rule; briefing.css's accent-700 face kept the action ink, which a palette with a warm accent cannot read */
+html:not([data-sp-official]) .brief-go.btn--xl.is-loading { --btn-bg: var(--action); --btn-fg: var(--text-on-action); }
 html:not([data-sp-official]) .brief-go.btn--xl:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 3px; }
 html:not([data-sp-official]) .brief-ready__txt b { color: var(--text-hi); text-shadow: none; font-weight: 500; }
 html:not([data-sp-official]) .brief-ready__pips::before,
@@ -148,10 +153,19 @@ html:not([data-sp-official]) .dband__name {
     linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, .55) 50%, transparent 92%) top / 100% 1px no-repeat,
     linear-gradient(180deg, rgb(var(--bg-0-rgb) / .55), rgb(var(--bg-0-rgb) / .88) 55%);
 }
-html:not([data-sp-official]) .dband:not(.is-taken):hover { box-shadow: 0 0 0 .03rem var(--text-hi), 0 0 .2rem rgba(255, 255, 255, .25); }
-html:not([data-sp-official]) .dband:focus-visible { box-shadow: 0 0 0 .04rem var(--accent-400); }
-html:not([data-sp-official]) .dband.is-sel { box-shadow: 0 0 0 .03rem var(--accent-400), 0 0 .2rem rgb(var(--accent-glow-rgb) / .35); }
-html:not([data-sp-official]) .dband.is-mine { box-shadow: 0 0 0 .04rem var(--accent-400), 0 0 .2rem rgb(var(--accent-glow-rgb) / .35); }
+/* the card's states, each on its own channel so none hides another (review of #15):
+   - availability: the ring — a taken card (a teammate's pick) keeps its red-tinted ring whatever else holds, its dimmed
+     art and its 已被选择 band; it can still be inspected (selected), which adds the corner brackets, never a blue ring;
+   - selection (the card shown in the detail pane): the accent ring, plus draft.css's corner brackets and notch;
+   - ownership (your pick): the stronger accent ring and its glow, over selection;
+   - hover: the white ring, only on a free card that is neither selected nor yours (those keep their ring and brighten);
+   - keyboard focus: an outline, which never replaces the ring */
+html:not([data-sp-official]) .dband:not(.is-taken):not(.is-sel):not(.is-mine):hover { box-shadow: 0 0 0 .03rem var(--text-hi), 0 0 .2rem rgba(255, 255, 255, .25); }
+html:not([data-sp-official]) .dband.is-sel:not(.is-taken) { box-shadow: 0 0 0 .03rem var(--accent-400), 0 0 .2rem rgb(var(--accent-glow-rgb) / .35); }
+html:not([data-sp-official]) .dband.is-mine:not(.is-taken) { box-shadow: 0 0 0 .04rem var(--accent-400), 0 0 .24rem rgb(var(--accent-glow-rgb) / .5); }
+html:not([data-sp-official]) .dband.is-taken,
+html:not([data-sp-official]) .dband.is-taken:hover { box-shadow: 0 0 0 .03rem rgb(var(--red-premium-rgb) / .55), inset 0 0 0 .02rem #000; }
+html:not([data-sp-official]) .dband:focus-visible { outline: 2px solid var(--text-hi); outline-offset: .06rem; }
 /* an order row: a dark tile edged by a hairline; the current player's card ringed in the accent */
 html:not([data-sp-official]) .dorder__box.is-band { box-shadow: inset 0 0 0 1px var(--rim-hi); }
 html:not([data-sp-official]) .dorder__box.is-band:hover { box-shadow: inset 0 0 0 2px var(--text-hi); }
