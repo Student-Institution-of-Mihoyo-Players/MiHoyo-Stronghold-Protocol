@@ -55,6 +55,9 @@ const SLOTS = [
   [/\.funds(?![\w-])/, ['~="shop_money"', '~="shop_char_card"']],
   [/\.shopbar__row(?![\w-])/, ['~="shop_main"']],
   [/\.scard--(sold|vacant)(?![\w-])/, ['~="shop_card_empty"']],
+  [/\.dpanel(?![\w-])/, ['~="detail_panel"']],
+  [/\.edrawer(?![\w-])|\.edrawer__top(?![\w-])/, ['~="help_battle"']],
+  [/\.rdialog(__box|__title|__sub)?(?![\w-])/, ['~="round_result"']],
 ];
 test('a control a theme pack paints is left to the pack: each rule on it is gated by that slot', () => {
   const missing = [];
@@ -361,4 +364,178 @@ test('the frozen tint lies under every text layer of the card (it never paints o
     }
   }
   assert.deepEqual(failures, []);
+});
+
+// ---- match panels, banners, the round result (Currency Wars' info popups and announcement washes) --------------------
+// Review of #14: the equipment count was hidden with the decorative captions, the white result title sat on bright gold,
+// and the gates missed the perfect / battleEnd slices while one themed banner switched every banner off.
+
+// what css/ui-theme.css lets a theme paint on these components: the html attribute that turns each rule on and the
+// component's own qualifiers ([data-banner="…"], [data-perfect="1"]) — read from the sheet, not listed by hand
+const THEME_RULES = [];
+for (const m of strip(read('public/css/ui-theme.css')).matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+  for (const sel of m[1].split(/,(?![^(]*\))/).map((s) => s.trim()).filter(Boolean)) {
+    const comps = sel.split(/\s+/);
+    const html = comps[0].startsWith('html') ? comps[0] : '';
+    const on = [...html.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').matchAll(/\[data-sp-(slot|slice|banner)[~*]?="[^"]+"\]/g)].map((x) => x[0]);
+    for (const comp of ['pbanner', 'rdialog', 'dpanel', 'edrawer']) {
+      const c = comps.find((p) => new RegExp(`^\\.${comp}(?![\\w-])`).test(p));
+      if (c && on.length) THEME_RULES.push({ sel, comp, on, quals: c.match(/\[[^\]]+\]/g) || [] });
+    }
+  }
+}
+/** Could an Astral rule's component compound and a theme rule's qualifiers both hold on one element? */
+function overlaps(astralCompound, quals) {
+  for (const q of quals) {
+    const [, attr, val] = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(q) || [];
+    if (!attr) continue;
+    if (astralCompound.includes(`:not([${attr}])`) || astralCompound.includes(`:not(${q})`)) return false;
+    const own = new RegExp(`\\[${attr}="([^"]*)"\\]`).exec(astralCompound.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, ''));
+    if (own && val != null && own[1] !== val) return false;
+  }
+  return true;
+}
+
+test('each banner, result box, detail card and drawer a theme paints is left to it — and only that one (ui-theme.css gates)', () => {
+  assert.ok(THEME_RULES.some((r) => r.comp === 'rdialog' && r.on.includes('[data-sp-banner~="perfect"]')), 'reads the perfect plate');
+  assert.ok(THEME_RULES.some((r) => r.comp === 'pbanner' && r.on.includes('[data-sp-slice~="rest"]')), 'reads the banner slices');
+  const missing = [];
+  for (const { sel } of RULES) {
+    const comps = sel.split(/\s+/);
+    for (const t of THEME_RULES) {
+      const c = comps.find((p) => new RegExp(`^\\.${t.comp}(?![\\w-])`).test(p));
+      if (!c || !overlaps(c, t.quals)) continue;
+      for (const on of t.on) if (!comps[0].includes(`:not(${on})`)) missing.push(`${sel} — :not(${on}) (ui-theme: ${t.sel})`);
+    }
+  }
+  assert.deepEqual([...new Set(missing)], []);
+});
+
+test('one themed banner leaves the other banners Astral (the gate is per banner id, not any data-sp-banner)', () => {
+  const pb = RULES.filter((r) => /\.pbanner(?![\w-])/.test(r.sel));
+  assert.ok(pb.length > 0);
+  for (const { sel } of pb) assert.doesNotMatch(sel.split(/\s+/)[0], /:not\(\[data-sp-banner\]\)/, sel);
+  for (const id of ['gameStart', 'rest', 'effectChoose']) {
+    assert.ok(pb.some((r) => r.sel.includes(`.pbanner[data-banner="${id}"]`) && r.sel.includes(`:not([data-sp-banner~="${id}"])`)), `${id} keeps the Astral look while another id is themed`);
+  }
+  assert.ok(pb.some((r) => r.sel.includes('.pbanner:not([data-banner])')), 'an unthemable banner is always Astral');
+});
+
+// the detail card's / the drawer's own parts, styled without naming .dpanel / .edrawer: each carries the card's gate
+const PARTS_OF = [
+  [/^\.(dpanel|dhead|dsec|dskill|dstat|drange|dhp|dtag|dsp)/, ['detail_panel']],
+  [/^\.(edrawer|erow|etag|iband|ihead)/, ['help_battle']],
+];
+test('a themed detail card or drawer keeps its own inside too: every rule on its parts carries the theme gate', () => {
+  const missing = [];
+  for (const { sel } of RULES) {
+    const parts = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').split(/\s+/).slice(1);
+    for (const [re, slots] of PARTS_OF) {
+      if (!parts.some((p) => re.test(p))) continue;
+      for (const slot of slots) for (const kind of ['slot', 'slice']) if (!sel.includes(`:not([data-sp-${kind}~="${slot}"])`)) missing.push(`${sel} — ${kind} ${slot}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('a caption that counts something stays: the equipment section keeps its EQUIP used/cap, the fixed captions go', () => {
+  const html = { tag: 'html', classes: new Set(), attrs: {} };
+  const caption = (section) => [html, node(['dpanel']), node(['dsec', section]), node(['dsec__title', 'sw-sec__head'], { tag: 'h4' }), node(['micro'], { tag: 'span' })];
+  const hidden = (chain) => RULES.some((r) => r.decls.display === 'none' && matches(r.sel, chain, null));
+  assert.equal(hidden(caption('dsec--equip')), false, 'EQUIP n/m (detailPanel.js slotPolicy.slotsUsed / slotCap) stays visible');
+  for (const s of ['dsec--skill', 'dsec--talent', 'dsec--module', 'dsec--morph']) assert.equal(hidden(caption(s)), true, `${s}: its fixed English caption goes`);
+  assert.equal(hidden([html, node(['dpanel']), node(['dsec']), node(['dsec__title']), node(['micro'], { tag: 'span' })]), true, 'EFFECT / ABILITIES / TERRAIN / DEVICE');
+  const shown = RULES.find((r) => r.decls.color && matches(r.sel, caption('dsec--equip'), null));
+  assert.ok(shown, 'the count has its own style');
+});
+
+// the inks of the announcements over what is under them: the box is see-through, so the worst battlefield (white, black)
+const PANEL_THEMES = {
+  astral: THEMES.astral,
+  classic: THEMES.classic,
+  // a light custom theme: its ink follows (dark on light), not the old fixed white
+  light: { ...ROOTV, '--bg-0': '#eef0fa', '--text-hi': '#14162e', '--rim': 'rgba(20, 22, 46, .2)' },
+  // a dark theme with very light status colours: the brightest washes the title can meet
+  'bright-status': { ...ROOTV, '--gold': '#fff2a8', '--orange-hi': '#ffc890', '--red-premium': '#ffb4bc', '--pb': '#fff2a8' },
+};
+const UNDER = { white: [255, 255, 255], black: [0, 0, 0] };
+const num = (re, text) => { const m = re.exec(text); assert.ok(m, `${re} in ${text.slice(0, 80)}`); return Number(m[1]); };
+
+test('the round result and the phase banners keep their title and plate ink over a bright or dark battlefield, in every theme', () => {
+  const failures = [];
+  const box = RULES.find((r) => /\.rdialog:not\(\[data-perfect="1"\]\) \.rdialog__box$/.test(r.sel)).decls.background;
+  const washP = num(/var\(--rd\) (\d+)%, transparent/, box) / 100;
+  const baseA = num(/rgb\(var\(--bg-0-rgb\) \/ ([.\d]+)\) 30%/, box);
+  const title = RULES.find((r) => /\.rdialog:not\(\[data-perfect="1"\]\) \.rdialog__title$/.test(r.sel)).decls;
+  const sub = RULES.find((r) => /\.rdialog:not\(\[data-perfect="1"\]\) \.rdialog__sub$/.test(r.sel)).decls;
+  const band = RULES.find((r) => /\.pbanner:not\(\[data-banner\]\) \.pbanner__band$/.test(r.sel)).decls.background;
+  const bandP = num(/var\(--pb\) (\d+)%, transparent\) 22%/, band) / 100;
+  const bandA = num(/rgb\(var\(--bg-0-rgb\) \/ ([.\d]+)\) 14%/, band);
+  const pTitle = RULES.find((r) => /\.pbanner:not\(\[data-banner\]\) \.pbanner__title$/.test(r.sel)).decls;
+  const pSub = RULES.find((r) => /\.pbanner:not\(\[data-banner\]\) \.pbanner__sub$/.test(r.sel)).decls;
+  for (const [themeName, theme] of Object.entries(PANEL_THEMES)) {
+    for (const [underName, under] of Object.entries(UNDER)) {
+      const base = over([...rgbOf(theme['--bg-0']), baseA], under);
+      for (const rd of ['--gold', '--orange-hi', '--red-premium']) {
+        const wash = over([...rgbOf(theme[rd]), washP], base);
+        const t = ratio(colour(title.color, theme), wash);
+        // the title is large display type (≥ 24px bold): 3:1; the plate's line is body text: 4.5:1
+        if (t < 3) failures.push(`${themeName} · ${underName} · result title on ${rd}: ${t.toFixed(2)}:1`);
+        const plate = over(colour(sub.background, theme), wash);
+        const s = ratio(colour(sub.color, theme), plate);
+        if (s < 4.5) failures.push(`${themeName} · ${underName} · result line on ${rd}: ${s.toFixed(2)}:1`);
+      }
+      const bbase = over([...rgbOf(theme['--bg-0']), bandA], under);
+      for (const pbc of ['--accent-500', '--orange-hi', '--red-premium', '--gold', '--info']) {
+        const wash = over([...rgbOf(theme[pbc]), bandP], bbase);
+        const t = ratio(colour(pTitle.color, theme), wash);
+        if (t < 3) failures.push(`${themeName} · ${underName} · banner title on ${pbc}: ${t.toFixed(2)}:1`);
+        const s = ratio(colour(pSub.color, theme), over(colour(pSub.background, theme), wash));
+        if (s < 4.5) failures.push(`${themeName} · ${underName} · banner line on ${pbc}: ${s.toFixed(2)}:1`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('the panels\' section tags, name band, counts and a shop card\'s alliances keep their ink (Astral, Classic)', () => {
+  const failures = [];
+  const slab = (theme) => over(colour('rgb(14 14 20 / .95)', theme), colour('var(--bg-0)', theme));
+  const check = (label, theme, ink, face, need, under = slab(theme)) => {
+    const f = over(colour(face, theme), under);
+    const r = ratio(over(colour(ink, theme), f), f);
+    if (r < need) failures.push(`${label}: ${r.toFixed(2)}:1`);
+  };
+  const tagInk = rule(/\.dsec__title \.sw-sec__name$/).color;
+  for (const [themeName, theme] of Object.entries({ astral: THEMES.astral, classic: THEMES.classic })) {
+    for (const sec of ['skill', 'talent', 'module']) check(`${themeName} · ${sec} tag`, theme, tagInk, rule(new RegExp(`\\.dsec--${sec} \\.dsec__title$`))['--sec'], 4.5);
+    const gold = rule(/\.dsec--equip \.dsec__title \.sw-sec__name$/);
+    check(`${themeName} · equipment tag`, theme, gold.color, gold.background, 4.5);
+    check(`${themeName} · equipment count`, theme, rule(/\.dsec--equip \.dsec__title \.micro$/).color, 'rgba(0, 0, 0, 0)', 4.5);
+    const now = rule(/\.bpop__sec--now h4 \.sw-sec__name$/);
+    check(`${themeName} · current effect tag`, theme, now.color, now.background, 4.5);
+    const name = rule(/\.dhead__name$/);
+    for (const tier of TIERS) check(`${themeName} · name on ${tier}`, theme, name.color, stops(name.background.replace(/var\(--dtc\)/g, `var(${tier})`))[0], 4.5);
+    // a shop card's alliance names over the band's densest stop, with the brightest portrait under it
+    const bonds = rule(/\.scard\.scard--reg \.scard__bonds$/).background;
+    const ink = rule(/\.scard\.scard--reg \.scard__bond$/).color;
+    check(`${themeName} · alliances on a white portrait`, theme, ink, stops(bonds).pop(), 4.5, [255, 255, 255]);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('the detail card and its popups keep their boxes: the layer only repaints them', () => {
+  const moved = [];
+  for (const { sel, decls } of RULES) {
+    // the styled element is the last compound: the panel itself, not a tag inside it
+    const subject = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').split(/\s+/).pop() || '';
+    if (!/\.(dpanel|bpop|edrawer)(?![\w-])/.test(subject)) continue;
+    for (const p of Object.keys(decls)) if (/^(position|left|right|top|bottom|inset|width|height|max-height|margin|padding|transform)/.test(p)) moved.push(`${sel} — ${p}`);
+  }
+  assert.deepEqual(moved, []);
+});
+
+test('a boss or bounty row keeps its colour while hovered', () => {
+  assert.match(rule(/\.erow--boss:hover$/)['border-color'], /orange/);
+  assert.match(rule(/\.erow--bounty:hover$/)['border-color'], /gold/);
 });
