@@ -1,0 +1,71 @@
+// test/ui/lobby-astral.browser.test.js — the Astral title and lobby layer (public/css/screens/lobby-astral.css) as Chrome
+// renders the real app (title, then a callsign, then the lobby), desktop and phone: with the layer switched off and on,
+// every control keeps its place and size (only the season's decorative lettering in the centre stack may go); the season's
+// red accent is gone from the lobby; the labels the layer keeps stay drawn.
+//
+// Opt-in (starts Chrome): RENDER_E2E=1 node --test test/ui/lobby-astral.browser.test.js
+
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const enabled = process.env.RENDER_E2E === '1' && existsSync(CHROME);
+const skip = enabled ? false : 'set RENDER_E2E=1 (needs Chrome)';
+
+const TITLE = ['.title-login', '.title-login input', '.title-login .btn', '.title-lang', '.title-stats', '.title-settings', '.title-guide'];
+const LOBBY = ['.lobby-hub .topbar', '.lobby-hub .topbar .btn', '.hub-plate', '.hub-entry', '.hub-tile', '.tips', '.hub-ach', '.tips__nav'];
+
+describe('the title and lobby layer in headless Chrome', { skip }, () => {
+  let srv, browser;
+  before(async () => {
+    const puppeteer = (await import('puppeteer-core')).default;
+    const { startServer } = await import('../../server/index.js');
+    srv = await startServer({ port: 0, host: '127.0.0.1', quiet: true });
+    browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-first-run'] });
+  });
+  after(async () => {
+    await browser?.close();
+    await srv?.close();
+  });
+
+  const settle = async (page) => {
+    await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }'; document.head.append(s); });
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 300)); }
+    await new Promise((r) => setTimeout(r, 800));
+  };
+  const boxes = (page, sels) => page.evaluate((sels) => sels.flatMap((s) => [...document.querySelectorAll(s)].map((e, i) => {
+    const r = e.getBoundingClientRect(); return `${s}#${i} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)}`;
+  })), sels);
+  const layer = (page, on) => page.evaluate((on) => { [...document.styleSheets].find((s) => (s.href || '').includes('lobby-astral.css')).disabled = !on; }, on);
+  const same = async (page, sels) => {
+    await layer(page, false); await new Promise((r) => setTimeout(r, 200)); const off = await boxes(page, sels);
+    await layer(page, true); await new Promise((r) => setTimeout(r, 200)); const on = await boxes(page, sels);
+    assert.ok(off.length >= 4, `reads the screen (${off.length})`);
+    return off.map((b, i) => (b === on[i] ? null : `${b} → ${on[i]}`)).filter(Boolean);
+  };
+
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: the title and the lobby keep every control's box; the season's red is gone`, async () => {
+      const page = await (await browser.createBrowserContext()).newPage();
+      await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
+      await page.goto(`http://127.0.0.1:${srv.port}/?lang=zh`, { waitUntil: 'load' });
+      await page.waitForSelector('.title-login input', { timeout: 30000 });
+      await settle(page);
+      assert.deepEqual(await same(page, TITLE), [], 'title');
+      await page.click('.title-login input'); await page.keyboard.type('Doctor'); await page.keyboard.press('Enter');
+      await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+      await settle(page);
+      assert.deepEqual(await same(page, LOBBY), [], 'lobby');
+      const r = await page.evaluate(() => {
+        const hub = document.querySelector('.lobby-hub'); const v = getComputedStyle(hub).getPropertyValue('--accent-500').trim();
+        const root = getComputedStyle(document.documentElement).getPropertyValue('--accent-500').trim();
+        const shown = (s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none');
+        return { v, root, season: hub.dataset.season, labels: shown('.hub-tile__label') && shown('.hub-entry__name') && shown('.hub-plate__label, .hub-plate .btn__label') };
+      });
+      assert.equal(r.v, r.root, `the lobby's accent is the theme's (season ${r.season})`);
+      assert.equal(r.labels, true, 'the Chinese labels stay');
+      await page.close();
+    });
+  }
+});

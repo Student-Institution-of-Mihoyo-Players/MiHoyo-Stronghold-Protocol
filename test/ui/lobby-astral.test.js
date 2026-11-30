@@ -1,0 +1,85 @@
+// The Astral title and lobby layer (public/css/screens/lobby-astral.css, docs/UI-STYLE.md §4): Currency Wars' lobby
+// look on Stronghold Protocol's layout. It loads in page order, steps aside for an official-art theme, hides only
+// decoration (fixed English captions, aria-hidden art) and keeps the season's labels readable on the sky.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { colourChannels } from '../../shared/plugins/theme.js';
+import { CLASSIC_TOKENS } from '../../shared/uiThemePresets.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+const RULES = [];
+for (const m of strip(read('public/css/screens/lobby-astral.css')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const decls = Object.fromEntries([...m[2].matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map(([, p, v]) => [p.trim(), v.trim()]));
+  for (const sel of m[1].split(/,(?![^(]*\))/).map((s) => s.trim()).filter(Boolean)) RULES.push({ sel, decls });
+}
+const ROOTV = {};
+for (const block of strip(read('public/css/theme.css')).matchAll(/:root\s*\{([^}]+)\}/g)) {
+  for (const [, n, v] of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) ROOTV[n] = v.trim();
+}
+const rule = (re) => { const r = RULES.find((x) => re.test(x.sel)); assert.ok(r, `rule ${re}`); return r.decls; };
+
+test('the page loads the layer after the title / lobby sheets and before devices.css and the interface theme', () => {
+  const html = read('public/index.html');
+  const at = (p) => html.indexOf(`href="${p}"`);
+  const layer = at('/css/screens/lobby-astral.css');
+  assert.ok(layer > 0);
+  for (const s of ['/css/screens/title.css', '/css/screens/lobby.css', '/css/screens/prematch-astral.css']) assert.ok(layer > at(s), s);
+  assert.ok(layer < at('/css/devices.css') && layer < at('/css/ui-theme.css'));
+});
+
+test('every rule steps aside for an official-art theme', () => {
+  assert.deepEqual(RULES.filter((r) => !r.sel.startsWith('html:not([data-sp-official])')).map((r) => r.sel), []);
+});
+
+test('only decoration is hidden: fixed English captions, aria-hidden art, the season lettering and brackets', () => {
+  const hidden = RULES.filter((r) => r.decls.display === 'none' || r.decls.visibility === 'hidden').map((r) => r.sel.replace('html:not([data-sp-official]) ', ''));
+  const allowed = [/^\.title-bg > \*$/, /^\.title-screen > \.cross$/, /^\.hub-reg > \*$/, /^\.hub-bg > \*$/, /^\.hub-radar$/,
+    /^\.title-corner--tl$/, /^\.title-corner--tr \.micro$/, /^\.title-login \.micro$/, /^\.hub-reg__(word|wordtext|brk)$/,
+    /^\.lobby-hub \.hub-tile__en$/, /^\.lobby-hub \.tips__head \.micro$/, /^\.lobby-hub \.hub-plate__tag$/,
+    /^\.lobby-hub \.hub-entry \.hub-entry__(en|corner)$/, /^\.emblem__bracket$/];
+  for (const s of hidden) assert.ok(allowed.some((re) => re.test(s)), `${s} is not a known decoration`);
+  // the backdrops are aria-hidden; the captions are literals
+  assert.match(read('public/js/screens/lobby.js'), /<div class="hub-bg" aria-hidden="true">/);
+  assert.match(read('public/js/screens/lobby.js'), /<div class="hub-radar" aria-hidden="true">/);
+  assert.match(read('public/js/screens/title.js'), /class=\$\{`title-bg[^`]*`\} aria-hidden/);
+  assert.match(read('public/js/screens/lobby.js'), /<span class="hub-plate__tag">REPORT<\/span>/);
+  assert.match(read('public/js/screens/lobby.js'), /<\$\{MicroLabel\}>TACTICAL TIPS<\/\/>/);
+  // a season's tokens go back to the theme's (not to a new colour)
+  const season = rule(/\.lobby-hub\.lobby-hub\[data-season\]$/);
+  for (const k of ['--accent-400', '--accent-500', '--accent-600', '--accent-glow']) assert.equal(season[k], 'inherit', k);
+});
+
+const THEMES = { astral: { ...ROOTV }, classic: { ...ROOTV, ...CLASSIC_TOKENS } };
+const rgbOf = (v) => (colourChannels(v) || '0 0 0').split(' ').map(Number);
+function colour(value, theme) {
+  const v = value.trim();
+  let m = /^var\((--[\w-]+)\)$/.exec(v);
+  if (m) return colour(theme[m[1]], theme);
+  m = /^color-mix\(in srgb, (.+?) ([\d.]+)%, (.+)\)$/.exec(v);
+  if (m) { const a = colour(m[1], theme); const b = colour(m[3], theme); const p = Number(m[2]) / 100; return [0, 1, 2].map((i) => a[i] * p + b[i] * (1 - p)); }
+  return rgbOf(v);
+}
+const lum = ([r, g, b]) => [r, g, b].map((c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test('titles and mode cards keep their ink on the sky and on their faces (Astral, Classic)', () => {
+  const failures = [];
+  const sky = RULES.find((r) => r.decls['--astral-sky']).decls['--astral-sky'];
+  const bloom = /radial-gradient\(60% 55% at 50% 42%, (color-mix\([^()]*(?:\([^()]*\)[^()]*)*\))/.exec(sky)[1];
+  for (const [name, th] of Object.entries(THEMES)) {
+    const check = (label, ink, face, need) => { const r = ratio(colour(ink, th), colour(face, th)); if (r < need) failures.push(`${name} · ${label}: ${r.toFixed(2)}:1`); };
+    check('lobby title on the bloom', rule(/\.hub-center__title$/).color, bloom, 4.5);
+    check('version line on the bloom', rule(/\.hub-center__en$/).color, bloom, 4.5);
+    check('title tag line on the bloom', rule(/\.title-tag$/).color, bloom, 4.5);
+    const coop = rule(/\.hub-entry\.hub-entry--coop$/);
+    check('同盟模拟 on its light face', coop.color, 'var(--paper-2)', 4.5);
+    check('a light plate', 'var(--text-on-paper)', 'var(--paper-2)', 4.5);
+    check('独立模拟 on its violet face', rule(/\.hub-entry\.hub-entry$/).color, 'color-mix(in srgb, var(--accent-800) 72%, var(--tier-4))', 4.5);
+  }
+  assert.deepEqual(failures, []);
+});
