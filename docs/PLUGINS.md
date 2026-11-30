@@ -216,6 +216,19 @@ GitHub Release. March 7th is the working example. `npm run package:march7` build
 files against the release lock, and extracts them into `plugins/hsr-march-test/`. Each new first-party plugin that needs
 automatic installation requires its own setup and release-packaging integration. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
 
+### Plugin release checklist
+
+Follow this checklist when adding a first-party plugin that ships with the game or changing the files it ships.
+
+1. Add a per-plugin file list in [`tools/package.mjs`](../tools/package.mjs), following `ANAXA_FILES`. List
+   `plugin.json`, `plugin.lock.json`, the README, and each required data, code, and translation file. Connect the
+   list to `isPluginResource` and `PLAYER_MARKDOWN` so the release includes the files and rewrites README links.
+2. Keep runtime media Git-ignored and package it in the plugin's separate assets ZIP. Keep the game release
+   allowlist limited to the tracked files that the plugin needs.
+3. Add the shipped files to `REQUIRED` and representative media paths to `PRIVATE` in
+   [`test/plugin-package.test.js`](../test/plugin-package.test.js). Run `node --test test/plugin-package.test.js`
+   to confirm the full and lite release plans include the plugin files and exclude its media.
+
 ## 6. Content identity (`cs`)
 
 Every server names the content its rooms play with a hash, **`cs`** (`shared/plugins/identity.js`):
@@ -674,9 +687,9 @@ Official mappings need local extraction. `/studio/console.html` stays vanilla-on
 operator there as a reference. API names are in [PLUGIN-API.md](PLUGIN-API.md).
 ### 9.1 Theme variables
 
-A cosmetic plugin (and a trusted one) may set `theme.vars`, a map of custom properties to values. A flat map whose every key starts with `--` is the same declaration [ASSUMED]. A single relative JSON file may hold either shape, checked by the same validator when scanned. The permission is `theme`. The names are only the colour, time and easing tokens this installation defines on `:root` (`shared/plugins/theme.js`, from `public/css/theme.css`). A colour is `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, or `rgb()` / `rgba()` / `hsl()` / `hsla()` with numbers and percentages. A time is `0–2000ms` or `0–2s`. An easing is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `step-start`, `step-end`, or `cubic-bezier()` with x in 0–1. `url(`, `var(`, `calc(`, quotes, backslashes and `; { } < >` are refused. [ASSUMED] At most 64 variables; each raw value is at most 400 characters (UTF-16 code units), checked before trimming or parsing on both server and client. The schema declares the same value bound. One bad name or value refuses the whole theme on our manifests (`PLUGIN_THEME_NAME`, `PLUGIN_THEME_VALUE`, `PLUGIN_THEME_LIMIT`, `PLUGIN_THEME_SHAPE`, `PLUGIN_THEME_URL`). `check --strict`, the registry and the studio call the same function.
+A cosmetic plugin (and a trusted one) may set `theme.vars`, a map of custom properties to values. A flat map whose every key starts with `--` is the same declaration [ASSUMED]. A single relative JSON file may hold either shape, checked by the same validator when scanned. The permission is `theme`. The names are only the colour, time and easing tokens this installation defines on `:root` (`shared/plugins/theme.js`, from `public/css/theme.css`; the colour roles are [UI-STYLE.md](UI-STYLE.md) §1), and the 0.4 names `--mint-*`, `--ice*` and `--text-on-mint`, which are written as the roles they became (`LEGACY_TOKEN_NAMES`). The page also writes a colour's `-rgb` channel twin, which is never set directly. A colour is `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, or `rgb()` / `rgba()` / `hsl()` / `hsla()` with numbers and percentages. A time is `0–2000ms` or `0–2s`. An easing is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `step-start`, `step-end`, or `cubic-bezier()` with x in 0–1. `url(`, `var(`, `calc(`, quotes, backslashes and `; { } < >` are refused. [ASSUMED] At most 64 variables; each raw value is at most 400 characters (UTF-16 code units), checked before trimming or parsing on both server and client. The schema declares the same value bound. One bad name or value refuses the whole theme on our manifests (`PLUGIN_THEME_NAME`, `PLUGIN_THEME_VALUE`, `PLUGIN_THEME_LIMIT`, `PLUGIN_THEME_SHAPE`, `PLUGIN_THEME_URL`). `check --strict`, the registry and the studio call the same function.
 
-The page writes the variables of the player's switched-on personal cosmetic plugins with `documentElement.style.setProperty`, in plugin-id order. [ASSUMED] The later id wins a shared token, and the 外观插件 panel names that plugin. Switching one off removes the properties at once. A room's visual set does not apply them, and they are never sent. No stylesheet is injected. [ASSUMED] Fonts, z-index, `--t`, `--bk-l`, `--bk-w`, `--sa-*`, `--tap-min` and properties that are not on `:root` are not tokens. Functions/keywords are lowercase; numbers are decimal without exponents or an explicit plus, with CSS ASCII whitespace. Cubic-bezier y values may be any finite number.
+The page writes the variables of the player's switched-on personal cosmetic plugins with `documentElement.style.setProperty`, in plugin-id order. [ASSUMED] The later id wins a shared token (a 0.4 name and its role are the same token), and the 外观插件 panel names that plugin. Switching one off removes the properties at once. The plugins are a layer over the interface theme (`shared/themeLayers.js`), so a token the selected theme pack or preset also sets shows that theme's value again. A room's visual set does not apply them, and they are never sent. No stylesheet is injected. [ASSUMED] Fonts, z-index, `--t`, `--bk-l`, `--bk-w`, `--sa-*`, `--tap-min` and properties that are not on `:root` are not tokens. Functions/keywords are lowercase; numbers are decimal without exponents or an explicit plus, with CSS ASCII whitespace. Cubic-bezier y values may be any finite number.
 
 ### 9.2 Announcements (公告)
 

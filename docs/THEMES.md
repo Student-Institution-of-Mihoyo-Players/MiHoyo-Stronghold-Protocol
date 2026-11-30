@@ -9,9 +9,11 @@ owner in `plugins/` ([PLUGINS.md](PLUGINS.md)): a cosmetic plugin can be room-wi
 operator art, models and voices. A theme cannot change gameplay, the battle record, `cs` / `vs`, or operator /
 enemy art. It restyles panels, colours, phase plates and a few voice lines on this screen only.
 
-The built-in look is *Stronghold Terminal*. Choosing it clears the pack. [ASSUMED] That card stays today's look, even
-though the official default skin `ac_n_initial` has the same name. The official art is a separate card,
-*Stronghold Terminal (Official Art)*, and only when that pack is installed.
+The built-in look is *Astral Terminal* (星穹终端, [UI-STYLE.md](UI-STYLE.md)). Choosing it clears the pack. The card
+*Protocol Terminal (Classic)* (`preset:classic`) is a built-in colour preset: the 0.4 palette, with the same
+shapes and layout (`shared/uiThemePresets.js`). It cannot be deleted. Presets have their own `preset:` namespace, which no pack id can match, so an imported pack of any id (`classic` included) stays itself. The official art is a separate card,
+*Stronghold Terminal (Official Art)*, shown only when that pack is installed. An official pack is painted over the
+Classic palette, because its pictures are the original game's.
 
 Nothing in a pack is read as CSS, HTML or script. An imported path is never fetched: no `http`, no `..`, no
 absolute path. Images and audio become `blob:` URLs. `cssUrl` still accepts `blob:` only. The page's CSP
@@ -35,7 +37,7 @@ is stripped). Other files that the manifest does not name are ignored and listed
   "thumbnail": "thumb.png",
   "preview": "preview.png",
   "colors": { "skinLightColor": "#00FFC4" },
-  "tokens": { "--mint-400": "#9fd0c4" },
+  "tokens": { "--accent-400": "#9fd0c4" },
   "images": { "shop_main": "ui/shop.png", "prep_ready": { "src": "ui/ready.png", "slice": [12, 24, 12, 24] } },
   "banners": { "gameStart": "fx/start.webp", "rest": { "src": "fx/rest.webp", "slice": [8, 9, 10, 11] } },
   "voice": { "AUTOCHESS_GAME_START": ["v/start1.ogg", "v/start2.ogg"] },
@@ -74,7 +76,7 @@ built-in look). Every storage call is caught. When storage is blocked, the impor
 the page says so. Switching applies at once. A missing file falls back to the built-in look for that slot only.
 
 Design tokens (`tokens`) use the same allowlist and grammar as a cosmetic plugin (`shared/plugins/theme.js`,
-`THEME_TOKENS` / `acceptThemeValue`). They are written on `<html>` and recolor every screen this player sees,
+`THEME_TOKENS` / `tokenWrites`; the roles are [UI-STYLE.md](UI-STYLE.md) §1). They are written on `<html>`, a colour with its `-rgb` twin, as the theme layer under the player's cosmetic plugins (`shared/themeLayers.js`), and recolor every screen this player sees,
 including the lobby. They do not recolor anyone else's screen.
 
 ## Colours

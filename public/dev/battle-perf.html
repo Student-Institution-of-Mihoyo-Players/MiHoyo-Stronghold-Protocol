@@ -29,7 +29,7 @@
     .bp button, .bp select { font: 13px/1.2 var(--font-cjk); color: var(--text-hi); background: var(--bg-2); border: 1px solid var(--line-2);
       padding: 5px 8px; cursor: pointer; min-height: 30px; }
     .bp button:hover, .bp select:hover { border-color: var(--line-3); }
-    .bp button:focus-visible, .bp select:focus-visible, .bp summary:focus-visible { outline: 2px solid var(--mint-500); outline-offset: 1px; }
+    .bp button:focus-visible, .bp select:focus-visible, .bp summary:focus-visible { outline: 2px solid var(--accent-500); outline-offset: 1px; }
     .bp button:disabled { opacity: .5; cursor: default; }
     .bp-ctl { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
     .bp-ctl select { min-width: 0; }
@@ -51,17 +51,17 @@
     .bp-key i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; }
 
     .bp .bp-measure { position: relative; overflow: hidden; width: 100%; min-height: 36px; font-weight: 700;
-      color: var(--text-on-mint); background: var(--mint-500); border-color: var(--mint-500); }
-    .bp .bp-measure:hover { background: var(--mint-400); border-color: var(--mint-400); }
-    .bp-fill { position: absolute; inset: 0; background: var(--mint-800); transform-origin: left; transform: scaleX(0); }
-    .bp .bp-measure.is-running { color: var(--text-hi); background: var(--mint-900); border-color: var(--mint-700); cursor: default; opacity: 1; }
+      color: var(--text-on-accent); background: var(--accent-500); border-color: var(--accent-500); }
+    .bp .bp-measure:hover { background: var(--accent-400); border-color: var(--accent-400); }
+    .bp-fill { position: absolute; inset: 0; background: var(--accent-800); transform-origin: left; transform: scaleX(0); }
+    .bp .bp-measure.is-running { color: var(--text-hi); background: var(--accent-900); border-color: var(--accent-700); cursor: default; opacity: 1; }
     .bp-measure.is-running .bp-fill { animation: bp-fill 10s linear forwards; }
     .bp-measure span { position: relative; }
     @keyframes bp-fill { to { transform: scaleX(1); } }
 
     .bp-result { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
     .bp-verdict { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; color: var(--text-hi); font-weight: 700; }
-    .bp-verdict::before { content: ''; width: 10px; height: 10px; flex: none; align-self: center; background: var(--v, var(--mint-500)); }
+    .bp-verdict::before { content: ''; width: 10px; height: 10px; flex: none; align-self: center; background: var(--v, var(--accent-500)); }
     .bp-verdict small { font-weight: 400; color: var(--text-lo); font-size: 12px; }
     .bp-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .bp-sum div { display: grid; background: var(--bg-1); border: 1px solid var(--line); padding: 5px 7px; min-width: 0; }
@@ -109,7 +109,7 @@
         <canvas id="strip" role="img" aria-label="近 10 秒逐帧耗时"></canvas>
         <div class="bp-freeze" id="freeze" hidden>测量进行中，图表暂停刷新以避免干扰结果</div>
       </div>
-      <div class="bp-key"><span><i style="background:var(--mint-500)"></i>≤ 16.7 ms（≥ 60 FPS）</span><span><i style="background:var(--amber)"></i>16.7–33.3 ms</span><span><i style="background:var(--red)"></i>&gt; 33.3 ms（卡顿帧）</span></div>
+      <div class="bp-key"><span><i style="background:var(--accent-500)"></i>≤ 16.7 ms（≥ 60 FPS）</span><span><i style="background:var(--amber)"></i>16.7–33.3 ms</span><span><i style="background:var(--red)"></i>&gt; 33.3 ms（卡顿帧）</span></div>
       <button class="bp-measure" id="measure" type="button" disabled><i class="bp-fill" aria-hidden="true"></i><span id="measure-label">开始测量（10 秒）</span></button>
       <div class="bp-result" id="result" hidden aria-live="polite">
         <div class="bp-verdict" id="verdict"></div>

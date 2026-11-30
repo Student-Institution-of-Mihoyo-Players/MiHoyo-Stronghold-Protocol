@@ -76,7 +76,7 @@ All file paths are relative to `theme.json` using `/` (no URLs, absolute paths, 
 
 (`garrisonIconColor2` and `garrisonIconColor3` are accepted cleanly though unused.)
 
-`tokens` overrides global CSS design variables (`--bg-0`–`--bg-4`, `--bg-glass`, `--line*`, `--mint-*`, `--gold`, `--amber`, `--orange`, `--red`, `--ice`, `--text-*`, `--diff-*`, `--tier-1`–`--tier-6`, `--t-fast`/`--t-med`/`--t-slow` `0–2000ms`, `--ease-out`/`--ease-in-out`; full reference in [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md)). Example: `"tokens": { "--t-fast": "0s" }`.
+`tokens` overrides the colour roles and other design variables ([UI-STYLE.md](UI-STYLE.md) §1: `--bg-0`–`--bg-4`, `--bg-glass`, `--line*`, `--paper`, `--accent-*`, `--gold`, `--amber`, `--orange`, `--red`, `--info`, `--text-*`; the 0.4 names `--mint-*` / `--ice*` still work, `--diff-*`, `--tier-1`–`--tier-6`, `--t-fast`/`--t-med`/`--t-slow` `0–2000ms`, `--ease-out`/`--ease-in-out`; full reference in [PLUGIN-GUIDE.md](PLUGIN-GUIDE.md)). Example: `"tokens": { "--t-fast": "0s" }`.
 
 ## 5. UI Image Slots
 

@@ -78,6 +78,17 @@ export function chessPortraitUrl(m, chess, { skin = null } = {}) {
   return (chess?.isGolden ? str(byChar.portraitE2) : null) || str(byChar.portrait);
 }
 
+/** Large artwork for details and room cards. Outfits can supply a portrait in place of an illustration. */
+export function chessIllustrationUrl(m, chess, { skin = null } = {}) {
+  const chars = obj(obj(m)?.chars);
+  const id = str(chess?.charId) || str(chess?.assets?.portrait);
+  const own = chars && id ? chars[id] || chars[id.replace(/_(1|2)$/, '')] : null;
+  return skinPicture(m, chess, skin, 'illust')
+    || skinPicture(m, chess, skin, 'portrait')
+    || str(own?.illust)
+    || chessPortraitUrl(m, chess);
+}
+
 /** Skill icon of a chess record (manifest `skills[iconId]`, else the empty skill sprite). */
 export function skillIconUrl(m, chess) {
   const skills = obj(obj(m)?.skills);

@@ -161,16 +161,16 @@ function Ridges() {
   return html`<svg class="title-bg__ridges" viewBox="0 0 1920 420" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="ridge-far" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#16231f" /><stop offset="1" stop-color="#0a0e0d" />
+        <stop offset="0" style="stop-color: var(--bg-2)" /><stop offset="1" style="stop-color: var(--bg-0)" />
       </linearGradient>
       <linearGradient id="ridge-near" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#0f1714" /><stop offset=".6" stop-color="#080b0a" />
+        <stop offset="0" style="stop-color: var(--bg-1)" /><stop offset=".6" style="stop-color: var(--bg-0)" />
       </linearGradient>
       <linearGradient id="ridge-edge" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#17f9b7" stop-opacity="0" />
-        <stop offset=".3" stop-color="#17f9b7" stop-opacity=".55" />
-        <stop offset=".7" stop-color="#17f9b7" stop-opacity=".55" />
-        <stop offset="1" stop-color="#17f9b7" stop-opacity="0" />
+        <stop offset="0" style="stop-color: var(--accent-glow)" stop-opacity="0" />
+        <stop offset=".3" style="stop-color: var(--accent-glow)" stop-opacity=".55" />
+        <stop offset=".7" style="stop-color: var(--accent-glow)" stop-opacity=".55" />
+        <stop offset="1" style="stop-color: var(--accent-glow)" stop-opacity="0" />
       </linearGradient>
     </defs>
     <path class="ridge ridge--far" fill="url(#ridge-far)" stroke="url(#ridge-edge)"
