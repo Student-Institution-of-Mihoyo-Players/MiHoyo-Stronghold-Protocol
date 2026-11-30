@@ -5,20 +5,20 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "8b5375b9d6aa2d08ffa566e7924efc49e7dc8b0b770d548a69e1df51efd9f613",
-      "bytes": 3280
+      "sha256": "e207dfcee9c12d2f3d1304678762c354f215983544a3aecb4c387b44d204b436",
+      "bytes": 3762
     },
     "assets/art/hysilens/avatar.png": {
-      "sha256": "b60725c9a2e9b86406e4ae5a2b182d0f47779823678929b07aa140e2f9b49e54",
-      "bytes": 60803
+      "sha256": "3282e1c701dc692013a7484c6c3af8a64fcf9dc9fe0efcb14d9f38678cebae27",
+      "bytes": 153831
     },
     "assets/art/hysilens/illustration.png": {
-      "sha256": "792c1199a5916b96febf18b23a4608891b4ca048174bd8b86b8b4de0f2025d6a",
-      "bytes": 283591
+      "sha256": "ea67ac98246b247e89d201c148bf317e19f033d742773960f24aaa459ef76536",
+      "bytes": 1399711
     },
     "assets/art/hysilens/shop-portrait.png": {
-      "sha256": "34abe0de716d8d49c84fc507b7a52bf973a1f84ef65c9830078eff1dbed54c23",
-      "bytes": 123712
+      "sha256": "cd9b9a736595a7789719a75d1e222c200c96a921ec3f12eb1425fab1671f754b",
+      "bytes": 569327
     },
     "assets/spine/hysilens/1410.png": {
       "sha256": "c46c54acc6c5055306c6afd3e03ae8cdec112f8988645248d4794cb7f06b30b5",

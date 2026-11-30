@@ -11,12 +11,12 @@ Enable `hsr-hysilens` in the room's Plugins menu. Hysilens appears as a tier-2 M
 
 The battle rig uses the supplied 1410 Q-version Spine files. The standing setup rebinds the stockings to the thighs, tucks the lining under the skirt and plants both boots under the hips. The combat clips reuse the supplied blade and closed-eye expression, with authored foot placement, arm poses and effects. The official demonstration is the visual reference. [Official Hysilens character preview](https://www.youtube.com/watch?v=2Eh8Y8DEAeE)
 
-The avatar and cards use the supplied icon and DragaliaArchive reference sheet. The full and lite game releases include the plugin definition. Extract `hsr-hysilens-1.0.4-assets.zip` into `plugins/hsr-hysilens/` to install its media.
+The avatar, shop portrait, and full illustration are cropped and scaled from Hysilens's official *Honkai: Star Rail* splash art ([BWIKI `海瑟音立绘.png`](https://wiki.biligame.com/sr/%E6%96%87%E4%BB%B6:%E6%B5%B7%E7%91%9F%E9%9F%B3%E7%AB%8B%E7%BB%98.png) · [Honkai: Star Rail Wiki `Character Hysilens Splash Art.png`](https://honkai-star-rail.fandom.com/wiki/File:Character_Hysilens_Splash_Art.png)). The full and lite game releases include the plugin definition. Extract `hsr-hysilens-1.0.4-assets.zip` into `plugins/hsr-hysilens/` to install its media.
 
-Run the following commands from a source checkout with Node, Python, Pillow and both original ZIPs and the eight downloaded MP3s.
+Run the following commands from a source checkout with Node, Python, Pillow, both original ZIPs, the official splash art PNG, and the eight downloaded MP3s (pass `--splash-art` alone to regenerate only the avatar, shop portrait, and illustration):
 
 ```sh
-python3 local-art/hysilens-spine-3.8/build-media.py <1410-rig-zip> <hysilens-art-zip> --voices <mp3-directory>
+python3 local-art/hysilens-spine-3.8/build-media.py <1410-rig-zip> <hysilens-art-zip> --splash-art <official-splash-art-png> --voices <mp3-directory>
 node tools/plugin.mjs pack hsr-hysilens
 node tools/plugin.mjs check hsr-hysilens --strict
 ```

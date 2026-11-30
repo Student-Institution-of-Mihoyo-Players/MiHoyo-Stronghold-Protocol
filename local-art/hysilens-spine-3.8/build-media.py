@@ -1,4 +1,4 @@
-"""Build the local Hysilens media and editable combat skeleton from the two supplied ZIPs."""
+"""Build the local Hysilens media and editable combat skeleton from the supplied ZIPs and official splash art."""
 
 import argparse
 import io
@@ -30,39 +30,18 @@ def read_image(archive, name):
     return Image.open(io.BytesIO(archive.read(name))).convert('RGBA')
 
 
-def reference_crop(image, box):
-    # Coordinates use a 1500px-wide view of the supplied reference sheet.
-    scale = image.width / 1500
-    return image.crop(tuple(round(p * scale) for p in box))
+def export_cards(splash_path, dest):
+    splash = Image.open(splash_path).convert('RGBA')
+    w, h = splash.size
 
+    def crop_norm(x0, y0, x1, y1, size):
+        box = (round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h))
+        return splash.crop(box).resize(size, Image.Resampling.LANCZOS)
 
-def export_cards(archive, dest):
-    icon = read_image(archive, '海瑟音/-/BTD Hysilens icon.png')
-    icon = icon.crop(icon.getbbox()).resize((180, 180), Image.Resampling.LANCZOS)
-    icon.save(dest / 'avatar.png')
-
-    sheet = read_image(archive, '海瑟音/Hysilens model references by DragaliaArchive.png')
-    figure = reference_crop(sheet, (715, 16, 962, 351))
-    outline = [
-        (822, 16), (863, 16), (884, 88), (919, 109), (966, 153), (945, 161),
-        (922, 151), (894, 136), (889, 157), (917, 223), (934, 286), (928, 309),
-        (870, 310), (878, 350), (803, 350), (808, 315), (745, 330), (730, 305),
-        (765, 203), (785, 147), (771, 143), (721, 165), (715, 148), (747, 115), (796, 89),
-    ]
-    mask = Image.new('L', figure.size)
-    sx, sy = figure.width / 247, figure.height / 335
-    ImageDraw.Draw(mask).polygon([((x - 715) * sx, (y - 16) * sy) for x, y in outline], fill=255)
-    red, green, blue, _ = figure.split()
-    min_channel = ImageChops.darker(red, ImageChops.darker(green, blue))
-    matte = min_channel.point([255 if v < 246 else round((255 - v) * 255 / 9) for v in range(256)])
-    figure.putalpha(ImageChops.multiply(mask, matte))
-
-    portrait_box = (797, 18, 881, 186)
-    portrait = figure.crop(tuple(round((p - start) * scale) for p, start, scale in
-                                 zip(portrait_box, (715, 16, 715, 16), (sx, sy, sx, sy))))
-    portrait = portrait.resize((180, 360), Image.Resampling.LANCZOS)
-    portrait.save(dest / 'shop-portrait.png')
-    figure.resize((494, 670), Image.Resampling.LANCZOS).save(dest / 'illustration.png')
+    crop_norm(490 / 2048, 530 / 2048, 815 / 2048, 855 / 2048, (256, 256)).save(dest / 'avatar.png')
+    crop_norm(465 / 2048, 420 / 2048, 1025 / 2048, 1540 / 2048, (360, 720)).save(dest / 'shop-portrait.png')
+    # Center the vertical illustration on Hysilens so tall room cards (object-position: 50% 12%) frame her face and torso.
+    crop_norm(220 / 2048, 100 / 2048, 1270 / 2048, 1900 / 2048, (700, 1200)).save(dest / 'illustration.png')
 
 
 def sword(archive, size):
@@ -158,10 +137,17 @@ def export_spine(rig_archive, art_archive, dest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('rig_zip', type=Path, help='Downloaded 1410 Spine ZIP')
-    parser.add_argument('art_zip', type=Path, help='Downloaded Hysilens references ZIP')
+    parser.add_argument('rig_zip', nargs='?', type=Path, help='Downloaded 1410 Spine ZIP')
+    parser.add_argument('art_zip', nargs='?', type=Path, help='Downloaded Hysilens references ZIP (for the sword blade)')
+    parser.add_argument('--splash-art', type=Path, help='Downloaded official Honkai: Star Rail Hysilens splash art PNG')
     parser.add_argument('--voices', type=Path, help='Directory containing the eight downloaded Chinese MP3s')
     args = parser.parse_args()
+
+    if bool(args.rig_zip) != bool(args.art_zip):
+        parser.error('rig_zip and art_zip must be provided together')
+    if not (args.rig_zip or args.splash_art or args.voices):
+        parser.error('provide rig_zip and art_zip, --splash-art, and/or --voices')
+
     if args.voices:
         dest = PLUGIN / 'voice'
         dest.mkdir(exist_ok=True)
@@ -177,15 +163,19 @@ def main():
         ]:
             shutil.copyfile(args.voices / source, dest / target)
 
-    spine = PLUGIN / 'assets' / 'spine' / 'hysilens'
-    art = PLUGIN / 'assets' / 'art' / 'hysilens'
-    for folder in [CACHE, spine, art]:
-        folder.mkdir(parents=True, exist_ok=True)
+    if args.rig_zip and args.art_zip:
+        spine = PLUGIN / 'assets' / 'spine' / 'hysilens'
+        for folder in [CACHE, spine]:
+            folder.mkdir(parents=True, exist_ok=True)
+        with ZipFile(args.rig_zip) as rig_archive, ZipFile(args.art_zip) as art_archive:
+            export_spine(rig_archive, art_archive, spine)
 
-    with ZipFile(args.rig_zip) as rig_archive, ZipFile(args.art_zip) as art_archive:
-        export_spine(rig_archive, art_archive, spine)
-        export_cards(art_archive, art)
-    print(f'Exported local media to {PLUGIN / "assets"} and editable Spine JSON to {CACHE}')
+    if args.splash_art:
+        art = PLUGIN / 'assets' / 'art' / 'hysilens'
+        art.mkdir(parents=True, exist_ok=True)
+        export_cards(args.splash_art, art)
+
+    print(f'Exported local media to {PLUGIN / "assets"}')
 
 
 if __name__ == '__main__':
