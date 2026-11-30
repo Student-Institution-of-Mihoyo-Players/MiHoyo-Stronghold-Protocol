@@ -38,6 +38,10 @@ export function explainTestDetail(detail) {
     case 'layers': return t('层数不能减少');
     case 'timers': return t('作战进行中不能开关计时');
     case 'bond': return t('这个盟约不能在本模式使用');
+    case 'chessUnknown': return t('当前对局没有这个干员');
+    case 'chessDiy': return t('这个自选干员槽位还没有填入干员');
+    case 'bondChoice': return t('请先选择本局盟约分组');
+    case 'chessBanned': return t('这个干员所属盟约在本局已被禁用');
     default: return '';
   }
 }
