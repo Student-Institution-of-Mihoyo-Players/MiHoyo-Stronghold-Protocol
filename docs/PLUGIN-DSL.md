@@ -42,8 +42,9 @@ Every action delegates directly to built-in engine helpers: `buff` (`addBuff`, a
 
 `[ASSUMED]` `then` chains up to 4 levels (placed beside an action or inside its object, never both) and runs per-target for targeted actions (`damage`, `status`, `buff`, `heal`, `sp`, `push`, `pull`, `shield`) or once after completion for others.
 
-`damage.interval` [ASSUMED] applies a periodic damage buff to each chosen target. The first hit comes after the
-interval (1/30–30 seconds), for a total of `times` hits (1–8, default 1). Each hit uses the amount calculated on
+`damage.interval` [ASSUMED] applies a periodic damage buff to each chosen target. Hits are due at successive
+multiples of the interval (1/30–30 seconds) after application, for a total of `times` hits (1–8, default 1).
+Each hit lands on the first simulation tick at or after its due time and uses the amount calculated on
 application, applies the target's mitigation, and bypasses dodge by default. The buff stays on the target as it moves
 out of range, and reapplication from the same source and skill refreshes it. `then` runs when the buff is applied.
 

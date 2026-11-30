@@ -446,6 +446,37 @@ test('always waits until the first deploy when the unit is not alive yet', () =>
   assert.equal(unit.s.atk, before + 7);
 });
 
+test('periodic damage measures intervals from opening hooks and expires after the last hit', () => {
+  const id = 'dsl_dot_clock';
+  const cases = [
+    { when: 'battleStart', interval: TICK, hitTicks: [1, 2] },
+    { when: 'deploy', interval: 1, hitTicks: [30, 60] },
+    { when: 'battleStart', interval: 1.5 * TICK, hitTicks: [2, 3] },
+  ];
+  for (const { when, interval, hitTicks } of cases) {
+    const spec = {
+      dsl: 1, pluginId: 'dotclock',
+      talents: [{ when, do: [{ damage: { target: 'self', amount: 20, interval, times: 2 } }] }],
+    };
+    const h = makeBattle({
+      content: 'generic', autoFinish: false,
+      units: [{ chessId: id, row: 10, col: 5 }],
+      defs: { chess: { [id]: chessRec({ id, profession: 'WARRIOR' }) } },
+      kits: { [id]: kitOfSpec(spec) },
+    });
+    const hits = [];
+    h.b.on('damaged', ({ dmg }) => {
+      if (dmg.tags.includes('dot')) hits.push(h.b.tickCount);
+    });
+    h.step(hitTicks.at(-1) + 1);
+    assert.deepEqual(hits, hitTicks, when);
+    assert.ok(!h.unit(id).buffs.some((buff) => buff.tags.includes('dot')));
+    h.step(2);
+    assert.deepEqual(hits, hitTicks);
+    assert.deepEqual(h.b.errors, []);
+  }
+});
+
 test('allAllies stays on the owner in a unite battle', () => {
   const idA = 'dsl_cross_a';
   const idB = 'dsl_cross_b';

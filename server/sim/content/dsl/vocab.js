@@ -350,20 +350,25 @@ function doDamage(body, target, rt) {
     const times = body.times ?? 1;
     if (!tags.includes('dot')) tags.push('dot');
     const { battle, pluginId, skill } = rt;
+    const appliedAt = battle.time;
+    let pulse = 1;
     battle.addBuff(target, {
       key: `dsl:${pluginId}:dot:${src.id}:${skill?.id ?? ''}`,
       source: src,
-      duration: times * interval,
-      interval,
+      // The buff pass can count the application tick toward expiry.
+      duration: times * interval + battle.dt,
       visible: true,
       tags: ['plugin:' + pluginId, 'dot'],
-      onTick({ unit }) {
+      onTick({ unit, buff }) {
+        if (battle.time + 1e-9 < appliedAt + pulse * interval) return;
+        const last = pulse++ === times;
         battle.dealDamage({
           source: src, target: unit, amount, type: body.type || 'phys',
           attackType: 'BUFF', calculation: 'precomputed',
           canDodge: body.canDodge ?? false, ignoreSelect: true,
           isSkill: !!body.isSkill, tags: tags.slice(),
         });
+        if (last) battle.removeBuff(unit, buff);
       },
     });
     return;
