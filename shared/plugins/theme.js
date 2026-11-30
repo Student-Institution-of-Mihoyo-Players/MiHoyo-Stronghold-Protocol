@@ -20,6 +20,7 @@ export const THEME_TOKENS = Object.freeze({
   '--bg-0': 'colour', '--bg-1': 'colour', '--bg-2': 'colour', '--bg-3': 'colour', '--bg-4': 'colour', '--bg-glass': 'colour',
   '--line': 'colour', '--line-2': 'colour', '--line-3': 'colour', '--paper': 'colour', '--paper-2': 'colour',
   '--rim': 'colour', '--rim-hi': 'colour', '--action': 'colour', '--text-on-action': 'colour',
+  '--commit': 'colour', '--commit-hi': 'colour', '--text-on-commit': 'colour',
   '--accent-300': 'colour', '--accent-400': 'colour', '--accent-500': 'colour', '--accent-600': 'colour', '--accent-glow': 'colour',
   '--accent-700': 'colour', '--accent-800': 'colour', '--accent-900': 'colour',
   '--accent-a10': 'colour', '--accent-a20': 'colour', '--accent-a35': 'colour',
@@ -55,7 +56,7 @@ export const CHANNEL_TOKENS = Object.freeze(new Set([
   '--bg-0', '--bg-1', '--bg-2', '--bg-3', '--bg-4', '--line', '--paper', '--paper-2',
   '--accent-400', '--accent-500', '--accent-600', '--accent-glow', '--accent-700', '--accent-800', '--accent-900',
   '--gold', '--gold-2', '--amber', '--orange', '--orange-hi', '--red', '--red-premium', '--info',
-  '--text-hi', '--text-md', '--text-lo', '--text-on-accent', '--text-on-paper',
+  '--text-hi', '--text-md', '--text-lo', '--text-on-accent', '--text-on-paper', '--commit',
 ]));
 
 /** The token a name is written as: itself, or the role a 0.4 name became. */

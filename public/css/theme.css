@@ -70,6 +70,11 @@
   --action: #f3f5ff;
   --text-on-action: #0f1337;
 
+  /* the commit action (Ready, Currency Wars' Battle): orange in Astral, the 0.4 mint in Classic */
+  --commit: #b5361a;
+  --commit-hi: #cc4519;
+  --text-on-commit: #ffffff;
+
   /* difficulty (shared/constants.js DIFFICULTY_COLORS) */
   --diff-funny: #f6a329;
   --diff-normal: #e85a1a;
@@ -121,6 +126,7 @@
   --text-lo-rgb: 142 150 198;
   --text-on-accent-rgb: 7 16 42;
   --text-on-paper-rgb: 15 19 55;
+  --commit-rgb: 181 54 26;
 
   /* washes, derived from the twins */
   --accent-a10: rgb(var(--accent-500-rgb) / .10);
@@ -144,9 +150,12 @@
   /* type */
   /* the Han / Hangul faces follow <html lang> (ui/lang.js htmlLang; the :lang() rules below): Simplified Chinese by default */
   --cjk-faces: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans CJK SC';
+  /* the Astral game face: Barlow Semi Condensed (Google Fonts, OFL; the index.html web-font link), a condensed sans close
+     to Currency Wars type; Han and Hangul fall through to --cjk-faces, and offline play falls back to the system faces */
+  --font-ui: 'Barlow Semi Condensed', var(--cjk-faces), sans-serif;
   --font-cjk: var(--cjk-faces), sans-serif;
-  --font-num: 'Bender', 'Rajdhani', 'Oxanium', var(--cjk-faces), sans-serif;
-  --font-display: 'Novecento', 'Novecento Wide', 'Oxanium', 'Rajdhani', var(--cjk-faces), sans-serif;
+  --font-num: 'Barlow Semi Condensed', 'Bender', 'Rajdhani', var(--cjk-faces), sans-serif;
+  --font-display: 'Barlow Semi Condensed', 'Novecento', 'Oxanium', var(--cjk-faces), sans-serif;
   --font-mono: 'Bender', 'Oxanium', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* motion */
@@ -220,7 +229,7 @@ body {
   overflow: hidden;
   background: var(--bg-0);
   color: var(--text-hi);
-  font-family: var(--font-cjk);
+  font-family: var(--font-ui);
   font-size: calc(.18 * var(--t));
   line-height: 1.5;
   font-weight: 400;

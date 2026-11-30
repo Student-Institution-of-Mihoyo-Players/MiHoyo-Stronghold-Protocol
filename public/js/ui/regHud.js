@@ -605,20 +605,28 @@ function groupUrl(groups, group, name) {
   return officialAssetUrl(group, entry) || '';
 }
 
+/**
+ * The official sprite groups the regulation shop draws, best first. Only an official-art theme draws them (its own group,
+ * then ac_n_initial under it). The built-in look (Astral), the colour presets and imported packs draw the CSS shapes,
+ * even when the official art is installed (docs/UI-STYLE.md: the Currency Wars look is native; the Arknights chrome is
+ * the 卫戍协议终端（官方贴图） card).
+ * @param {string|null|undefined} themeId
+ */
 function chainOf(themeId) {
   const theme = officialThemeById(themeId);
-  const primary = theme?.group || INITIAL_GROUP;
-  return primary === INITIAL_GROUP ? [INITIAL_GROUP] : [primary, INITIAL_GROUP];
+  if (!theme?.group) return [];
+  return theme.group === INITIAL_GROUP ? [INITIAL_GROUP] : [theme.group, INITIAL_GROUP];
 }
 
 /** Only the active pack (no ac_n_initial fallback). */
 function pickOwn(groups, themeId, name) {
-  return groupUrl(groups, chainOf(themeId)[0], name);
+  const own = chainOf(themeId)[0];
+  return own ? groupUrl(groups, own, name) : '';
 }
 
 /**
- * The official pack whose shop chrome is drawn: the selected official theme when installed, else ac_n_initial when
- * installed, else '' (the CSS shapes). Its prefab decides where the button words and icons sit (css data-reg-theme).
+ * The official pack whose shop chrome is drawn: the selected official theme when installed, else '' (the CSS shapes,
+ * also when no theme is selected). Its prefab decides where the button words and icons sit (css data-reg-theme).
  * @param {Record<string, Record<string, { path?: string }>>|null|undefined} groups
  * @param {string|null|undefined} themeId
  */
@@ -626,7 +634,7 @@ export function regChromeTheme(groups, themeId) {
   const has = (group) => !!(groups && groups[group] && Object.keys(groups[group]).length);
   const theme = officialThemeById(themeId);
   if (theme?.group && has(theme.group)) return theme.group.replace(/^themes\//, '');
-  return has(INITIAL_GROUP) ? INITIAL_GROUP.replace(/^themes\//, '') : '';
+  return '';
 }
 
 function pickSprite(groups, themeId, names) {
@@ -779,35 +787,39 @@ const UP_CLOSURE = Object.freeze({
   ]),
 });
 /** No pack installed (lite zip): ac_n_initial's layout in CSS colours. */
+// The built-in look's upgrade card (no official pack drawn): the Currency Wars "purchase EXP" card, painted from the
+// colour roles (docs/UI-STYLE.md) so a preset or a theme recolours it. Same boxes as the pack's, so the price and the
+// two-tap tip sit where they always did.
 const UP_CSS = Object.freeze({
   need: [],
   cost: 80,
   normal: Object.freeze([
-    { fill: '#107463', r: [0, -1, 112, 188] },
-    { grad: 'repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 .02rem, transparent .02rem .06rem)', r: [0, -1, 112, 188] },
-    { fill: '#0d1f1c', r: [0, 9, 101, 85] },
-    { line: 'rgba(87, 232, 203, .9)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#57e8cb' },
+    { fill: 'var(--accent-800)', r: [0, -1, 112, 188] },
+    { grad: 'linear-gradient(180deg, rgb(var(--accent-700-rgb) / .5), rgb(var(--accent-700-rgb) / 0) 60%)', r: [0, -1, 112, 188] },
+    { grad: 'linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 45%, rgb(var(--bg-0-rgb) / .3))', r: [0, -1, 112, 188] },
+    { fill: 'rgb(var(--bg-0-rgb) / .3)', r: [0, 9, 101, 85] },
+    { line: 'rgba(255, 255, 255, .4)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--text-md)' },
     { line: '#ffffff', r: [0, -1, 111, 188], on: 'armed' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#57e8cb' },
-    { tip: 'tip', r: [0, -45, 100, 30], size: 20, color: '#6eecd2', on: 'idle' },
-    { tip: 'confirm', r: [0, -58, 100, 30], size: 20, color: '#d6fff6', on: 'armed' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--text-hi)' },
+    { tip: 'tip', r: [0, -45, 100, 30], size: 20, color: 'var(--text-hi)', on: 'idle' },
+    { tip: 'confirm', r: [0, -58, 100, 30], size: 20, color: 'var(--text-hi)', on: 'armed' },
   ]),
   disable: Object.freeze([
-    { fill: '#4a4f4e', r: [0, 0, 112, 189] },
-    { fill: '#2b2f2e', r: [0, 9, 101, 85] },
-    { line: 'rgba(160, 160, 160, .6)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#a0a0a0' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#a0a0a0' },
-    { tip: 'tip', r: [0, -44, 100, 30], size: 20, color: '#a0a0a0' },
+    { fill: 'var(--bg-3)', r: [0, 0, 112, 189] },
+    { fill: 'rgb(var(--bg-0-rgb) / .35)', r: [0, 9, 101, 85] },
+    { line: 'var(--rim)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--text-dim)' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--text-lo)' },
+    { tip: 'tip', r: [0, -44, 100, 30], size: 20, color: 'var(--text-lo)' },
   ]),
   max: Object.freeze([
-    { fill: '#0f3b35', r: [0, 0, 112, 189] },
-    { fill: '#0b1d1a', r: [0, 9, 101, 85] },
-    { line: 'rgba(103, 154, 144, .8)', r: [0, 15, 100, 84] },
-    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: '#679a90' },
-    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: '#679a90' },
-    { tip: 'max', r: [0, -44, 100, 30], size: 20, color: '#679a90' },
+    { fill: 'var(--bg-3)', r: [0, 0, 112, 189] },
+    { grad: 'linear-gradient(180deg, rgb(var(--gold-rgb) / .35), rgb(var(--gold-rgb) / .08))', r: [0, 0, 112, 189] },
+    { line: 'rgb(var(--gold-rgb) / .6)', r: [0, 15, 100, 84] },
+    { text: 'LEVEL', r: [1, 40, 70, 14], size: 12, color: 'var(--gold)' },
+    { num: 'text', r: [-1, 15.5, 84, 52], size: 45, color: 'var(--gold)' },
+    { tip: 'max', r: [0, -44, 100, 30], size: 20, color: 'var(--gold)' },
   ]),
 });
 const UPGRADE = Object.freeze({ ac_n_initial: UP_INITIAL, ac_n_iron: UP_IRON, ac_s_closur: UP_CLOSURE });
@@ -932,13 +944,15 @@ export function regChromeStyle(urls) {
 
 /**
  * Character drawn in the regulation funds card.
- * A selected theme's character wins. Otherwise the default shop-up spine when that
- * pack is installed. Null keeps the plate without a portrait (lite zip).
+ * A selected theme's character wins. Otherwise, under an official-art theme, the default shop-up spine when that
+ * pack is installed. Null keeps the plate without a portrait (the built-in look, a lite zip).
  * @param {Record<string, Record<string, { path?: string }>>|null|undefined} groups
  * @param {{ imageUrl?: string, spine?: { skel?: string }, key?: string }|null|undefined} themeCharacter
+ * @param {string|null|undefined} [themeId]
  */
-export function regulationCharacter(groups, themeCharacter) {
+export function regulationCharacter(groups, themeCharacter, themeId) {
   if (themeCharacterKey(themeCharacter)) return themeCharacter;
+  if (!chainOf(themeId).length) return null;
   const skel = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.skel);
   const atlas = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.atlas);
   const png = groupUrl(groups, INITIAL_GROUP, SHOP_SPINE.png);
