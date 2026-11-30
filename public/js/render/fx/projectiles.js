@@ -25,7 +25,7 @@ const BOMBARD_SHELL = Object.freeze({ look: 'mortar', tint: 0xfff2d8, glow: 0xff
 
 const WELT_BOLT = Object.freeze({
   ...PROJ.bolt, tint: 0xffec81, glow: 0xffb81d, trail: 0xffd045, muzzle: 0xffd058, len: 1.18, width: 0.26, head: 0.40,
-  trailTexture: 'motes', handBone: '站左手',
+  trailTexture: 'motes', handBone: '站左手', // i18n-ignore: Spine bone identifier
 });
 
 export class FxProjectiles {
