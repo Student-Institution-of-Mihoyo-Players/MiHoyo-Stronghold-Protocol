@@ -21,6 +21,7 @@ Vanilla matches never touch these files. Data plugins attach battle specs under 
 - [ASSUMED] Content builders reject invalid specs up front; if runtime compilation still fails (`PLUGIN_DSL_*` / `PLUGIN_DATA_BOUND`), that battle aborts as `forced` (`content:dsl`, `result.errors > 0`) without falling back to an empty or generic kit.
 - `budget`: optional integer `1..10000000` (default `8000` `[ASSUMED]` actions per plugin per battle).
 - `skill` defines the default skill; `skills` overrides additional skill IDs. Omitted `duration`/`sp`/`initSp` fall back to operator data; omitted `ammo` evaluates to `0` (`ammo` required for ammo skills); always specify `kind` cleanly. `on` accepts `start` / `end` / `hit` / `attack` / `tick` (`on.start` precedes `skillStart`).
+- For a `duration` skill, `attack.noAttack: true` suspends basic attacks while the skill is active.
 
 Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `script`, `import`.
 
@@ -44,6 +45,12 @@ Every action delegates directly to built-in engine helpers: `buff` (`addBuff`, a
 `statusZone` snapshots a ground position at cast time. Set `at` to `self` (default), `target`, `source`, `lastSpawn`, or `firstEnemyInRange` (uses attack target priority). If the anchor exists, the zone applies `key` and optional `value` through `applyStatus` to targetable enemies within `radius`. Radius and duration accept value expressions and are capped at 10 tiles and 30 seconds. The effect applies immediately and refreshes every three battle ticks until expiry, including after the caster dies or retreats. Enemies leaving the area can retain the status for up to one pulse plus one tick. Each pulse consumes one action, regardless of target count. Optional `fx` emits a procedural effect at the fixed position. A `blackHole` zone also appears in battle snapshots. If the plugin exhausts its budget, refreshes stop and the range indicator expires by the last successful pulse's deadline.
 
 `[ASSUMED]` `then` chains up to 4 levels (placed beside an action or inside its object, never both) and runs per-target for targeted actions (`damage`, `status`, `buff`, `heal`, `sp`, `push`, `pull`, `shield`) or once after completion for others.
+
+`damage.interval` [ASSUMED] applies a periodic damage buff to each chosen target. Hits are due at successive
+multiples of the interval (1/30–30 seconds) after application, for a total of `times` hits (1–8, default 1).
+Each hit lands on the first simulation tick at or after its due time and uses the amount calculated on
+application, applies the target's mitigation, and bypasses dodge by default. The buff stays on the target as it moves
+out of range, and reapplication from the same source and skill refreshes it. `then` runs when the buff is applied.
 
 ## 5. Budgets & Reentrancy
 

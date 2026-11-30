@@ -84,6 +84,7 @@ function compileAttack(atk, env) {
     if (atk[k] != null) out[k] = baked(`skill.attack.${k}`, atk[k], env);
   }
   if (typeof atk.dmgType === 'string') out.dmgType = atk.dmgType;
+  if (atk.noAttack === true) out.noAttack = true;
   if (atk.onHitStatus && typeof atk.onHitStatus === 'object') {
     out.onHitStatus = {
       key: atk.onHitStatus.key,

@@ -49,7 +49,7 @@ const LOCAL_KEY_RE = /^[A-Za-z0-9_\-.:#]+$/;
 const TOP_KEYS = new Set(['dsl', 'pluginId', 'budget', 'skill', 'skills', 'talents', 'trait', 'meta']);
 const SKILL_KEYS = new Set(['kind', 'id', 'duration', 'ammo', 'spCost', 'initSp', 'charges', 'maxCharges', 'spType', 'trigger', 'heal', 'activateOnDeploy', 'mods', 'flags', 'targeting', 'attack', 'on']);
 const TARGET_KEYS = new Set(['rangeGrid', 'priority', 'maxTargets', 'rangeExtend', 'noRangeExtend', 'showOwnRange', 'allInRange']);
-const ATTACK_KEYS = new Set(['atkScale', 'splashRadius', 'maxTargets', 'dmgType', 'onHitStatus']);
+const ATTACK_KEYS = new Set(['atkScale', 'splashRadius', 'maxTargets', 'dmgType', 'noAttack', 'onHitStatus']);
 const TRAIT_KEYS = new Set(['onHitStatus', 'mods']);
 const TALENT_KEYS = new Set(['when', 'seconds', 'below', 'cooldown', 'if', 'do']);
 const ON_KEYS = new Set(['start', 'end', 'hit', 'attack', 'tick']);
@@ -61,7 +61,7 @@ const PREP_BODY_KEYS = Object.freeze({
   gainItem: new Set(['item']),
 });
 const ACTION_BODY_KEYS = Object.freeze({
-  damage: new Set(['target', 'amount', 'times', 'type', 'isSkill', 'isAttack', 'canDodge', 'tags', 'lose', 'minRemain', 'from', 'then']),
+  damage: new Set(['target', 'amount', 'times', 'interval', 'type', 'isSkill', 'isAttack', 'canDodge', 'tags', 'lose', 'minRemain', 'from', 'then']),
   heal: new Set(['target', 'amount', 'then']),
   sp: new Set(['target', 'amount', 'then']),
   dp: new Set(['target', 'amount', 'fx', 'then']),
@@ -171,6 +171,9 @@ function walkSkill(sk, path, fail) {
   if (sk.flags != null) walkMods(sk.flags, `${path}.flags`, fail);
   if (sk.targeting != null) walkTargeting(sk.targeting, `${path}.targeting`, fail);
   if (sk.attack != null) walkAttack(sk.attack, `${path}.attack`, fail);
+  if (sk.attack?.noAttack === true && sk.kind !== 'duration') {
+    fail('PLUGIN_DSL_SKILL', `${path}.attack.noAttack`, 'noAttack 只适用于限时技能');
+  }
   if (sk.on != null) {
     if (!isObj(sk.on)) fail('PLUGIN_DSL_SKILL', `${path}.on`, 'on 必须是对象');
     else {
@@ -195,6 +198,9 @@ function walkTargeting(tg, path, fail) {
 function walkAttack(atk, path, fail) {
   if (!isObj(atk)) { fail('PLUGIN_DSL_SKILL', path, 'attack 必须是对象'); return; }
   rejectUnknown(atk, ATTACK_KEYS, path, 'PLUGIN_DSL_SKILL', fail, '未知 attack 字段');
+  if (Object.hasOwn(atk, 'noAttack') && typeof atk.noAttack !== 'boolean') {
+    fail('PLUGIN_DSL_SKILL', `${path}.noAttack`, 'noAttack 必须是布尔值');
+  }
   for (const k of ['atkScale', 'splashRadius', 'maxTargets']) if (atk[k] != null) walkValue(atk[k], `${path}.${k}`, fail);
   if (atk.onHitStatus != null) {
     if (!isObj(atk.onHitStatus) || typeof atk.onHitStatus.key !== 'string') fail('PLUGIN_DSL_SKILL', `${path}.onHitStatus`, 'onHitStatus 需要 key');
@@ -291,6 +297,14 @@ function walkActionBody(verb, body, path, fail) {
     if (body.amount != null) walkValue(body.amount, `${path}.amount`, fail);
     if (body.times != null && !(Number.isInteger(body.times) && body.times >= 1 && body.times <= TIMES_MAX)) {
       fail('PLUGIN_DSL_NUMBER', `${path}.times`, `times 必须是 1 到 ${TIMES_MAX} 的整数`);
+    }
+    if (Object.hasOwn(body, 'interval')) {
+      if (typeof body.interval !== 'number' || !Number.isFinite(body.interval) || body.interval < TICK || body.interval > 30) {
+        fail('PLUGIN_DSL_NUMBER', `${path}.interval`, 'interval 必须在 1/30 到 30 秒之间');
+      }
+      if (body.lose || body.minRemain != null || body.isAttack) {
+        fail('PLUGIN_DSL_ACTION', path, '持续伤害不能与生命流失或攻击标记一起使用');
+      }
     }
     if (body.minRemain != null) walkValue(body.minRemain, `${path}.minRemain`, fail);
   }

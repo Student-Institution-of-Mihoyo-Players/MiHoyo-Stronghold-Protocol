@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { makeBattle } from '../helpers/battleHarness.js';
+import { enemyRec, makeBattle } from '../helpers/battleHarness.js';
 import { fixture } from '../helpers/contentFixtures.js';
 import { buildContentSet, contentSetFiles } from '../../server/plugins/contentSet.js';
 import { DataSource } from '../../server/sim/simdata.js';
@@ -68,6 +68,72 @@ function melee(id, dsl) {
 }
 
 const passive = { dsl: 1, skill: { kind: 'passive', mods: { atkPct: 0.5 } } };
+
+test('Hysilens swings for physical damage and her song follows only the enemies in range at the cast', (t) => {
+  const f = fixture(t);
+  const source = new URL('../../plugins/hsr-hysilens/', import.meta.url);
+  const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, source), 'utf8'));
+  const plugin = read('plugin.json');
+  delete plugin.assets;
+  plugin.permissions = ['data.add', 'dsl'];
+  const id = 'hsr-hysilens';
+  f.put(id, plugin, {
+    'data/operator.json': read('data/operator.json'),
+    'i18n/en.json': read('i18n/en.json'),
+  });
+  const set = buildContentSet({ registry: f.registry, ids: [id] });
+  assert.deepEqual(set.problems, []);
+
+  for (const [form, atk] of [['a', 530], ['b', 680]]) {
+    const chessId = `chess_x_hsr_hysilens_one_${form}`;
+    assert.equal(set.data.chess[chessId].position, 'MELEE');
+    const h = makeBattle({
+      data: new DataSource(set.data),
+      units: [{ chessId, row: 10, col: 5 }],
+      autoFinish: false,
+    });
+    h.step();
+    const unit = h.unit(chessId);
+    const def = enemyRec({ key: 'dummy', hp: 50000, def: 100, speed: 0 });
+    const spawn = (r, c) => h.b.spawnEnemy(def.key, { routeIndex: 0, pos: [r, c], def });
+    const affected = [spawn(10, 5), spawn(10, 6)];
+    const unaffected = spawn(10, 9);
+    const attacks = [];
+    const pulses = [];
+    let castTime = null;
+    h.b.on('skillStart', () => { castTime = h.b.time; });
+    h.b.on('damaged', ({ source, target, dmg, amount }) => {
+      if (source !== unit) return;
+      assert.equal(dmg.type, 'phys');
+      if (dmg.tags.includes('dot')) pulses.push({ id: target.id, time: h.b.time, amount });
+      else if (dmg.isAttack) attacks.push({ time: h.b.time, amount });
+    });
+
+    h.step(2);
+    assert.equal(attacks[0]?.amount, atk - 100);
+    assert.equal(castTime, null);
+    unit.skill.gainSp(12, 'talent');
+    h.runUntil(() => castTime !== null, 1);
+    assert.notEqual(castTime, null);
+    assert.equal(pulses.length, 0);
+    assert.equal(h.b.relocate(unit, 11, 5), true);
+    const late = spawn(11, 6);
+    h.run(4.25);
+    assert.equal(pulses.length, 8);
+    for (const enemy of affected) {
+      const hits = pulses.filter(({ id }) => id === enemy.id);
+      assert.equal(hits.length, 4);
+      for (const [i, hit] of hits.entries()) {
+        close(hit.time - castTime, i + 1);
+        close(hit.amount, atk * 0.6 - 100);
+      }
+    }
+    assert.ok(!pulses.some(({ id }) => id === late.id || id === unaffected.id));
+    assert.ok(attacks.length > 1, 'basic attacks resume after playing the violin');
+    assert.ok(attacks.every(({ time }) => time < castTime || time >= castTime + 1.6 - 1e-7));
+    assert.deepEqual(h.b.errors, []);
+  }
+});
 
 test('a data-plugin DSL operator fights the same battle on the server and in the browser loader', async (t) => {
   const f = fixture(t);

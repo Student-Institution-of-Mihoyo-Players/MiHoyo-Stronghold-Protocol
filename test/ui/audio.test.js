@@ -677,6 +677,25 @@ describe('operator battle voice', () => {
     }
   });
 
+  test('Hysilens speaks on a hostile basic attack and selects from both cast lines', () => {
+    const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-hysilens/plugin.json')));
+    const { charId } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-hysilens', operators[0])));
+    const manager = new AudioManager({ getManifest: () => ({ audio }) });
+    manager.ctx = {};
+    manager.voiceGain = {};
+    const played = [];
+    manager._playVoice = (url) => played.push(url);
+    manager.setFieldUnits([{ id: 1, side: 'ally', spine: charId }, { id: 2, side: 'enemy', spine: 'target' }]);
+    manager.handleBattleEvents([['atk', 1, 1, 'none'], ['atk', 1, 2, 'none'], ['atk', 1, 2, 'none']]);
+    assert.deepEqual(played, ['voice/basic-attack.mp3']);
+    manager.handleBattleEvents([['skill', 1, 1], ['atk', 1, 2, 'none'], ['dmg', 2, 50, 'phys']]);
+    const bank = audio.voice[charId].skill1;
+    assert.equal(played.length, 2);
+    assert.ok(bank.includes(played[1]));
+    assert.deepEqual([0, 0.999].map((roll) => voiceLine(audio, charId, 'skill1', 'cn', () => roll).url),
+      ['voice/tide-strings-01.mp3', 'voice/tide-strings-02.mp3']);
+  });
+
   test('AudioManager.voice: manifest slots (a drawn array), the gate, and the battle events that drive them', async () => {
     const fw = fakeWindow();
     const origFetch = globalThis.fetch;
