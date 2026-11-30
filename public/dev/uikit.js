@@ -12,12 +12,11 @@
     import { DIFFICULTIES, EMOTE_THEMES, EMOTES } from '/shared/constants.js';
     import { EmoteWheel, EmoteBubble, EmoteArt } from '/js/ui/emotes.js';
 
-    const SWATCHES = [
-      ['bg-0', '#0c0f0e'], ['bg-1', '#141816'], ['bg-2', '#1e2421'], ['line', '#2f3a35'],
-      ['mint-500', '#4ed8af'], ['mint-400', '#59f4ca'], ['mint-600', '#35d8b4'], ['mint-glow', '#17f9b7'],
-      ['gold', '#ffc600'], ['amber', '#f6a329'], ['orange', '#e85a1a'], ['red', '#e73118'], ['abyss', '#ff0024'],
-      ['premium', '#ff5454'], ['ice', '#9fd4ff'], ['text-lo', '#8a948f'],
-    ];
+    // the colour roles (docs/UI-STYLE.md §1), painted from the live tokens, so the kit shows the selected look or preset
+    const SWATCHES = ['bg-0', 'bg-1', 'bg-2', 'line', 'paper', 'accent-500', 'accent-400', 'accent-600', 'accent-glow',
+      'gold', 'amber', 'orange', 'red', 'red-abyss', 'red-premium', 'info', 'text-lo',
+      'tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'tier-6'];
+    const tokenValue = (n) => globalThis.getComputedStyle?.(document.documentElement).getPropertyValue(`--${n}`).trim() || '';
     const BONDS = ['yanShip', 'sargonShip', 'victoriaShip', 'kjeragShip', 'preciShip', 'swiftShip', 'deputShip', 'investShip'];
 
     function Sec({ n, title, micro, children }) {
@@ -92,7 +91,7 @@
         </header>
 
         <${Sec} n="01" title="色板" micro="PALETTE">
-          <div class="row">${SWATCHES.map(([n, c]) => html`<div class="swatch" key=${n}><i style=${`background:${c}`}></i><b>${n}</b>${c}</div>`)}</div>
+          <div class="row">${SWATCHES.map((n) => html`<div class="swatch" key=${n}><i style=${`background:var(--${n})`}></i><b>${n}</b>${tokenValue(n)}</div>`)}</div>
         <//>
 
         <${Sec} n="02" title="字体" micro="TYPOGRAPHY">

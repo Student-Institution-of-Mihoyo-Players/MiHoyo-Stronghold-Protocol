@@ -689,7 +689,7 @@ test('盟约 cards: the official empty card at the official proportions and the 
   assert.match(css, /\.scard\.scard--vacant\.has-empty-art:not\(\.scard--reg\) \{ background: none; border-color: transparent; overflow: visible; \}/);
   assert.match(css, /\.scard\.scard--vacant\.has-empty-art:not\(\.scard--reg\) > \.scard__soldtxt \{ display: none; \}/);
   assert.match(css, /\.scard__emptybox \{ position: absolute; left: 0; right: 0; top: 50%; transform: translateY\(-50%\);/);
-  assert.match(css, /\.scard\.has-backing:not\(\.scard--reg\) \{ background: var\(--scard-under\) var\(--scard-under-pos, center\) \/ var\(--scard-under-size, 100% 100%\) no-repeat, #151a18; \}/);
+  assert.match(css, /\.scard\.has-backing:not\(\.scard--reg\) \{ background: var\(--scard-under\) var\(--scard-under-pos, center\) \/ var\(--scard-under-size, 100% 100%\) no-repeat, var\(--bg-1\); \}/);
   assert.match(css, /\.scard\.has-backing:not\(\.scard--reg\) > \.scard__bg \{ display: none; \}/);
   // the 盟约 operator / item card carries the backing (卫戍协议终端's bg_black) when the shop passes one
   const backing = { style: { '--scard-under': 'url("/assets/local/themes/ac_n_initial/sprites/bg_black.webp")', '--scard-under-size': '100% 100%', '--scard-under-pos': '50% 50%' } };

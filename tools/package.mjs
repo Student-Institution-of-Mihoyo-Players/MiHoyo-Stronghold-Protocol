@@ -134,6 +134,8 @@ export const PLAYER_DOC_DIRS = ['docs/examples/ui-theme-demo/'];
 export const AUTHOR_TEST_FILES = ['test/helpers/battleHarness.js'];
 const MARCH7_FILES = [MARCH7_LOCK, ...['README.md', 'plugin.json', 'data/operator.json']
   .map((file) => `plugins/hsr-march-test/${file}`)];
+const ANAXA_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/operator.json']
+  .map((file) => `plugins/hsr-anaxa-test/${file}`);
 const CURRENCY_PROTOCOL_FILES = [
   'README.md', 'plugin.json', 'plugin.lock.json', 'i18n/en.json',
   'modules/bonds/chimera-garden/README.md', 'modules/bonds/chimera-garden/bond.json',
@@ -141,7 +143,8 @@ const CURRENCY_PROTOCOL_FILES = [
 ].map((file) => `plugins/currency-protocol/${file}`);
 /** Only these repository-owned plugin resources ship. Plugin media is distributed separately. */
 export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md'
-  || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel) || CURRENCY_PROTOCOL_FILES.includes(rel);
+  || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel)
+  || ANAXA_FILES.includes(rel) || CURRENCY_PROTOCOL_FILES.includes(rel);
 /** Research tables read at run time: server/sim/nodeData.js (the Node sim's fallback) and tools/fetch-assets.mjs. */
 export const RUNTIME_RESEARCH = ['sources/arknights/03-operators.json', 'sources/arknights/05-enemies.json', 'sources/arknights/05-maps.json', 'sources/arknights/07-assets.json'];
 /** The start scripts (scripts/make-windows-bundle.mjs is the maintainer's Windows pack, docs/WINDOWS.md). */
@@ -164,7 +167,7 @@ const NOT_TRACKED_SHIP = ['public/dev/', 'public/assets/', 'public/fonts/', 'pub
 export const PLAYER_NPM_SCRIPTS = ['start', 'setup', 'doctor', 'launch', 'postinstall', 'vendor', 'assets'];
 /** Markdown copied into the zip. Relative links to anything else are rewritten at stage time. */
 export const PLAYER_MARKDOWN = [
-  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
+  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...ANAXA_FILES, ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
 ].filter((f) => f.endsWith('.md'));
 /** Where a packaged doc link points when the file itself is not in the zip. */
 export const GITHUB_REPO = 'https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol';

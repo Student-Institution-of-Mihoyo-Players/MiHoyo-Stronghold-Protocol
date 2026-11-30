@@ -110,6 +110,18 @@ Share `<id>-<version>.zip` for server owners to unzip directly into `plugins/` (
 5. Pick safe visual `{ ref }` sources under Borrow Existing Assets.
 6. Save, verify via **Trial Battle**, and pack. CLI equivalent: `node tools/plugin.mjs new operator my-operator --target Texas`.
 
+### Currency Protocol character art
+
+Give each new character three separate images under `assets/art/<character>/`. In the plugin manifest, map them under `assets.chars[<charId>]`.
+
+| Manifest field | Screen | Framing |
+| --- | --- | --- |
+| `avatar` | Operator Loadout (干员调配) and other small icons | Square head crop. Keep the face readable at small sizes. |
+| `portrait` | Shop card | Head and shoulders in a tall crop (for example, 180 × 360). Keep the head in the upper part of the image. |
+| `illust` | Character details and room card | Larger illustration with the character centered. Check the room card's narrow crop in game. |
+
+If existing characters only define `portrait`, details and room cards can use it as a fallback. Keep Currency Protocol character media in each character's separate assets ZIP.
+
 ## Writing DSL Talents & Prep Effects
 
 1. Create **DSL Skill / Talent** (starts with a +50% ATK Caster + R1 15 Funds prep file, or presets: *Earthspirit*, *Insider*, *Texas*, *Kazemaru*, *Lee*).

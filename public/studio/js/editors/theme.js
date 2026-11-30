@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from '../../../vendor/hooks.module.js';
 import { html, Button } from '../../../js/ui/components.js';
 import { t } from '../../../../shared/i18n.js';
-import { THEME_TOKENS, acceptThemeValue } from '../../../../shared/plugins/theme.js';
+import { LEGACY_TOKEN_NAMES, THEME_TOKENS, acceptThemeValue, tokenWrites } from '../../../../shared/plugins/theme.js';
 import { presentationOptions } from '../presentation.js';
 import { NumberField, Select, without } from './controls.js';
 import { Line, PresentationIssues } from './presentationControls.js';
 
-/** Restore both values and priorities when leaving the editor, including unsaved drafts. */
+/**
+ * Paint the draft as the page would (shared/plugins/theme.js tokenWrites: a 0.4 name repaints its role, a colour its
+ * -rgb twin). Leaving the editor restores every property written, values and priorities, including unsaved drafts.
+ */
 export function previewTheme(style, vars) {
-  const before = Object.keys(THEME_TOKENS).map(key => [key, style.getPropertyValue(key), style.getPropertyPriority(key)]);
-  for (const [key, value] of Object.entries(vars)) if (acceptThemeValue(key, value)) style.setProperty(key, value);
+  const writes = Object.entries(vars).flatMap(([key, value]) => tokenWrites(key, value));
+  const before = [...new Set(writes.map(([name]) => name))].map(name => [name, style.getPropertyValue(name), style.getPropertyPriority(name)]);
+  for (const [name, value] of writes) style.setProperty(name, value);
   return () => { for (const [key, value, priority] of before) { if (value) style.setProperty(key, value, priority); else style.removeProperty(key); } };
 }
 // Native colour inputs are opaque RGB; the adjacent text control retains alpha / hsl spellings unchanged.
@@ -34,7 +38,7 @@ export function ThemeEditor({ draft, onChange }) {
   return html`<div class="st-form" data-testid="theme-editor">
     <label><input type="checkbox" checked=${live} onChange=${e => setLive(e.currentTarget.checked)} /> ${t('在工作台上实时预览主题')}</label>
     <p class="st-note">${t('只保存修改过的令牌；离开编辑器会恢复工作台外观。')}</p>
-    ${Object.entries(THEME_TOKENS).map(([key, kind]) => {
+    ${Object.entries(THEME_TOKENS).filter(([key]) => !Object.hasOwn(LEGACY_TOKEN_NAMES, key) || Object.hasOwn(o.vars, key)).map(([key, kind]) => {
       const value = o.vars[key] ?? defaults.current?.[key] ?? '';
       const colour = kind === 'colour' && acceptThemeValue(key, value) ? colourHex(value) : '#000000';
       const time = /^(\d*\.?\d+)(ms|s)$/.exec(value);

@@ -1,0 +1,124 @@
+{
+  "lock": 1,
+  "id": "hsr-anaxa-test",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "012ba2379af65373de859a0bfe7dc8a2d196e88962c1c70f2a9768bfa4799af2",
+      "bytes": 2468
+    },
+    "assets/art/anaxa/avatar.png": {
+      "sha256": "b695c7b0c60201557aa99b2e64e01dcdbe93ef527a1ff6ea717b9705513077d4",
+      "bytes": 93916
+    },
+    "assets/art/anaxa/illustration.png": {
+      "sha256": "8d97a1d3ad623961b07bb69891493793b35d9b4b15bb765c6a061e6f2488cdbe",
+      "bytes": 1187311
+    },
+    "assets/art/anaxa/shop-portrait.png": {
+      "sha256": "1b268f956c14682f13fcfdd2c4de4a99fcc5ff060b2a3b1a0042e65edbaf372d",
+      "bytes": 187490
+    },
+    "assets/spine/anaxa/1405.png": {
+      "sha256": "ce0d01d13be55980fe41f1ed6df5275c5991b7b50b93bf0876b994f23546fdda",
+      "bytes": 235501
+    },
+    "assets/spine/anaxa/anaxa-fx.png": {
+      "sha256": "2cea3274fec198fb4d8b0dd803cb19d3802a4f312cb8fbc553ffcc1223aebb9b",
+      "bytes": 2389
+    },
+    "assets/spine/anaxa/anaxa.atlas": {
+      "sha256": "86dd46a72763d24205a6e925fe3c499420bc6c607879568002ec5ac2b1675d02",
+      "bytes": 1794
+    },
+    "assets/spine/anaxa/anaxa.skel": {
+      "sha256": "b96242056becd27094ecf0a5a768c53924f0dbbf7a9269917c31987e0e3c0790",
+      "bytes": 141812
+    },
+    "data/operator.json": {
+      "sha256": "aca6e6b10ca1ef9133e1302c9cd68f6c1b10f573a93a1f94b6a34b2b15e717e6",
+      "bytes": 1347
+    },
+    "plugin.json": {
+      "sha256": "ac8c1fd72b6c90269b1e1dde1ce01cf816e3a5ad87545baba48a5ab87842d185",
+      "bytes": 1113
+    }
+  },
+  "spine": {
+    "assets/spine/anaxa/anaxa.skel": {
+      "sha256": "b96242056becd27094ecf0a5a768c53924f0dbbf7a9269917c31987e0e3c0790",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 3.333,
+        "emoji_0": 3.333,
+        "emoji_1": 0,
+        "emoji_2": 3.333,
+        "emoji_3": 3.333,
+        "emoji_4": 3.333,
+        "emoji_5": 3.333,
+        "Attack": 0.733
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.2
+        ]
+      },
+      "bounds": {
+        "x": -145.1,
+        "y": -67.72,
+        "width": 270.2,
+        "height": 382
+      }
+    }
+  }
+}

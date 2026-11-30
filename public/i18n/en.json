@@ -2523,7 +2523,6 @@
   "导入文件夹": "Import folder",
   "主题包只保存在这台设备的浏览器里，不会上传，其他玩家看不到，也不改变对局。": "A theme pack stays in this device's browser. It is not uploaded, other players do not see it, and it does not change the match.",
   "浏览器存储不可用，主题只在本次打开期间保留。": "Browser storage is unavailable. The theme lasts only for this visit.",
-  "这个主题已损坏，已回到卫戍协议终端。": "This theme is damaged. The Protocol Terminal look is back.",
   "卫戍协议终端": "Protocol Terminal",
   "官方": "Official",
   "卫戍协议终端（官方贴图）": "Protocol Terminal (official art)",
@@ -2560,5 +2559,9 @@
   "{name}：该核心盟约的干员无法出现，同属其他亮着的核心盟约的除外": "{name}: operators of this core bond are unavailable, except those that also belong to another lit core bond",
   "这台服务器已经带有这个官方主题，直接在下面选用即可。": "This server already has this official theme. Pick it in the list below.",
   "请将设备横屏": "Please rotate your device",
-  "卫戍协议：盟约 需要横屏显示以获得完整体验": "Stronghold Protocol: Alliance requires landscape mode for the best experience"
+  "卫戍协议：盟约 需要横屏显示以获得完整体验": "Stronghold Protocol: Alliance requires landscape mode for the best experience",
+  "星穹终端": "Astral Terminal",
+  "卫戍协议终端（经典）": "Protocol Terminal (Classic)",
+  "内置 · 仅配色": "Built-in · colours only",
+  "这个主题已损坏，已回到星穹终端。": "This theme is damaged. The Astral Terminal look is back."
 }

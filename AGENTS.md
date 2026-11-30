@@ -19,7 +19,7 @@ This fork (`MiHoYo-Stronghold-Protocol`) is evolving into a **MiHoYo / Honkai: S
 3. The reference for the part you touch: [docs/SIM.md](docs/SIM.md) (battle engine API, hooks, test harness),
    [docs/META.md](docs/META.md) (match flow and economy), [docs/PROTOCOL.md](docs/PROTOCOL.md) (network and client combat),
    [docs/RENDER.md](docs/RENDER.md) (rendering and asset integration), [docs/DATA.md](docs/DATA.md) (generated data),
-   [docs/I18N.md](docs/I18N.md) (interface strings), `server/sim/content/kits/README.md` (operator kits).
+   [docs/I18N.md](docs/I18N.md) (interface strings), [docs/UI-STYLE.md](docs/UI-STYLE.md) (the look: colour roles, presets), `server/sim/content/kits/README.md` (operator kits).
 4. Before editing battle simulation code, read [server/sim/AGENTS.md](server/sim/AGENTS.md) for a short settlement API usage guide.
 5. [docs/CI.md](docs/CI.md) — the CI jobs, the test-sharding contract (`ci-shards.json`), how to re-weigh it, the
    timeout policy, and the ways a CI measurement lies.

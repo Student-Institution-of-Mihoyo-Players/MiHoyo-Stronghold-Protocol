@@ -4,6 +4,7 @@ import { VOICE_LANGS, sanitizeVoiceOverrides } from '../../voicePrefs.js';
 export { VOICE_LANGS } from '../../voicePrefs.js';
 
 import { BUILTIN_ID } from '../../../../shared/uiTheme.js';
+import { isPresetId } from '../../../../shared/uiThemePresets.js';
 import { clamp, isObj } from './shared.js';
 import { DEFAULT_HOTKEYS, sanitizeHotkeys } from './shortcuts.js';
 
@@ -43,8 +44,8 @@ export const TEXT_SIZES = Object.freeze(['sm', 'md', 'lg', 'xl']);
  *  'off', 'lite' (精简), 'full' (完整); only shown when effects were extracted from the local client.
  *  otherSkins: 设置「显示其他玩家的皮肤」 (docs/SKINS.md), ON by default — draw the appearance another player chose instead
  *  of the operator's own model. A pure client preference (never sent): off, only this player's own pieces wear a skin.
- *  uiTheme: 设置「界面主题」 (docs/THEMES.md). Empty is the built-in 卫戍协议终端. A stored id is this browser's
- *  pack only — never sent, and it does not change a match.
+ *  uiTheme: 设置「界面主题」 (docs/THEMES.md). Empty is the built-in 星穹终端; `preset:<name>` a built-in colour preset
+ *  (shared/uiThemePresets.js). Any other stored id is this browser's pack only — never sent, and it does not change a match.
  */
 export const DEFAULT_SETTINGS = Object.freeze({ bgm: 0.6, sfx: 0.8, voice: 0.8, voiceLang: 'cn', voiceNative: false, voiceOverrides: Object.freeze({}), muted: false, damageNumbers: true, officialDamageNumbers: false, ammoEnergyCount: false, fullscreenWakeLock: false, bondTimers: false, combatMetrics: false, prepDeployFold: true, quality: 'high', officialFx: 'auto', otherSkins: true, textSize: 'sm', uiTheme: '', themeMotion: true, keys: DEFAULT_HOTKEYS });
 const QUALITIES = ['high', 'medium', 'low'];
@@ -73,6 +74,7 @@ const THEME_ID = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 /** Empty, the built-in id, or a pack id. Anything else is the built-in look. */
 function uiThemeOf(raw) {
   if (raw == null || raw === '' || raw === BUILTIN_ID) return '';
+  if (isPresetId(raw)) return raw;
   return typeof raw === 'string' && THEME_ID.test(raw) ? raw : '';
 }
 
