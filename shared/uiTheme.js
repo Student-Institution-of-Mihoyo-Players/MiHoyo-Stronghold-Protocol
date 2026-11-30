@@ -804,7 +804,7 @@ export function cssUrl(url) {
 /**
  * CSS custom properties for one resolved pack. `null` and the built-in pack paint nothing.
  * Image values are `url("blob:…")` only. A slot with no url is omitted, so the built-in rule stays.
- * @param {{ id?: string, builtin?: boolean, colors?: Record<string, string>, tokens?: Record<string, string>, images?: Record<string, { url?: string, slice?: number[] | null }>, banners?: Record<string, string | { url?: string, slice?: number[] | null }> } | null} pack
+ * @param {{ id?: string, builtin?: boolean, official?: boolean, officialPack?: boolean, colors?: Record<string, string>, tokens?: Record<string, string>, images?: Record<string, { url?: string, slice?: number[] | null }>, banners?: Record<string, string | { url?: string, slice?: number[] | null }> } | null} pack
  */
 export function themeDeclarations(pack) {
   const empty = { id: '', props: {}, slots: [], slices: [], banners: [], colors: [] };
@@ -887,6 +887,9 @@ export function applyThemeTo(root, pack) {
   const decl = themeDeclarations(pack);
   // the theme layer: a cosmetic plugin's token stays above it, and clearing that plugin shows this pack's value again
   setThemeLayer(root, 'theme', decl.props);
+  // an official-art pack draws the original game's chrome: the Astral HUD layer (css/screens/game-astral.css) steps aside
+  if (pack && (pack.official || pack.officialPack) && decl.id) root.dataset.spOfficial = '';
+  else delete root.dataset.spOfficial;
   if (!decl.id) {
     delete root.dataset.spTheme;
     delete root.dataset.spSlot;

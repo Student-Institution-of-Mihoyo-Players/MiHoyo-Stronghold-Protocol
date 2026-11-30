@@ -157,8 +157,9 @@ Accepted and reported unused, because this client has no element for them: `img_
 1–6). `shop_level_text_hub` (`lv_1`, `upgrade_lv_*`) is not a slot: the Regulation Upgrade button reads `upgrade_lv_N` from the pack.
 
 The Regulation Upgrade button is each official pack's `panel_shop_main` `group_upgrade`, drawn layer by layer from the
-prefab (normal, double-check after the first tap, disable, max; `ui/regHud.js` `regUpgradeModel`). A non-official theme
-shows the `ac_n_initial` one when that pack is installed, else the same layout in CSS colours; no slot replaces it.
+prefab (normal, double-check after the first tap, disable, max; `ui/regHud.js` `regUpgradeModel`). Only an official
+theme draws the official shop sprites. The built-in look, the colour presets and imported packs draw the same layout in
+CSS (the Currency Wars tray, [UI-STYLE.md](UI-STYLE.md)), even when `ac_n_initial` is installed; no slot replaces it.
 
 ## Official packs
 

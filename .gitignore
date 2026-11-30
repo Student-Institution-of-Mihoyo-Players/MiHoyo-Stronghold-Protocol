@@ -30,6 +30,10 @@ data/local-fx.json
 /public/fonts
 /.cache
 
+# --- design references: Currency Wars screenshots, (c) HoYoverse, for local comparison only, NEVER committed ---------
+# tools/fetch-references.mjs → reference/currency-wars/prydwen/; browser captures of the wiki → reference/currency-wars/wiki/
+/reference/
+
 # --- Python (optional local-client extraction) ----------------------------------------------------
 .venv*/
 venv/
