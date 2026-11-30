@@ -92,7 +92,8 @@ studio's live preview writes through `tokenWrites` too, and leaving the editor r
 | #10 | components in the Astral shapes: rounded glass and rims, the white primary pill, the focus ring, the backdrop; shape tokens |
 | #12 | the match HUD in place: shop tray and cards, white Refresh and store card, Battle-style Ready (`--commit`), the glass top bar, the game face; official shop sprites only under an official-art theme |
 | #14 | match panels: the detail card, bond popup and enemy drawer as Currency Wars' near-black info slabs (solid section tags, cost-tinted name band, square trait tags, cyan HP); phase banners and the round result as full-width colour washes (gold won, red lost); shop portraits framed from the top again so faces clear the alliance text |
+| #15 | the pre-match flow (`screens/prematch-astral.css`): the pre-game field as Currency Wars' violet sky with polygon lines, dark slabs on it; white medium type; solid angled accent tabs; alliances as diamond badges (tier ring kept); Ready as the light diamond pill, the exit as a dark square; strategy cards violet-to-black with web arcs; decorative captions hidden with their boxes kept |
 | next | the HUD moves: alliances to a left column, the squad to the right, the round timeline, Ready at the bottom right; the camera bands |
-| then | pre-match flow → lobby and title → field overlays → motion and accessibility |
+| then | lobby and title → field overlays → motion and accessibility |
 
-No reference screenshot or extracted game file is committed. Icons and textures are drawn here, in CSS or SVG.
+No reference screenshot or extracted game file is committed. To compare against the game, `node tools/fetch-references.mjs` fills the gitignored `reference/currency-wars/` (its README indexes the screens); compare side by side before calling a screen done. Icons and textures are drawn here, in CSS or SVG.
