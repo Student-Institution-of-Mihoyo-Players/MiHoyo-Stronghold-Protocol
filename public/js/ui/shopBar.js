@@ -635,7 +635,7 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
 
   const hk = { refresh: hotkeyLabelOf('refresh'), freeze: hotkeyLabelOf('freeze') }; // the player's keys (设置 → 快捷键)
   if (reg) {
-    const shown = regulationCharacter(groups, themeCharacter);
+    const shown = regulationCharacter(groups, themeCharacter, settings?.uiTheme);
     const hasChar = !!themeCharacterKey(shown);
     const chrome = regChromeUrls(groups, { themeId: settings?.uiTheme });
     return html`<${Fragment}><${ShopBackdrop} model=${backdrop} /><section class=${cx('shopbar', 'shopbar--reg', frozen && 'is-frozen', !editable && 'is-locked', showReward && 'has-reward', armed && 'has-armed')} style=${regChromeStyle(chrome)}
