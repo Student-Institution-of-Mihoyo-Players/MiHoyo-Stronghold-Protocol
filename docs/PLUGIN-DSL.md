@@ -21,6 +21,7 @@ Vanilla matches never touch these files. Data plugins attach battle specs under 
 - [ASSUMED] Content builders reject invalid specs up front; if runtime compilation still fails (`PLUGIN_DSL_*` / `PLUGIN_DATA_BOUND`), that battle aborts as `forced` (`content:dsl`, `result.errors > 0`) without falling back to an empty or generic kit.
 - `budget`: optional integer `1..10000000` (default `8000` `[ASSUMED]` actions per plugin per battle).
 - `skill` defines the default skill; `skills` overrides additional skill IDs. Omitted `duration`/`sp`/`initSp` fall back to operator data; omitted `ammo` evaluates to `0` (`ammo` required for ammo skills); always specify `kind` cleanly. `on` accepts `start` / `end` / `hit` / `attack` / `tick` (`on.start` precedes `skillStart`).
+- For a `duration` skill, `attack.noAttack: true` suspends basic attacks while the skill is active.
 
 Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `script`, `import`.
 
@@ -40,6 +41,12 @@ Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `scri
 Every action delegates directly to built-in engine helpers: `buff` (`addBuff`, auto-tagged `plugin:<id>`), `status` (`applyStatus`), `damage` (`dealDamage`, auto-tagged `dsl`; `lose: true` uses `loseHp` respecting `minRemain`, `from: "lastSpawn"`, optional `times: 1..8`), `heal`, `sp`, `dp` (`addDp`), `push` / `pull`, `spawnToken` (`tile: "around"` or `{ r, c }`, `stop: true`), `layers` (`addLayers`), `shield` (visible unless `visible: false`), and `fx` (`0.3.1` custom `{ kind: "plugin", id, at, dur <= 30 }`, see [PLUGINS.md §9](PLUGINS.md#operator-effects-031)).
 
 `[ASSUMED]` `then` chains up to 4 levels (placed beside an action or inside its object, never both) and runs per-target for targeted actions (`damage`, `status`, `buff`, `heal`, `sp`, `push`, `pull`, `shield`) or once after completion for others.
+
+`damage.interval` [ASSUMED] applies a periodic damage buff to each chosen target. Hits are due at successive
+multiples of the interval (1/30–30 seconds) after application, for a total of `times` hits (1–8, default 1).
+Each hit lands on the first simulation tick at or after its due time and uses the amount calculated on
+application, applies the target's mitigation, and bypasses dodge by default. The buff stays on the target as it moves
+out of range, and reapplication from the same source and skill refreshes it. `then` runs when the buff is applied.
 
 ## 5. Budgets & Reentrancy
 

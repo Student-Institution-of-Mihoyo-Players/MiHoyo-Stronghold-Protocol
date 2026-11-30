@@ -1,0 +1,60 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": { "zh": "星穹铁道 · 海瑟音", "en": "HSR · Hysilens" },
+  "description": {
+    "zh": "近战剑士，演奏琴弦使敌人持续受到物理伤害。",
+    "en": "A melee swordswoman whose violin inflicts physical damage over time."
+  },
+  "version": "1.0.4",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "scope": ["room"],
+  "versions": [
+    "act2autochess",
+    "act2autochess@V2_1",
+    "act1autochess",
+    "act1autochess@V1_1",
+    "act3autochess@V3_1"
+  ],
+  "permissions": ["data.add", "assets.add", "dsl"],
+  "assets": {
+    "chars": {
+      "char_x_hsr_hysilens_one": {
+        "avatar": "assets/art/hysilens/avatar.png",
+        "portrait": "assets/art/hysilens/shop-portrait.png",
+        "illust": "assets/art/hysilens/illustration.png",
+        "spine": {
+          "front": {
+            "skel": "assets/spine/hysilens/hysilens.skel",
+            "atlas": "assets/spine/hysilens/hysilens.atlas",
+            "textures": [
+              "assets/spine/hysilens/1410.png",
+              "assets/spine/hysilens/props.png"
+            ]
+          }
+        }
+      }
+    },
+    "audio": {
+      "sfx": {
+        "units": {
+          "char_x_hsr_hysilens_one": { "die": "voice/downed.mp3" }
+        }
+      },
+      "voice": {
+        "char_x_hsr_hysilens_one": {
+          "select": "voice/select.mp3",
+          "place": "voice/place.mp3",
+          "start": "voice/start.mp3",
+          "faceEnemy": "voice/face-enemy.mp3",
+          "attack": "voice/basic-attack.mp3",
+          "skill1": ["voice/tide-strings-01.mp3", "voice/tide-strings-02.mp3"]
+        }
+      }
+    }
+  },
+  "operators": ["data/operator.json"],
+  "i18n": { "en": "i18n/en.json" }
+}
