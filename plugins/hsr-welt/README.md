@@ -10,6 +10,8 @@ Enable **HSR · Welt Yang** in the room's Plugins panel. Reach shop level 3, ref
 
 The battle model uses the supplied Spine 4.1 standing idle and a locally authored `Attack` clip. The `OnAttack` marker releases a yellow projectile with a row of glowing dots from the raised hand. Run `node local-art/welt-spine-4.1/build-attack.mjs <original-welt.skel>` from the repository root to rebuild the attack clip from the original rig.
 
+The character artwork (`assets/art/welt/avatar.png`, `portrait.png`, and `illust.png`) is cropped and scaled from Welt's official splash art on the [Honkai: Star Rail BWIKI](https://wiki.biligame.com/sr/%E7%93%A6%E5%B0%94%E7%89%B9).
+
 To restore the artwork, Spine model and Chinese voices to a clean checkout, extract `hsr-welt-1.0.0-assets.zip` into `plugins/hsr-welt/`. To install the complete local plugin ZIP, use `node tools/plugin.mjs install <path-to-zip>` with this fork's renderer and simulation changes present.
 
 ## Chinese battle voices

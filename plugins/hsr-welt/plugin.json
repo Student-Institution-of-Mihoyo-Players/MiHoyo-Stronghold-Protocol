@@ -37,7 +37,7 @@
       "char_x_hsr_welt_caster": {
         "avatar": "assets/art/welt/avatar.png",
         "portrait": "assets/art/welt/portrait.png",
-        "illust": "assets/art/welt/portrait.png",
+        "illust": "assets/art/welt/illust.png",
         "spine": {
           "front": {
             "skel": "assets/spine/welt/welt.skel",
