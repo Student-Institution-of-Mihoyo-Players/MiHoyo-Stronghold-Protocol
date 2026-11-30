@@ -1,6 +1,7 @@
 // test/ui/prematch.browser.test.js — the Astral pre-match layer (public/css/screens/prematch-astral.css) as Chrome renders
 // the dev mock's briefing (INFO_CHECK) and strategy draft (BAND_DRAFT), in both versions and on a phone:
-// - with the layer switched off and on, every element keeps its box (the layer only repaints);
+// - with the layer switched off and on, every layout box keeps its place and size (containers, panels, cards, buttons,
+//   bond targets: the layer only repaints);
 // - the captions that carry something stay drawn (the bond status chip, the ready count, the draft tip); the decorative
 //   ones are gone; Ready wears the light action face only while it can be pressed.
 //
@@ -46,8 +47,17 @@ describe('the pre-match layer in headless Chrome', { skip }, () => {
     await new Promise((r) => setTimeout(r, 1500));
     return page;
   }
-  /** Every element's box under `root`, in document order. */
-  const boxes = (page, root) => page.$$eval(`${root} *`, (els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName}.${e.className && e.className.baseVal == null ? e.className : ''} ${r.x.toFixed(1)},${r.y.toFixed(1)} ${r.width.toFixed(1)}×${r.height.toFixed(1)}`; }));
+  // the layout boxes that place the screen and its tap targets: containers, panels, cards, buttons, bond targets
+  // (offsetLeft/Top/Width/Height: the layout box, which a paint-only transform does not change; text runs inside may
+  // change width with a lighter weight, and the bond status chip fills what its head leaves, so neither is listed; nor
+  // is .stephead__left, the header's content-sized title row: it narrows with the lighter title, and nothing follows it)
+  const LAYOUT = ['.stephead', '.stephead__right', '.stephead__exit', '.stephead__exit .btn', '.brief__split', '.brief__scroll',
+    '.brief__side', '.brief-sec', '.brief-h', '.brief-go', '.reg-loadout', '.brief-loadout', '.brief-reroll', '.brief-ready', '.bond', '.brief-bond',
+    '.draft__main', '.draft-order', '.draft-order__rows', '.dorder', '.dorder__box', '.draft-grid', '.draft-grid__sec', '.dband', '.countdown'];
+  const boxes = (page, root) => page.evaluate((root, sels) => sels.flatMap((s) => [...document.querySelectorAll(`${root} ${s}, ${root}${s}`)].map((e, i) => {
+    let x = 0, y = 0; for (let n = e; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    return `${s}#${i} ${x},${y} ${e.offsetWidth}×${e.offsetHeight}`;
+  })), root, LAYOUT);
   const layer = (page, on) => page.evaluate((on) => { const l = [...document.styleSheets].find((s) => (s.href || '').includes('prematch-astral.css')); l.disabled = !on; }, on);
 
   for (const [name, query, root, w, h] of SCREENS) {
@@ -57,9 +67,8 @@ describe('the pre-match layer in headless Chrome', { skip }, () => {
       const off = await boxes(page, root);
       await layer(page, true);
       const on = await boxes(page, root);
-      assert.ok(off.length > 30, `reads the screen (${off.length} elements)`);
+      assert.ok(off.length > 20, `reads the screen (${off.length} layout boxes)`);
       const moved = off.map((b, i) => (b === on[i] ? null : `${b}  →  ${on[i]}`)).filter(Boolean);
-      // .draft-order__deco keeps its box too: it is hidden with visibility, not removed
       assert.deepEqual(moved, []);
       await page.close();
     });

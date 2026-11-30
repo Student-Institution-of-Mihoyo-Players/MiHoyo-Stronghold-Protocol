@@ -1,35 +1,72 @@
 /* ==========================================================================================
    screens/prematch-astral.css — the pre-match flow in the built-in look (Astral: Currency Wars; docs/UI-STYLE.md §4):
-   the step header every pre-match screen shares (ui/matchChrome.js StepHeader), the briefing (INFO_CHECK,
+   the shared pre-game backdrop and step header (ui/matchChrome.js StepHeader), the briefing (INFO_CHECK,
    screens/briefing.js and ui/regulationBriefing.js) and the strategy draft (BAND_DRAFT, screens/bandDraft.js).
-   Currency Wars' pre-match screens (the Zero-Sum Game mode card, the Investment Environment pick, the boss reveal):
-   - a section is a solid accent tab with an angled end over one hairline, not a grey bar with terminal micro type;
-   - panels are dark slabs edged by a hairline; choice cards a violet-to-black face with a light rim that lights white;
-   - the step's main action is the light pill (--action), not a glossy blue button.
-   Only colour, material and shape change: no box moves or resizes. It steps aside for an official-art theme
-   (html[data-sp-official]) and for the one pre-match control a pack paints (effect_choose_self_select: .spov__inner,
-   which this layer does not touch). Captions that only decorate go (BRIEFING // INFO CHECK, STRONGHOLD PROTOCOL /
-   COLLABORATIVE SYSTEM, the ▪▪ plates); every caption that says something stays (the bond status chip 「部分盟约…」,
-   the banned count, the ready count, the tips). test/ui/prematch-astral.test.js holds the gates and the inks.
-   Loaded after the screen sheets and before devices.css (the last layout sheet) and ui-theme.css.
+   Drawn from Currency Wars' pre-match screens (reference/currency-wars/, gitignored: curr_14 mode card, curr_15 rank,
+   curr_17 Investment Environment, wiki/standard-gambit-*), side by side:
+   - the field: a bright, saturated indigo-violet sky crossed by long faint polygon lines and a few specks — not a
+     near-black navy with grids and scanlines; dark slabs stand on it;
+   - type: white, medium weight, no glow; a section is a solid accent tab with an angled end over one hairline;
+   - choice cards float on the field: a violet-to-black face with web arcs over the top, a light rim that lights white,
+     the name in white over a hairline;
+   - alliances are diamond badges (light when lit, slate when not), not glowing cyan discs;
+   - the main action is the light pill with a diamond at each end (Start Match / Next), not a glossy blue button;
+     the exit is a dark square with a white glyph, not a red block.
+   Only colour, material, type weight and shape change: no layout box moves or resizes (transforms only paint).
+   It steps aside for an official-art theme (html[data-sp-official]) and never touches the one pre-match control a
+   pack paints (effect_choose_self_select: .spov__inner) or the countdowns. Captions that only decorate are hidden with
+   their boxes kept (BRIEFING // INFO CHECK, STRONGHOLD PROTOCOL / COLLABORATIVE SYSTEM, the ▪▪ plates);
+   every caption that says something stays (the bond status chip 「部分盟约…」, the banned count, the ready count, the
+   tips, a bond's tier ring and its partial ring). test/ui/prematch-astral.test.js and test/ui/prematch.browser.test.js hold the gates,
+   the inks and the boxes. Loaded after the screen sheets and before devices.css (the last layout sheet) and ui-theme.css.
    ========================================================================================== */
 
-/* ---- the step header: plain step count and title, no terminal micro line (hidden, its box kept) ---------------------- */
+/* ---- the field: the Currency Wars sky behind every pre-game screen -------------------------------------------------- */
+html:not([data-sp-official]) .brief__bg {
+  background: var(--accent-800); /* fallback: no color-mix() */
+  background:
+    /* specks */
+    radial-gradient(circle at 12% 22%, rgba(255, 255, 255, .5) 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 14%, rgba(255, 255, 255, .45) 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 63%, rgba(255, 255, 255, .4) 0 1px, transparent 2px),
+    radial-gradient(circle at 33% 81%, rgba(255, 255, 255, .35) 0 1px, transparent 2px),
+    radial-gradient(circle at 54% 39%, rgba(255, 255, 255, .3) 0 1px, transparent 2px),
+    /* long faint polygon lines crossing the sky */
+    linear-gradient(28deg, transparent calc(38% - 1px), rgba(255, 255, 255, .07) 38%, transparent calc(38% + 1px)),
+    linear-gradient(152deg, transparent calc(46% - 1px), rgba(255, 255, 255, .06) 46%, transparent calc(46% + 1px)),
+    linear-gradient(64deg, transparent calc(71% - 1px), rgba(255, 255, 255, .06) 71%, transparent calc(71% + 1px)),
+    linear-gradient(118deg, transparent calc(22% - 1px), rgba(255, 255, 255, .05) 22%, transparent calc(22% + 1px)),
+    linear-gradient(8deg, transparent calc(58% - 1px), rgba(255, 255, 255, .05) 58%, transparent calc(58% + 1px)),
+    /* the violet bloom high in the sky, the deep indigo floor */
+    radial-gradient(70% 60% at 30% 0%, color-mix(in srgb, var(--tier-4) 34%, var(--accent-800)), transparent 70%),
+    radial-gradient(60% 55% at 85% 20%, color-mix(in srgb, var(--tier-4) 30%, var(--accent-800)), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tier-4) 26%, var(--accent-800)) 0%, color-mix(in srgb, var(--tier-4) 12%, var(--accent-800)) 55%, color-mix(in srgb, var(--accent-800) 70%, var(--bg-0)) 100%);
+}
+
+/* ---- the step header: white medium type, no glow, no terminal micro line (hidden, its box kept) ---------------------- */
 html:not([data-sp-official]) .stephead__micro { visibility: hidden; }
-html:not([data-sp-official]) .stephead__title b { color: var(--text-hi); text-shadow: none; }
-html:not([data-sp-official]) .stephead__of { color: var(--text-lo); }
+html:not([data-sp-official]) .stephead__title { font-weight: 600; letter-spacing: .03em; }
+html:not([data-sp-official]) .stephead__title b { font-weight: 500; color: var(--text-hi); text-shadow: none; }
+html:not([data-sp-official]) .stephead__of { color: var(--text-hi); }
 html:not([data-sp-official]) .stephead__sep { background: linear-gradient(180deg, transparent, var(--rim-hi), transparent); }
+/* the exit: a dark square with a white glyph (Currency Wars' corner exit), not a red block */
+html:not([data-sp-official]) .stephead__exit .btn--danger:not(:disabled) {
+  --btn-bg: rgb(var(--bg-0-rgb) / .72); --btn-bg-hover: rgb(var(--bg-0-rgb) / .9); --btn-fg: var(--text-hi); --btn-sheen: none;
+  box-shadow: inset 0 0 0 1px var(--rim-hi);
+}
 
 /* ---- the briefing ---------------------------------------------------------------------------------------------------- */
-/* each section: a dark slab edged by a hairline (inset: the box keeps its size) */
+/* each section: a dark slab on the bright field, edged by a hairline (inset: the box keeps its size) */
 html:not([data-sp-official]) .brief-sec {
-  background: rgb(var(--bg-0-rgb) / .5); box-shadow: inset 0 0 0 1px var(--rim);
+  background: rgb(var(--bg-0-rgb) / .78); /* fallback: no color-mix() */
+  background: color-mix(in srgb, rgb(var(--bg-0-rgb) / .8) 60%, rgb(16 14 34 / .8));
+  box-shadow: inset 0 0 0 1px var(--rim-hi), 0 .06rem .2rem rgba(0, 0, 0, .35);
 }
 /* its head: the solid accent tab, angled out into the hairline (Currency Wars' 「Standard Gambit」 tab) */
 html:not([data-sp-official]) .brief .brief-h {
   background: var(--accent-800); /* fallback: no color-mix() */
   background: linear-gradient(105deg, color-mix(in srgb, var(--accent-700) 60%, var(--accent-800)), color-mix(in srgb, var(--accent-700) 40%, var(--accent-800)) 34%, rgb(var(--accent-800-rgb) / .55) 52%, rgb(var(--accent-800-rgb) / 0) 72%);
-  box-shadow: inset 0 -1px 0 var(--rim-hi); color: var(--text-hi);
+  box-shadow: inset 0 -1px 0 var(--rim-hi); color: var(--text-hi); font-weight: 600; letter-spacing: .03em;
 }
 /* a head's decorative English line and the ▪▪ plates go (visibility: their boxes stay, so nothing reflows); the status chip
    and the banned count stay */
@@ -37,46 +74,85 @@ html:not([data-sp-official]) .brief .brief-h .micro,
 html:not([data-sp-official]) .brief--reg .reg-htools { visibility: hidden; }
 html:not([data-sp-official]) .brief--reg .reg-chip { background: rgb(var(--bg-0-rgb) / .6); box-shadow: inset 0 0 0 1px var(--rim); color: var(--text-md); }
 html:not([data-sp-official]) .brief .brief-banned__n { color: var(--text-hi); }
-/* Ready: the light pill (the step's main action), while it can still be pressed; ready / disabled / loading keep their faces */
+/* alliances: Currency Wars' diamond badges — the disc turned a quarter and drawn square (a transform: no box moves), its
+   glyph turned back; light when the alliance is in play, slate when not; the partial ring (some members banned) stays */
+/* the ring keeps its segments (one per tier of the alliance: game information), drawn silver instead of a cyan glow */
+html:not([data-sp-official]) .brief .bond__ring circle { stroke: rgba(255, 255, 255, .16); }
+html:not([data-sp-official]) .brief .bond__ring circle.on { stroke: var(--paper-2); filter: none; }
+html:not([data-sp-official]) .brief .bond__core {
+  border-radius: 12%; transform: rotate(45deg) scale(.76);
+  background: linear-gradient(135deg, #4b4e66, #2a2c40); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .5);
+}
+html:not([data-sp-official]) .brief .bond__icon,
+html:not([data-sp-official]) .brief .bond__glyph { transform: rotate(-45deg) scale(1.16); }
+html:not([data-sp-official]) .brief .bond.is-active .bond__core {
+  background: linear-gradient(135deg, var(--paper), var(--paper-2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 0 .12rem rgb(var(--paper-rgb) / .35), 0 2px 6px rgba(0, 0, 0, .45);
+}
+html:not([data-sp-official]) .brief .bond.is-clickable:hover .bond__core { transform: rotate(45deg) scale(.82); }
+html:not([data-sp-official]) .brief .brief-bond.is-partial .bond__core { box-shadow: 0 0 0 2px rgb(var(--red-premium-rgb) / .75), 0 2px 6px rgba(0, 0, 0, .45); }
+html:not([data-sp-official]) .brief .bond__name { font-weight: 500; }
+/* Ready: the light pill with a diamond at each end (the step's main action), while it can still be pressed;
+   ready / disabled / loading keep their faces */
 html:not([data-sp-official]) .brief-go.btn--xl:not(.is-active):not(:disabled):not(.is-loading) {
   --btn-bg: var(--action); --btn-bg-hover: var(--action); --btn-fg: var(--text-on-action);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .7), 0 .06rem .2rem rgba(0, 0, 0, .55);
+  --btn-sheen:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%238088c0' fill-opacity='.6'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%238088c0' fill-opacity='.6'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 48%, rgb(var(--bg-0-rgb) / .1));
+  background-position: left .1rem center, right .14rem center, 0 0; background-size: .16rem .16rem, .16rem .16rem, auto; background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .7), 0 .06rem .2rem rgba(0, 0, 0, .55); font-weight: 600;
 }
+/* the reroll consent: the same dark slab and hairline (border colour only: its width stays) */
+html:not([data-sp-official]) .brief-reroll { background: rgb(var(--bg-0-rgb) / .82); /* fallback: no color-mix() */ background: color-mix(in srgb, rgb(var(--bg-0-rgb) / .82) 60%, rgb(16 14 34 / .82)); border-color: var(--rim-hi); }
+html:not([data-sp-official]) .brief-reroll__text strong { color: var(--text-hi); }
 html:not([data-sp-official]) .brief-go.btn--xl:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 3px; }
+html:not([data-sp-official]) .brief-ready__txt b { color: var(--text-hi); text-shadow: none; font-weight: 500; }
 html:not([data-sp-official]) .brief-ready__pips::before,
 html:not([data-sp-official]) .brief-ready__pips::after { border-color: var(--rim-hi); }
 
 /* ---- the strategy draft ---------------------------------------------------------------------------------------------- */
-/* the order column: a dark slab (no green wash) with the same angled corner; the decorative caption goes */
+/* the order column: a dark slab on the field (no green wash) with the same angled corner; the decorative caption goes */
 html:not([data-sp-official]) .draft-order {
-  background: linear-gradient(180deg, rgb(var(--accent-800-rgb) / .35), rgb(var(--bg-0-rgb) / .35) 70%, rgb(var(--bg-0-rgb) / .1));
+  background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .72), rgb(var(--bg-0-rgb) / .55));
 }
 html:not([data-sp-official]) .draft-order__deco { visibility: hidden; }
-/* the grid: one dark slab; its section heads (泛用型 / 盟约型) as accent tabs */
-html:not([data-sp-official]) .draft-grid { background: rgb(var(--bg-0-rgb) / .45); box-shadow: inset 0 0 0 1px var(--rim); }
+/* the grid: no box of its own — the cards float on the field; its section heads (泛用型 / 盟约型) as accent tabs */
+html:not([data-sp-official]) .draft-grid { background: transparent; box-shadow: none; }
 html:not([data-sp-official]) .draft-grid__sec {
   color: var(--text-hi); background: var(--accent-800); /* fallback: no color-mix() */
   background: linear-gradient(105deg, color-mix(in srgb, var(--accent-700) 60%, var(--accent-800)), color-mix(in srgb, var(--accent-700) 40%, var(--accent-800)) 30%, rgb(var(--accent-800-rgb) / .5) 46%, rgb(var(--accent-800-rgb) / 0) 66%);
-  box-shadow: inset 0 -1px 0 var(--rim-hi);
+  box-shadow: inset 0 -1px 0 var(--rim-hi); font-weight: 600;
 }
 html:not([data-sp-official]) .draft-grid__sec .icon { color: var(--text-hi); background: rgb(var(--bg-0-rgb) / .35); }
 html:not([data-sp-official]) .draft-grid__sec span::before,
 html:not([data-sp-official]) .draft-grid__sec span::after { border-color: transparent; }
-/* a strategy card: the Investment Environment card — a violet-to-black face, a light rim, its name in white;
-   hover and focus light the rim white; the chosen card keeps its accent ring and the taken card its grey */
-html:not([data-sp-official]) .dband { background: var(--bg-0); box-shadow: 0 0 0 1px var(--rim-hi), inset 0 0 0 .02rem #000; }
+/* a strategy card: the Investment Environment card — a violet-to-black face with web arcs over its top, a light rim,
+   its name in white over a hairline; hover and focus light the rim white; the chosen card keeps its accent ring and
+   the taken card its grey and red */
+html:not([data-sp-official]) .dband { background: var(--bg-0); box-shadow: 0 0 0 1px var(--rim-hi), 0 .06rem .2rem rgba(0, 0, 0, .45); }
 html:not([data-sp-official]) .dband__frame {
   background: linear-gradient(180deg, var(--accent-800), var(--bg-0) 78%); /* fallback: no color-mix() */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-800) 70%, var(--tier-4)), var(--bg-0) 78%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-800) 40%, var(--tier-4)), color-mix(in srgb, var(--accent-800) 50%, var(--bg-0)) 60%, var(--bg-0) 92%);
 }
+html:not([data-sp-official]) .dband__frame img { filter: saturate(.9); mix-blend-mode: normal; }
 html:not([data-sp-official]) .dband__frame::after {
-  background: radial-gradient(circle at 50% 46%, transparent 52%, rgb(var(--bg-0-rgb) / .7) 78%), linear-gradient(180deg, rgb(var(--accent-700-rgb) / .14), transparent 55%);
+  /* web arcs over the card's top, fading out by its middle; a violet wash at the top, shade at the base */
+  background:
+    linear-gradient(180deg, transparent 38%, rgb(var(--bg-0-rgb) / .0) 38%),
+    repeating-radial-gradient(circle at 50% -40%, transparent 0 .34rem, rgba(255, 255, 255, .09) .34rem calc(.34rem + 1px)) top / 100% 45% no-repeat,
+    linear-gradient(180deg, rgb(var(--accent-700-rgb) / .12), transparent 45%, rgb(var(--bg-0-rgb) / .35));
 }
-html:not([data-sp-official]) .dband__name { color: var(--text-hi); background: linear-gradient(180deg, transparent, rgb(var(--bg-0-rgb) / .85) 55%); }
-html:not([data-sp-official]) .dband:not(.is-taken):hover { box-shadow: 0 0 0 .03rem var(--text-hi), inset 0 0 0 .02rem #000; }
+html:not([data-sp-official]) .dband__name {
+  color: var(--text-hi); font-weight: 600;
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(255, 255, 255, .55) 50%, transparent 92%) top / 100% 1px no-repeat,
+    linear-gradient(180deg, rgb(var(--bg-0-rgb) / .55), rgb(var(--bg-0-rgb) / .88) 55%);
+}
+html:not([data-sp-official]) .dband:not(.is-taken):hover { box-shadow: 0 0 0 .03rem var(--text-hi), 0 0 .2rem rgba(255, 255, 255, .25); }
 html:not([data-sp-official]) .dband:focus-visible { box-shadow: 0 0 0 .04rem var(--accent-400); }
 html:not([data-sp-official]) .dband.is-sel { box-shadow: 0 0 0 .03rem var(--accent-400), 0 0 .2rem rgb(var(--accent-glow-rgb) / .35); }
 html:not([data-sp-official]) .dband.is-mine { box-shadow: 0 0 0 .04rem var(--accent-400), 0 0 .2rem rgb(var(--accent-glow-rgb) / .35); }
-/* an order row: the current player's card ringed in the accent; the decided box as the light pill face */
+/* an order row: a dark tile edged by a hairline; the current player's card ringed in the accent */
 html:not([data-sp-official]) .dorder__box.is-band { box-shadow: inset 0 0 0 1px var(--rim-hi); }
 html:not([data-sp-official]) .dorder__box.is-band:hover { box-shadow: inset 0 0 0 2px var(--text-hi); }
+html:not([data-sp-official]) .dorder__name { font-weight: 600; }

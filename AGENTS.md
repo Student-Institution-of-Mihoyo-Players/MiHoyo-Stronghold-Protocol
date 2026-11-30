@@ -78,6 +78,11 @@ through shape tokens, screens through the shared components.
     each image reference to `./after/x.png` in the body file to the uploaded asset. `gh pr create` does not take `--attach`.
   - If uploading is impossible, give the maintainer the local paths.
   - Never commit screenshots, or reference images of other games.
+  - When a PR's look changes after review, replace its after images in the body; don't leave the old ones there.
+- **Look like the real Currency Wars.** Before restyling a screen, run `node tools/fetch-references.mjs` and open the
+  gitignored `reference/currency-wars/` (its README indexes the screens). Compare your screen side by side with the
+  nearest Currency Wars screen and ask whether a Currency Wars player would recognise it without being told. Colour
+  tweaks on Stronghold Protocol's chrome are not enough: match the field, the type weight, the shapes and the controls.
   - Repeatable shots: `/dev/uikit.html` (every component, built-in look only) and `/dev/game-mock.html?shot=1&phase=PREP`
     (the match HUD). For "before", serve a temporary `origin/main` worktree, with the ignored `public/` assets
     symlinked in, on another port.

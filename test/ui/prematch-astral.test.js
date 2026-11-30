@@ -66,9 +66,17 @@ test('only captions that say nothing are hidden: each one is a fixed English str
   }
 });
 
-test('no box moves or resizes: the layer only repaints', () => {
+test('no box moves or resizes: the layer only repaints (a transform only on a tap target\'s inner paint)', () => {
   const moved = [];
-  for (const { sel, decls } of RULES) for (const p of Object.keys(decls)) if (/^(position|left|right|top|bottom|inset|width|height|min-|max-|margin|padding|transform|flex|grid|gap|font-size|border-width|aspect)/.test(p)) moved.push(`${sel} — ${p}`);
+  // the diamond badge turns the bond's inner disc and glyph; the button (.bond, the tap target) never moves
+  const PAINT_ONLY = /\.bond__(core|icon|glyph)$/;
+  for (const { sel, decls } of RULES) {
+    const subject = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)|:hover|:focus-visible/g, '').split(/\s+/).pop();
+    for (const p of Object.keys(decls)) {
+      if (p === 'transform' && PAINT_ONLY.test(subject)) continue;
+      if (/^(position|left|right|top|bottom|inset|width|height|min-|max-|margin|padding|transform|flex|grid|gap|font-size|border-width|aspect)/.test(p)) moved.push(`${sel} — ${p}`);
+    }
+  }
   assert.deepEqual(moved, []);
 });
 
@@ -120,6 +128,14 @@ test('the tabs, chip, Ready and strategy names keep their ink (Astral, Classic, 
     const go = rule(/\.brief-go\.btn--xl:not\(\.is-active\):not\(:disabled\):not\(\.is-loading\)$/);
     check('Ready', go['--btn-fg'], go['--btn-bg'], 4.5);
     check('Ready (hover)', go['--btn-fg'], go['--btn-bg-hover'], 4.5);
+    // the header type stands on the field itself: its brightest stop is the violet bloom
+    const field = rule(/\.brief__bg$/).background;
+    const bloom = /radial-gradient\(70% 60% at 30% 0%, (color-mix\([^()]*(?:\([^()]*\)[^()]*)*\))/.exec(field);
+    assert.ok(bloom, 'the field has its bloom');
+    check('step title on the field', 'var(--text-hi)', bloom[1], 4.5);
+    check('step count on the field', rule(/\.stephead__of$/).color, bloom[1], 3);
+    const exit = rule(/\.stephead__exit \.btn--danger:not\(:disabled\)$/);
+    check('exit glyph', exit['--btn-fg'], exit['--btn-bg'], 4.5, colour(bloom[1], theme));
     const nm = rule(/\.dband__name$/);
     check('strategy name', nm.color, stops(nm.background).pop(), 4.5);
   }
