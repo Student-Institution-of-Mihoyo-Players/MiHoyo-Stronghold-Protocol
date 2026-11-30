@@ -56,6 +56,15 @@ test('sideSlots: Ready above the shop\'s tools, left of the squad when it reache
   // a short phone: the squad reaches below Ready's top → Ready goes left of the squad column
   const p = sideSlots({ hud: R(0, 0, 756, 366), tools: R(609, 206, 746, 253), team: R(672, 47, 748, 185), corner: R(10, 284, 120, 356), ready: R(652, 0, 744, 34), rem: 40 });
   assert.ok(p.readyRight > 756 - 672, 'clear of the squad');
+  // a full-width shop row (the regulation shop on a phone, 844×390: its row from x 3, top 323) lies under the effects: the
+  // effects row goes above it, and the alliances column above them (it was drawn under the row's empty left end)
+  const phone = sideSlots({ hud: R(0, 0, 844, 390), tools: R(615, 258, 841, 317), team: null, corner: R(10, 346, 184, 380), ready: null,
+    effects: R(10, 0, 66, 43), shop: R(3, 323, 841, 387), rem: 40 });
+  assert.equal(phone.effectsBottom, 390 - 323 + 6, 'above the shop row');
+  assert.equal(phone.bondsBottom, phone.effectsBottom + 43 + 6);
+  // a shop row that starts right of the left lane (Covenant, or the desktop regulation row from x 320) changes nothing
+  const lane = sideSlots({ hud: R(0, 0, 844, 390), tools: null, team: null, corner: R(10, 346, 184, 380), ready: null, shop: R(326, 281, 834, 382), rem: 40 });
+  assert.equal(lane.effectsBottom, Math.max(40, 390 - 346 + 6));
   // no shop on screen (scouting a teammate's board in prep — Ready stays): Ready at the bottom edge, its CSS width; no corner
   // → no effects or column slot
   const edge = 0.3 * rem;

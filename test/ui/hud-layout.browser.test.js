@@ -117,6 +117,34 @@ describe('the built-in HUD layout in headless Chrome', { skip }, () => {
     await page.close();
   });
 
+  // nothing covers a HUD control: an effect icon, an alliance badge, a squad portrait, a corner button, Ready, the tools,
+  // the timeline's end buttons — each is the topmost element at its centre (the regulation shop's full-width row on a phone
+  // lay over the effects row: a box test missed it, the icons were simply drawn under the row)
+  for (const [version, query] of VERSIONS) {
+    for (const [w, h, mobile] of SIZES) {
+      test(`${version} ${w}×${h}: nothing covers a HUD control (each is topmost at its centre)`, async () => {
+        const page = await open(query, w, h, mobile);
+        const covered = await page.evaluate(() => {
+          const sels = ['.gm__effects .effect', '.gm__bonds .bslot .bond', '.team__btn', '.gm__corner > *', '.gtop__right .readybtn', '.shopbar__tools .toolbtn',
+            '.gtop__exit', '.gtop__iconbtn', '.enemybtn', '.bonds-toggle', '.funds__collapse'];
+          const out = [];
+          for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+            // a badge scrolled out of its column's view is not on screen to be covered
+            const sc = el.closest('.bstrip'); const v = sc?.getBoundingClientRect(); const cy = r.top + r.height / 2;
+            if (v && (cy < v.top || cy > v.bottom)) continue; // (scrolled out of its column)
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (!top || !(el === top || el.contains(top) || top.contains(el))) out.push(`${sel} under ${top?.className?.baseVal ?? top?.className ?? top?.tagName}`);
+          }
+          return [...new Set(out)];
+        });
+        assert.deepEqual(covered, []);
+        await page.close();
+      });
+    }
+  }
+
   // ---- interactions, combat, boss, refused Ready, folded shop, theme flip (review of #17) ---------------------------
   for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
     test(`${w}×${h}: collapsing the alliances hides the column and the arrow brings it back`, async () => {

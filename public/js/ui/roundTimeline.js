@@ -60,13 +60,15 @@ export function RoundNodes({ nodes }) {
  * Where Ready and the effects row sit in the built-in layout (css/screens/game-astral.css "the HUD layout"), from the
  * measured boxes, as the shop's tools differ in height by version and screen: Ready just above the shop's tools (or its
  * folded tab), moved left of the squad column when that column reaches down to it (short phones); the effects row just
- * above the corner buttons (two rows on a narrow phone); the alliances column ends above the effects row. Writes
+ * above the corner buttons (two rows on a narrow phone) and above the shop's row where that row reaches under it (the
+ * regulation shop spans the whole width on a phone); the alliances column ends above the effects row. Writes
  * --ready-bottom / --ready-right / --effects-bottom / --bonds-bottom (px) on the HUD layer; only the built-in layout reads them. Pure: the boxes in, the values out.
- * @param {{ hud: DOMRect|null, tools: DOMRect|null, team: DOMRect|null, corner: DOMRect|null, ready: DOMRect|null, effects?: DOMRect|null, card?: DOMRect|null, rem: number }} b
+ * @param {{ hud: DOMRect|null, tools: DOMRect|null, team: DOMRect|null, corner: DOMRect|null, ready: DOMRect|null, effects?: DOMRect|null, card?: DOMRect|null, shop?: DOMRect|null, rem: number }} b
+ *   `shop`: the shop's card row (.shopbar__row)
  *   `card`: the shop's store (funds) card, whose width Ready takes
  * @returns {{ readyBottom: number|null, readyRight: number|null, readyWidth: number|null, effectsBottom: number|null, bondsBottom: number|null }}
  */
-export function sideSlots({ hud, tools, team, corner, ready, effects = null, card = null, rem }) {
+export function sideSlots({ hud, tools, team, corner, ready, effects = null, card = null, shop = null, rem }) {
   if (!hud) return { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null };
   const gap = Math.max(6, 0.1 * rem);
   const edge = 0.3 * rem;
@@ -82,7 +84,10 @@ export function sideSlots({ hud, tools, team, corner, ready, effects = null, car
     // the squad column reaches below Ready's top edge: Ready goes left of it
     if (team.bottom + gap > top && team.left < hud.right - readyRight) readyRight = Math.max(edge, hud.right - team.left + gap);
   }
-  const effectsBottom = corner ? Math.max(rem, hud.bottom - corner.top + gap) : null;
+  let effectsBottom = corner ? Math.max(rem, hud.bottom - corner.top + gap) : null;
+  // the shop's row reaching under the effects' column (left of the alliances' width): the row goes above it
+  const lane = hud.left + 2.3 * rem;
+  if (effectsBottom != null && shop && shop.left < lane) effectsBottom = Math.max(effectsBottom, hud.bottom - shop.top + gap);
   // the column stops above the effects row (where it will sit), else above the corner
   const base = effectsBottom ?? (corner ? hud.bottom - corner.top : null);
   const bondsBottom = base == null ? null : base + (effects ? effects.height : 0) + gap;

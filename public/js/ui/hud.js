@@ -630,7 +630,7 @@ function useSideSlots() {
       const rect = (s) => { const e = hud.querySelector(s); const r = e?.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 100;
       const v = sideSlots({ hud: hud.getBoundingClientRect(), tools: rect('.shopbar__tools') || rect('.shopbar-tab'), team: rect('.team'),
-        corner: rect('.gm__corner'), ready: rect('.gtop__right > .readywrap'), effects: rect('.gm__effects .effects'), card: rect('.shopbar .funds'), rem });
+        corner: rect('.gm__corner'), ready: rect('.gtop__right > .readywrap'), effects: rect('.gm__effects .effects'), card: rect('.shopbar .funds'), shop: rect('.shopbar__row'), rem });
       hud.style.setProperty('--ready-bottom', px(v.readyBottom));
       hud.style.setProperty('--ready-right', px(v.readyRight));
       hud.style.setProperty('--ready-width', px(v.readyWidth));
@@ -641,7 +641,7 @@ function useSideSlots() {
     const ro = new ResizeObserver(soon);
     // the observer is re-wired only when the watched elements themselves change
     // (the shop bar too: the tools move when its cards settle without changing their own size; Ready's own box, for its height)
-    const SEL = ['.shopbar', '.shopbar__tools', '.shopbar-tab', '.team', '.gm__corner', '.gm__effects .effects', '.gtop__right > .readywrap'];
+    const SEL = ['.shopbar', '.shopbar__tools', '.shopbar-tab', '.team', '.gm__corner', '.gm__effects .effects', '.gtop__right > .readywrap', '.shopbar__row'];
     let seen = [];
     const watch = () => {
       const now = SEL.map((q) => hud.querySelector(q));

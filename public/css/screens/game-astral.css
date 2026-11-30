@@ -822,3 +822,14 @@ html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .gtop__right .rea
 @media (max-height: 520px) {
   html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .gtop__right .readybtn:not(.readybtn--pf) .readybtn__key { display: none; }
 }
+
+/* touch screens: a badge's touch area is its own row of the alliance column. css/devices.css gives every small control an
+   invisible --tap-min (44 px) square; down a column of rows closer than that, each badge's square covered the centre of
+   the one above it, so a tap opened the next alliance. The badge fills its row and its area is the row; rows are at least
+   32 px (the touch floor of css/devices.css) and the column scrolls when they do not all fit. */
+html:not([data-sp-official]).sp-coarse .gm .gm__bonds .bstrip-scroll .bslot { min-height: max(.5rem, 32px); }
+html:not([data-sp-official]).sp-coarse .gm .gm__bonds .bstrip-scroll .bslot .bond { align-self: stretch; }
+html:not([data-sp-official]).sp-coarse .gm .gm__bonds .bstrip-scroll .bslot .bond::before { height: 100%; }
+/* in a round where alliance stacking is disabled the strip is wrapped in its tooltip anchor (ui/bondStrip.js: 层数叠加已禁用):
+   the wrapper passes the column's height through, so the strip scrolls instead of growing past the effects and the corner */
+html:not([data-sp-official]) .gm .gm__bond-list > .tt-anchor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
