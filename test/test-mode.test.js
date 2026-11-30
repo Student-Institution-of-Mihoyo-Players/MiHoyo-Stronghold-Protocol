@@ -282,6 +282,7 @@ test('test results never persist and legacy test records stay excluded from ever
 });
 
 import { makeMatch, DATA } from './match/harness.js';
+import { getVersionData } from '../server/data.js';
 import { buildResult } from '../server/match/results.js';
 import { replayTestMatch } from '../server/match/testReplay.js';
 import { Match } from '../server/match/Match.js';
@@ -447,6 +448,10 @@ test('audit rows use one number, the actor name, a clock and the translated reas
   assert.match(explainTestDetail('layers'), /层数不能减少/);
   assert.match(explainTestDetail('timers'), /作战进行中不能开关计时/);
   assert.match(explainTestDetail('bond'), /盟约/);
+  assert.equal(explainTestDetail('chessUnknown'), '当前对局没有这个干员');
+  assert.equal(explainTestDetail('chessDiy'), '这个自选干员槽位还没有填入干员');
+  assert.equal(explainTestDetail('bondChoice'), '请先选择本局盟约分组');
+  assert.equal(explainTestDetail('chessBanned'), '这个干员所属盟约在本局已被禁用');
   assert.equal(explainTestDetail(''), '');
   assert.equal(formatAuditLine(log[1], '凯尔希'), '2 凯尔希 00:00:07 funds 成功');
   const bad = formatAuditLine(log[0], '凯尔希');
@@ -1037,4 +1042,41 @@ for (const botRehearsal of [0, 1]) test(`sliced bot prep and a server-run battle
   assert.deepEqual(copy.testLog, m.testLog);
   assert.equal(copy.phase, m.phase);
   assert.equal(copy.errorCount, 0);
+});
+
+test('g.test chess reports distinct refusal details for unknown, unassigned DIY, unpicked bond group, and banned chess', (t) => {
+  const h = fixture(t);
+  const unknown = h.cmd('chess', { id: 'chess_does_not_exist' });
+  assert.equal(unknown.error, 'BAD_TARGET');
+  assert.equal(unknown.detail, 'chessUnknown');
+  assert.equal(testRefusalText({ code: unknown.error, detail: unknown.detail }), '当前对局没有这个干员');
+
+  const diyId = Object.values(DATA.chess).find((c) => c.isDiy && !c.diyFor)?.chessId;
+  assert.ok(diyId);
+  const diy = h.cmd('chess', { id: diyId });
+  assert.equal(diy.error, 'BAD_TARGET');
+  assert.equal(diy.detail, 'chessDiy');
+  assert.equal(testRefusalText({ code: diy.error, detail: diy.detail }), '这个自选干员槽位还没有填入干员');
+
+  const regData = getVersionData('act3autochess@V3_1');
+  const reg = makeMatch({ data: regData, version: 'act3autochess@V3_1', mode: 'solo', difficulty: 'single_1', modeId: 'mode_single_1', test: true, seed: 1 });
+  t.after(() => reg.m.dispose());
+  reg.start();
+  const validId = Object.values(regData.chess).find((c) => !c.isDiy && !c.isGolden)?.chessId;
+  assert.ok(validId);
+  assert.equal(reg.m.bondChoice?.picked, null);
+  const beforePick = reg.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: validId } });
+  assert.equal(beforePick.error, 'BAD_TARGET');
+  assert.equal(beforePick.detail, 'bondChoice');
+  assert.equal(testRefusalText({ code: beforePick.error, detail: beforePick.detail }), '请先选择本局盟约分组');
+
+  ok(reg.m.pickBondGroup(reg.ps('p_0'), 0, reg.m.setupRevision));
+  const bannedId = reg.m.bannedChess[0];
+  assert.ok(bannedId);
+  const banned = reg.m.handle('p_0', { t: 'g.test', cmd: 'chess', args: { id: bannedId } });
+  assert.equal(banned.error, 'BAD_TARGET');
+  assert.equal(banned.detail, 'chessBanned');
+  const lastRow = reg.m.publicView().testLog.at(-1);
+  assert.equal(lastRow.detail, 'chessBanned');
+  assert.match(formatAuditLine(lastRow, 'A'), /chess 这个干员所属盟约在本局已被禁用$/);
 });
