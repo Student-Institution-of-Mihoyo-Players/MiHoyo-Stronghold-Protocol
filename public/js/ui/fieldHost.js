@@ -36,9 +36,22 @@ const OPTIONAL = ['finishBattle', 'pieceScreenRect', 'pieceAtClientPoint', 'setS
  */
 export function hudPadding(kind, size) {
   let rem = 100;
-  try { rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 100; } catch { /* ignore */ }
+  let side = false;
+  try {
+    rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 100;
+    side = sideLayout();
+  } catch { /* ignore */ }
   const h = size?.height || 1080;
   const clampH = (v) => Math.min(v, h * 0.4);
+  if (side) {
+    // the built-in layout (css/screens/game-astral.css "the HUD layout"): the timeline strip alone along the top, the
+    // alliances column on the left (compact on a short phone screen), the squad column on the right
+    const left = h <= HUD_SIDE.compactMaxH ? Math.max(rem * HUD_SIDE.compactWidth, HUD_SIDE.compactWidthPx) + rem * HUD_SIDE.edge : rem * HUD_SIDE.leftPad;
+    const top = clampH(rem * HUD_SIDE.top + rem * 0.1);
+    if (kind === 'prep' || kind === 'bossPrep') return { top, bottom: clampH(rem * 3.2), left, right: rem * HUD_SIDE.rightPad };
+    if (kind === 'boss' || kind === 'hidden' || kind === 'unite') return { top, bottom: clampH(rem * 0.95), left, right: rem * HUD_SIDE.rightPad };
+    return { top, bottom: clampH(rem * 1.0), left, right: rem * HUD_SIDE.rightPad };
+  }
   if (kind === 'prep' || kind === 'bossPrep') return { top: clampH(rem * 1.95), bottom: clampH(rem * 3.2), left: rem * 2.25, right: rem * 0.9 };
   if (kind === 'boss' || kind === 'hidden' || kind === 'unite') return { top: clampH(rem * 1.9), bottom: clampH(rem * 0.95), left: rem * 2.1, right: rem * 0.95 };
   return { top: clampH(rem * 1.95), bottom: clampH(rem * 1.0), left: rem * 2.25, right: rem * 1.05 };
@@ -61,6 +74,22 @@ export const HUD_REM = Object.freeze({
   bondStripTop: 1.36, bondStripBottom: 2.16, bondArrowPx: 44,
   shopBarTop: 2.64, shopBarBorderPx: 3, shopTabTop: 0.8, shopTabBorderPx: 3, cornerTop: 0.8,
 });
+
+/**
+ * The built-in HUD layout's geometry (rem; css/screens/game-astral.css "the HUD layout": keep in sync): the top band is
+ * the timeline strip's bottom (.gtop padding .2rem + its .64rem frame, measured when on the page, this floor otherwise);
+ * the alliances column (left .2rem, 2.1rem wide; on a screen at most 520 px high max(1.1rem, 56px)) and the squad column
+ * (right .2rem) are the side paddings. (The compact floor is 56 px × --sp-ui in the CSS; the padding takes it at 1.)
+ */
+export const HUD_SIDE = Object.freeze({ top: 0.9, edge: 0.2, leftPad: 2.3, rightPad: 2.3, compactMaxH: 520, compactWidth: 1.1, compactWidthPx: 56 });
+
+/** Whether the HUD layer is in the built-in side layout (css: .gm__hud { --hud-layout: side }; an official-art theme keeps the strip). */
+export function sideLayout() {
+  try {
+    const hud = document.querySelector('.gm__hud');
+    return !!hud && getComputedStyle(hud).getPropertyValue('--hud-layout').trim() === 'side';
+  } catch { return false; }
+}
 
 /**
  * CSS px of HUD along the top edge (top bar + bond strip) and the bottom edge of the viewport during prep — the own
@@ -94,6 +123,8 @@ export function hudBands(kind, size, opts) {
   let safeBottom = 0;
   let corner = 0;
   let bondsBottom = 0;
+  let side = false;
+  let stripBottom = 0;
   try {
     rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 100;
     // 异形屏适配 (ui/screenFit.js): the board's host may not start at the viewport's top — the HUD rects are measured from it
@@ -103,8 +134,16 @@ export function hudBands(kind, size, opts) {
     safeTop = Math.max(0, (hud?.top || 0) - oy);
     // #678 adds 44 px arrows; a native scrollbar can make the strip taller still.
     // Keep the same minimum band before mount and while collapsed, so toggling cannot shrink it.
-    const bonds = document.querySelector('.gm__bonds')?.getBoundingClientRect();
-    if (bonds?.height > 0) bondsBottom = Math.max(0, bonds.bottom - oy);
+    side = sideLayout();
+    if (side) {
+      // the built-in layout: the alliances are a column down the left, not a strip under the top bar — the top band is
+      // the timeline strip's bottom
+      const band = document.querySelector('.gtop__center')?.getBoundingClientRect();
+      if (band?.height > 0) stripBottom = Math.max(0, band.bottom - oy);
+    } else {
+      const bonds = document.querySelector('.gm__bonds')?.getBoundingClientRect();
+      if (bonds?.height > 0) bondsBottom = Math.max(0, bonds.bottom - oy);
+    }
     if (folded || partial) {
       if (hud && hud.bottom - oy > 0) safeBottom = Math.max(0, h - (hud.bottom - oy));
       corner = cornerBand(h, oy);
@@ -118,8 +157,10 @@ export function hudBands(kind, size, opts) {
         corner || safeBottom + rem * HUD_REM.cornerTop)
       : rem * HUD_REM.shopBarTop + HUD_REM.shopBarBorderPx;
   return {
-    top: Math.min(h * 0.4, Math.max(bondsBottom, safeTop + Math.max(rem * HUD_REM.bondStripBottom,
-      rem * HUD_REM.bondStripTop + HUD_REM.bondArrowPx))),
+    top: side
+      ? Math.min(h * 0.4, Math.max(stripBottom, safeTop + rem * HUD_SIDE.top))
+      : Math.min(h * 0.4, Math.max(bondsBottom, safeTop + Math.max(rem * HUD_REM.bondStripBottom,
+        rem * HUD_REM.bondStripTop + HUD_REM.bondArrowPx))),
     bottom: Math.min(h * 0.4, bottom),
   };
 }

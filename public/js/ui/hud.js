@@ -43,6 +43,7 @@ import { RegHudBand, RegCountdown, RegReadyFace, packHud, cornerOffset } from '.
 import { t, tParts, N_ } from '../../../shared/i18n.js';
 import { UnofficialMark, ruleLine } from './pluginTag.js';
 import { TestMark } from './testConsole.js';
+import { roundNodes, RoundNodes, sideSlots } from './roundTimeline.js';
 
 /**
  * The match's own mode name when it is not its difficulty's (规程's 规程等级 n / 极速模拟: config.modes[modeId].name), else
@@ -511,6 +512,8 @@ export function TopBar({ pub, priv, conn, hud, total, drawer, onExit, onDrawer, 
   const pending = !boss && Number.isFinite(lp) && live && live.pending > 0 ? Math.min(lp, live.pending) : 0;
   const hidden = phase === PHASE.HIDDEN_CORE || (Number.isFinite(pub?.lastRound) && pub.round > pub.lastRound);
   const roundText = hidden ? '??' : pub?.round > 0 ? String(pub.round) : '--';
+  // the round timeline (the Astral layout draws it; css/screens/game-astral.css hides it under an official-art theme)
+  const timeline = useMemo(() => roundNodes(getMode(pub?.modeId), pub, { hiddenShown: hidden }), [pub?.modeId, pub?.round, pub?.bossRound, pub?.hiddenRound, pub?.lastRound, hidden]);
   // a spectator seat (no m.private, community report #26) never readies
   const showReady = phase === PHASE.PREP && !spectator && priv?.alive !== false;
   // boss rounds: the overtime warning follows the clock (4 Hz while live; frozen while paused)
@@ -536,6 +539,7 @@ export function TopBar({ pub, priv, conn, hud, total, drawer, onExit, onDrawer, 
   const pfClock = pf.countdown && (pfRemain != null || (phase === PHASE.PREP && (playerCount ?? 1) <= 1));
   const corner = useMemo(() => (pf.countdown && pf.ready ? cornerOffset(pack) : null), [pack, pf.countdown, pf.ready]);
   useTicker(pf.countdown && frozenSecs == null && pfRemain != null ? 1000 : 0);
+  useSideSlots();
   const onLeft = () => (pen ? onPen(false) : onDrawer('info'));
   const onRight = () => (pen ? onPen(false) : penAvail ? onPen(true) : null);
   return html`<header class=${cx('gtop', pen && 'is-pen', pf.band && 'gtop--pf')}>
@@ -578,6 +582,7 @@ export function TopBar({ pub, priv, conn, hud, total, drawer, onExit, onDrawer, 
           <${PhaseCapsule} pub=${pub} hud=${hud} miss=${!boss && Number.isFinite(live?.left) ? live.left : null} />
           ${fx.kind && fx.kind !== 'enter' ? html`<${CapsuleScene} kind=${fx.kind} />` : null}
         </div>
+        <${RoundNodes} nodes=${timeline} />
         <div class="gtop__half gtop__half--r">
           <${LpTower} value=${lp} size="lg" tone=${lowLp ? 'danger' : boss ? 'team' : null} pending=${pending}
             note=${pending > 0 && live?.unite ? t('联防中') : null} tip=${pendingTip(lp, pending, { unite: !!live?.unite, cap, left: live?.left ?? null })} />
@@ -608,6 +613,58 @@ export function TopBar({ pub, priv, conn, hud, total, drawer, onExit, onDrawer, 
       ${showReady && !(corner && pfClock) ? html`<${ReadyToggle} priv=${priv} onToggle=${onReady} busy=${readyBusy} readyCount=${readyCount} total=${playerCount} pack=${pf.ready ? pack : null} />` : null}
     </div>
   </header>`;
+}
+
+/**
+ * Keeps Ready above the shop's tools and the effects above the corner in the built-in layout (roundTimeline.js
+ * sideSlots): measured when the HUD layer, the tools, the squad or the corner change size, and on a resize.
+ */
+function useSideSlots() {
+  useEffect(() => {
+    const hud = document.querySelector('.gm__hud');
+    if (!hud || typeof ResizeObserver !== 'function') return undefined;
+    let frame = 0;
+    const px = (v) => (v == null ? '' : `${Math.round(v)}px`);
+    const measure = () => {
+      frame = 0;
+      const rect = (s) => { const e = hud.querySelector(s); const r = e?.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 100;
+      const v = sideSlots({ hud: hud.getBoundingClientRect(), tools: rect('.shopbar__tools') || rect('.shopbar-tab'), team: rect('.team'),
+        corner: rect('.gm__corner'), ready: rect('.readywrap .readybtn'), effects: rect('.gm__effects .effects'), rem });
+      hud.style.setProperty('--ready-bottom', px(v.readyBottom));
+      hud.style.setProperty('--ready-right', px(v.readyRight));
+      hud.style.setProperty('--effects-bottom', px(v.effectsBottom));
+      hud.style.setProperty('--bonds-bottom', px(v.bondsBottom));
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const ro = new ResizeObserver(soon);
+    // the observer is re-wired only when the watched elements themselves change
+    // (the shop bar too: the tools move when its cards settle without changing their own size; Ready's own box, for its height)
+    const SEL = ['.shopbar', '.shopbar__tools', '.shopbar-tab', '.team', '.gm__corner', '.gm__effects .effects', '.readywrap .readybtn'];
+    let seen = [];
+    const watch = () => {
+      const now = SEL.map((q) => hud.querySelector(q));
+      if (!(now.length === seen.length && now.every((e, i) => e === seen[i]))) {
+        seen = now;
+        ro.disconnect(); ro.observe(hud); for (const e of now) if (e) ro.observe(e);
+      }
+      // a re-render can move the tools without resizing them: one measurement per frame (coalesced)
+      soon();
+    };
+    // the tools come and go with the shop (folded, combat): re-watch when the HUD's children change
+    const mo = new MutationObserver(watch);
+    mo.observe(hud, { childList: true, subtree: true });
+    addEventListener('resize', soon);
+    // the shop bar slides in (a transform: no resize, no mutation) — measure again when a motion ends
+    hud.addEventListener('animationend', soon);
+    hud.addEventListener('transitionend', soon);
+    watch();
+    return () => {
+      ro.disconnect(); mo.disconnect(); removeEventListener('resize', soon);
+      hud.removeEventListener('animationend', soon); hud.removeEventListener('transitionend', soon);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 }
 
 /** DP counter shown at the right edge during combat. */

@@ -567,3 +567,125 @@ html:not([data-sp-official]):not([data-sp-banner~="battleEnd"]):not([data-sp-sli
 html:not([data-sp-official]):not([data-sp-banner~="battleEnd"]):not([data-sp-slice~="battleEnd"]):not([data-sp-slot~="round_result"]):not([data-sp-slice~="round_result"]):not([data-sp-banner~="perfect"]):not([data-sp-slice~="perfect"]) .rdialog[data-perfect="1"] .rdialog__sub {
   max-width: 100%; padding: .02rem .14rem; background: rgb(var(--bg-0-rgb) / .8); border: 1px solid var(--rim); color: var(--text-hi); letter-spacing: .04em; overflow-wrap: anywhere;
 }
+
+/* ---- the HUD layout (Currency Wars' placement; the approved mockup) ------------------------------------------------- */
+/* The built-in layout moves the HUD into Currency Wars' places: the round timeline across the top centre, the alliances
+   down the left, the squad down the right with the effects below the alliances, Ready at the bottom right above the
+   shop's tools. An official-art theme keeps the original places its prefab chrome is drawn for (html[data-sp-official]).
+   The camera reads which layout is on from --hud-layout (ui/fieldHost.js hudBands / hudPadding), and the detail card and
+   bond popup docks from the same flag (ui/gameLogic/panel.js, { side: true }); keep the insets below in sync with them. */
+html:not([data-sp-official]) .gm__hud { --hud-layout: side; }
+
+/* the top centre: one strip — the round and phase at its left, a node per round, the LP at its right */
+html:not([data-sp-official]) .gtop__band:not(.gtop__band--pf) { grid-template-columns: auto auto auto auto; column-gap: .04rem; }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) {
+  padding: 0 .06rem; border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .92), rgb(var(--bg-1-rgb) / .94)); box-shadow: inset 0 0 0 1px var(--rim), 0 .06rem .2rem rgba(0, 0, 0, .45);
+}
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half::before,
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__half::after { background: transparent; box-shadow: none; }
+/* (game.css hides the track by default: an official-art theme draws its own band, with no timeline) */
+html:not([data-sp-official]) .rtl {
+  display: flex; align-items: center; gap: 0; margin: 0 .08rem; padding: 0 .1rem; list-style: none; height: .42rem;
+  border-left: 1px solid var(--rim); border-right: 1px solid var(--rim);
+}
+html:not([data-sp-official]) .rtl__node {
+  position: relative; flex: none; display: grid; place-items: center; width: .28rem; height: .28rem; margin: 0 .05rem; border-radius: 50%;
+  color: var(--text-lo); background: rgb(var(--bg-0-rgb) / .7); box-shadow: inset 0 0 0 1px var(--rim-hi);
+}
+/* the track between the nodes */
+html:not([data-sp-official]) .rtl__node + .rtl__node::before {
+  content: ''; position: absolute; right: 100%; top: 50%; width: .1rem; height: 1px; background: var(--rim-hi); pointer-events: none;
+}
+html:not([data-sp-official]) .rtl__glyph { width: 62%; height: 62%; }
+html:not([data-sp-official]) .rtl__node--sp { color: var(--tier-4); }
+html:not([data-sp-official]) .rtl__node--boss { color: var(--red-premium); }
+html:not([data-sp-official]) .rtl__node--hidden { color: var(--amber); }
+html:not([data-sp-official]) .rtl__node.is-past { opacity: .45; }
+/* the current round: lit gold, a ring and a pin, as Currency Wars' current node */
+html:not([data-sp-official]) .rtl__node.is-now {
+  width: .34rem; height: .34rem; margin: 0 .04rem; color: #1d1400; background: var(--gold);
+  box-shadow: 0 0 0 2px rgb(var(--bg-0-rgb) / .9), 0 0 0 3px var(--gold), 0 0 .14rem rgb(var(--gold-rgb) / .6);
+}
+
+/* the left column: the alliances, top to bottom, under the top bar and above the effects */
+html:not([data-sp-official]) .gm .gm__bonds {
+  left: .2rem; right: auto; top: 1.18rem; bottom: var(--bonds-bottom, 2.9rem); width: 2.1rem; max-width: none; transform: none;
+  flex-direction: column; align-items: stretch; gap: .04rem;
+}
+html:not([data-sp-official]) .gm .gm__bonds .bonds-toggle { align-self: flex-start; min-height: 32px; transform: rotate(90deg); }
+html:not([data-sp-official]) .gm__bond-list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bstrip {
+  padding: 0; margin: 0; flex: 1; min-height: 0; flex-direction: column; align-items: stretch; gap: .06rem; overflow-x: hidden; overflow-y: auto;
+  scrollbar-width: none; touch-action: pan-y; pointer-events: auto;
+}
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bstrip::-webkit-scrollbar { display: none; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll { align-items: stretch; }
+/* more alliances wait above / below: the fading edge runs along the column (ui/bondStrip.js BondScroller follows the axis) */
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll.is-l .bstrip { -webkit-mask-image: linear-gradient(180deg, transparent, #000 .36rem); mask-image: linear-gradient(180deg, transparent, #000 .36rem); }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll.is-r .bstrip { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - .36rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - .36rem), transparent); }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll.is-l.is-r .bstrip { -webkit-mask-image: linear-gradient(180deg, transparent, #000 .36rem, #000 calc(100% - .36rem), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 .36rem, #000 calc(100% - .36rem), transparent); }
+/* a row per alliance: the diamond badge, its name, its count (Currency Wars' alliance list) */
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot {
+  flex-direction: row; align-items: center; width: auto; min-height: .5rem; padding: .02rem .08rem .02rem .02rem; gap: .06rem;
+  background: linear-gradient(90deg, rgb(var(--bg-0-rgb) / .72), rgb(var(--bg-0-rgb) / .2)); border-radius: var(--radius-sm);
+}
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot .bond { --disc: .42rem; flex-direction: row; gap: .08rem; min-width: 0; flex: 1; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot .bond__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: max(.15rem, 11px); text-align: left; }
+html:not([data-sp-official]) .gm .gm__bonds .bslot__count { position: static; flex: none; border-radius: var(--radius-sm); }
+html:not([data-sp-official]) .gm .gm__bonds .bslot.is-off .bslot__off { margin-top: 0; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip__owner { align-self: flex-start; }
+html:not([data-sp-official]) .gm .gm__bonds .bstrip--empty { align-self: flex-start; max-width: 100%; }
+/* the alliance badges are Currency Wars' diamonds (the disc turned a quarter and drawn square: a paint-only transform;
+   the tier ring and its segments stay, silver) */
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__core { border-radius: 12%; transform: rotate(45deg) scale(.76); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__icon,
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__glyph { transform: rotate(-45deg) scale(1.16); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond.is-clickable:hover .bond__core { transform: rotate(45deg) scale(.82); }
+/* the badge's face: slate until a tier is reached, then the tier's metal (Currency Wars: bronze, silver, gold); the
+   glyph dark on metal, light on slate; the tier ring silver, not a cyan glow */
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__core { background: linear-gradient(135deg, #4b4e66, #2a2c40); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .5); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__icon { filter: brightness(0) invert(.86); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__ring circle { stroke: rgba(255, 255, 255, .14); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bond__ring circle.on { stroke: var(--paper-2); filter: none; }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bslot[data-metal] .bond__icon { filter: brightness(0) opacity(.82); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bslot[data-metal="bronze"] .bond__core { background: linear-gradient(135deg, #e6b089, #a5603a 60%, #6e3a20); box-shadow: inset 0 0 0 1px rgba(255, 230, 210, .55), 0 2px 6px rgba(0, 0, 0, .5); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bslot[data-metal="silver"] .bond__core { background: linear-gradient(135deg, #ffffff, #c4cad8 55%, #7f879c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 2px 6px rgba(0, 0, 0, .5); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bslot[data-metal="gold"] .bond__core { background: linear-gradient(135deg, #fff1b3, var(--gold) 55%, #b07a12); box-shadow: inset 0 0 0 1px rgba(255, 248, 210, .8), 0 0 .12rem rgb(var(--gold-rgb) / .5), 0 2px 6px rgba(0, 0, 0, .5); }
+html:not([data-sp-official]) .gm .gm__bonds:not(.gm__bonds--pf) .bslot.is-open .bond__core { outline: 2px solid var(--text-hi); outline-offset: 2px; }
+
+/* the right column: the squad, top to bottom, the portrait on the outer edge */
+html:not([data-sp-official]) .team { left: auto; right: .2rem; top: 1.18rem; align-items: flex-end; gap: .08rem; }
+html:not([data-sp-official]) .team__row { flex-direction: row-reverse; }
+html:not([data-sp-official]) .team__btn:hover { transform: translateX(-.03rem); }
+html:not([data-sp-official]) .team__info { align-items: flex-end; padding: .04rem .06rem .04rem .12rem; background: linear-gradient(270deg, rgb(var(--bg-0-rgb) / .82), rgb(var(--bg-0-rgb) / 0)); }
+html:not([data-sp-official]) .team__line { flex-direction: row-reverse; }
+
+/* the effects: a row at the bottom left, above the corner buttons; their notes open to the right */
+html:not([data-sp-official]) .gm__effects,
+html:not([data-sp-official]) .gm.has-readywhy .gm__effects { right: auto; left: .24rem; top: auto; bottom: var(--effects-bottom, 1.0rem); }
+html:not([data-sp-official]) .effects { flex-direction: row; flex-wrap: wrap-reverse; align-items: flex-end; max-width: 2.1rem; }
+html:not([data-sp-official]) .effect__progress { right: auto; left: calc(100% + .08rem); }
+
+/* Ready: the bottom right, above the shop's tools (the top bar spans the HUD so it can anchor there); its offsets are
+   measured (ui/hud.js useSideSlots: the tools' height differs by version and screen) — these are the first-paint guesses */
+html:not([data-sp-official]) .gtop { bottom: 0; }
+html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) {
+  position: absolute; right: var(--ready-right, .3rem); bottom: var(--ready-bottom, 3.8rem); display: flex; flex-direction: column; align-items: flex-end; gap: .04rem;
+}
+
+/* the detail card and bond popup dock clear of the squad on the right (panel.js HUD_SIDE: keep in sync) */
+html:not([data-sp-official]) .dpanel--right { right: 2.3rem; }
+html:not([data-sp-official]) .bpop--right { right: 2.3rem; }
+html:not([data-sp-official]) .bpop--besideR { right: 7.32rem; }
+
+/* phones in landscape: the alliances as a compact column — diamond and count; the name is in the badge's tooltip and popup */
+@media (max-height: 520px) {
+  html:not([data-sp-official]) .gm .gm__bonds { width: max(1.1rem, calc(56px * var(--sp-ui, 1)), 32px); }
+  html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot { padding: .02rem; justify-content: flex-start; }
+  html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot .bond { flex: none; }
+  html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot .bond__name { display: none; }
+  html:not([data-sp-official]) .effects { max-width: max(1.1rem, calc(56px * var(--sp-ui, 1)), 32px); }
+}

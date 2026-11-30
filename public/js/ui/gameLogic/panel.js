@@ -27,9 +27,10 @@ export function panelSide(uf, slots) {
  *   and its client offset — the HUD sits inside the safe-area insets (css/devices.css), so on a notched phone the
  *   panels start `left` / `top` px further in than the viewport edge (default 0: the whole viewport)
  * @param {number} rem root font size (px)
- * @param {{ shopOpen?: boolean, reg?: boolean }} [o] `reg`: the 规程 shop (taller)
+ * @param {{ shopOpen?: boolean, reg?: boolean, side?: boolean }} [o] `reg`: the 规程 shop (taller); `side`: the built-in HUD
+ *   layout (the squad is a column down the right: the right slot docks clear of it, HUD_SIDE_PANEL)
  */
-export function panelSlots(vp, rem, { shopOpen = false, reg = false } = {}) {
+export function panelSlots(vp, rem, { shopOpen = false, reg = false, side = false } = {}) {
   const W = Number(vp?.width) || 1920;
   const H = Number(vp?.height) || 1080;
   const X = Number.isFinite(vp?.left) ? vp.left : 0;
@@ -39,9 +40,10 @@ export function panelSlots(vp, rem, { shopOpen = false, reg = false } = {}) {
   const leftH = Math.min(R * 8.4, H - top - R * 1.02);
   const shopInset = !reg ? PANEL_RIGHT_BOTTOM_SHOP : H <= 430 ? PANEL_RIGHT_BOTTOM_SHOP_REG_SHORT : PANEL_RIGHT_BOTTOM_SHOP_REG;
   const rightBottom = H - R * (shopOpen ? shopInset : PANEL_RIGHT_BOTTOM);
+  const gap = side ? HUD_SIDE_PANEL.right : PANEL_RIGHT_GAP;
   return {
     left: { left: X + R * 2.3, right: X + R * (2.3 + 4.9), top: Y + top, bottom: Y + top + leftH },
-    right: { left: X + W - R * (PANEL_RIGHT_GAP + 4.9), right: X + W - R * PANEL_RIGHT_GAP, top: Y + top, bottom: Y + Math.max(top + R, rightBottom) },
+    right: { left: X + W - R * (gap + 4.9), right: X + W - R * gap, top: Y + top, bottom: Y + Math.max(top + R, rightBottom) },
   };
 }
 /** Right detail panel slot insets (rem; keep in sync with css/screens/game-panels.css .dpanel--right). */
@@ -54,6 +56,12 @@ export const PANEL_RIGHT_BOTTOM_SHOP_REG_SHORT = 2.92;
 
 /** Bond popup geometry (rem; keep in sync with css/screens/game-panels.css .bpop / .bpop--*). */
 export const BPOP = Object.freeze({ width: 5.4, top: 2.1, bottomGap: 0.3, left: 2.3, beside: 7.32, besideR: 5.92, right: 0.9 });
+/**
+ * The built-in HUD layout's right insets (rem; css/screens/game-astral.css "the HUD layout": .dpanel--right, .bpop--right,
+ * .bpop--besideR — keep in sync): the squad column holds the right edge, so the right detail card and the popup dock
+ * 2.3rem in, as the left ones do past the alliances column.
+ */
+export const HUD_SIDE_PANEL = Object.freeze({ right: 2.3, bpopRight: 2.3, bpopBesideR: 7.32 });
 
 /**
  * Where the bond popup opens (css .bpop--<place>) so it neither hides the open detail card nor covers the selected
@@ -65,9 +73,10 @@ export const BPOP = Object.freeze({ width: 5.4, top: 2.1, bottomGap: 0.3, left: 
  * @param {{ width: number, height: number, left?: number, top?: number }} vp the HUD layer's box (see panelSlots)
  * @param {number} rem root font size (px)
  * @param {'left'|'right'|null} card side of the open detail card (null: none)
+ * @param {{ side?: boolean }} [o] `side`: the built-in HUD layout (HUD_SIDE_PANEL's right insets)
  * @returns {'left'|'beside'|'besideR'|'right'}
  */
-export function bondPopupPlace(uf, vp, rem, card = null) {
+export function bondPopupPlace(uf, vp, rem, card = null, { side = false } = {}) {
   const W = Number(vp?.width) || 1920;
   const H = Number(vp?.height) || 1080;
   const X = Number.isFinite(vp?.left) ? vp.left : 0;
@@ -77,7 +86,8 @@ export function bondPopupPlace(uf, vp, rem, card = null) {
   const bottom = Y + Math.max(R * BPOP.top + R, H - R * BPOP.bottomGap);
   const rectOf = (p) => {
     const left = X + (p === 'left' ? R * BPOP.left : p === 'beside' ? R * BPOP.beside
-      : p === 'besideR' ? W - R * (BPOP.besideR + BPOP.width) : W - R * (BPOP.right + BPOP.width));
+      : p === 'besideR' ? W - R * ((side ? HUD_SIDE_PANEL.bpopBesideR : BPOP.besideR) + BPOP.width)
+        : W - R * ((side ? HUD_SIDE_PANEL.bpopRight : BPOP.right) + BPOP.width));
     return { left, right: left + R * BPOP.width, top, bottom };
   };
   // last resort: over the card it was opened from (closing the popup shows the card again)

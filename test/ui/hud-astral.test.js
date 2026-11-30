@@ -426,9 +426,13 @@ const PARTS_OF = [
   [/^\.(dpanel|dhead|dsec|dskill|dstat|drange|dhp|dtag|dsp)/, ['detail_panel']],
   [/^\.(edrawer|erow|etag|iband|ihead)/, ['help_battle']],
 ];
-test('a themed detail card or drawer keeps its own inside too: every rule on its parts carries the theme gate', () => {
+test('a themed detail card or drawer keeps its own inside too: every rule that paints its parts carries the theme gate', () => {
   const missing = [];
-  for (const { sel } of RULES) {
+  // a dock rule (geometry only) follows the HUD layout, not the theme: ui/gameLogic/panel.js places the card by the
+  // layout alone (HUD_SIDE_PANEL), so gating it on a theme slot would split the CSS from the hit-testing — the next test
+  const GEOMETRY = /^(left|right|top|bottom)$/;
+  for (const { sel, decls } of RULES) {
+    if (Object.keys(decls).length && Object.keys(decls).every((p) => GEOMETRY.test(p))) continue;
     const parts = sel.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').split(/\s+/).slice(1);
     for (const [re, slots] of PARTS_OF) {
       if (!parts.some((p) => re.test(p))) continue;
@@ -538,4 +542,15 @@ test('the detail card and its popups keep their boxes: the layer only repaints t
 test('a boss or bounty row keeps its colour while hovered', () => {
   assert.match(rule(/\.erow--boss:hover$/)['border-color'], /orange/);
   assert.match(rule(/\.erow--bounty:hover$/)['border-color'], /gold/);
+});
+
+test('the built-in layout docks the right detail card and bond popup where ui/gameLogic/panel.js expects them', async () => {
+  const { HUD_SIDE_PANEL, BPOP } = await import('../../public/js/ui/gameLogic/panel.js');
+  const dock = (re) => { const r = RULES.find((x) => re.test(x.sel)); assert.ok(r, `dock ${re}`); return r.decls.right; };
+  assert.equal(dock(/\.dpanel--right$/), `${HUD_SIDE_PANEL.right}rem`);
+  assert.equal(dock(/\.bpop--right$/), `${HUD_SIDE_PANEL.bpopRight}rem`);
+  assert.equal(dock(/\.bpop--besideR$/), `${HUD_SIDE_PANEL.bpopBesideR}rem`);
+  // the popup beside the right card sits left of it: card dock + card width (game-panels.css .dpanel width 4.9rem) + a gap
+  assert.ok(HUD_SIDE_PANEL.bpopBesideR >= HUD_SIDE_PANEL.right + 4.9, 'clear of the right card');
+  assert.ok(HUD_SIDE_PANEL.bpopBesideR > BPOP.besideR, 'further in than the original layout (the squad column)');
 });
