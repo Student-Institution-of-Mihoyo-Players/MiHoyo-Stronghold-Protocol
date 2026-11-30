@@ -669,7 +669,8 @@ export class UnitView {
     this.hudDx = (this.isEnemy && BOSS_HUD_DX[info.defId]) || 0;
     // enemies: the official prefab's size factor (1 for operators, summons and enemies at the standard size)
     const def = this.isEnemy && ctx.lookupDef ? ctx.lookupDef(info) : null;
-    this.modelK = this.isEnemy ? enemyModelScale(def) : 1;
+    // Welt's supplied 4.1 rig is authored at a larger coordinate scale than the battle models.
+    this.modelK = this.isEnemy ? enemyModelScale(def) : info.spine === 'char_x_hsr_welt_caster' ? 0.25 : 1;
     // a fast enemy walks on its model's own Run cycle when it has one (PR #275 by @xcdoge: 猎狗pro, moveSpeed 1.9, Run_Loop
     // 0.53 s next to Move_Loop 0.80 s; also 深池侦察犬 1.7). [ASSUMED] the threshold: faster than the standard 1
     this.moveFast = this.isEnemy && Number(def?.stats?.moveSpeed) > 1;

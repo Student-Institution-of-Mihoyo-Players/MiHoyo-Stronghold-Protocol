@@ -9,7 +9,7 @@ import { TICK } from '../../constants.js';
 import { dslLiteralProblem } from './bounds.js';
 import {
   TRIGGERS, CONDITIONS, ACTIONS, TARGETS, META_TRIGGERS, META_ACTIONS, VALUE_OPS, SKILL_KINDS, STAT_NAMES,
-  PLUGIN_ID_RE,
+  PLUGIN_ID_RE, DAMAGE_TYPES, ZONE_ANCHORS, MAX_ZONE_DURATION, MAX_ZONE_RADIUS,
 } from './vocab.js';
 
 export const DSL_CODES = Object.freeze([
@@ -68,6 +68,7 @@ const ACTION_BODY_KEYS = Object.freeze({
   push: new Set(['target', 'force', 'effect', 'then']),
   pull: new Set(['target', 'force', 'then']),
   status: new Set(['target', 'key', 'duration', 'value', 'then']),
+  statusZone: new Set(['at', 'key', 'radius', 'duration', 'value', 'fx', 'then']),
   buff: new Set(['target', 'key', 'mods', 'duration', 'persist', 'tags', 'then']),
   fx: new Set(['target', 'kind', 'at', 'radius', 'skill', 'token', 'n', 'dur', 'id', 'then']),
   spawnToken: new Set(['target', 'token', 'tile', 'mem', 'fx', 'stop', 'duration', 'then']),
@@ -242,6 +243,9 @@ function walkCond(cond, path, fail) {
   for (const [k, v] of Object.entries(cond)) {
     if (!CONDITIONS.includes(k)) { fail('PLUGIN_DSL_CONDITION', `${path}.${k}`, `未知条件 ${k}`); continue; }
     if (k === 'chance' || k === 'selfHpBelow' || k === 'enemiesInRange') walkValue(v, `${path}.${k}`, fail);
+    if (k === 'damageType' && !DAMAGE_TYPES.includes(v)) {
+      fail('PLUGIN_DSL_CONDITION', `${path}.damageType`, 'damageType 需要 phys、arts、true 或 elemental');
+    }
     if (k === 'bondActive' && isObj(v)) {
       const extra = Object.keys(v).filter((x) => x !== 'id' && x !== 'tier');
       if (extra.length) fail('PLUGIN_DSL_CONDITION', `${path}.bondActive.${extra[0]}`, `未知条件字段 ${extra.join(', ')}`);
@@ -314,6 +318,18 @@ function walkActionBody(verb, body, path, fail) {
     if (typeof body.key !== 'string' || !body.key) fail('PLUGIN_DSL_ACTION', `${path}.key`, 'status 需要状态名');
     if (body.duration != null) walkValue(body.duration, `${path}.duration`, fail);
     if (body.value != null) walkValue(body.value, `${path}.value`, fail);
+  }
+  if (verb === 'statusZone') {
+    if (typeof body.key !== 'string' || !body.key) fail('PLUGIN_DSL_ACTION', `${path}.key`, 'statusZone 需要状态名');
+    if (body.at != null && !ZONE_ANCHORS.includes(body.at)) fail('PLUGIN_DSL_TARGET', `${path}.at`, '未知的 statusZone 中心');
+    for (const [key, max] of [['radius', MAX_ZONE_RADIUS], ['duration', MAX_ZONE_DURATION]]) {
+      walkValue(body[key], `${path}.${key}`, fail);
+      if (body[key] == null || (typeof body[key] === 'number' && !(body[key] > 0 && body[key] <= max))) {
+        fail('PLUGIN_DSL_NUMBER', `${path}.${key}`, `${key} 必须大于 0 且不超过 ${max}`);
+      }
+    }
+    if (body.value != null) walkValue(body.value, `${path}.value`, fail);
+    if (body.fx != null && (typeof body.fx !== 'string' || !body.fx)) fail('PLUGIN_DSL_ACTION', `${path}.fx`, 'fx 需要特效名称');
   }
   if (verb === 'buff') {
     if (body.mods != null) walkMods(body.mods, `${path}.mods`, fail);

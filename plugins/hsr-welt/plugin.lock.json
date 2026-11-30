@@ -1,0 +1,154 @@
+{
+  "lock": 1,
+  "id": "hsr-welt",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "17c3f71298cfbd1d72b3b2c87a422f9bf1a92b0414fe358b79ff4e63fbcada39",
+      "bytes": 2904
+    },
+    "assets/art/welt/avatar.png": {
+      "sha256": "682d710d08743f9a841ff2af99b2ff1661b81b6a2856e05a70f78c69c8b98115",
+      "bytes": 138487
+    },
+    "assets/art/welt/illust.png": {
+      "sha256": "f71f1c06fa5623cc7dd88912ca40ffd6cbe4b2a94a0289deba8a273f11386f49",
+      "bytes": 1997965
+    },
+    "assets/art/welt/portrait.png": {
+      "sha256": "821b04e506bdbbcf8de4b0bd34f988bae62e8d16a91576eefa7f5fce8fe6050e",
+      "bytes": 522647
+    },
+    "assets/spine/welt/welt.atlas": {
+      "sha256": "dd6d880758b32e62d58005046efb256fab26ed9152f98e12d68642495c221a70",
+      "bytes": 6707
+    },
+    "assets/spine/welt/welt.png": {
+      "sha256": "104299d8bece367540622e28d1f3ea1d0d9a9059d049f2aa56afc347b104dffe",
+      "bytes": 1666196
+    },
+    "assets/spine/welt/welt.skel": {
+      "sha256": "aa40c59d1397fd0a34e86b3782b9a7bd562f21ff4e7fb436ef0df611ba1aed56",
+      "bytes": 161115
+    },
+    "operators/hsr_welt.json": {
+      "sha256": "8a9fd30f29d36eb80bcd3e10eee4e27586160027ef8ae861e29b9a59bc316a45",
+      "bytes": 3944
+    },
+    "plugin.json": {
+      "sha256": "b36351062a6a7c3c2e7d2b52b57c11ad9ed7872be3590260db228cd473728c5a",
+      "bytes": 1918
+    },
+    "voice/VO_ZH_Welt_Basic_ATK_01.ogg": {
+      "sha256": "8fb872bd9162f1a58d2e4469fe32e85aa76092c411826c69a0f39e6d6bf55876",
+      "bytes": 23564
+    },
+    "voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg": {
+      "sha256": "b728e7dc5ef59f5a31ca2139cd1d9bb40be3e2abd2863d2e8a4cedbc8f4d5bb8",
+      "bytes": 24818
+    },
+    "voice/VO_ZH_Welt_Battle_Won_01.ogg": {
+      "sha256": "0210532f693a7e6765e67710962ffb363d66bc8b2b0079f2ffba8e0a8d7460c8",
+      "bytes": 71218
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Activate_01.ogg": {
+      "sha256": "7707bedd723d74902db1cdb016f627aaefea5f872073dbe125451b9b5523615a",
+      "bytes": 83252
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Unleash_01.ogg": {
+      "sha256": "2cecff28db7be155d0d1e5b4fee190b2898bdfa5ae9aa85165eda8fcbe5c0820",
+      "bytes": 198100
+    },
+    "voice/VO_ZH_Welt_Ultimate_-_Unleash_01_2x.ogg": {
+      "sha256": "28eab5e430800a3f34d765ffd37c3ebc13c11d37fd08f5d567ef995c969fcb97",
+      "bytes": 148778
+    }
+  },
+  "spine": {
+    "assets/spine/welt/welt.skel": {
+      "sha256": "aa40c59d1397fd0a34e86b3782b9a7bd562f21ff4e7fb436ef0df611ba1aed56",
+      "anims": {
+        "idle": "Move_Stand_Idle",
+        "deploy": "Move_Stand_Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": {
+          "begin": null,
+          "loop": "Move_Sit_Idle",
+          "end": null
+        },
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Face_Amazed": 2,
+        "Face_ClosedEyes": 2,
+        "Face_Happy": 1.667,
+        "Face_LaughAt": 1.3,
+        "Face_Speechless": 2,
+        "Hand_Clap": 2.8,
+        "Hand_Ponder": 3.333,
+        "Hand_ShowBothHands": 2.667,
+        "Hand_TouchGlasses": 2.367,
+        "Move_Sit_Idle": 3.333,
+        "Move_Sit_Mirror_Idle": 3.333,
+        "Move_Stand_Idle": 3.333,
+        "Move_Stand_Mirror_Idle": 3.333,
+        "Attack": 0.66
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.31
+        ]
+      },
+      "bounds": {
+        "x": -635.644,
+        "y": -9.547,
+        "width": 1231.549,
+        "height": 1846.171
+      }
+    }
+  }
+}

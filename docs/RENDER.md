@@ -316,6 +316,10 @@ history and the open points: DESIGN §32.14.25.
   [ASSUMED] Only an identified source whose custom hit draws replaces that damage spark: ranged arrivals are
   estimated and cannot claim source-less damage on the target. Owner/target death cancels pending arrivals.
   Replacing the visual set or destroying the player releases flipbook base textures after their sprites.
+  Procedural black holes from status zones are restored from `b.snap.blackHoles`, including after a hidden tab
+  catches up or a spectator joins mid-battle. All active zones draw fixed ground ranges. The newest twelve also
+  draw event horizons and accretion disks and distort the nearby Pixi layers and Three.js board without warping
+  the HUD. The effect uses the battle clock and clears on field reset or completion.
 - **Dev.** `public/dev/fx-viewer.html` plays any effect key (`?key=`, on a unit's mount points with `&unit=`, turned as
   the wiring turns it for its spawn location;
   `?attack=<unit id>` repeats that unit's attack from index.json through the wiring; `?skilldemo=<unit id>&s=<slot>`

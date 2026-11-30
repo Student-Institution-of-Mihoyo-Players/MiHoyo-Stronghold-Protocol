@@ -23,6 +23,11 @@ const SHELL_RISE = 0.34, SHELL_UP = 5.5;
 /** 蕾缪安 S3 shell (fx 'bombardShell'); `look` 'mortar' is its own flight (_stepMortar). */
 const BOMBARD_SHELL = Object.freeze({ look: 'mortar', tint: 0xfff2d8, glow: 0xff9c33, trail: 0xffb35c, smoke: 0x3a3430, len: 1.3, width: 0.3, head: 0.56 });
 
+const WELT_BOLT = Object.freeze({
+  ...PROJ.bolt, tint: 0xffec81, glow: 0xffb81d, trail: 0xffd045, muzzle: 0xffd058, len: 1.18, width: 0.26, head: 0.40,
+  trailTexture: 'motes', handBone: '站左手', // i18n-ignore: Spine bone identifier
+});
+
 export class FxProjectiles {
   // ---- helpers ------------------------------------------------------------------------------------------
 
@@ -55,7 +60,7 @@ export class FxProjectiles {
     // chain: the source is the previous target of the bounce (sim ai.js), so the arc hops unit to unit
     if (kind === 'chain' || kind === 'chainHeal') { if (tgt && tgt !== src) this._beam(src, tgt, kind === 'chainHeal' ? 0x7dffa8 : 0xc9a2ff, 0.22, 1, true); return; }
     if (kind === 'beam') { if (tgt && tgt !== src) this._beam(src, tgt, src.isEnemy ? 0xff7a5a : 0xffe6a8, 0.18, 0.15); return; }
-    const spec = PROJ[kind];
+    const spec = kind === 'bolt' && src.info?.spine === 'char_x_hsr_welt_caster' ? WELT_BOLT : PROJ[kind];
     if (!spec || !tgt) {
       if (kind === 'none' || !kind) this._slashAt = src.id;
       return;
@@ -69,6 +74,14 @@ export class FxProjectiles {
     const look = spec.look;
     pr.kind = kind; pr.spec = spec; pr.src = src; pr.tgt = tgt; pr.rise = 0;
     pr.x0 = src.x + ux * hand; pr.y0 = src.y + uy * hand; pr.z0 = bodyZ(cam, src, SHOT_HEIGHT.launch);
+    const muzzle = spec.handBone && src.boneOffset?.(spec.handBone, undefined, true);
+    if (muzzle) {
+      const footZ = (src.z || 0) + (src.hover || 0);
+      const foot = this._proj(src.x, src.y, footZ);
+      const z = footZ + cam.liftFor(src.x, src.y, footZ, muzzle.up * foot.s);
+      const origin = cam.unproject(foot.x + muzzle.x * foot.s, foot.y - muzzle.up * foot.s, z);
+      if (origin) { pr.x0 = origin.x; pr.y0 = origin.y; pr.z0 = z; }
+    }
     pr.tx = tgt.x; pr.ty = tgt.y; pr.tz = look === 'shell' ? feetZ(tgt) : bodyZ(cam, tgt, SHOT_HEIGHT.aim);
     pr.t = 0; pr.fade = 0; pr.hit = false; pr.emit = Math.random(); pr.ang = Math.atan2(-uy, ux);   // ≈ on screen (rows run up)
     pr.dur = clamp(dist / projSpeed(kind) / this._ts(), 0.04, 1.5);
@@ -113,7 +126,7 @@ export class FxProjectiles {
     const spec = pr.spec, look = spec.look;
     const thin = look === 'tracer' || look === 'dart';
     const { trail, halo, core, shadow } = pr;
-    trail.texture = this.tex[thin ? 'tracer' : 'streak'];
+    trail.texture = this.tex[spec.trailTexture ?? (thin ? 'tracer' : 'streak')];
     trail.tint = thin ? spec.tint : pr.trailTint;
     trail.visible = look !== 'boomerang';
     halo.texture = this.tex.glow;
@@ -181,7 +194,9 @@ export class FxProjectiles {
     const tr = pr.trail;
     tr.position.set(px, py);
     tr.rotation = pr.ang;
-    tr.scale.set(Math.max(0.001, L / 128), (spec.width * s) / (thin ? 16 : 20));
+    const trailX = Math.max(0.001, L / 128);
+    const trailY = (spec.width * s) / (thin ? 16 : 20);
+    tr.scale.set(trailX, spec.trailTexture ? Math.min(trailX, trailY) : trailY);
     tr.alpha = (thin ? 1 : 0.85) * (1 - fk);
     const hs = spec.head * s;
     const halo = pr.halo;
@@ -205,7 +220,7 @@ export class FxProjectiles {
       sh.scale.set((r * 2) / 128, (r * 0.9) / 128);
       sh.alpha = (0.32 + 0.3 * near) * (1 - fk);
     }
-    if (rich && !pr.hit && !thin) {
+    if (rich && !pr.hit && !thin && !spec.trailTexture) {
       pr.emit += dt * TRAIL_HZ;
       for (let n = 0; pr.emit >= 1 && n < 2; n++) {
         pr.emit -= 1;

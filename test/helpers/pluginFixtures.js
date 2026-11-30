@@ -85,18 +85,21 @@ class SpineOut {
 }
 
 /**
- * A Spine 3.8 binary skeleton: one root bone, no slot or attachment, the named events and animations — each animation
+ * A Spine binary skeleton: one root bone, no slot or attachment, the named events and animations — each animation
  * an event timeline (its events at their times: the animation lasts until the last one). The client's parser
  * (tools/assets/skel.mjs parseSkel, pixi-spine) reads it.
- * @param {{ animations?: Record<string, [string, number][]>, bounds?: [number, number, number, number] }} [opts]
+ * @param {{ animations?: Record<string, [string, number][]>, bounds?: [number, number, number, number], version?: string }} [opts]
  *   animations: name → [[event name, time s] …]; default Idle (1 s), Attack (OnAttack at 0.5 s), Die (0.8 s), Start (0.4 s)
  * @returns {Buffer}
  */
 export function skel({ animations = { Idle: [['OnStart', 1]], Attack: [['OnAttack', 0.5]], Die: [['OnStart', 0.8]], Start: [['OnStart', 0.4]] },
-  bounds = [-50, 0, 100, 120] } = {}) {
+  bounds = [-50, 0, 100, 120], version = '3.8.99' } = {}) {
   const events = [...new Set(Object.values(animations).flat().map(([e]) => e))];
   const o = new SpineOut();
-  o.str('testhash'); o.str('3.8.99');
+  const spine41 = version.startsWith('4.1.');
+  if (spine41) o.parts.push(Buffer.alloc(8));
+  else o.str('testhash');
+  o.str(version);
   for (const f of bounds) o.float(f);
   o.bool(false);                                   // nonessential
   o.varint(events.length); for (const e of events) o.str(e);   // the string table (event names are refs into it)
@@ -112,6 +115,7 @@ export function skel({ animations = { Idle: [['OnStart', 1]], Attack: [['OnAttac
   o.varint(names.length);
   for (const name of names) {
     o.str(name);
+    if (spine41) o.varint(1);                    // 4.1 prefixes the total timeline count
     for (let i = 0; i < 7; i++) o.varint(0);       // slot, bone, ik, transform, path, deform timelines; draw order
     const evs = [...animations[name]].sort((a, b) => a[1] - b[1]);
     o.varint(evs.length);

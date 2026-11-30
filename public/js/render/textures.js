@@ -707,7 +707,7 @@ let _fx = null;
  * icons at its foot) and each drawing stays off its cell's outer pixel (mipmapped sampling of a small sprite must not
  * pull in a neighbour). Frame sizes are part of the API — sprites are scaled by them: glow / soft / ring / hex / shock /
  * reticle / smoke / flare 128², spark / plus / orb / chevron / boomerang / muzzle 64², coin 48², dot / shard / square
- * 32², streak / tracer / bolt 128×32 (head at the right), slash 128×64 (arc bulging up), pillar 64×256 (foot at the
+ * 32², streak / tracer / bolt / motes 128×32 (head at the right), slash 128×64 (arc bulging up), pillar 64×256 (foot at the
  * bottom).
  */
 const FX_DRAW = {
@@ -878,6 +878,13 @@ const FX_DRAW = {
     const g = c.createLinearGradient(0, y, 0, y + h);
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.fillRect(x + 1, y, w - 2, h);
+  }],
+  motes: [896, 160, 128, 32, (c, x, y, w, h) => {
+    for (let i = 0; i < 6; i++) {
+      const r = 3 + i;
+      const cx = x + w - 13 - (5 - i) * 20, cy = y + h / 2 + (i % 2 ? -1 : 2);
+      radial(c, cx, cy, r, [[0, '#fff'], [0.44, '#fff'], [1, 'rgba(255,255,255,0)']]);
+    }
   }],
 };
 

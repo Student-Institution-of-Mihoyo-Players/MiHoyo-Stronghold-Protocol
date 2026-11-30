@@ -25,6 +25,7 @@
 // page of the parts the built areas show (load.js mergeSceneChunks). Devices, gates, edges and terrain stay.
 // The key light's shadow map is rendered only when the geometry changes (autoUpdate off).
 
+import { BoardGravityLens } from '../fx/gravityLens.js';
 import { buildBoard, objToBoard, boxProjectUV, ROWS, COLS, DEVICE_H, AREAS } from './layout.js';
 import { surfaceUV } from './atlas.js';
 import {
@@ -745,7 +746,7 @@ export class BoardScene {
   }
 
   /** Draw a frame with projection camera `cam` at time `t` (seconds). */
-  render(cam, t = 0) {
+  render(cam, t = 0, lenses = null) {
     if (this.destroyed || this.lost || !cam) return false;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const dt = Math.max(0, Math.min(0.1, t - this.time));
@@ -771,7 +772,10 @@ export class BoardScene {
     for (const m of [this.mat.gateEndAdd, this.mat.gateEndAb]) if (m) m.uniforms.uFlash.value.setRGB(flash, flash * 0.12, flash * 0.1);
     for (const k of ['water', 'mire', 'infection', 'smog', 'duelGrass']) this.mat[k].uniforms.uTime.value = t;
     if (this.official) for (const m of this.sceneWater || []) m.uniforms.uTime.value = t;
-    this.renderer.render(this.scene, this.camera);
+    if (lenses) {
+      this.gravityLens ??= new BoardGravityLens(this.THREE, this.renderer);
+      this.gravityLens.render(this.renderer, this.scene, this.camera, this.size, lenses);
+    } else this.renderer.render(this.scene, this.camera);
     this.frames++;
     if (t0) this.lastMs = this.lastMs * 0.9 + ((typeof performance !== 'undefined' ? performance.now() : t0) - t0) * 0.1;
     return true;
@@ -802,6 +806,7 @@ export class BoardScene {
     this.envRT = null;
     this.envMap = null;
     this.canvas.removeEventListener?.('webglcontextlost', this._onLost);
+    this.gravityLens?.destroy();
     try { this.renderer.dispose(); } catch { /* ignore */ }
     try { this.renderer.forceContextLoss?.(); } catch { /* ignore */ }
   }

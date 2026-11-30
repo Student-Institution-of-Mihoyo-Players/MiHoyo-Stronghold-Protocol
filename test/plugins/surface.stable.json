@@ -600,6 +600,10 @@
     "anchor": "server/sim/content/dsl/vocab.js#TRIGGERS"
   },
   {
+    "name": "dsl.trigger.damageDealt",
+    "anchor": "server/sim/content/dsl/vocab.js#TRIGGERS"
+  },
+  {
     "name": "dsl.trigger.hitTaken",
     "anchor": "server/sim/content/dsl/vocab.js#TRIGGERS"
   },
@@ -652,11 +656,19 @@
     "anchor": "server/sim/content/dsl/vocab.js#CONDITIONS"
   },
   {
+    "name": "dsl.condition.damageType",
+    "anchor": "server/sim/content/dsl/vocab.js#CONDITIONS"
+  },
+  {
     "name": "dsl.action.buff",
     "anchor": "server/sim/content/dsl/vocab.js#ACTIONS"
   },
   {
     "name": "dsl.action.status",
+    "anchor": "server/sim/content/dsl/vocab.js#ACTIONS"
+  },
+  {
+    "name": "dsl.action.statusZone",
     "anchor": "server/sim/content/dsl/vocab.js#ACTIONS"
   },
   {
