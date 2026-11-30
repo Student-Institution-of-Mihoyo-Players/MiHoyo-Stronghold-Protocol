@@ -1817,6 +1817,7 @@ export async function createFieldView(host, options = {}) {
       }
       case 'status': { const v = views.get(e[1]); if (v) { v.onStatus?.(e[2], !!e[3]); wiring.status(v, e[2], !!e[3]); } break; }
       case 'fx': {
+        if (e[1] === 'blackHole' && e[4]?.persistent === true) break; // the snapshot owns its lifespan
         if (e[1] === 'copy' && e[4]?.id != null && e[4]?.src != null) {
           const src = infos.get(e[4].src);
           if (src) (views.get(e[4].id) || battleView(e[4].id))?.copyFrom?.(ctx.lookupDef(src));
@@ -1857,7 +1858,7 @@ export async function createFieldView(host, options = {}) {
         // a kit fx the official skill / talent effects stand for (render/vfx/skillfx.js, talentfx.js) is not drawn procedurally
         const custom = !(late > 0) && pluginFx.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
         const official = !(late > 0) && wiring.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
-        if (!(late > 0) && !official && !officialForm && !custom) fx.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
+        if (!(late > 0) && !official && !officialForm && !custom) fx.simFx(e[1], Number(e[2]), Number(e[3]), e[4], now);
         break;
       }
       case 'layer': {
@@ -2062,7 +2063,10 @@ export async function createFieldView(host, options = {}) {
           const gdt = presentation.ended ? dt : ofxPrevT == null ? 0 : Math.min(opts.playbackTime ? Infinity : 0.25, Math.max(0, renderT - ofxPrevT));
           ofxPrevT = renderT;
           if (justEnded) { wiring.clear(); ofx.finish(); pluginFx.finish(); fx.blackHoles.clear(); }
-          if (!presentation.ended) fx.blackHoles.update(gdt);
+          if (!presentation.ended) {
+            fx.blackHoles.sync(interp.blackHolesAt(renderT));
+            fx.blackHoles.update(renderT);
+          }
           pluginFx.update(gdt);
           if (!presentation.ended) { pluginFx.sync(views.values()); wiring.sync(views.values()); }
           // [ASSUMED] Bound long-lived one-shots to two presentation seconds after completion.

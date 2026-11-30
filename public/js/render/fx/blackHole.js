@@ -1,4 +1,4 @@
-// The event supplies a fixed world-space centre and its lifetime in battle seconds.
+// Persistent fields come from snapshots. Older recordings supply one-shot events.
 import { clamp } from './limits.js';
 import { gravityLensGLSL, LENS_LIMIT } from './gravityLens.js';
 
@@ -61,9 +61,11 @@ void main() {
 `;
 
 export class BlackHoles {
-  constructor(ctx) {
+  constructor(ctx, groundZ) {
     this.ctx = ctx;
-    this.fields = [];
+    this.groundZ = groundZ;
+    this.fields = new Map();
+    this.snapshotFields = undefined;
     this.lenses = new Float32Array(LENS_LIMIT * 4);
     this.activeLenses = 0;
     this.filter = null;
@@ -71,48 +73,83 @@ export class BlackHoles {
     this.q = { x: 0, y: 0, s: 0, depth: 0 };
   }
 
-  spawn(x, y, z, radius, duration) {
+  spawn(x, y, z, radius, duration, start) {
     if (!(duration > 0 && radius > 0)) return;
-    const { P, layers } = this.ctx;
-    const disc = new P.Graphics();
-    const range = new P.Graphics();
-    (layers.blackHole || layers.fxNormal).addChild(disc);
-    layers.groundFx.addChild(range);
-    this.fields.push({ x, y, z, radius, duration, t: 0, disc, range });
-    if (this.fields.length > LENS_LIMIT) this.destroyField(this.fields.shift());
+    this.addField(Symbol(), x, y, z, radius, start, start + duration);
   }
 
-  update(dt) {
-    if (!this.fields.length) return;
+  addField(id, x, y, z, radius, start, end) {
+    const { P, layers } = this.ctx;
+    const range = new P.Graphics();
+    layers.groundFx.addChild(range);
+    this.fields.set(id, { x, y, z, radius, start, end, disc: null, range });
+  }
+
+  sync(fields) {
+    if (fields === this.snapshotFields) return;
+    this.snapshotFields = fields;
+    const ids = new Set();
+    for (const [id, x, y, radius, start, end] of fields ?? []) {
+      ids.add(id);
+      const existing = this.fields.get(id);
+      if (existing) existing.end = end;
+      else this.addField(id, x, y, this.groundZ(x, y), radius, start, end);
+    }
+    for (const [id, field] of this.fields) {
+      if (typeof id === 'number' && !ids.has(id)) this.destroyField(id, field);
+    }
+  }
+
+  update(time) {
+    if (!this.fields.size && !this.activeLenses) return;
+    for (const [id, field] of this.fields) {
+      if (field.end <= time) this.destroyField(id, field);
+    }
     this.lenses.fill(0);
     const cam = this.ctx.cam();
     const { p, q } = this;
-    let count = 0;
-    for (const field of this.fields) {
-      field.t += dt;
-      const remaining = field.duration - field.t;
-      if (remaining <= 0) { this.destroyField(field); continue; }
-      this.fields[count++] = field;
-      const alpha = Math.min(1, remaining / 0.4, 0.3 + field.t / 0.28);
-      const { x, y, z, radius, disc, range } = field;
+    let lenses = 0;
+    let rangesOnly = Math.max(0, this.fields.size - LENS_LIMIT);
+    for (const field of this.fields.values()) {
+      const age = Math.max(0, time - field.start);
+      const alpha = Math.min(1, (field.end - time) / 0.4, 0.3 + age / 0.28);
+      const { x, y, z, radius, range } = field;
       cam.project(x, y, z + 0.03, p);
       cam.project(x, y + radius, z + 0.03, q);
       range.position.set(p.x, p.y);
-      range.alpha = alpha;
-      range.clear().lineStyle(1.5, 0xd5acff, 0.63).beginFill(0x5d2e8f, 0.12)
-        .drawEllipse(0, 0, radius * p.s, Math.max(1, p.y - q.y)).endFill();
+      range.alpha = Math.max(0.3, alpha);
+      const width = radius * p.s, height = Math.max(1, p.y - q.y);
+      if (width !== field.width || height !== field.height) {
+        field.width = width; field.height = height;
+        range.clear().lineStyle(1.5, 0xd5acff, 0.63).beginFill(0x5d2e8f, 0.12)
+          .drawEllipse(0, 0, width, height).endFill();
+      }
 
-      // Lift the billboard above the target and its health bar. The ground ring stays on the actual cast point.
+      // Each active field keeps its ground ring. Only the newest fields draw a disk and warp the scene.
+      if (rangesOnly > 0) {
+        rangesOnly--;
+        field.disc?.destroy();
+        field.disc = null;
+        field.discAge = undefined;
+        continue;
+      }
+      if (!field.disc) {
+        const { P, layers } = this.ctx;
+        field.disc = new P.Graphics();
+        (layers.blackHole || layers.fxNormal).addChild(field.disc);
+      }
+      const { disc } = field;
       disc.position.set(p.x, p.y - 1.94 * p.s);
       disc.alpha = alpha;
-      const discRadius = p.s * clamp(radius * 1.02, 0.55, 1.6) * Math.min(1, 0.55 + field.t * 1.8);
-      const index = (count - 1) * 4;
-      this.lenses.set([disc.x, disc.y, discRadius * 0.37, alpha], index);
-      disc.clear();
-      drawDisk(disc, field.t, discRadius);
+      const discRadius = p.s * clamp(radius * 1.02, 0.55, 1.6) * Math.min(1, 0.55 + age * 1.8);
+      this.lenses.set([disc.x, disc.y, discRadius * 0.37, alpha], lenses++ * 4);
+      if (field.discAge !== age || field.discRadius !== discRadius) {
+        field.discAge = age; field.discRadius = discRadius;
+        disc.clear();
+        drawDisk(disc, age, discRadius);
+      }
     }
-    this.fields.length = count;
-    this.activeLenses = count;
+    this.activeLenses = lenses;
     this.updateFilter();
   }
 
@@ -137,15 +174,17 @@ export class BlackHoles {
     if (!lensLayer.filters) lensLayer.filters = [this.filter];
   }
 
-  destroyField({ disc, range }) {
-    disc.destroy();
+  destroyField(id, { disc, range }) {
+    disc?.destroy();
     range.destroy();
+    this.fields.delete(id);
   }
 
   clear() {
-    for (const field of this.fields) this.destroyField(field);
-    this.fields.length = 0;
+    for (const [id, field] of this.fields) this.destroyField(id, field);
+    this.snapshotFields = undefined;
     this.activeLenses = 0;
+    this.lenses.fill(0);
     this.updateFilter();
   }
 

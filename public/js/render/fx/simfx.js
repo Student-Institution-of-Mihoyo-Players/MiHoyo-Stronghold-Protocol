@@ -53,7 +53,7 @@ export class FxSim {
    * element, n, scale, kind, tiles, hold ('lock': the reticle waits while the shooter's skill runs), dr / dc (a
    * direction in tiles: 'qi' points its blade that way).
    */
-  simFx(kind, x, y, extra) {
+  simFx(kind, x, y, extra, battleTime = 0) {
     const ex = extra && typeof extra === 'object' ? extra : {};
     const spec = fxSpec(kind, ex);
     if (spec.a === 'none') return; // an event the screen does not show (hitCap)
@@ -67,7 +67,7 @@ export class FxSim {
     const radius = num(ex.r ?? ex.radius, spec.r ?? 1);
     const duration = num(ex.dur ?? ex.duration, spec.dur ?? 0);
     if (spec.a === 'blackHole') {
-      this.blackHoles.spawn(at.x, at.y, at.z, clamp(radius, 0, 10), clamp(duration, 0, 30));
+      this.blackHoles.spawn(at.x, at.y, at.z, clamp(radius, 0, 10), clamp(duration, 0, 30), battleTime);
       return;
     }
     const r = clamp(radius, 0.3, 30);

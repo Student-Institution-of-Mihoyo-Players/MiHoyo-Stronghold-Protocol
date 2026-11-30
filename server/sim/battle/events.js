@@ -13,6 +13,16 @@ export class BattleEvents {
     this._ev(['fx', kind, Math.round(x * 100) / 100, Math.round(y * 100) / 100, extra]);
   }
 
+  /** Register a persistent black hole. Its snapshot lifetime is in battle seconds. */
+  blackHoleFx(x, y, radius, duration) {
+    const fields = this._blackHoleFields ??= [];
+    const id = this._blackHoleSeq = (this._blackHoleSeq || 0) + 1;
+    const field = [id, x, y, radius, this.time, this.time + duration];
+    fields.push(field);
+    this.fx('blackHole', { x, y, radius, dur: duration, persistent: true });
+    return field;
+  }
+
   log(msg) {
     const k = 'log:' + msg;
     if (this._errKeys.has(k)) return;
@@ -108,6 +118,10 @@ export class BattleEvents {
       // `killed` above counts every counted knock-out (runtime splits / summons too) and may exceed `total`.
       resolved: this.resolved,
     };
+    if (this._blackHoleFields?.length) {
+      this._blackHoleFields = this._blackHoleFields.filter((field) => field[5] > this.time);
+      if (this._blackHoleFields.length) snap.blackHoles = this._blackHoleFields.map((field) => field.slice());
+    }
     if (this.players.length > 1) {
       snap.dps = {};
       for (const p of this.players) snap.dps[p.playerId] = Math.floor(p.dp);

@@ -14,6 +14,7 @@ import { DATA_SHIM_JS } from '../../server/http/static.js';
 import { loadBrowserSim } from '../../public/js/battle/runner.js';
 import { buildBattleSpec, createBattleFromSpec, resultDigest } from '../../server/sim/spec.js';
 import { budgetUsed } from '../../server/sim/content/dsl/budget.js';
+import { makeRuntime, runActions } from '../../server/sim/content/dsl/vocab.js';
 import { kitOf, selectSkillSpec } from '../../server/sim/content/index.js';
 import { getData } from '../../server/data.js';
 import { rememberOfficialBounds } from '../../shared/plugins/officialBounds.js';
@@ -128,13 +129,14 @@ test('Welt applies a seeded Arts stun and a fixed slow zone that affects later a
   f.put('hsr-welt', { permissions: ['data.add', 'dsl'], operators: ['welt.json'] }, { 'welt.json': welt });
   const set = buildContentSet({ registry: f.registry, ids: ['hsr-welt'] });
   assert.deepEqual(set.problems, []);
-  const id = 'chess_x_hsr_welt_caster_a';
   const enemy = 'enemy_1007_slime';
-  const play = () => {
+  const play = (form, departure, flying = false) => {
+    const id = 'chess_x_hsr_welt_caster_' + form;
+    const foe = flying ? 'enemy_1005_yokai' : enemy;
     const h = makeBattle({
       data: new DataSource(set.data), seed: 1, autoFinish: false, timeLimit: 20,
       units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }],
-      enemies: [{ key: enemy, pos: [10, 7], mods: { hpMul: 100, speedMul: 0 } }],
+      enemies: [{ key: foe, pos: [10, 7], mods: { hpMul: 100, speedMul: 0 } }],
     });
     const unit = h.unit(id);
     const casts = h.runUntil(() => unit.skill.activations > 0, 12);
@@ -143,11 +145,18 @@ test('Welt applies a seeded Arts stun and a fixed slow zone that affects later a
     const [event] = h.eventsOf('fx').filter((e) => e[1] === 'blackHole');
     assert.ok(event);
     const [,, x, y, extra] = event;
-    const target = h.enemy(enemy);
+    const target = h.enemy(foe);
+    if (flying) {
+      assert.equal(target.isFlying, true);
+      assert.ok(h.eventsOf('atk').some((e) => e[1] === unit.id && e[2] === target.id && e[3] === 'bolt'));
+    }
     close(target.x, x);
     close(target.y, y);
-    assert.deepEqual(extra, { radius: 1.5, dur: 5 });
+    assert.deepEqual(extra, { radius: 1.5, dur: 5, persistent: true });
     assert.ok(target.findBuff('slow'));
+    const [field] = h.battle.snapshot().blackHoles;
+    assert.deepEqual(field.slice(1, 4), [x, y, 1.5]);
+    close(field[5] - field[4], 5);
 
     const entrant = h.spawn(enemy, { pos: [12, 7], mods: { hpMul: 100 } });
     entrant.pauseUntil = Infinity;
@@ -156,19 +165,93 @@ test('Welt applies a seeded Arts stun and a fixed slow zone that affects later a
     target.x = x + 2;
     entrant.x = x;
     entrant.y = y + 1;
+    if (departure === 'death') h.battle.kill(unit);
+    if (departure === 'retreat') h.battle.retreat(unit, { permanent: true });
     h.run(0.24);
     assert.ok(!target.findBuff('slow'), 'the field stays at the cast location when the original target leaves');
     assert.ok(entrant.findBuff('slow'), 'a later entrant is slowed by the existing field');
     close(entrant.s.moveSpeed, freeSpeed * 0.55);
+    assert.deepEqual(h.battle.snapshot().blackHoles, [field]);
     h.run(5);
     assert.ok(!entrant.findBuff('slow'), 'the slow expires when the field ends');
     close(entrant.s.moveSpeed, freeSpeed);
+    assert.equal(h.battle.snapshot().blackHoles, undefined);
     assert.ok(h.eventsOf('dmg').some((e) => e[3] === 'arts'));
     assert.ok(h.hooksOf('statusApplied').some((e) => e.status === 'stun' && e.source === h.unit(id)));
     assert.deepEqual(h.battle.errors, []);
     return h.events;
   };
-  assert.deepEqual(play(), play(), 'the same seed yields identical casts, hits, and status events');
+  assert.deepEqual(play('a'), play('a'), 'the same seed yields identical casts, hits, and status events');
+  play('a', 'death', true);
+  play('b', 'retreat', true);
+});
+
+test('damageDealt filters the final damage type and requires settlement against a survivor', (t) => {
+  const f = fixture(t), pluginId = 'damage-probe';
+  const dsl = { dsl: 1, talents: [
+    { when: 'damageDealt', if: { damageType: 'phys' }, do: [{ status: { target: 'target', key: 'stun', duration: 1 } }] },
+    { when: 'damageDealt', if: { damageType: 'arts' }, do: [{ status: { target: 'target', key: 'slow', duration: 1, value: 0.4 } }] },
+  ] };
+  f.put(pluginId, { permissions: ['data.add', 'dsl'], operators: ['op.json'] }, { 'op.json': operator(pluginId, dsl) });
+  const set = buildContentSet({ registry: f.registry, ids: [pluginId] });
+  assert.deepEqual(set.problems, []);
+  const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+    units: [{ chessId: 'chess_x_damage_probe_caster_a', row: 10, col: 3 }] });
+  h.step();
+  const b = h.battle, source = h.unit(1);
+  const enemy = () => h.spawn('enemy_1007_slime', { pos: [10, 10] });
+  const target = enemy();
+  const hit = (type, amount, extra = {}) => b.dealDamage({ source, target, type, amount, ...extra });
+  b.addBuff(target, { key: 'barrier', shield: 1000 });
+  assert.equal(hit('arts', 100), 0);
+  assert.ok(!target.findBuff('slow'));
+  b.removeBuff(target, target.findBuff('barrier'));
+  assert.equal(hit('arts', 0), 0);
+  hit('arts', 10, { tags: ['dsl'] });
+  assert.ok(!target.findBuff('slow'));
+  b.addBuff(target, { key: 'special-hp', flags: { hitCountArts: true } });
+  assert.equal(hit('phys', 100), 0, 'positive settlement can leave HP intact');
+  assert.ok(target.findBuff('stun'));
+  assert.ok(!target.findBuff('slow'));
+  assert.equal(hit('arts', 100), 1);
+  assert.ok(target.findBuff('slow'));
+  const lethal = enemy();
+  b.dealDamage({ source, target: lethal, type: 'arts', amount: 1e6 });
+  assert.equal(lethal.alive, false);
+  assert.ok(!lethal.findBuff('slow'));
+  assert.equal(budgetUsed(b, pluginId), 2);
+});
+
+test('statusZone clamps computed bounds, composes overlapping slows, and stops at the action budget', () => {
+  const h = makeBattle({ autoFinish: false, units: [{ chessId: 'chess_char_1_01_a', row: 10, col: 3 }] });
+  h.step();
+  const b = h.battle, unit = h.unit(1);
+  const target = h.spawn('enemy_1007_slime', { pos: [10, 10] });
+  const outside = h.spawn('enemy_1007_slime', { pos: [10, 14] });
+  target.x = unit.x + 7;
+  outside.x = unit.x + 11;
+  target.y = outside.y = unit.y;
+  target.pauseUntil = outside.pauseUntil = Infinity;
+  const speed = target.s.moveSpeed;
+  const cast = (pluginId, budget, radius, duration, value) => {
+    const env = { pluginId, budget };
+    const rt = makeRuntime(b, unit, env);
+    runActions([{ statusZone: { key: 'slow', radius, duration, value, fx: 'blackHole' } }], rt);
+  };
+  cast('wide-probe', 1000, { mul: [10, 10] }, { mul: [10, 10] }, 0.2);
+  const [wide] = b.snapshot().blackHoles;
+  assert.equal(wide[3], 10);
+  close(wide[5] - wide[4], 30);
+  assert.ok(!outside.findBuff('slow'));
+  cast('short-probe', 1, 8, 2, 0.6);
+  const before = b.snapshot();
+  close(target.s.moveSpeed, speed * 0.4);
+  h.run(0.25);
+  close(target.s.moveSpeed, speed * 0.8);
+  assert.equal(b.snapshot().blackHoles.length, 1);
+  assert.equal(before.blackHoles.length, 2);
+  assert.equal(budgetUsed(b, 'short-probe'), 1);
+  assert.ok(b.errors.some((e) => JSON.stringify(e).includes('action budget 1 exceeded')));
 });
 
 test('a bad DSL spec, a spoofed pluginId, a missing permission and an official chess are refused', (t) => {

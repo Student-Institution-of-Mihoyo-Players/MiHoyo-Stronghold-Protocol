@@ -57,7 +57,7 @@ export class FxSystem {
     this.ringFree = [];
     this.pops = [];           // screen-space pops (bond glyphs, coins)
     this.zones = [];          // persistent ground areas (zone / telegraph fx)
-    this.blackHoles = new BlackHoles(ctx);
+    this.blackHoles = new BlackHoles(ctx, (x, y) => this._groundZ(x, y));
     this.labels = [];         // floating '!' / '+n' labels
     this.tileFlashes = [];    // flashing tile sets (telegraphed boxes)
     this.domains = new Map(); // key → tile field the sim keeps re-sending (国度: zones.js domainField)

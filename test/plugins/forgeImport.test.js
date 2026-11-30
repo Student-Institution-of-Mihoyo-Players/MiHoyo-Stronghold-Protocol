@@ -1710,7 +1710,7 @@ test('a garrison bbStr bond token that is not a bond id is named and that field 
 });
 
 test('a skeleton whose bone, slot or skin count exceeds the cap is rejected before allocation', async () => {
-  const hostile = (counts) => {
+  const hostile = (counts, version = '3.8.99') => {
     const parts = [];
     const str = (s) => { const b = Buffer.from(s); parts.push(Buffer.from([b.length + 1]), b); };
     const vi = (n) => {
@@ -1720,8 +1720,9 @@ test('a skeleton whose bone, slot or skin count exceeds the cap is rejected befo
       bytes.push(v & 127);
       parts.push(Buffer.from(bytes));
     };
-    str('hash');
-    str('3.8.99');
+    if (version.startsWith('4.1.')) parts.push(Buffer.alloc(8));
+    else str('hash');
+    str(version);
     parts.push(Buffer.alloc(16));
     parts.push(Buffer.from([0]));
     vi(0);
@@ -1732,10 +1733,17 @@ test('a skeleton whose bone, slot or skin count exceeds the cap is rejected befo
     vi(counts.skins || 0);
     return Buffer.concat(parts);
   };
-  const info = parseSkel(skel());
-  assert.ok(info.animations.includes('Idle'));
-  assert.throws(() => parseSkel(hostile({ bones: 5000 })), /bone count 5000 exceeds 4096/);
-  assert.throws(() => parseSkel(hostile({ slots: 5000 })), /slot count 5000 exceeds 4096/);
+  for (const version of ['3.8.99', '4.1.2', '4.1.123']) {
+    const valid = skel({ version });
+    const info = parseSkel(valid);
+    assert.equal(info.version, version);
+    assert.deepEqual(info.hits.Attack, [0.5]);
+    assert.deepEqual(info.bounds, { x: -50, y: 0, width: 100, height: 120 });
+    assert.throws(() => parseSkel(valid.subarray(0, 10)));
+    assert.throws(() => parseSkel(hostile({ bones: 5000 }, version)), /bone count 5000 exceeds 4096/);
+    assert.throws(() => parseSkel(hostile({ slots: 5000 }, version)), /slot count 5000 exceeds 4096/);
+    assert.throws(() => parseSkel(hostile({ skins: 1 << 24 }, version)), /skin count 16777216 exceeds 4096/);
+  }
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-forge-skelcap-'));
   try {
     const bomb = hostile({ skins: 1 << 24 });

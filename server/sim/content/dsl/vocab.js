@@ -317,12 +317,16 @@ function doStatusZone(body, rt) {
   if (!(radius > 0 && duration > 0)) return;
   const value = body.value == null ? undefined : resolveValue(body.value, env, rt);
   const end = battle.time + duration;
+  let lastStatusEnd = battle.time;
   const apply = (remaining) => {
+    const duration = Math.min(ZONE_PULSE + TICK, remaining);
+    lastStatusEnd = battle.time + duration;
     for (const foe of battle.foesInRadius(x, y, radius)) {
-      battle.applyStatus(foe, body.key, { duration: Math.min(ZONE_PULSE + TICK, remaining), value, source: unit });
+      battle.applyStatus(foe, body.key, { duration, value, source: unit });
     }
   };
-  if (body.fx) battle.fx(body.fx, { x, y, radius, dur: duration });
+  const visual = body.fx === 'blackHole' ? battle.blackHoleFx(x, y, radius, duration) : null;
+  if (body.fx && !visual) battle.fx(body.fx, { x, y, radius, dur: duration });
   apply(duration);
   if (duration <= ZONE_PULSE) return;
 
@@ -334,8 +338,14 @@ function doStatusZone(body, rt) {
     }
     apply(remaining);
     if (remaining <= ZONE_PULSE + 1e-9) timer.cancel();
-  }, { owner: unit });
-  trackTimer(battle, pluginId, timer, env.budget);
+  }); // The field is independent of the caster's deployment.
+  trackTimer(battle, pluginId, visual ? {
+    get cancelled() { return timer.cancelled; },
+    cancel() {
+      timer.cancel();
+      visual[5] = Math.min(visual[5], lastStatusEnd);
+    },
+  } : timer, env.budget);
 }
 
 function tokenIdOf(body, env) {
@@ -635,7 +645,7 @@ export function installTrigger(talent, battle, unit, env) {
   }
   if (when === 'damageDealt') {
     battle.on('damageApplied', (ctx) => {
-      if (ctx.source !== unit || ctx.target.side === unit.side || ctx.target.hp <= 0) return;
+      if (ctx.source !== unit || ctx.target.side === unit.side || !ctx.target.alive || ctx.target.hp <= 0) return;
       if (Array.isArray(ctx.dmg?.tags) && ctx.dmg.tags.includes('dsl')) return;
       fire({ ...ctx, hook: 'damageDealt' });
     }, { owner: unit });

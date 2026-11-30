@@ -18,6 +18,8 @@ const REQUIRED = ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas/
   'plugins/hsr-march-test/plugin.lock.json', 'plugins/hsr-march-test/README.md', 'plugins/hsr-march-test/data/operator.json',
   'plugins/hsr-anaxa-test/plugin.json', 'plugins/hsr-anaxa-test/plugin.lock.json',
   'plugins/hsr-anaxa-test/README.md', 'plugins/hsr-anaxa-test/data/operator.json',
+  'plugins/hsr-welt/plugin.json', 'plugins/hsr-welt/plugin.lock.json',
+  'plugins/hsr-welt/README.md', 'plugins/hsr-welt/operators/hsr_welt.json',
   'plugins/currency-protocol/plugin.json', 'plugins/currency-protocol/plugin.lock.json', 'plugins/currency-protocol/README.md',
   'plugins/currency-protocol/i18n/en.json',
   'plugins/currency-protocol/modules/bonds/chimera-garden/README.md', 'plugins/currency-protocol/modules/bonds/chimera-garden/bond.json',
@@ -28,6 +30,7 @@ const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.st
   'test/helpers/other.js', 'test/helpers/battleHarness.js/extra', 'test/e2e/out/private.png',
   'plugins/hsr-march-test/assets/art/march7/avatar.png', 'plugins/hsr-march-test/fx/ice-hit-v2.png', 'plugins/hsr-march-test/voice/local.ogg',
   'plugins/hsr-anaxa-test/assets/art/anaxa/avatar.png', 'plugins/hsr-anaxa-test/assets/spine/anaxa/anaxa.skel',
+  'plugins/hsr-welt/assets/art/welt/avatar.png', 'plugins/hsr-welt/assets/spine/welt/welt.skel', 'plugins/hsr-welt/voice/local.ogg',
   'plugins/currency-protocol/assets/bonds/beast-garden.png', 'plugins/currency-protocol/assets/bonds/trailblaze-silver-rail.png'];
 
 test('full and lite include author resources, refuse even tracked private plugins and all other tests', () => {

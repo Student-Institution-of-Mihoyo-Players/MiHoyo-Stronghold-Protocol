@@ -1,5 +1,4 @@
-// Spine 3.8 binary skeleton (.skel) inspection in Node, using the same parser
-// the client ships (@pixi-spine/runtime-3.8, a dependency of pixi-spine).
+// Spine 3.8 and 4.1 binary skeleton (.skel) inspection in Node, using the client runtimes.
 //
 // We only need metadata: animation names + durations, event names, the times
 // of `OnAttack` events per animation (hit timing, research 07 §5.4) and the
@@ -59,67 +58,70 @@ function spineCountError(kind, n, cap) {
   return new Error(`Spine ${kind} count ${n} exceeds ${cap}`);
 }
 
-/**
- * Bone and slot counts from the Spine 3.8 header. Returns an oversize record, or null when the counts fit or the
- * walk cannot be trusted (a throw is the caller's signal to let the parser and the allocation guards decide).
- * @param {Uint8Array} bytes
- * @returns {{ kind: string, n: number, cap: number } | null}
- */
-function spineHeaderOversize(bytes, version41 = false) {
+/** Read just the binary header and the counts that precede any runtime parsing. */
+function spineHeader(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let index = 0;
-  const need = (n) => { if (index + n > bytes.byteLength) throw new Error('truncated'); };
+  const skip = (n) => {
+    if (n > bytes.byteLength - index) throw new Error('Truncated Spine header');
+    index += n;
+  };
   const vi = () => {
     let result = 0;
-    let shift = 0;
-    for (let i = 0; i < 5; i++) {
-      need(1);
+    for (let shift = 0; shift <= 28; shift += 7) {
       const b = view.getUint8(index);
-      index += 1;
+      index++;
+      if (shift === 28 && b > 15) break;
       result |= (b & 127) << shift;
       if ((b & 128) === 0) return result >>> 0;
-      shift += 7;
     }
-    throw new Error('varint');
+    throw new Error('Invalid Spine header varint');
   };
-  const skipStr = () => {
-    const n = vi();
-    if (n === 0 || n === 1) return;
-    const count = n - 1;
-    need(count);
-    index += count;
+  const str = (decode = false) => {
+    const length = Math.max(0, vi() - 1);
+    const start = index;
+    skip(length);
+    return decode ? new TextDecoder().decode(bytes.subarray(start, index)) : '';
   };
-  if (version41) { need(8); index += 8; } else skipStr();
-  skipStr();
-  need(16);
-  index += 16;
-  need(1);
+  const versionAt = (hashIsString) => {
+    index = 0;
+    try {
+      if (hashIsString) str();
+      else skip(8); // two 32-bit hash words in Spine 4.1
+      return str(true);
+    } catch {
+      return '';
+    }
+  };
+  // Identify each format using its own length-prefixed version field.
+  const version38 = /^3\.8\.\d+(?:[-+][\w.-]+)?$/.test(versionAt(true));
+  const version41 = !version38 && /^4\.1\.\d+(?:[-+][\w.-]+)?$/.test(versionAt(false));
+  if (!version38 && !version41) throw new Error('Expected a Spine 3.8 or 4.1 binary header');
+
+  skip(16); // bounds
   const nonessential = view.getUint8(index) !== 0;
-  index += 1;
+  skip(1);
   if (nonessential) {
-    need(4);
-    index += 4;
-    skipStr();
-    skipStr();
+    skip(4);
+    str();
+    str();
   }
   const strings = vi();
-  if (strings > 65536) return null;
-  for (let i = 0; i < strings; i++) skipStr();
+  if (strings > 65536) throw spineCountError('string', strings, 65536);
+  for (let i = 0; i < strings; i++) str();
   const bones = vi();
-  if (bones > SPINE_CAP.bones) return { kind: 'bone', n: bones, cap: SPINE_CAP.bones };
+  if (bones > SPINE_CAP.bones) throw spineCountError('bone', bones, SPINE_CAP.bones);
   for (let i = 0; i < bones; i++) {
-    skipStr();
+    str();
     if (i !== 0) vi();
-    need(32);
-    index += 32;
+    skip(32); // transform and length
     vi();
-    need(1);
-    index += 1;
-    if (nonessential) { need(4); index += 4; }
+    skip(1); // skin required
+    if (nonessential) skip(4);
   }
   const slots = vi();
-  if (slots > SPINE_CAP.slots) return { kind: 'slot', n: slots, cap: SPINE_CAP.slots };
-  return null;
+  if (slots > SPINE_CAP.slots) throw spineCountError('slot', slots, SPINE_CAP.slots);
+  return version41;
 }
 
 let guardDepth = 0;
@@ -194,14 +196,14 @@ function unguardSpineCounts() {
  */
 
 /**
- * Parse a Spine 3.8 binary skeleton.
+ * Parse a Spine 3.8 or 4.1 binary skeleton.
  * @param {Uint8Array} bytes .skel file contents
  * @param {Set<string>} [atlasRegions] region names of the matching atlas (optional, for validation)
  * @returns {SkelInfo}
  * @throws on malformed data
  */
 export function parseSkel(bytes, atlasRegions) {
-  const is41 = bytes.length > 15 && bytes[8] === 7 && String.fromCharCode(...bytes.slice(9, 12)) === '4.1';
+  const is41 = spineHeader(bytes);
   const r = is41 ? (runtime41 ||= require('@pixi-spine/runtime-4.1')) : loadRuntime();
   const missing = new Set();
   const bin = new r.SkeletonBinary(makeLoader(r, atlasRegions, missing));
@@ -209,9 +211,6 @@ export function parseSkel(bytes, atlasRegions) {
   // buffer — a small file fs.readFileSync took from Node's buffer pool — is copied into one of its own first
   const own = bytes instanceof Uint8Array && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
   const raw = own ? bytes : new Uint8Array(bytes);
-  let over;
-  try { over = spineHeaderOversize(raw, is41); } catch { over = null; }
-  if (over) throw spineCountError(over.kind, over.n, over.cap);
   guardSpineCounts(r);
   let data;
   try {
