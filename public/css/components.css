@@ -426,6 +426,8 @@
 .countdown { --cd-h: .72rem; --cd-c: var(--accent-glow); display: inline-flex; align-items: flex-start; gap: .1rem; }
 .countdown .seg { --seg-h: var(--cd-h); }
 .countdown__main { display: flex; flex-direction: column; align-items: flex-end; }
+/* plain numerals of the same seconds: only the built-in match look shows them (css/screens/game-astral.css) */
+.countdown__num { display: none; }
 .countdown__label {
   margin-top: .05rem;
   font-family: var(--font-display);

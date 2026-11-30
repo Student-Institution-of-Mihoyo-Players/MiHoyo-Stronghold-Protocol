@@ -9,6 +9,7 @@ import { html, Icon } from './components.js';
 import { UnitThumb } from './gameComponents.js';
 import { t } from '../../../shared/i18n.js';
 import { loadPref, savePref } from '../store.js';
+import { sideLayout } from './hudLayout.js';
 
 const PREF = 'leaderRankHidden';
 
@@ -86,13 +87,20 @@ export function useLeaderRankSpot(active) {
       if (panel) { panel.style.top = ''; panel.style.right = ''; }
       // the column with what sticks out of it (the warning may be wider than a narrow column)
       const col = document.querySelector('.gtop__right');
-      const parts = col ? [col, ...col.children].map(box).filter(Boolean) : [];
+      // the column's own flow parts (the built-in layout docks Ready out of it, at the bottom: not part of the column),
+      // and, in that layout, the squad running down the right edge under it (css/screens/game-astral.css)
+      const inFlow = (el) => { try { return getComputedStyle(el).position !== 'absolute'; } catch { return true; } };
+      const parts = col ? [col, ...[...col.children].filter(inFlow)].map(box).filter(Boolean) : [];
+      if (sideLayout()) { const team = box(document.querySelector('.team')); if (team) parts.push(team); }
       const column = parts.length ? parts.reduce((u, b) => ({ left: Math.min(u.left, b.left), top: Math.min(u.top, b.top),
         right: Math.max(u.right, b.right), bottom: Math.max(u.bottom, b.bottom) })) : null;
       const hud = box(document.querySelector('.gm__hud'));
       // room under the column down to the bottom bar's band (1.4rem: the camera switch and the corner buttons)
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const next = leaderRankSpot({ panel: box(panel), column, hud, bonds: box(document.querySelector('.gm__bonds')),
+      // the fallback spot goes under the bond strip; in the built-in layout the alliances are a column down the left, and
+      // what spans the top is the timeline strip
+      const strip = sideLayout() ? box(document.querySelector('.gtop__center')) : box(document.querySelector('.gm__bonds'));
+      const next = leaderRankSpot({ panel: box(panel), column, hud, bonds: strip,
         dp: box(document.querySelector('.dpbox')), floor: hud ? hud.bottom - 1.4 * rem : null });
       if (panel && keep) { panel.style.top = keep[0]; panel.style.right = keep[1]; }
       setSpot((old) => (old?.top === next?.top && old?.right === next?.right ? old : next));
@@ -101,6 +109,8 @@ export function useLeaderRankSpot(active) {
     const column = document.querySelector('.gtop__right');
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(later) : null;
     if (column && ro) ro.observe(column);
+    const team = document.querySelector('.team');
+    if (team && ro) ro.observe(team);
     addEventListener('resize', later);
     later();
     return () => { ro?.disconnect(); removeEventListener('resize', later); if (frame != null) cancelAnimationFrame(frame); };
