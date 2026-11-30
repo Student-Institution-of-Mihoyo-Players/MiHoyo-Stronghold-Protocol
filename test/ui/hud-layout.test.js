@@ -44,9 +44,11 @@ test('sideSlots: Ready above the shop\'s tools, left of the squad when it reache
   const hud = R(0, 0, 1600, 900);
   const rem = 83.33;
   // desktop: the squad ends far above Ready
-  const d = sideSlots({ hud, tools: R(1250, 567, 1593, 682), team: R(1424, 98, 1583, 385), corner: R(20, 833, 311, 880), ready: R(1383, 0, 1575, 47), effects: R(20, 0, 195, 90), rem });
+  const d = sideSlots({ hud, tools: R(1250, 567, 1593, 682), team: R(1424, 98, 1583, 385), corner: R(20, 833, 311, 880), ready: R(1383, 0, 1575, 71), effects: R(20, 0, 195, 90), card: R(1403, 682, 1593, 893), rem });
   assert.ok(Math.abs(d.readyBottom - (900 - 567 + 8.333)) < 0.01, 'just above the tools');
-  assert.equal(d.readyRight, null, 'at the right edge');
+  assert.equal(d.readyRight, 1600 - 1593, 'the tools\' right edge');
+  assert.equal(d.readyWidth, Math.max(190, 2.4 * rem), 'as wide as the store card (at least 2.4rem), not the whole tools row');
+  assert.ok(d.readyWidth < 1593 - 1250, 'narrower than the tools row');
   assert.ok(Math.abs(d.effectsBottom - Math.max(rem, 900 - 833 + 8.333)) < 0.01, 'just above the corner, at least 1rem up');
   const tall = sideSlots({ hud, tools: null, team: null, corner: R(20, 780, 311, 880), ready: null, rem });
   assert.ok(Math.abs(tall.effectsBottom - (900 - 780 + 8.333)) < 0.01, 'a taller corner (two rows) pushes it up');
@@ -55,8 +57,8 @@ test('sideSlots: Ready above the shop\'s tools, left of the squad when it reache
   const p = sideSlots({ hud: R(0, 0, 756, 366), tools: R(609, 206, 746, 253), team: R(672, 47, 748, 185), corner: R(10, 284, 120, 356), ready: R(652, 0, 744, 34), rem: 40 });
   assert.ok(p.readyRight > 756 - 672, 'clear of the squad');
   // folded shop / combat: no tools → Ready keeps its CSS place; no corner → no effects or column slot
-  assert.deepEqual(sideSlots({ hud, tools: null, team: null, corner: null, ready: null, rem }), { readyBottom: null, readyRight: null, effectsBottom: null, bondsBottom: null });
-  assert.deepEqual(sideSlots({ hud: null, rem }), { readyBottom: null, readyRight: null, effectsBottom: null, bondsBottom: null });
+  assert.deepEqual(sideSlots({ hud, tools: null, team: null, corner: null, ready: null, rem }), { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null });
+  assert.deepEqual(sideSlots({ hud: null, rem }), { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null });
 });
 
 /** Run `fn` with a stubbed DOM: the root font size, the HUD layer's layout flag, the timeline strip's and bond strip's boxes. */

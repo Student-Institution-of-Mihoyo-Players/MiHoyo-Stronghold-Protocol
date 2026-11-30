@@ -18,6 +18,8 @@ test('mounted fields adopt public skins, follow updates and identity, and unsubs
     mountFieldView = async () => guardView(raw, 'engine');
     useFieldView({ current: {} });
   `, { store, settingsStore, raw, AbortController, console, window: events, document: events,
+    // ui/hudLayout.js (the HUD layout flip re-frames the camera): no layout changes in this fixture
+    watchHudLayout: () => () => {}, sideLayout: () => false,
     useState: (s) => [s, () => {}], useRef: (s) => ({ current: s }),
     useEffect: (fn) => cleanups.push(fn()),
   });

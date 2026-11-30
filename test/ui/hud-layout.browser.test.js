@@ -52,6 +52,23 @@ describe('the built-in HUD layout in headless Chrome', { skip }, () => {
     return page;
   }
 
+  /** The HUD blocks on the page that overlap each other, and those not wholly inside the viewport. */
+  const blockIssues = (page, extra = []) => page.evaluate((extra) => {
+    const sels = ['.gm__bonds .bstrip', '.team', '.gtop__center', '.gtop__right .countdown', '.gtop__right > .readywrap', '.shopbar__tools', '.shopbar-tab',
+      '.gm__effects .effects', '.gm__corner', '.dpbox', '.ldmg', '.chud__bottom', ...extra];
+    const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { s, e, l: r.left, r: r.right, t: r.top, b: r.bottom } : null; };
+    const blocks = sels.map(box).filter(Boolean);
+    const out = [];
+    // a block inside another (the refusal reason inside Ready's wrapper) is part of it, not an overlap
+    const nested = (a, b) => a.e.contains(b.e) || b.e.contains(a.e);
+    for (const a of blocks) if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) out.push(`${a.s} off screen`);
+    for (let i = 0; i < blocks.length; i++) for (let j = i + 1; j < blocks.length; j++) {
+      const a = blocks[i], b = blocks[j];
+      if (!nested(a, b) && a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1) out.push(`${a.s} × ${b.s}`);
+    }
+    return out;
+  }, extra);
+
   for (const [version, query] of VERSIONS) {
     for (const [w, h, mobile] of SIZES) {
       test(`${version} ${w}×${h}: the layout is on, every own pad takes taps, the HUD blocks do not overlap`, async () => {
@@ -97,6 +114,101 @@ describe('the built-in HUD layout in headless Chrome', { skip }, () => {
     // the strip's bottom, or the layout's floor (HUD_SIDE.top) when the strip sits higher
     assert.ok(Math.abs(r.top - Math.max(r.strip, r.rem * 0.9)) < 1, `band ${r.top} = max(strip ${r.strip}, ${r.rem * 0.9})`);
     assert.ok(r.top < r.rem * 2.16 - 1, `above the old bond strip band (${r.rem * 2.16})`);
+    await page.close();
+  });
+
+  // ---- interactions, combat, boss, refused Ready, folded shop, theme flip (review of #17) ---------------------------
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: collapsing the alliances hides the column and the arrow brings it back`, async () => {
+      const page = await open('version=regulation&phase=PREP', w, h, mobile);
+      const shown = () => page.$eval('#match-bond-strip', (e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+      assert.equal(await shown(), true);
+      await page.click('.bonds-toggle');
+      await page.waitForFunction(() => document.querySelector('#match-bond-strip').hidden);
+      assert.equal(await shown(), false, 'collapsed: the list takes no space and no taps');
+      await page.click('.bonds-toggle');
+      await page.waitForFunction(() => !document.querySelector('#match-bond-strip').hidden);
+      assert.equal(await shown(), true);
+      await page.close();
+    });
+
+    test(`${w}×${h}: a squad member's emote bubble opens toward the board, inside the screen`, async () => {
+      const page = await open('version=regulation&phase=PREP', w, h, mobile);
+      const r = await page.evaluate(() => {
+        const row = document.querySelector('.team__row'); const b = document.createElement('div');
+        b.className = 'team__bubble'; b.innerHTML = '<span class="bubble">晚上好，博士们！</span>'; row.append(b);
+        const rr = b.getBoundingClientRect(); const team = document.querySelector('.team').getBoundingClientRect();
+        return { l: rr.left, r: rr.right, teamL: team.left, w: innerWidth };
+      });
+      assert.ok(r.l >= 0 && r.r <= r.w, `inside the screen (${r.l}–${r.r})`);
+      assert.ok(r.r <= r.teamL + 1, 'left of the squad column');
+      await page.close();
+    });
+
+    for (const [name, query] of [['combat', 'version=regulation&phase=COMBAT'], ['covenant combat', 'phase=COMBAT'], ['joint defense', 'version=regulation&phase=UNITE']]) {
+      test(`${w}×${h} ${name}: the DP tile, the squad, the alliances and the camera switch keep apart, on screen`, async () => {
+        const page = await (await browser.createBrowserContext()).newPage();
+        await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
+        await page.goto(`http://127.0.0.1:${srv.port}/dev/game-mock.html?shot=1&${query}`, { waitUntil: 'load' });
+        await page.waitForSelector('.chud', { timeout: 30000 });
+        await new Promise((r) => setTimeout(r, 1500));
+        assert.deepEqual(await blockIssues(page), []);
+        await page.close();
+      });
+    }
+
+    test(`${w}×${h} Final Assault: the leader ranking keeps clear of the squad, the countdown and the DP tile`, async () => {
+      const page = await (await browser.createBrowserContext()).newPage();
+      await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
+      await page.goto(`http://127.0.0.1:${srv.port}/dev/game-mock.html?shot=1&version=regulation&phase=FINAL_ASSAULT`, { waitUntil: 'load' });
+      await page.waitForSelector('.chud', { timeout: 30000 });
+      await page.evaluate(() => {
+        const S = globalThis.__MOCK__.S(); const ids = S.pub.players.map((p) => p.playerId);
+        S.pub.leaderTop = ids.slice(0, 3).map((pid, i) => ({ pid, uid: 100 + i, chess: S.pool?.[i]?.chessId, tier: 3, dmg: 9000 - i * 2000 }));
+        globalThis.__MOCK__.pushPublic();
+      });
+      await page.waitForSelector('.ldmg', { timeout: 10000 });
+      await new Promise((r) => setTimeout(r, 800));
+      assert.deepEqual(await blockIssues(page), []);
+      await page.close();
+    });
+
+    test(`${w}×${h}: a refused Ready (its reason under it) and a folded shop keep the action stack clear`, async () => {
+      // (Covenant: with temp pieces Ready is refused with its reason under it; regulation disables it without a reason line)
+      const page = await open('phase=PREP&variant=temp', w, h, mobile);
+      assert.ok(await page.$('.readywrap__why'), 'the refusal reason shows');
+      assert.deepEqual(await blockIssues(page, ['.readywrap__why']), [], 'refused');
+      await page.click('.funds__collapse');
+      await page.waitForSelector('.shopbar-tab', { timeout: 10000 });
+      await new Promise((r) => setTimeout(r, 800));
+      assert.deepEqual(await blockIssues(page, ['.readywrap__why']), [], 'folded');
+      await page.close();
+    });
+  }
+
+  test('flipping to an official-art layout and back re-frames the camera and re-docks the panels without a resize', async () => {
+    const page = await open('version=regulation&phase=PREP', 1600, 900, false);
+    const read = () => page.evaluate(async () => {
+      const { hudBands } = await import('/js/ui/fieldHost.js');
+      const { sideLayout } = await import('/js/ui/hudLayout.js');
+      return { side: sideLayout(), band: hudBands('prep', { width: innerWidth, height: innerHeight }, { shop: true }).top, resizes: globalThis.__resizes || 0,
+        team: document.querySelector('.team').getBoundingClientRect().left };
+    });
+    await page.evaluate(() => { const v = globalThis.__SP_VIEW__; const r = v.resize.bind(v); globalThis.__resizes = 0; v.resize = (...a) => { globalThis.__resizes += 1; return r(...a); }; });
+    const before = await read();
+    assert.equal(before.side, true);
+    // what shared/uiTheme.js applyThemeTo does for an official-art pack (no pack is needed to flip the layout)
+    await page.evaluate(() => document.documentElement.setAttribute('data-sp-official', ''));
+    await page.waitForFunction(() => globalThis.__resizes > 0, { timeout: 5000 });
+    const official = await read();
+    assert.equal(official.side, false, 'the original layout');
+    assert.ok(official.band > before.band, `the old bond strip band again (${official.band} > ${before.band})`);
+    assert.ok(official.team < 400, 'the squad back on the left');
+    await page.evaluate(() => document.documentElement.removeAttribute('data-sp-official'));
+    await page.waitForFunction((n) => globalThis.__resizes > n, { timeout: 5000 }, official.resizes);
+    const back = await read();
+    assert.equal(back.side, true);
+    assert.equal(back.band, before.band);
     await page.close();
   });
 });

@@ -10,6 +10,7 @@
 // relative, like every other client module (the import map only resolves to this same URL; no bare specifier here)
 import { useEffect, useRef, useState } from '../../vendor/hooks.module.js';
 import { createFallbackView } from './fallbackField.js';
+import { sideLayout, watchHudLayout } from './hudLayout.js';
 import { data } from '../data.js';
 import { audio } from '../audio.js';
 import { store } from '../store.js';
@@ -83,13 +84,6 @@ export const HUD_REM = Object.freeze({
  */
 export const HUD_SIDE = Object.freeze({ top: 0.9, edge: 0.2, leftPad: 2.3, rightPad: 2.3, compactMaxH: 520, compactWidth: 1.1, compactWidthPx: 56 });
 
-/** Whether the HUD layer is in the built-in side layout (css: .gm__hud { --hud-layout: side }; an official-art theme keeps the strip). */
-export function sideLayout() {
-  try {
-    const hud = document.querySelector('.gm__hud');
-    return !!hud && getComputedStyle(hud).getPropertyValue('--hud-layout').trim() === 'side';
-  } catch { return false; }
-}
 
 /**
  * CSS px of HUD along the top edge (top bar + bond strip) and the bottom edge of the viewport during prep — the own
@@ -376,6 +370,8 @@ export function useFieldView(hostRef) {
       if (s.match?.public?.players !== prev.match?.public?.players) viewRef.current?.setSkins?.(s.match?.public?.players);
     });
     const onResize = () => viewRef.current?.resize();
+    // a theme change that flips the HUD layout moves no element's size: re-frame the camera for the new HUD bands
+    const unwatchLayout = watchHudLayout(() => viewRef.current?.resize());
     // Events can retry sooner than the timer, but never race it into duplicate mounts. Automatic failures must not
     // consume the two existing user-event retries before a long outage ends or the player returns to the tab.
     window.addEventListener('resize', onResize);
@@ -388,6 +384,7 @@ export function useFieldView(hostRef) {
       unsub();
       unsubSkins();
       window.removeEventListener('resize', onResize);
+      unwatchLayout();
       window.removeEventListener('online', onRetry);
       document.removeEventListener('visibilitychange', onRetry);
       // the dev hook must not keep the destroyed view — and through its host the whole detached match screen — alive

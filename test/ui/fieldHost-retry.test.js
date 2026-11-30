@@ -24,6 +24,8 @@ function fixture({ kinds = ['fallback', 'engine'], forced = false, reason = 'tim
     location: { search: forced ? '?render=fallback' : '' },
     console: { error() {}, warn() {} },
     settingsStore: { subscribe: () => () => {} },
+    // ui/hudLayout.js (the HUD layout flip re-frames the camera): no layout changes in this fixture
+    watchHudLayout: () => () => {}, sideLayout: () => false,
     store: { get: () => ({}), subscribe: () => () => {} },
     useState(initial) {
       const i = cursor++; if (!(i in slots)) slots[i] = initial;

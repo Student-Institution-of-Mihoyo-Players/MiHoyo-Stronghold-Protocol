@@ -62,23 +62,28 @@ export function RoundNodes({ nodes }) {
  * folded tab), moved left of the squad column when that column reaches down to it (short phones); the effects row just
  * above the corner buttons (two rows on a narrow phone); the alliances column ends above the effects row. Writes
  * --ready-bottom / --ready-right / --effects-bottom / --bonds-bottom (px) on the HUD layer; only the built-in layout reads them. Pure: the boxes in, the values out.
- * @param {{ hud: DOMRect|null, tools: DOMRect|null, team: DOMRect|null, corner: DOMRect|null, ready: DOMRect|null, effects?: DOMRect|null, rem: number }} b
- * @returns {{ readyBottom: number|null, readyRight: number|null, effectsBottom: number|null, bondsBottom: number|null }}
+ * @param {{ hud: DOMRect|null, tools: DOMRect|null, team: DOMRect|null, corner: DOMRect|null, ready: DOMRect|null, effects?: DOMRect|null, card?: DOMRect|null, rem: number }} b
+ *   `card`: the shop's store (funds) card, whose width Ready takes
+ * @returns {{ readyBottom: number|null, readyRight: number|null, readyWidth: number|null, effectsBottom: number|null, bondsBottom: number|null }}
  */
-export function sideSlots({ hud, tools, team, corner, ready, effects = null, rem }) {
-  if (!hud) return { readyBottom: null, readyRight: null, effectsBottom: null, bondsBottom: null };
+export function sideSlots({ hud, tools, team, corner, ready, effects = null, card = null, rem }) {
+  if (!hud) return { readyBottom: null, readyRight: null, readyWidth: null, effectsBottom: null, bondsBottom: null };
   const gap = Math.max(6, 0.1 * rem);
   const edge = 0.3 * rem;
   const readyBottom = tools ? Math.max(edge, hud.bottom - tools.top + gap) : null;
-  let readyRight = null;
+  // one action stack: Ready shares the tools' right edge and stands over the store card's column, as wide as that card
+  // (Currency Wars' Battle over its Store card; at least 2.4rem: a narrow card would make it a stub)
+  let readyRight = tools ? Math.max(0, hud.right - tools.right) : null;
+  const readyWidth = tools ? Math.max(card ? card.width : 0, 2.4 * rem) : null;
   if (readyBottom != null && team && ready) {
+    // `ready`: the whole wrapper (the button, the refusal reason, the ready count)
     const top = hud.bottom - readyBottom - ready.height;
     // the squad column reaches below Ready's top edge: Ready goes left of it
-    if (team.bottom + gap > top) readyRight = Math.max(edge, hud.right - team.left + gap);
+    if (team.bottom + gap > top && team.left < hud.right - (readyRight ?? edge)) readyRight = Math.max(edge, hud.right - team.left + gap);
   }
   const effectsBottom = corner ? Math.max(rem, hud.bottom - corner.top + gap) : null;
   // the column stops above the effects row (where it will sit), else above the corner
   const base = effectsBottom ?? (corner ? hud.bottom - corner.top : null);
   const bondsBottom = base == null ? null : base + (effects ? effects.height : 0) + gap;
-  return { readyBottom, readyRight, effectsBottom, bondsBottom };
+  return { readyBottom, readyRight, readyWidth, effectsBottom, bondsBottom };
 }

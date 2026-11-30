@@ -615,6 +615,8 @@ html:not([data-sp-official]) .gm .gm__bonds {
 }
 html:not([data-sp-official]) .gm .gm__bonds .bonds-toggle { align-self: flex-start; min-height: 32px; transform: rotate(90deg); }
 html:not([data-sp-official]) .gm__bond-list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* collapsed (bonds-toggle): the hidden attribute wins over the column's display (an author display would otherwise keep it on) */
+html:not([data-sp-official]) .gm__bond-list[hidden] { display: none; }
 html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bstrip {
   padding: 0; margin: 0; flex: 1; min-height: 0; flex-direction: column; align-items: stretch; gap: .06rem; overflow-x: hidden; overflow-y: auto;
@@ -662,6 +664,8 @@ html:not([data-sp-official]) .team__row { flex-direction: row-reverse; }
 html:not([data-sp-official]) .team__btn:hover { transform: translateX(-.03rem); }
 html:not([data-sp-official]) .team__info { align-items: flex-end; padding: .04rem .06rem .04rem .12rem; background: linear-gradient(270deg, rgb(var(--bg-0-rgb) / .82), rgb(var(--bg-0-rgb) / 0)); }
 html:not([data-sp-official]) .team__line { flex-direction: row-reverse; }
+/* a member's emote bubble opens toward the board, left of the column (it used to open right of a left-hand row) */
+html:not([data-sp-official]) .team__bubble { left: auto; right: calc(100% + .06rem); }
 
 /* the effects: a row at the bottom left, above the corner buttons; their notes open to the right */
 html:not([data-sp-official]) .gm__effects,
@@ -676,6 +680,11 @@ html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) {
   position: absolute; right: var(--ready-right, .3rem); bottom: var(--ready-bottom, 3.8rem); display: flex; flex-direction: column; align-items: flex-end; gap: .04rem;
 }
 
+/* combat: the DP counter sits in the bottom right, the corner the shop leaves empty (its old spot, the right edge's middle,
+   is the squad column's on a short screen); the leader ranking measures the squad as part of the right column
+   (ui/leaderRank.js useLeaderRankSpot) */
+html:not([data-sp-official]) .dpbox { top: auto; bottom: .3rem; transform: none; }
+
 /* the detail card and bond popup dock clear of the squad on the right (panel.js HUD_SIDE: keep in sync) */
 html:not([data-sp-official]) .dpanel--right { right: 2.3rem; }
 html:not([data-sp-official]) .bpop--right { right: 2.3rem; }
@@ -689,3 +698,90 @@ html:not([data-sp-official]) .bpop--besideR { right: 7.32rem; }
   html:not([data-sp-official]) .gm .gm__bonds .bstrip-scroll .bslot .bond__name { display: none; }
   html:not([data-sp-official]) .effects { max-width: max(1.1rem, calc(56px * var(--sp-ui, 1)), 32px); }
 }
+
+/* ---- the HUD's composition (Currency Wars' chrome, one family) ------------------------------------------------------ */
+/* Every HUD control in the built-in layout is one of three things, as in Currency Wars: a dark glass tile edged by a
+   hairline (the top strip, its end buttons, the countdown, the squad, the alliances), the light store card, or the
+   one warm call to action (Ready, Battle-style). Shared: the strip's .64rem height, var(--radius-md), white display type. */
+
+/* the top bar's ends: the exit and both check buttons as dark glass squares with white glyphs (no red block, no amber frame) */
+html:not([data-sp-official]) .gtop__exit {
+  --btn-bg: rgb(var(--bg-1-rgb) / .86); --btn-bg-hover: rgb(var(--bg-2-rgb) / .95); --btn-fg: var(--text-hi); --btn-sheen: none;
+  --btn-bd: var(--rim); --btn-bd-hover: var(--text-hi); box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .45);
+}
+html:not([data-sp-official]):not([data-sp-slot~="img_check_enemy"]) .enemybtn:not(.has-sprite) {
+  background: rgb(var(--bg-1-rgb) / .86); border: 1px solid var(--rim); border-radius: var(--radius-md); color: var(--text-hi);
+}
+html:not([data-sp-official]):not([data-sp-slot~="img_check_enemy"]) .enemybtn:not(.has-sprite):hover:not(.is-grey) { background: rgb(var(--bg-2-rgb) / .95); border-color: var(--text-hi); }
+html:not([data-sp-official]):not([data-sp-slot~="img_check_enemy"]) .enemybtn:not(.has-sprite).is-grey { opacity: .45; }
+html:not([data-sp-official]):not([data-sp-slot~="img_check_enemy"]) .enemybtn:not(.has-sprite):focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
+
+/* the countdown: the strip's sibling — a glass tile with the seconds in white display numerals (the 7-segment digits,
+   the COUNTDOWN caption and the tick column are Arknights'); the time left runs as five short bars along its foot; the
+   warning turns the numerals and bars to the warning colour. A theme that paints the countdown keeps its own. */
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown {
+  position: relative; align-items: center; justify-content: center; gap: 0; height: auto; min-height: .64rem; min-width: 1.1rem; padding: .06rem .16rem .12rem;
+  background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .92), rgb(var(--bg-1-rgb) / .94)); border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--rim), 0 .06rem .2rem rgba(0, 0, 0, .45); filter: none;
+}
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown .seg,
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown__label { display: none; }
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown__num {
+  display: block; font-family: var(--font-display); font-weight: 600; font-size: calc(.38 * var(--t)); line-height: 1; letter-spacing: .02em; color: var(--text-hi);
+}
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown.is-warn .countdown__num { color: var(--orange-hi); }
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown__gauge {
+  position: absolute; left: .16rem; right: .16rem; bottom: .07rem; width: auto; height: .03rem; flex-direction: row-reverse; gap: .03rem;
+}
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown__gauge i { flex: 1; height: 100%; border-radius: 1px; background: rgba(255, 255, 255, .14); box-shadow: none; }
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown__gauge i.on { background: var(--paper); box-shadow: none; }
+html:not([data-sp-official]):not([data-sp-slot~="countdown"]):not([data-sp-slot~="countdown_outer"]) .gtop__right .countdown.is-warn .countdown__gauge i.on { background: var(--orange-hi); }
+
+/* the action stack (bottom right): Ready on top, the tools under it, the store card under them — one right edge; Ready as
+   wide as the store card (measured: ui/hud.js useSideSlots → --ready-right / --ready-width) */
+html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) { width: var(--ready-width, 2.4rem); align-items: stretch; }
+html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) .readywrap__count,
+html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) .readywrap__why { align-self: flex-end; }
+html:not([data-sp-official]) .gtop__right > .readywrap:not(.readywrap--pf) .readywrap__count { font-size: max(.14rem, 11px); color: var(--text-md); }
+/* Ready as Currency Wars' Battle slab: the warm face, a raked left edge, a crossed-blades glyph, white display type, the
+   hotkey a quiet tag at the right end */
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .gtop__right .readybtn:not(.readybtn--pf) {
+  width: 100%; height: .6rem; padding: 0 .14rem 0 .3rem; gap: .1rem;
+  clip-path: polygon(.22rem 0, 100% 0, 100% 100%, 0 100%); border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-family: var(--font-display); font-size: .24rem; font-weight: 600; letter-spacing: .04em;
+}
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .gtop__right .readybtn:not(.readybtn--pf):not(.is-on) .readybtn__box {
+  border: 0; border-radius: 0; width: .32rem; height: .32rem; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M3.5 16.5l4 4M20.5 16.5l-4 4M6 14l4 4M18 14l-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 4l11 11M20 4L9 15M3.5 16.5l4 4M20.5 16.5l-4 4M6 14l4 4M18 14l-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html:not([data-sp-official]):not([data-sp-slot~="prep_ready"]) .gtop__right .readybtn:not(.readybtn--pf) .readybtn__key {
+  border: 0; padding: 0 .04rem; font-size: max(.1rem, 9px); letter-spacing: .04em; opacity: .7; background: rgb(var(--bg-0-rgb) / .18); border-radius: 2px;
+}
+
+/* the regulation tools: compact slabs, a gap above the tray and the store card (they sat flush on them, their shadows on
+   the white card), so the stack reads as three tiers; the tools' total height shrinks, nothing moves up over the board */
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]):not([data-sp-slot~="shop_refresh_lock"]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .toolbtn { height: .56rem; }
+html:not([data-sp-official]):not([data-sp-slot~="shop_refresh"]):not([data-sp-slot~="shop_refresh_lock"]):not([data-sp-slot~="shop_frozen"]):not([data-sp-slot~="shop_frozen_on"]):not([data-sp-slot~="shop_frozen_lock"]) .shopbar--reg:not([data-reg-theme]) .shopbar__tools { padding-bottom: .08rem; }
+
+/* the effects' caption (EFFECTS) is a fixed English label: the row speaks for itself (removed, not hidden: in a wrapping
+   row its box would push an icon onto a line of its own) */
+html:not([data-sp-official]) .gm__effects .effects > .micro { display: none; }
+/* combat's DP tile: the same glass (its accent edge kept: the deployment cost is the player's own resource) */
+html:not([data-sp-official]) .dpbox { background: linear-gradient(180deg, rgb(var(--bg-2-rgb) / .92), rgb(var(--bg-1-rgb) / .94)); border-color: var(--rim); border-radius: var(--radius-md); box-shadow: 0 .06rem .2rem rgba(0, 0, 0, .45); }
+/* the strip's left cell: the round in white display numerals under its small label (no paper block), and the phase
+   capsule quieted to the strip's material — its phase colour (prep blue, combat / boss orange) kept as a left bar and
+   the icon, not a glowing ring */
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .roundbox__num {
+  min-width: 0; height: auto; padding: 0; background: none; color: var(--text-hi); clip-path: none;
+  font-family: var(--font-display); font-weight: 600; font-size: .34rem;
+}
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .roundbox__label { color: var(--text-md); }
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .capsule {
+  border: 0; border-radius: var(--radius-md);
+  box-shadow: inset 3px 0 0 var(--cap), inset 0 0 0 1px var(--rim);
+}
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .capsule__label { font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; }
+/* (the capsule's own frame from the strip layout would draw a second pill around it inside the strip) */
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::before,
+html:not([data-sp-official]):not([data-sp-slot~="hud_player_info"]) .gtop__band:not(.gtop__band--pf) .gtop__cap::after { background: transparent; box-shadow: none; }
