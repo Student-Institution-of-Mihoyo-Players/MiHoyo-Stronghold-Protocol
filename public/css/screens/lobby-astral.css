@@ -150,7 +150,7 @@ html:not([data-sp-official]) .lobby-hub .hub-tile__icon {
   background: var(--bg-0); color: var(--accent-400); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px var(--accent-400);
   clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
 }
-html:not([data-sp-official]) .lobby-hub .hub-tile__en,
+html:not([data-sp-official]) .lobby-hub .hub-tile__en { display: none; }
 html:not([data-sp-official]) .lobby-hub .tips__head .micro { visibility: hidden; }
 /* the achievement card's drawn landscape (an orange Arknights dusk): turned into the violet sky's dusk */
 html:not([data-sp-official]) .lobby-hub .hub-ach__scene { filter: hue-rotate(225deg) saturate(.85); }
@@ -168,7 +168,7 @@ html:not([data-sp-official]) .lobby-hub .hub-plate .lo-entry__icon,
 html:not([data-sp-official]) .lobby-hub .hub-plate > .btn__icon { background: transparent; color: var(--text-hi); box-shadow: none; border: 0; }
 html:not([data-sp-official]) .lobby-hub .hub-plate .hub-plate__label,
 html:not([data-sp-official]) .lobby-hub .hub-plate .btn__label { text-align: right; font-family: var(--font-display); font-weight: 600; color: var(--text-hi); }
-html:not([data-sp-official]) .lobby-hub .hub-plate__tag { visibility: hidden; }
+html:not([data-sp-official]) .lobby-hub .hub-plate__tag { display: none; }
 
 /* ---- the lobby: the mode entries — chamfered slabs; 同盟模拟 the light Start slab ---------------------------------- */
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry {
@@ -289,3 +289,33 @@ html:not([data-sp-official]) .title-login .btn--xl:not(:disabled)::after {
   background-position: left .2rem center, right .2rem center, left .08rem center, right .08rem center, left .56rem center, right .56rem center, center, 0 0;
   background-size: .18rem .18rem, .18rem .18rem, .42rem .42rem, .42rem .42rem, 6px 6px, 6px 6px, calc(100% - 1.3rem) 62%, auto;
 }
+
+/* the info plates' pattern, anchored to the icon (measured, review of #20): the glyph's centre is .2rem of padding + half
+   its .46rem box = .43rem from the plate's left edge (lobby.css .hub-plate__glyph); the hexagon is centred there at the
+   plate's own height (a taller one was clipped at the plate's edge), a node dot sits just outside it on each side, the
+   hairline runs from the second dot to the right padding. The hidden REPORT tag takes no room, so every label ends flush
+   at the plate's right padding. */
+html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate {
+  --cw-gx: .43rem;
+  --cw-hex-h: .62rem;
+  --cw-dot-l: max(2px, calc(var(--cw-gx) - var(--cw-hex-h) / 2 - 6px));
+  --cw-dot-r: calc(var(--cw-gx) + var(--cw-hex-h) / 2);
+  --cw-plate-pattern:
+    var(--cw-dot) left var(--cw-dot-l) center / 6px 6px no-repeat,
+    var(--cw-dot) left var(--cw-dot-r) center / 6px 6px no-repeat,
+    linear-gradient(90deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .22)) left calc(var(--cw-dot-r) + 12px) bottom 20% / calc(100% - var(--cw-dot-r) - 12px - .22rem) 1px no-repeat,
+    var(--cw-hex) left calc(var(--cw-gx) - var(--cw-hex-h) / 2) center / var(--cw-hex-h) var(--cw-hex-h) no-repeat,
+    linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, .07) 58%, rgba(255, 255, 255, .03) 100%);
+}
+html:not([data-sp-official]) .lobby-hub .hub-plate .hub-plate__tag { display: none; }
+@media (max-height: 520px) {
+  html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate { --cw-hex-h: 34px; }
+}
+
+/* (the visual pass) Join with Key's label centred on its icon: the hidden English caption took a line under it (removed,
+   not hidden); the achievements row without its [ ] bracket marks */
+html:not([data-sp-official]) .lobby-hub .hub-tile__text { justify-content: center; }
+html:not([data-sp-official]) .lobby-hub .hub-ach__label::before,
+html:not([data-sp-official]) .lobby-hub .hub-ach__label::after { border-color: transparent; }
+/* the top bar's icons white too (the button is; its .btn__icon carries the accent of its own) */
+html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) .btn__icon { color: var(--text-hi); }

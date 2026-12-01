@@ -69,6 +69,31 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
       });
       assert.equal(r.v, r.root, `the lobby's accent is the theme's (season ${r.season})`);
       assert.equal(r.labels, true, 'the labels stay');
+      // the visual pass (review of #20): every plate label ends flush at the plate's right padding (a hidden tag took room
+      // in one of them), every plate icon sits on the plate's centre line, Join with Key's label is centred on its icon,
+      // the top bar's icons are white
+      const al = await page.evaluate(() => {
+        const out = [];
+        const textBox = (el) => { const r = document.createRange(); r.selectNodeContents(el); const q = [...r.getClientRects()]; return { l: Math.min(...q.map((x) => x.left)), r: Math.max(...q.map((x) => x.right)), t: Math.min(...q.map((x) => x.top)), b: Math.max(...q.map((x) => x.bottom)) }; };
+        for (const p of document.querySelectorAll('.hub-plate')) {
+          const pr = p.getBoundingClientRect(); if (!pr.width) continue;
+          const lab = p.querySelector('.hub-plate__label, .btn__label'); const t = textBox(lab);
+          const edge = pr.right - parseFloat(getComputedStyle(p).paddingRight);
+          if (Math.abs(t.r - edge) > 1.5) out.push(`${lab.textContent}: label ends ${t.r.toFixed(1)}, the plate's padding ${edge.toFixed(1)}`);
+          const g = p.querySelector('.hub-plate__glyph, .lo-entry__icon, .btn__icon').getBoundingClientRect();
+          if (Math.abs((g.top + g.bottom) / 2 - (pr.top + pr.bottom) / 2) > 1.5) out.push(`${lab.textContent}: icon off the centre line`);
+        }
+        const tile = document.querySelector('.hub-tile');
+        if (tile && tile.getBoundingClientRect().width) {
+          const i = tile.querySelector('.hub-tile__icon').getBoundingClientRect(); const t = textBox(tile.querySelector('.hub-tile__label'));
+          if (Math.abs((i.top + i.bottom) / 2 - (t.t + t.b) / 2) > 1.5) out.push(`Join with Key: label ${((t.t + t.b) / 2).toFixed(1)} vs icon ${((i.top + i.bottom) / 2).toFixed(1)}`);
+        }
+        const hi = getComputedStyle(document.documentElement).getPropertyValue('--text-hi').trim();
+        const probe = document.createElement('i'); probe.style.color = hi; document.body.append(probe); const white = getComputedStyle(probe).color; probe.remove();
+        for (const ic of document.querySelectorAll('.lobby-hub .topbar .btn:not(:disabled) .btn__icon')) if (getComputedStyle(ic).color !== white) out.push(`a top-bar icon is ${getComputedStyle(ic).color}`);
+        return out;
+      });
+      assert.deepEqual(al, []);
       // the mode slabs span the right column edge to edge, as on a phone: the plates' left edge to their right edge, the
       // column's gap between them, no gap beside either (the maintainer's review of #20)
       const span = await page.evaluate(() => {
