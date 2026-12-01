@@ -21,6 +21,13 @@ test('malformed preferences are sanitized and old empty/unavailable selections g
   assert.deepEqual(sanitizeVoiceDownloads(JSON.parse(JSON.stringify(result))), result);
 });
 
+test('plugin operator download choices survive storage', () => {
+  const id = 'char_x_hsr_evernight_test_evernight';
+  const selection = sanitizeVoiceDownloads({ languages: ['cn'], operators: { [id]: ['en'] } });
+  assert.deepEqual(selection.operators[id], ['en']);
+  assert.deepEqual(downloadVoiceLanguages(selection, id, { voice: { [id]: slots }, voiceEn: { [id]: slots } }), ['en']);
+});
+
 test('Chinese + native then clearing Chinese retains Chinese only for operators without native', () => {
   let selection = setDownloadVoiceLanguage(sanitizeVoiceDownloads(null), audio, 'native', true);
   const before = JSON.stringify(selection);

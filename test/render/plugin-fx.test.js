@@ -144,7 +144,7 @@ test('borrowed talents select only equipped branches and explicitly active modul
 function shotFixture(phases = { projectile: 'flash', hit: 'flash' }) {
   const bases = [];
   class Texture { constructor(base) { this.baseTexture = base; } destroy() { this.destroyed = true; } }
-  class Sprite { constructor() { this.anchor = { set() {} }; this.position = { set() {} }; } destroy() { this.destroyed = true; } }
+  class Sprite { constructor() { this.anchor = { set() {} }; this.position = { set(x, y) { this.x = x; this.y = y; } }; } destroy() { this.destroyed = true; } }
   const P = { BaseTexture: { from(url) { const base = { url, valid: true, destroys: 0, destroy() { this.destroys++; } }; bases.push(base); return base; } },
     Texture, Sprite, Rectangle: class {}, BLEND_MODES: { ADD: 1, NORMAL: 0 } };
   const b = book(), effects = { 'fx-demo': { config: { flipbooks: { flash: b }, bind: { char_x_fx_demo_guard: { 0: phases } } },
@@ -156,6 +156,62 @@ function shotFixture(phases = { projectile: 'flash', hit: 'flash' }) {
     speed: () => 10, ofx: { active: false } });
   return { player, src, tgt, other, assets, bases };
 }
+
+test('directional plugin projectile points its image along the flight', () => {
+  const { player, src, tgt, assets } = shotFixture();
+  assets.manifest.fx['fx-demo'].config.flipbooks.flash.orientToFlight = true;
+  assets.manifest.fx['fx-demo'].config.flipbooks.flash.flightSpeed = 5;
+  assets.manifest.fx['fx-demo'].config.flipbooks.flash.launchOffset = 0.5;
+  tgt.x = -30;
+  assert.equal(player.attack(src, tgt, 'arrow'), true);
+  player.update(0.1);
+  const shot = [...player.live].find(e => e.flight);
+  assert.ok(shot);
+  assert.ok(Math.abs(Math.abs(shot.sprite.rotation) - Math.PI) < 1e-6);
+  assert.equal(shot.pos.x, -0.5);
+  assert.equal(shot.flight, 3, 'visual flight is slower than the default speed, capped at three seconds');
+  player.destroy();
+});
+
+test('plugin projectile grows at its launch point before flying', () => {
+  const { player, src, tgt, assets } = shotFixture();
+  const visual = assets.manifest.fx['fx-demo'].config.flipbooks.flash;
+  visual.chargeTime = 0.2; visual.launchOffset = 0.5; visual.flightSpeed = 4;
+  tgt.x = 2;
+  assert.equal(player.attack(src, tgt, 'arrow'), true);
+  const shot = [...player.live].find(e => e.flight);
+  assert.equal(shot.charge, 0.2);
+  player.update(0.1);
+  assert.equal(shot.sprite.position.x, 0.5, 'the image waits at the launch point');
+  assert.ok(shot.sprite.alpha < 1);
+  const chargingWidth = shot.sprite.width;
+  player.update(0.2);
+  assert.ok(shot.sprite.position.x > 0.5, 'the image leaves after charging');
+  assert.ok(shot.sprite.width > chargingWidth);
+  player.destroy();
+});
+
+test('plugin projectile follows a Spine muzzle during charge and flies from its last position', () => {
+  const { player, src, tgt, assets } = shotFixture();
+  const visual = assets.manifest.fx['fx-demo'].config.flipbooks.flash;
+  visual.launchBone = 'test-muzzle'; visual.chargeTime = 0.2; visual.flightSpeed = 4;
+  tgt.x = 2;
+  let tipX = 0.8;
+  src.boneOffset = (name) => { assert.equal(name, 'test-muzzle'); return { x: tipX, up: 0.4 }; };
+  assert.equal(player.attack(src, tgt, 'arrow'), true);
+  const shot = [...player.live].find(e => e.flight);
+  assert.equal(shot.pos.x, 0.8);
+  player.update(0.1);
+  assert.equal(shot.sprite.position.x, 0.8);
+  tipX = 1;
+  player.update(0.1);
+  assert.equal(shot.pos.x, 1);
+  tipX = 1.4;
+  player.update(0.1);
+  assert.equal(shot.pos.x, 1, 'the muzzle location is fixed once the shot launches');
+  assert.ok(shot.sprite.position.x > 1);
+  player.destroy();
+});
 
 test('ranged plugin arrivals never claim source-less, husk or a paired attacker damage', () => {
   const { player, src, tgt, other } = shotFixture();

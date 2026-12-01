@@ -19,10 +19,11 @@ export function operatorFxProblems(fx) {
 }
 
 export function flipbookProblems(b) {
-  if (!keys(b, ['image', 'frames', 'cols', 'fps', 'anchor', 'scale', 'blend', 'loop']) || !fxPath(b.image) || !b.image.endsWith('.png')) return ['flipbook needs a PNG under fx/; unknown fields are refused'];
+  if (!keys(b, ['image', 'frames', 'cols', 'fps', 'anchor', 'scale', 'blend', 'loop', 'orientToFlight', 'flightSpeed', 'launchOffset', 'launchBone', 'chargeTime']) || !fxPath(b.image) || !b.image.endsWith('.png')) return ['flipbook needs a PNG under fx/; unknown fields are refused'];
   if (!integer(b.frames, 1, 256) || !integer(b.cols, 1, b.frames) || !num(b.fps, 0.1, 60)) return ['frames 1–256, cols 1–frames and fps 0.1–60 required'];
   if (b.anchor !== undefined && (!Array.isArray(b.anchor) || b.anchor.length !== 2 || b.anchor.some(v => !num(v, 0, 1)))) return ['anchor must be [x,y] in 0–1'];
-  if (b.scale !== undefined && !num(b.scale, 0.01, 8) || b.blend !== undefined && !['normal', 'add'].includes(b.blend) || b.loop !== undefined && typeof b.loop !== 'boolean') return ['invalid scale, blend or loop'];
+  if (b.launchBone !== undefined && (typeof b.launchBone !== 'string' || b.launchBone.length > 64 || !/^[\p{L}\p{N}_-]+$/u.test(b.launchBone))) return ['launchBone must name a Spine bone'];
+  if (b.scale !== undefined && !num(b.scale, 0.01, 8) || b.blend !== undefined && !['normal', 'add'].includes(b.blend) || b.loop !== undefined && typeof b.loop !== 'boolean' || b.orientToFlight !== undefined && typeof b.orientToFlight !== 'boolean' || b.flightSpeed !== undefined && !num(b.flightSpeed, 1, 30) || b.launchOffset !== undefined && !num(b.launchOffset, 0, 1) || b.chargeTime !== undefined && !num(b.chargeTime, 0, 1)) return ['invalid scale, blend, loop, orientToFlight, flightSpeed, launchOffset or chargeTime'];
   return [];
 }
 

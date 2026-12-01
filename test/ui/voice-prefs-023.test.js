@@ -11,6 +11,16 @@ test('old settings migrate to inherit, malformed or prototype entries are discar
   assert.deepEqual([...VOICE_PICKS], ['cn', 'jp', 'en', 'kr', 'native']);
   for (const raw of [null, [], 1, 'jp']) assert.deepEqual(sanitizeVoiceOverrides(raw), {});
 });
+test('plugin operator voice choice survives settings storage and audio manager setup', () => {
+  const id = 'char_x_hsr_evernight_test_evernight';
+  const settings = sanitizeSettings({ voiceLang: 'cn', voiceOverrides: { [id]: 'en' } });
+  assert.equal(settings.voiceOverrides[id], 'en');
+  const manager = new AudioManager({ getManifest: () => ({ audio: { voice: { [id]: { select: '/cn.ogg' } }, voiceEn: { [id]: { select: '/en.ogg' } } } }) });
+  manager.setVoiceLang(settings.voiceLang, settings.voiceOverrides);
+  assert.equal(manager._voiceLangOf(id), 'en');
+  manager.setVoiceLang('en', {});
+  assert.equal(manager._voiceLangOf(id), 'en');
+});
 test('per-character override survives persistence; deletion restores the current global setting', () => {
   const settings = sanitizeSettings(JSON.parse(JSON.stringify({ voiceLang: 'cn', voiceOverrides: { [a]: 'jp', [b]: 'cn' } })));
   const manager = new AudioManager();

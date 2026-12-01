@@ -5,7 +5,7 @@
 //   bossBgm { [bossId]: { intro?, loop } },
 //   seasons?: { [season]: { bgm: { lobby?, combatAlts?, unite? }, bossBgm } } — every season but the default.
 //   A missing slot uses the top-level track. unite: null ⇒ [ASSUMED] 联防 keeps the round's 开战 track.
-//   voice { [charId]: { start, faceEnemy, select, place, skill1…skill4, squad, squadFirst, result*, gacha } },
+//   voice { [charId]: { start, faceEnemy, select, place, attack, skill1…skill4, die, squad, squadFirst, result*, gacha } },
 //   voiceJp / voiceEn / voiceKr / voiceNative { [charId]: { …the same slots } } (日本語 / English / 한국어 / the
 //   operator's own-language dub; settings 语音语言 and the per-operator override; see voiceLine / VOICE_TREES),
 //   sfx.ui { click, buy, sell, refresh, freeze, levelup, merge, equip, ready, timer, yourTurn, … },
@@ -402,7 +402,7 @@ export function unitSoundPlays(mix, roll) {
  * prep-only slots (编入队伍 / 任命队长 / 干员报到) keep their levels although nothing plays them (see the header).
  */
 export const VOICE_PRIORITY = Object.freeze({
-  start: 100, faceEnemy: 90, attack: 50,
+  start: 100, faceEnemy: 90, die: 80, attack: 50,
   skill1: 70, skill2: 70, skill3: 70, skill4: 70,
   resultFour: 85, resultThree: 85, resultTwo: 85, resultLose: 85,
   gacha: 60, squadFirst: 45, squad: 30, place: 20, select: 10,
@@ -413,7 +413,7 @@ export const VOICE_PRIORITY = Object.freeze({
  * has none — official FOCUS_CHAR `cooldown: 0` (it was 1.5 s until 0.2.2, when a tap in the prep made it audible).
  */
 export const VOICE_COOLDOWN_MS = Object.freeze({
-  start: 0, faceEnemy: 3000, attack: 10000,
+  start: 0, faceEnemy: 3000, die: 0, attack: 10000,
   skill1: 10000, skill2: 10000, skill3: 10000, skill4: 10000,
   resultFour: 0, resultThree: 0, resultTwo: 0, resultLose: 0,
   gacha: 0, squadFirst: 0, squad: 0, place: 0, select: 0,
@@ -1474,7 +1474,7 @@ export class AudioManager {
    * an operator the player tapped, in every phase (ui/detailPanel.js `voice`; the owner's request of 2026-10-08). The
    * line must pass VoiceGate: one at a time, a global gap, a per-unit cooldown, higher priority wins.
    * @param {string} charId e.g. 'char_263_skadi'
-   * @param {'start'|'faceEnemy'|'attack'|'select'|'place'|'skill1'|'skill2'|'skill3'|'skill4'|'squad'|'squadFirst'
+   * @param {'start'|'faceEnemy'|'attack'|'die'|'select'|'place'|'skill1'|'skill2'|'skill3'|'skill4'|'squad'|'squadFirst'
    *   |'resultFour'|'resultThree'|'resultTwo'|'resultLose'|'gacha'} slot
    * @param {{ unitKey?: string|number|null, volume?: number }} [o] `unitKey` = the cooldown key (a battle unit id)
    * @returns {boolean} whether such a line exists and started
@@ -1802,6 +1802,8 @@ export class AudioManager {
         } else if (kind === 'die') {
           const u = this.units.get(e[1]);
           if (!u) continue;
+          // A downed operator speaks in the selected dub; the unit's death sound remains on the SFX channel.
+          if (unitSoundClass(u) === 'char') this.voice(u.voice, 'die', { unitKey: e[1] });
           const consumed = this.consumed.delete(e[1]);
           const m = this.getManifest();
           const url = deathSfxUrl(m, u, { consumed, reason: typeof e[2] === 'string' ? e[2] : null });

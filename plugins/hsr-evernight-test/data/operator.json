@@ -1,0 +1,57 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_evernight_test_evernight",
+  "name": "长夜月",
+  "profession": "SPECIAL",
+  "subProfessionId": "dollkeeper",
+  "position": "MELEE",
+  "dmgType": "arts",
+  "attackKind": "ranged",
+  "projectile": "orb",
+  "canHitFly": true,
+  "rarity": 5,
+  "as": "chess",
+  "chess": { "tier": 1, "bonds": ["bond_x_currency_protocol_chimera_garden"] },
+  "forms": {
+    "normal": {
+      "stats": { "maxHp": 1700, "atk": 230, "def": 130, "res": 0, "cost": 12, "blockCnt": 1, "bat": 1.2 },
+      "rangeGrid": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 1], [-1, 1]],
+      "tokens": ["token_x_hsr_evernight_test_jellyfish_cluster"]
+    },
+    "elite": {
+      "stats": { "maxHp": 2150, "atk": 290, "def": 165, "res": 0, "cost": 12, "blockCnt": 1, "bat": 1.2 },
+      "rangeGrid": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 1], [-1, 1]],
+      "tokens": ["token_x_hsr_evernight_test_jellyfish_cluster"]
+    }
+  },
+  "trait": { "desc": "休整时部署长夜月，水母丛优先放在身前；它可单独挪动并阻挡两名敌人。" },
+  "skills": [
+    {
+      "skillId": "skx_hsr_evernight_test_jellyfish_care",
+      "name": "水母庇护（暂定）",
+      "desc": "治疗自己召唤的水母丛，恢复其最大生命值的25%，并使其攻击速度提高30，持续8秒。",
+      "skillType": "AUTO",
+      "spType": "INCREASE_WITH_TIME",
+      "spCost": 20,
+      "initSp": 0,
+      "default": true
+    }
+  ],
+  "kit": {
+    "dsl": {
+      "dsl": 1,
+      "pluginId": "hsr-evernight-test",
+      "talents": [],
+      "skill": {
+        "kind": "instant",
+        "spCost": 20,
+        "initSp": 0,
+        "trigger": "SP_FULL",
+        "on": { "start": [
+          { "heal": { "target": { "ownedToken": "token_x_hsr_evernight_test_jellyfish_cluster" }, "amount": { "mul": [ { "stat": "maxHp", "of": "target" }, 0.25 ] } } },
+          { "buff": { "target": { "ownedToken": "token_x_hsr_evernight_test_jellyfish_cluster" }, "key": "skill:evernight:jellyfish_haste", "mods": { "aspd": 30 }, "duration": 8 } }
+        ] }
+      }
+    }
+  }
+}

@@ -259,6 +259,10 @@ export function resolveTargets(spec, rt) {
     return a ? [a] : [];
   }
   if (spec === 'allAllies') return battle.alliesFor(unit, unit && unit.ownerId);
+  if (spec && typeof spec === 'object' && typeof spec.ownedToken === 'string') {
+    return battle.allyUnits.filter(t => t.alive && t.deployed && t.kind === 'token'
+      && t.ownerUnit === unit && t.defId === spec.ownedToken);
+  }
   if (spec && typeof spec === 'object' && Object.prototype.hasOwnProperty.call(spec, 'enemiesInRadius')) {
     const r = resolveValue(spec.enemiesInRadius, rt.env, rt);
     const at = spec.at || 'self';
@@ -466,6 +470,8 @@ function applyBody(verb, body, rt, thenList) {
   }
   if (verb === 'spawnToken') {
     const tokenId = tokenIdOf(body, env);
+    if (body.uniqueOwner && battle.allyUnits.some(t => t.alive && t.deployed && t.kind === 'token'
+      && t.ownerUnit === unit && t.defId === tokenId)) return;
     const tile = tileOf(body, rt);
     if (!tokenId || !tile) { if (body.stop) rt.halt = true; return; }
     const opts = {};

@@ -1,6 +1,6 @@
 // Download choices are independent of playback preferences and interface locale.
 import { createStore, loadPref, savePref } from './store.js';
-import { VOICE_PICKS, VOICE_TREES } from './voicePrefs.js';
+import { isVoiceCharId, VOICE_PICKS, VOICE_TREES } from './voicePrefs.js';
 
 export const DOWNLOAD_VOICE_TREES = Object.freeze({ cn: 'voice', ...VOICE_TREES });
 const cleanLanguages = (value) => VOICE_PICKS.filter((lang) => Array.isArray(value) && value.includes(lang));
@@ -8,7 +8,7 @@ const cleanLanguages = (value) => VOICE_PICKS.filter((lang) => Array.isArray(val
 export function sanitizeVoiceDownloads(raw) {
   const operators = {};
   for (const [id, langs] of Object.entries(raw?.operators || {}).slice(0, 512)) {
-    if (/^char_[0-9]+_[a-z0-9]+$/.test(id) && Array.isArray(langs)) operators[id] = cleanLanguages(langs);
+    if (isVoiceCharId(id) && Array.isArray(langs)) operators[id] = cleanLanguages(langs);
   }
   return { languages: Array.isArray(raw?.languages) ? cleanLanguages(raw.languages) : ['cn'], operators };
 }
