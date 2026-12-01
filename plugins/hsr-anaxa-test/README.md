@@ -24,6 +24,8 @@ node tools/plugin.mjs pack hsr-anaxa-test
 
 The build reads the original through its supplied 3.8 JSON conversion and writes the editable attack rig to `.cache/anaxa-work/anaxa.json`. The binary, atlas pages and illustration live under this plugin's Git-ignored `assets/`.
 
-The full and lite game releases include the plugin definition. Install the separate `hsr-anaxa-test-1.0.0-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-anaxa-test`.
+The full and lite game releases include the plugin definition. Install the separate `hsr-anaxa-test-1.0.1-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-anaxa-test`.
 
 Run `node tools/plugin.mjs check hsr-anaxa-test --strict`, `node tools/plugin.mjs pack hsr-anaxa-test` and `node tools/plugin.mjs test hsr-anaxa-test` while iterating. See `docs/PLUGINS.md` and `docs/PLUGIN-GUIDE.md`.
+
+The Chinese downed line uses the die voice slot. [BWIKI voice source](https://wiki.biligame.com/sr/那刻夏/语音)

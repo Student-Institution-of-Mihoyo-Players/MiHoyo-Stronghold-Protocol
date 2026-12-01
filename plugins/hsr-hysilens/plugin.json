@@ -39,13 +39,9 @@
       }
     },
     "audio": {
-      "sfx": {
-        "units": {
-          "char_x_hsr_hysilens_one": { "die": "voice/downed.mp3" }
-        }
-      },
       "voice": {
         "char_x_hsr_hysilens_one": {
+          "die": "voice/downed.mp3",
           "select": "voice/select.mp3",
           "place": "voice/place.mp3",
           "start": "voice/start.mp3",

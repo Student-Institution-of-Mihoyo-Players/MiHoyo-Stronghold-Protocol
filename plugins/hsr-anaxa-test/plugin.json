@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 那刻夏",
     "en": "HSR · Anaxa"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -41,6 +41,13 @@
               "assets/spine/anaxa/anaxa-fx.png"
             ]
           }
+        }
+      }
+    },
+    "audio": {
+      "voice": {
+        "char_x_hsr_anaxa_test_anaxa": {
+          "die": "assets/audio/downed.mp3"
         }
       }
     }

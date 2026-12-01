@@ -2,6 +2,7 @@
   "op": 1,
   "charId": "char_x_hsr_anaxa_test_anaxa",
   "name": "那刻夏",
+  "art": { "assets": { "voice": "char_x_hsr_anaxa_test_anaxa" } },
   "profession": "SNIPER",
   "subProfessionId": "fastshot",
   "position": "RANGED",

@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 瓦尔特·杨",
     "en": "HSR · Welt Yang"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -65,7 +65,8 @@
           ],
           "resultFour": [
             "voice/VO_ZH_Welt_Battle_Won_01.ogg"
-          ]
+          ],
+          "die": "voice/downed.mp3"
         }
       },
       "sfx": {

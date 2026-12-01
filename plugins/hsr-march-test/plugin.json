@@ -87,14 +87,8 @@
           "skill1": [
             "voice/VO_ZH_March_7th_Skill_01.ogg",
             "voice/VO_ZH_March_7th_Skill_02.ogg"
-          ]
-        }
-      },
-      "sfx": {
-        "units": {
-          "char_x_hsr_march_test_one": {
-            "die": "voice/VO_ZH_March_7th_Downed_01.ogg"
-          }
+          ],
+          "die": "voice/VO_ZH_March_7th_Downed_01.ogg"
         }
       }
     }

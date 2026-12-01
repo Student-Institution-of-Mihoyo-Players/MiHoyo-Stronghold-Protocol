@@ -25,7 +25,7 @@ The editable Spine JSON is written to `.cache/plugin-authoring/hsr-hysilens/hysi
 
 ## Chinese battle voices
 
-Selection, deployment, battle start and first contact each have a Chinese line. The downed line uses the unit death sound slot. The basic attack uses the attack voice slot. Tide Strings randomly selects one of the two skill lines on cast. Both use the game’s voice volume and battle voice scheduling.
+Selection, deployment, battle start and first contact each have a Chinese line. The downed line uses the Chinese die voice slot. The basic attack uses the attack voice slot. Tide Strings randomly selects one of the two skill lines on cast. Both use the game’s voice volume and battle voice scheduling.
 
 Fandom lists the original OGG files in four languages. BWIKI hosts downloadable MP3 copies of the main Chinese battle lines. [Fandom voice catalogue](https://honkai-star-rail.fandom.com/wiki/Category:Hysilens_Voice-Overs) · [BWIKI voice page](https://wiki.biligame.com/sr/%E6%B5%B7%E7%91%9F%E9%9F%B3/%E8%AF%AD%E9%9F%B3)
 

@@ -62,14 +62,8 @@
           "skill1": [
             "voice/skill-1.mp3",
             "voice/skill-2.mp3"
-          ]
-        }
-      },
-      "sfx": {
-        "units": {
-          "char_x_hsr_mydei_one": {
-            "die": "voice/down.mp3"
-          }
+          ],
+          "die": "voice/down.mp3"
         }
       }
     }

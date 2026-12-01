@@ -44,14 +44,14 @@ async function install(source) {
     await cp(target, stage, { recursive: true });
     await mkdir(path.join(stage, 'voice'), { recursive: true });
     await Promise.all(names.map((name, i) => writeFile(path.join(stage, 'voice', name), audio[i])));
-    const voice = Object.fromEntries(Object.entries(clips).filter(([slot]) => slot !== 'die')
+    const voice = Object.fromEntries(Object.entries(clips)
       .map(([slot, files]) => [slot, files.map(name => `voice/${name}`)]));
     const manifestPath = path.join(stage, 'plugin.json');
     const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
     const assets = manifest.assets;
     const audioAssets = assets.audio ??= {};
     (audioAssets.voice ??= {})[charId] = voice;
-    ((audioAssets.sfx ??= {}).units ??= {})[charId] = { die: `voice/${clips.die[0]}` };
+    if (audioAssets.sfx?.units?.[charId]) delete audioAssets.sfx.units[charId].die;
     await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
     const dataDir = path.join(root, 'data');
     const packed = packPlugin(stage, { dataDir, vanilla: readVanillaAssets(dataDir), where: `plugins/${id}/` });

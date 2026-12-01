@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "18c46c3b0a92422f225202ccd63d96de77ae2237c1f094bed41549360eb2ba6b",
-      "bytes": 3274
+      "sha256": "4dd9e6f192e51483652e160efd51163d98921c3f7bf8a3b8a3941fb4020d6122",
+      "bytes": 3261
     },
     "assets/art/march7/avatar.png": {
       "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
@@ -45,8 +45,8 @@
       "bytes": 54596
     },
     "plugin.json": {
-      "sha256": "70294318a285762857ef8f6108b1699babd5f5d4220c729dac7b4a44e20d5ccf",
-      "bytes": 2638
+      "sha256": "8a3a1f4998c382ed342513b05edeb144c6fa8e034804cac15fbc2ed9ac51013e",
+      "bytes": 2531
     },
     "voice/VO_ZH_Archive_March_7th_1.ogg": {
       "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",

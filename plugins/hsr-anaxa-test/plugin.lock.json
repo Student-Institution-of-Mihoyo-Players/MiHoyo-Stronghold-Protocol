@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-anaxa-test",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "9cd21678412cb4552fba47ae0ab97f4bc095e6035dc9399e8b9eac5aee8eceaa",
-      "bytes": 2310
+      "sha256": "9d252a23f1f78479ab90e0bccb417d23d9ea14430bf97af7fc1ba46811f53669",
+      "bytes": 2428
     },
     "assets/art/anaxa/avatar.png": {
       "sha256": "b695c7b0c60201557aa99b2e64e01dcdbe93ef527a1ff6ea717b9705513077d4",
@@ -19,6 +19,10 @@
     "assets/art/anaxa/shop-portrait.png": {
       "sha256": "1b268f956c14682f13fcfdd2c4de4a99fcc5ff060b2a3b1a0042e65edbaf372d",
       "bytes": 187490
+    },
+    "assets/audio/downed.mp3": {
+      "sha256": "a47b856f779abcec2271bd0c6422a07c6c02eac31c2a7ceb863233fb14b3c837",
+      "bytes": 78764
     },
     "assets/spine/anaxa/1405.png": {
       "sha256": "ce0d01d13be55980fe41f1ed6df5275c5991b7b50b93bf0876b994f23546fdda",
@@ -37,12 +41,12 @@
       "bytes": 141812
     },
     "data/operator.json": {
-      "sha256": "fa73b6bd0f3b128f2c31fcf5bddcc75b6b8cc08a1224e0f58d4b81cf9b3137d3",
-      "bytes": 1381
+      "sha256": "acdcc443151d844bf41bd9178fcf15f2dd702751085f9bfbd57e0bf046fe790f",
+      "bytes": 1448
     },
     "plugin.json": {
-      "sha256": "e2144311b64d32400acf93a603fc24941adb2543f82b0adfb46d912f2a8c861e",
-      "bytes": 1113
+      "sha256": "3a4cca824c90b02f45714235e79a755db215fc3d14c958b7b45fc925ddbacd57",
+      "bytes": 1254
     }
   },
   "spine": {
