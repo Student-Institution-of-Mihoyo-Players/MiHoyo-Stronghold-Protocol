@@ -1,0 +1,105 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": { "zh": "星穹铁道 · 长夜月", "en": "HSR · Evernight" },
+  "version": "0.1.0",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "scope": ["room"],
+  "versions": ["act2autochess", "act2autochess@V2_1", "act1autochess", "act1autochess@V1_1", "act3autochess@V3_1"],
+  "requires": { "currency-protocol": "^0.1.0" },
+  "permissions": ["data.add", "dsl", "assets.add"],
+  "assets": {
+    "chars": {
+      "char_x_hsr_evernight_test_evernight": {
+        "avatar": "assets/art/evernight/avatar.png",
+        "portrait": "assets/art/evernight/shop-portrait.png",
+        "illust": "assets/art/evernight/illustration.png",
+        "spine": { "front": {
+          "skel": "assets/spine/evernight/evernight.skel",
+          "atlas": "assets/spine/evernight/evernight.atlas",
+          "textures": ["assets/spine/evernight/1413.png", "assets/spine/evernight/evernight-umbrella.png"]
+        } }
+      }
+    },
+    "tokens": {
+      "token_x_hsr_evernight_test_jellyfish_cluster": {
+        "avatar": "assets/spine/evernight/jellyfish-cluster.png",
+        "spine": {
+          "skel": "assets/spine/evernight/jellyfish-cluster.skel",
+          "atlas": "assets/spine/evernight/jellyfish-cluster.atlas",
+          "textures": ["assets/spine/evernight/jellyfish-cluster.png"]
+        }
+      }
+    },
+    "audio": {
+      "voice": {
+        "char_x_hsr_evernight_test_evernight": {
+          "select": "voice/cn/select.ogg",
+          "place": "voice/cn/place.ogg",
+          "start": "voice/cn/start.ogg",
+          "faceEnemy": "voice/cn/face-enemy.ogg",
+          "attack": ["voice/cn/attack-assist.ogg", "voice/cn/attack-basic.ogg"],
+          "skill1": ["voice/cn/skill-enemy-found.ogg", "voice/cn/skill-activate.ogg", "voice/cn/skill-unleash.ogg"],
+          "resultFour": "voice/cn/result.ogg",
+          "resultThree": "voice/cn/result.ogg",
+          "resultTwo": "voice/cn/result.ogg",
+          "resultLose": "voice/cn/result.ogg",
+          "die": "voice/cn/downed.ogg"
+        }
+      },
+      "voiceEn": {
+        "char_x_hsr_evernight_test_evernight": {
+          "select": "voice/en/select.ogg",
+          "place": "voice/en/place.ogg",
+          "start": "voice/en/start.ogg",
+          "faceEnemy": "voice/en/face-enemy.ogg",
+          "attack": ["voice/en/attack-assist.ogg", "voice/en/attack-basic.ogg"],
+          "skill1": ["voice/en/skill-enemy-found.ogg", "voice/en/skill-activate.ogg", "voice/en/skill-unleash.ogg"],
+          "resultFour": "voice/en/result.ogg",
+          "resultThree": "voice/en/result.ogg",
+          "resultTwo": "voice/en/result.ogg",
+          "resultLose": "voice/en/result.ogg",
+          "die": "voice/en/downed.ogg"
+        }
+      },
+      "sfx": {
+        "units": {
+          "char_x_hsr_evernight_test_evernight": {
+            "attack": "assets/audio/evernight/umbrella-shot.ogg",
+            "hit": "assets/audio/evernight/jellyfish-hit.ogg",
+            "skill": "assets/audio/evernight/jellyfish-shelter.ogg"
+          },
+          "token_x_hsr_evernight_test_jellyfish_cluster": {
+            "attack": "assets/audio/evernight/cluster-attack.ogg"
+          }
+        }
+      }
+    },
+    "fx": {
+      "flipbooks": {
+        "jellyfish_projectile": {
+          "image": "fx/jellyfish-projectile.png",
+          "frames": 1,
+          "cols": 1,
+          "fps": 24,
+          "scale": 0.55,
+          "blend": "normal",
+          "orientToFlight": true,
+          "flightSpeed": 4,
+          "launchOffset": 0.55,
+          "launchBone": "evernight-umbrella-tip",
+          "chargeTime": 0.2
+        }
+      },
+      "bind": {
+        "char_x_hsr_evernight_test_evernight": {
+          "0": { "projectile": "jellyfish_projectile" }
+        }
+      }
+    }
+  },
+  "data": ["data/token.json"],
+  "operators": ["data/operator.json"]
+}

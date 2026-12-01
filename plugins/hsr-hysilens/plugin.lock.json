@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "e207dfcee9c12d2f3d1304678762c354f215983544a3aecb4c387b44d204b436",
-      "bytes": 3762
+      "sha256": "aa4817c4323ffb7e81aaf962221ab5b075a32a0a43e45d1a401fdcbccacb0aed",
+      "bytes": 4002
     },
     "assets/art/hysilens/avatar.png": {
       "sha256": "3282e1c701dc692013a7484c6c3af8a64fcf9dc9fe0efcb14d9f38678cebae27",

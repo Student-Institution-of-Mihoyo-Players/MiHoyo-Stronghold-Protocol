@@ -71,7 +71,7 @@ const ACTION_BODY_KEYS = Object.freeze({
   statusZone: new Set(['at', 'key', 'radius', 'duration', 'value', 'fx', 'then']),
   buff: new Set(['target', 'key', 'mods', 'duration', 'persist', 'tags', 'then']),
   fx: new Set(['target', 'kind', 'at', 'radius', 'skill', 'token', 'n', 'dur', 'id', 'then']),
-  spawnToken: new Set(['target', 'token', 'tile', 'mem', 'fx', 'stop', 'duration', 'then']),
+  spawnToken: new Set(['target', 'token', 'tile', 'mem', 'fx', 'stop', 'duration', 'uniqueOwner', 'then']),
   layers: new Set(['target', 'amount', 'bond', 'then']),
   shield: new Set(['target', 'key', 'amount', 'hits', 'duration', 'visible', 'then']),
 });
@@ -353,6 +353,12 @@ function walkActionBody(verb, body, path, fail) {
 function walkTarget(spec, path, fail) {
   if (typeof spec === 'string') {
     if (!TARGETS.includes(spec)) fail('PLUGIN_DSL_TARGET', path, `未知目标 ${spec}`);
+    return;
+  }
+  if (isObj(spec) && Object.prototype.hasOwnProperty.call(spec, 'ownedToken')) {
+    if (Object.keys(spec).length !== 1 || typeof spec.ownedToken !== 'string' || !/^token_x_[a-z0-9_]+$/.test(spec.ownedToken)) {
+      fail('PLUGIN_DSL_TARGET', path, 'ownedToken 必须是插件召唤物 token_x_... 的 id');
+    }
     return;
   }
   if (isObj(spec) && Object.prototype.hasOwnProperty.call(spec, 'enemiesInRadius')) {

@@ -10,6 +10,10 @@ import { createHash } from 'node:crypto';
 import { readPluginZip, zipFiles } from '../server/plugins/zip.js';
 import { MARCH7_LOCK, MARCH7_RELEASE_LOCK, packageMarch7, setupMarch7 } from '../tools/assets/march7.mjs';
 import { packageCurrencyProtocol, refreshCurrencyProtocolReleaseLock } from '../tools/assets/currency-protocol.mjs';
+import {
+  checkPluginAssetsStatus, listLockedMediaPlugins, packagePluginAssets,
+  resolvePluginAssetInputs, setupPluginAssets,
+} from '../tools/assets/plugin-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URLS = ['/assets/sample%20art.png', '/fonts/sample.woff2'];
@@ -26,8 +30,8 @@ async function fixture(t, kind) {
     fs.cpSync(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
   }
   for (const rel of ['tools/setup.mjs', 'tools/doctor.mjs', 'tools/local-extract/expected.mjs',
-    'tools/local-extract/client-candidates.json',
-    'server/update.js', 'server/plugins/fxReferences.js', 'server/plugins/artReferences.js']) {
+    'tools/local-extract/client-candidates.json', 'server/update.js',
+    'server/plugins/fxReferences.js', 'server/plugins/artReferences.js', 'server/plugins/zip.js']) {
     put(rel, fs.readFileSync(path.join(ROOT, rel)));
   }
   put('package.json', '{"type":"module"}');
@@ -157,4 +161,110 @@ test('Currency Protocol packages the declared icon even when the old icon is sti
   refreshCurrencyProtocolReleaseLock(root);
   const entries = readPluginZip(fs.readFileSync(packageCurrencyProtocol(root)), { maxBytes: 65536, maxFiles: 2 });
   assert.deepEqual(entries.map(({ name }) => name), [current]);
+});
+
+test('unified plugin-assets discovers all first-party locked-media plugins in the repository', () => {
+  const ids = listLockedMediaPlugins(ROOT).map((s) => s.id);
+  for (const id of ['currency-protocol', 'hsr-anaxa-test', 'hsr-hysilens', 'hsr-march-test', 'hsr-mydei', 'hsr-welt']) {
+    assert.ok(ids.includes(id), `missing first-party plugin media spec: ${id}`);
+  }
+});
+
+test('unified plugin-assets verifies SHA-256, rejects bad archives, supports directory/renamed inputs, and wires setup CLI', async (t) => {
+  const { root, put } = await fixture(t, 'file');
+  const pin = (buf) => ({ bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex') });
+
+  // Plugin A: media pinned directly in plugin.lock.json
+  const artA = Buffer.from('alpha-avatar-png');
+  const voiceA = Buffer.from('alpha-voice-ogg');
+  put('plugins/hsr-alpha/plugin.json', JSON.stringify({ id: 'hsr-alpha', version: '1.2.0' }));
+  put('plugins/hsr-alpha/plugin.lock.json', JSON.stringify({
+    lock: 1,
+    id: 'hsr-alpha',
+    version: '1.2.0',
+    files: {
+      'README.md': pin(Buffer.from('# alpha')),
+      'assets/art/alpha/avatar.png': pin(artA),
+      'voice/attack.ogg': pin(voiceA),
+    },
+  }));
+  put('plugins/hsr-alpha/assets/art/alpha/avatar.png', artA);
+  put('plugins/hsr-alpha/voice/attack.ogg', voiceA);
+
+  // Plugin B: media pinned in a dedicated release lock
+  const iconB = Buffer.from('beta-bond-icon');
+  put('plugins/hsr-beta/plugin.json', JSON.stringify({ id: 'hsr-beta', version: '0.3.0' }));
+  put('plugins/hsr-beta/plugin.lock.json', JSON.stringify({
+    lock: 1,
+    id: 'hsr-beta',
+    version: '0.3.0',
+    files: { 'assets/bonds/beta.png': pin(iconB) },
+  }));
+  put('tools/assets/hsr-beta-release.json', JSON.stringify({
+    id: 'hsr-beta',
+    version: '0.3.0',
+    files: { 'assets/bonds/beta.png': pin(iconB) },
+  }));
+  put('plugins/hsr-beta/assets/bonds/beta.png', iconB);
+
+  const bundleDir = path.join(root, 'zips');
+  fs.mkdirSync(bundleDir, { recursive: true });
+  const zipA = packagePluginAssets(root, 'hsr-alpha', bundleDir);
+  const zipB = packagePluginAssets(root, 'hsr-beta', bundleDir);
+  assert.equal(path.basename(zipA), 'hsr-alpha-1.2.0-assets.zip');
+  assert.equal(path.basename(zipB), 'hsr-beta-0.3.0-assets.zip');
+
+  // Remove installed media and verify status reports missing.
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/assets'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/voice'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'plugins/hsr-beta/assets'), { recursive: true, force: true });
+  const before = checkPluginAssetsStatus(root);
+  assert.deepEqual(before.map((s) => [s.id, s.ready]), [['hsr-alpha', false], ['hsr-beta', false]]);
+
+  // Reject a tampered archive before writing any file.
+  const tamperedPath = path.join(root, 'hsr-alpha-1.2.0-assets.zip');
+  fs.writeFileSync(tamperedPath, zipFiles([
+    { name: 'assets/art/alpha/avatar.png', data: Buffer.from('tampered-avatar!') },
+    { name: 'voice/attack.ogg', data: voiceA },
+  ]));
+  assert.throws(() => setupPluginAssets(root, { id: 'hsr-alpha', archive: tamperedPath }), /sha256 mismatch/);
+  assert.equal(fs.existsSync(path.join(root, 'plugins/hsr-alpha/voice/attack.ogg')), false);
+
+  // Reject an archive missing a locked file before writing any file.
+  const partialPath = path.join(root, 'partial.zip');
+  fs.writeFileSync(partialPath, zipFiles([{ name: 'assets/art/alpha/avatar.png', data: artA }]));
+  assert.throws(() => setupPluginAssets(root, { id: 'hsr-alpha', archive: partialPath }), /missing: voice\/attack\.ogg/);
+  assert.equal(fs.existsSync(path.join(root, 'plugins/hsr-alpha/assets/art/alpha/avatar.png')), false);
+
+  // Explicit <id>=<zip> and renamed-file inference both resolve cleanly.
+  const renamed = path.join(root, 'renamed-alpha.zip');
+  fs.copyFileSync(zipA, renamed);
+  assert.equal(resolvePluginAssetInputs(root, [renamed])[0].id, 'hsr-alpha');
+  assert.equal(resolvePluginAssetInputs(root, [`hsr-alpha=${renamed}`])[0].id, 'hsr-alpha');
+
+  // Empty directory throws a clear error.
+  const emptyDir = path.join(root, 'empty-zips');
+  fs.mkdirSync(emptyDir);
+  assert.throws(() => resolvePluginAssetInputs(root, [emptyDir]), /No matching plugin asset ZIP found/);
+
+  // Directory install via setup CLI installs and verifies both plugins in one command.
+  const runSetup = (args) => spawnSync(process.execPath, [path.join(root, 'tools/setup.mjs'), ...args], {
+    cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, NO_COLOR: '1' },
+  });
+  const bad = runSetup(['--no-assets', '--no-local', '--no-scenes', '--plugin-assets', tamperedPath]);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /sha256 mismatch/);
+
+  const okRun = runSetup(['--no-assets', '--no-local', '--no-scenes', '--plugin-assets', bundleDir]);
+  assert.equal(okRun.status, 0, `${okRun.stdout}\n${okRun.stderr}`);
+  assert.match(okRun.stdout, /插件素材 hsr-alpha\s+已校验并从 ZIP 安装/);
+  assert.match(okRun.stdout, /插件素材 hsr-beta\s+已校验并从 ZIP 安装/);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'plugins/hsr-alpha/assets/art/alpha/avatar.png')), artA);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'plugins/hsr-beta/assets/bonds/beta.png')), iconB);
+  assert.deepEqual(checkPluginAssetsStatus(root).map((s) => [s.id, s.ready]), [['hsr-alpha', true], ['hsr-beta', true]]);
+
+  // Re-running with the same directory is idempotent.
+  const again = runSetup(['--no-assets', '--no-local', '--no-scenes', '--plugin-assets', bundleDir]);
+  assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
+  assert.match(again.stdout, /插件素材 hsr-alpha\s+已安装/);
 });

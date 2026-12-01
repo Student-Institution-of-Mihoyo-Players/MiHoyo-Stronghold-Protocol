@@ -69,6 +69,58 @@ function melee(id, dsl) {
 
 const passive = { dsl: 1, skill: { kind: 'passive', mods: { atkPct: 0.5 } } };
 
+test('Mydei pays HP once to strike his surrounding tiles in either form', (t) => {
+  const f = fixture(t);
+  for (const id of ['currency-protocol', 'hsr-mydei']) {
+    const root = new URL(`../../plugins/${id}/`, import.meta.url);
+    const read = rel => JSON.parse(fs.readFileSync(new URL(rel, root), 'utf8'));
+    const manifest = read('plugin.json');
+    delete manifest.assets;
+    manifest.permissions = manifest.permissions.filter(p => p !== 'assets.add');
+    const files = [...(manifest.operators ?? []), ...(manifest.data ?? []), ...Object.values(manifest.i18n)];
+    f.put(id, manifest, Object.fromEntries(files.map(file => [file, read(file)])));
+  }
+  const set = buildContentSet({ registry: f.registry, ids: ['currency-protocol', 'hsr-mydei'] });
+  assert.deepEqual(set.problems, []);
+  for (const suffix of ['a', 'b']) {
+    const chessId = `chess_x_hsr_mydei_one_${suffix}`;
+    const row = set.data.chess[chessId];
+    assert.equal(row.tier, 2);
+    assert.equal(row.stats.blockCnt, 1);
+    assert.deepEqual(row.bonds.map(id => set.data.bonds[id].name), ['奇兽花园', '黄金大饭店', '反击']);
+    assert.deepEqual(row.bonds.map(id => set.data.bonds[id].isCore), [true, true, false]);
+    const h = makeBattle({ data: new DataSource(set.data), units: [{ chessId, row: 10, col: 5, dir: 'RIGHT' }] });
+    h.step();
+    const unit = h.unit(chessId);
+    const def = enemyRec({ key: 'dummy', hp: 50000, atk: 0, res: 0, speed: 0 });
+    const spawn = (r, c) => h.b.spawnEnemy(def.key, { pos: [r, c], routeIndex: 0, def });
+    const far = spawn(10, 7);
+    unit.skill.gainSp(12, 'talent');
+    h.step(3);
+    assert.equal(unit.hp, unit.s.maxHp);
+    const affected = [spawn(10, 4), spawn(9, 4), spawn(11, 5)];
+    const hits = [];
+    h.b.on('damaged', ({ target, dmg, amount }) => {
+      if (dmg.isSkill && dmg.type === 'arts') hits.push([target.id, amount]);
+    });
+    unit.hp = unit.s.maxHp * 0.6;
+    h.runUntil(() => hits.length > 0, 1);
+    const expected = affected.map(e => [e.id, unit.s.maxHp * 0.25]).sort();
+    assert.deepEqual(hits.sort(), expected);
+    assert.equal(unit.hp, unit.s.maxHp * 0.3);
+    assert.equal(far.hp, far.s.maxHp);
+    for (const hp of [1.5, 1]) {
+      h.run(3.1); // Wait for the board's automatic-operation cooldown.
+      unit.hp = hp;
+      hits.length = 0;
+      unit.skill.gainSp(12, 'talent');
+      h.runUntil(() => hits.length > 0, 1);
+      assert.equal(unit.hp, 1);
+      assert.deepEqual(hits.sort(), expected);
+    }
+  }
+});
+
 test('Hysilens swings for physical damage and her song follows only the enemies in range at the cast', (t) => {
   const f = fixture(t);
   const source = new URL('../../plugins/hsr-hysilens/', import.meta.url);

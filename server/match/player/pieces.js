@@ -6,7 +6,8 @@
 // Installed on PlayerState.prototype by server/match/PlayerState.js (a method container: never instantiated; `this` is
 // the player state).
 
-import { tileKey, boardOrder, freeSlot } from '../board.js';
+import { tileKey, parseKey, pieceDir, boardOrder, freeSlot } from '../board.js';
+import { rotateOffset } from '../../sim/dir.js';
 import { TEMP_SIZE } from './common.js';
 import { N_, msg, dn } from '../../../shared/i18n.js';
 
@@ -317,6 +318,18 @@ export class PlayerPieces {
       const stack = [...this.hand, ...this.temp].find((p) => p && p.kind === 'token' && p.ownerUid === owner.uid && p.id === tokenId);
       if (stack) { stack.count = (stack.count || 1) + missing; continue; }
       const t = this.newPiece('token', tokenId, { count: missing, ownerUid: owner.uid });
+      const token = this.gd.token(tokenId);
+      const ownerTile = [...this.board].find(([, p]) => p === owner)?.[0];
+      if (token?.autoPlaceFront === true && missing === 1 && ownerTile) {
+        const [row, col] = parseKey(ownerTile);
+        const [dr, dc] = rotateOffset(0, 1, pieceDir(owner));
+        const key = tileKey(row + dr, col + dc);
+        if (!this.board.has(key) && this._legal(t, row + dr, col + dc)) {
+          t.dir = pieceDir(owner);
+          this.board.set(key, t);
+          continue;
+        }
+      }
       this.stow(t, { allowTemp: true });
     }
   }
