@@ -1750,6 +1750,13 @@ function ensureReinforcement(battle, owner, tokenId) {
 export function install(battle) {
   const st = stateOf(battle);
 
+  // Opt-in placed pieces can use their own token respawnTime after being defeated.
+  battle.on('deploy', ({ unit }) => {
+    if (unit?.kind !== 'token' || unit.mem.autoRespawnInstalled || unit.def?.raw?.autoRespawn !== true) return;
+    unit.mem.autoRespawnInstalled = true;
+    enableRespawn(battle, unit, { delay: (u) => u.base.respawnTime });
+  });
+
   // the placed pieces of skill summons wait on their tiles for the skill (user playtest #6, see the header)
   dockSkillSummons(battle);
 

@@ -1186,6 +1186,9 @@ export class UnitView {
   _baseFromAnim() {
     if (this.anim === ANIM.STUN || (this.flags & (UF.STUNNED | UF.FROZEN | UF.SLEEP))) return 'stun';
     if (this.anim === ANIM.MOVE) return 'move';
+    // Attack events carry the target; retain her aimed pose between shots, then lower the umbrella when firing stops.
+    if (this.info?.spine === 'char_x_hsr_evernight_test_evernight' && this.aimTarget?.alive
+      && this.gameT - this.lastAtk < Math.max(0.5, this.atkInterval * 1.8)) return 'aim';
     return 'idle';
   }
 
@@ -1495,6 +1498,7 @@ export class UnitView {
   /** An attack was made (b.ev 'atk'). `target` = view or null. */
   onAttack(target, now, kind) {
     if (!this.alive) return;
+    if (this.info?.spine === 'char_x_hsr_evernight_test_evernight') this.aimTarget = target;
     this._attackForm(kind);
     this._pendingDeployElapsed = null;
     // a one-off cast (PROJ[kind].once: 暴鸰's bomb drop) is no attack rhythm: its clip plays once at its own speed

@@ -32,6 +32,8 @@ Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `scri
 
 - **Conditions**: `chance`, `targetHas`, `selfHpBelow`, `enemiesInRange` (`>= n`), `bondActive` (`{ "id", "tier" }`), `skillActive` (`true` or exact skill ID).
 - **Targets**: `self`, `target`, `source`, `alliesInRange`, `enemiesInRange`, `enemiesInRadius`, `lowestHpAlly` (damaged allies in range only), `allAllies` (owner's team only; omitted target defaults to `self`).
+- `{ "ownedToken": "token_x_…" }` selects living, deployed summons with that token ID belonging to this exact operator instance. It is useful for a summoner's heal or buff without affecting other allies or another player's copy.
+- A `spawnToken` action may set `uniqueOwner: true` to skip spawning while that operator instance already has a living, deployed token with the same ID.
 - `[ASSUMED]` `{ "enemiesInRadius": 1.5 }` supports `at` (`self`/`target`/`source`/`lastSpawn`), `shape` (`radius` or `chebyshev`), and `includeStealth` (e.g. Kazemaru's substitute paper craft).
 - **Values** (one operation key per object, else `PLUGIN_DSL_VALUE`): literal number, `{ "bb": "key", "default"?: n }`, `{ "talent": [idx, "key"] }`, `{ "trait": "key" }`, `{ "stat": "atk", "of": "self|target|source|lastSpawn" }`, `{ "batMod": ... }`, plus `add`, `sub`, `mul`, `div` (runtime `/0 -> 0`; literal `/0` rejected), `min`, `max`. Non-finite numbers collapse to `0`.
 

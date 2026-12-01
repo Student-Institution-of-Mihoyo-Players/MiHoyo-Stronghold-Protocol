@@ -164,7 +164,7 @@ function curve(frame) {
 }
 entries(rig.animations, (name, animation) => {
   string(name);
-  assert.ok(Object.keys(animation).every((key) => ['slots', 'bones', 'deform', 'events'].includes(key)));
+  assert.ok(Object.keys(animation).every((key) => ['slots', 'bones', 'ik', 'deform', 'events'].includes(key)));
   entries(animation.slots, (slotName, timelines) => {
     slot(slotName);
     entries(timelines, (kind, frames) => {
@@ -179,8 +179,8 @@ entries(rig.animations, (name, animation) => {
   entries(animation.bones, (boneName, timelines) => {
     bone(boneName);
     entries(timelines, (kind, frames) => {
-      assert.ok(kind === 'rotate' || kind === 'translate');
-      byte(kind === 'rotate' ? 0 : 1);
+      assert.ok(kind === 'rotate' || kind === 'translate' || kind === 'shear');
+      byte(kind === 'rotate' ? 0 : kind === 'translate' ? 1 : 3);
       list(frames, (f, i) => {
         floats(f.time ?? 0);
         if (kind === 'rotate') floats(f.angle ?? 0);
@@ -189,7 +189,16 @@ entries(rig.animations, (name, animation) => {
       });
     });
   });
-  uint(0); // IK timelines.
+  entries(animation.ik, (name, frames) => {
+    index(rig.ik.map((c) => c.name), name);
+    list(frames, (f, i) => {
+      floats(f.time ?? 0, f.mix ?? 1, f.softness ?? 0);
+      byte(f.bendPositive === false ? -1 : 1);
+      byte(!!f.compress);
+      byte(!!f.stretch);
+      if (i < frames.length - 1) curve(f);
+    });
+  });
   uint(0); // Transform timelines.
   uint(0); // Path timelines.
   entries(animation.deform, (skin, slots) => {

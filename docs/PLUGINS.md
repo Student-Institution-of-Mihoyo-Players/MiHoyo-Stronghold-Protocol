@@ -642,9 +642,14 @@ nothing. The loader pins the provider/dependency owner list with the payload; bi
 
 Flipbooks use Pixi sprites on **both boards**, obey 官方特效 (off hides them), and advance in battle seconds
 [ASSUMED]. Frames read left-to-right, top-to-bottom, skipping unused cells; image dimensions must divide the grid.
-Defaults [ASSUMED]: anchor `[0.5,0.5]`, scale `1` (one tile wide), blend `normal`, loop `false`. Skill loops stop on
-skill end/death. Other looping books stop after one cycle unless a duration is supplied. Projectile bindings use
-generic projectile speed and play hit on arrival [ASSUMED: events carry no authoritative arrival time]. Without a
+Defaults [ASSUMED]: anchor `[0.5,0.5]`, scale `1` (one tile wide), blend `normal`, loop `false`.
+Set `orientToFlight: true` on a horizontally drawn projectile flipbook to rotate its image toward the projected
+target while it flies; the default is `false`. Skill loops stop on skill end/death. Other looping books stop after one
+cycle unless a duration is supplied. Projectile flipbooks may set `flightSpeed` (1–30 tiles/s), `launchOffset`
+(0–1 tile toward the target), `launchBone` (a Spine bone to follow during charging; `launchOffset` is the fallback),
+and `chargeTime` (0–1 s, visual hold/growth at the launch point) for their visual flight;
+other projectiles use the generic speed. Hit effects play on
+the estimated arrival [ASSUMED: events carry no authoritative arrival time]. Without a
 custom projectile, ranged hit bindings use the same estimated arrival time. Melee hit bindings use the damage event.
 [ASSUMED] Ranged damage has no source id, so an estimated arrival never suppresses a damage-event spark.
 Only an identified source whose hit effect draws replaces that event’s spark; other attackers and husk hit-count

@@ -603,6 +603,7 @@ export class SpineActor {
   }
 
   _baseName() {
+    if (this.base === 'aim' && this.has('Aim')) return 'Aim';
     if (this.base === 'move') {
       const mv = this.roles.move;
       if (mv && this.has(mv.loop)) return mv.loop;
@@ -635,7 +636,7 @@ export class SpineActor {
   /** Resting state from the snapshot. */
   setBase(base) {
     if (this.dead) return;
-    const b = base === 'move' || base === 'stun' ? base : 'idle';
+    const b = base === 'move' || base === 'stun' || base === 'aim' ? base : 'idle';
     // a mode change clip plays out first; the resting state it lands in is remembered
     if (this.mode === 'change') { this.stunWanted = b === 'stun'; if (b !== 'stun') this.base = b; return; }
     if (b === 'stun') { this._enterStun(); return; }
@@ -815,6 +816,9 @@ export class SpineActor {
 
   _attackClip() {
     if (this.strike) return this.strike;
+    if (this.base === 'aim' && this.roles.attack?.loop === 'Attack' && this.has('AttackAim')) {
+      return { begin: null, loop: 'AttackAim', end: null };
+    }
     const sk = this.roles.skill;
     const mode = this.skillOn ? this.skillAttackMode?.() : null;
     if (this.skillOn && !this._skillLoopHeld()) {

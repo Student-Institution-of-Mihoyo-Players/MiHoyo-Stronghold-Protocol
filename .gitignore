@@ -48,8 +48,12 @@ plugins/*
 !plugins/_template/
 !plugins/hsr-march-test/
 !plugins/hsr-anaxa-test/
+!plugins/hsr-evernight-test/
 plugins/hsr-anaxa-test/.*
 plugins/hsr-anaxa-test/assets/
+plugins/hsr-evernight-test/.*
+plugins/hsr-evernight-test/assets/
+plugins/hsr-evernight-test/fx/
 plugins/hsr-march-test/.*
 plugins/hsr-march-test/assets/
 plugins/hsr-march-test/fx/
@@ -85,6 +89,8 @@ public/dev/simcheck/data/
 
 # Local Currency Protocol art previews and Spine assets stay out of Git.
 /local-art/currency-protocol/
+/local-art/evernight-art/
+/local-art/evernight-spine-3.8/*.png
 
 # First-party Currency Protocol plugin media stays out of Git.
 !plugins/currency-protocol/

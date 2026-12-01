@@ -1,0 +1,176 @@
+{
+  "lock": 1,
+  "id": "hsr-evernight-test",
+  "version": "0.1.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "11d960b47642c65612738213270d43cb3649abf1458553bec8774eb5a57f98d7",
+      "bytes": 3621
+    },
+    "assets/spine/evernight/1413.png": {
+      "sha256": "1bce8c700785de7a8b9bbfe4495e83f3b01fc5de57c060e62ec32674dbd22982",
+      "bytes": 267625
+    },
+    "assets/spine/evernight/evernight-umbrella.png": {
+      "sha256": "0c125128c5752f4b9806dd88d92635ab4e5d3a214ad636481c86e9b81d94a611",
+      "bytes": 451777
+    },
+    "assets/spine/evernight/evernight.atlas": {
+      "sha256": "8677e1defa825682ad453042e0ad9454fd7b8b5bea6f4de92e233a5b88c87f11",
+      "bytes": 3387
+    },
+    "assets/spine/evernight/evernight.skel": {
+      "sha256": "b2a26e3b189a489d741531624ff85c40cba8ce965be9fe7d3ec5dcd01e34cfb4",
+      "bytes": 141883
+    },
+    "assets/spine/evernight/jellyfish-cluster.atlas": {
+      "sha256": "f4bfe61eff2ca0e111bc1d0278da75db58bb556292b4f7c87b5a33521a455935",
+      "bytes": 97
+    },
+    "assets/spine/evernight/jellyfish-cluster.png": {
+      "sha256": "b9ca52c540804a6667b9f2111fe9dfbcb2e66aba1833e8308326a33ad93e07b4",
+      "bytes": 624689
+    },
+    "assets/spine/evernight/jellyfish-cluster.skel": {
+      "sha256": "7e0526379c42bea76d9e2379e7934ad52138035369a0232feead31b8478bc5ce",
+      "bytes": 299
+    },
+    "data/operator.json": {
+      "sha256": "910d1d15d1321051910fbf9929c6ff0d861adecccfdfd05254ac904bade18267",
+      "bytes": 2094
+    },
+    "data/token.json": {
+      "sha256": "7d84534ec197b073e978b91486724e26ee10696594d748a9d10338d2ee67fa5e",
+      "bytes": 1576
+    },
+    "fx/jellyfish-projectile.png": {
+      "sha256": "bd915dbcd536963bc3b528137ec4efbdc224c2c8d997b5e363b60f211618c66d",
+      "bytes": 599546
+    },
+    "plugin.json": {
+      "sha256": "028fd5eee8d8a5a615a8b42382df6a8f14ab251273298b4dc9971dcdbb932752",
+      "bytes": 1861
+    }
+  },
+  "spine": {
+    "assets/spine/evernight/evernight.skel": {
+      "sha256": "b2a26e3b189a489d741531624ff85c40cba8ce965be9fe7d3ec5dcd01e34cfb4",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Skill",
+            "end": null,
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 4,
+        "emoji_0": 4,
+        "emoji_1": 0,
+        "emoji_2": 4,
+        "emoji_3": 0,
+        "emoji_4": 4,
+        "emoji_5": 4,
+        "Aim": 4,
+        "Attack": 0.72,
+        "AttackAim": 0.72,
+        "Skill": 0.72
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.32
+        ],
+        "AttackAim": [
+          0.32
+        ]
+      },
+      "bounds": {
+        "x": -150,
+        "y": -280,
+        "width": 265,
+        "height": 350
+      }
+    },
+    "assets/spine/evernight/jellyfish-cluster.skel": {
+      "sha256": "7e0526379c42bea76d9e2379e7934ad52138035369a0232feead31b8478bc5ce",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null,
+          "via": "attack",
+          "index": 0,
+          "idle": null
+        },
+        "die": null,
+        "move": null,
+        "stun": null
+      },
+      "animations": {
+        "Idle": 1,
+        "Attack": 0.42
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.16
+        ]
+      },
+      "bounds": {
+        "x": -260,
+        "y": -110,
+        "width": 520,
+        "height": 528
+      }
+    }
+  }
+}

@@ -204,6 +204,14 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["ownedToken"],
+          "properties": {
+            "ownedToken": { "type": "string", "pattern": "^token_x_[a-z0-9_]+$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["enemiesInRadius"],
           "properties": {
             "enemiesInRadius": { "$ref": "#/definitions/value" },
@@ -506,6 +514,7 @@
           ]
         },
         "mem": { "type": "string" },
+        "uniqueOwner": { "type": "boolean" },
         "fx": { "type": "boolean" },
         "stop": { "type": "boolean" },
         "duration": { "$ref": "#/definitions/value" },
