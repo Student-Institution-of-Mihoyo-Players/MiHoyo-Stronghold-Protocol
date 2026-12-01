@@ -20,7 +20,7 @@
     "act3autochess@V3_1"
   ],
   "requires": {
-    "currency-protocol": "^0.1.0"
+    "currency-protocol": "^0.1.5"
   },
   "permissions": [
     "data.add",

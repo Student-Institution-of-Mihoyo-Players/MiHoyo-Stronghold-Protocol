@@ -32,6 +32,18 @@
       "bond_x_currency_protocol_counter": {
         "name": "Counter",
         "desc": "Combat style bond. Counts deployed members."
+      },
+      "bond_x_currency_protocol_summon": {
+        "name": "Summon",
+        "desc": "Summon bond."
+      },
+      "bond_x_currency_protocol_dreamweave": {
+        "name": "Dreamweave",
+        "desc": "Dreamweave bond."
+      },
+      "bond_x_currency_protocol_combo": {
+        "name": "Combo",
+        "desc": "Combo bond."
       }
     }
   }

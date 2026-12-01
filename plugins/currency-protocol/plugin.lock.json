@@ -1,7 +1,7 @@
 {
   "lock": 1,
   "id": "currency-protocol",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
@@ -25,8 +25,8 @@
       "bytes": 3388
     },
     "i18n/en.json": {
-      "sha256": "a2fc4c353600b894c3f50f5cf8a8aac46b7c885141c8c496fca9c63477f9e245",
-      "bytes": 1109
+      "sha256": "4c88c59132d94d288e66635c16640fbf66f5de3e20a6dd0c38b1f865646a9841",
+      "bytes": 1445
     },
     "modules/bonds/area-attack/bond.json": {
       "sha256": "7e2e3437487b1f161fc2c8450942fff68629cc395b34cb977a4f8deb65e37a17",
@@ -68,9 +68,13 @@
       "sha256": "26551b836cebfaec85348ae2bf2420dd97138486d39bba4dc5dd16c02cf0cc6a",
       "bytes": 334
     },
+    "modules/bonds/roster-bonds.json": {
+      "sha256": "3cada2adddce0283a841c25b23a08d022c215915ed998082d67003497ad637e0",
+      "bytes": 926
+    },
     "plugin.json": {
-      "sha256": "1861b840958cd0b4cf9237839fe0c17bd174f2ae19abeca7c17d77a12d3ecd4d",
-      "bytes": 1414
+      "sha256": "eef776b79926ccd3388b770b9a9bba32335e780516e7361fb0e02d793f183f91",
+      "bytes": 1453
     }
   },
   "spine": {}

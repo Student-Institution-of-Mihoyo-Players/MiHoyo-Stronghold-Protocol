@@ -150,6 +150,7 @@ const CURRENCY_PROTOCOL_FILES = [
   'modules/bonds/damage-over-time/bond.json',
   'modules/bonds/area-attack/bond.json',
   'modules/bonds/guard/bond.json',
+  'modules/bonds/roster-bonds.json',
   'modules/bonds/follow-up/bond.json',
   'modules/bonds/grand-restaurant/bond.json', 'modules/bonds/counter/bond.json',
   'modules/bonds/express-rail/README.md', 'modules/bonds/express-rail/bond.json',

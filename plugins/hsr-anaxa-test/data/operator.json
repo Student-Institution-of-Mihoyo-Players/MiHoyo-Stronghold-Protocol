@@ -10,7 +10,7 @@
   "chess": {
     "tier": 1,
     "bonds": [
-      "bond_x_currency_protocol_chimera_garden"
+      "bond_x_currency_protocol_chimera_garden", "bond_x_currency_protocol_combo"
     ]
   },
   "forms": {

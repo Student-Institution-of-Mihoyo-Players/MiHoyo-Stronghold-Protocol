@@ -4,11 +4,10 @@ Standalone character development plugin. It depends on the shared `currency-prot
 
 ## Prototype record
 
-- Tier 1 Sniper, block count 1; only `bond_x_currency_protocol_chimera_garden` is attached. 连击 is documented as the style direction, but its bond has not been created.
+- Tier 1 Sniper, block count 1; belongs to Beast Garden (奇兽花园) and Combo (连击).
 - Stats, cost, range, attack interval and the basic attack skill values are placeholders. The record temporarily references the official fastshot kit; replace it when the multi-hit design is specified.
 - The record field `skills` carries a placeholder description; it does not implement multiple hit events.
 
-[ASSUMED] “羁绊数 2” denotes the two planned bond categories (faction and style). As requested, this prototype registers and attaches only the 奇兽花园 faction bond; 连击 remains deferred.
 
 ## Art and Spine
 
