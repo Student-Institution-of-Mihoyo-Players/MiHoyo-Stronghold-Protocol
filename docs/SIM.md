@@ -1265,7 +1265,7 @@ node tools/bb-audit.mjs --strict
 
 Goldens are stored in `test/golden/<slug>/`. The audit still reports intentional differences; every surviving entry
 has a reason in [blackboard-review.json](../sources/arknights/versions/blackboard-review.json), enforced by a test. Unknown rules
-and unhandled version-only keys must be empty. The earlier M0 inventory below is superseded by
+and unhandled version-only keys must be empty. The earlier M0 inventory was superseded by
 [history §35.22.7–8](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.2.md#35227-historical-core-rules-m2); operator kits remain a separate workstream.
 
 ### 7.2 Kits

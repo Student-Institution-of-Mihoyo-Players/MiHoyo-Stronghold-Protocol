@@ -42,7 +42,7 @@ import { GAMEPLAY_RECORD_SURFACE } from '../server/plugins/gameplayRecords.js';
 //   node tools/plugin.mjs errors [--markdown] [--lang zh|en] [--write]
 //                                                        the error catalogue (every code, its plain words, what to do);
 //                                                        --markdown its symptom table, --write puts the tables into
-//                                                        docs/PLUGINS.md (English) and docs/PLUGIN-GUIDE.md (Chinese)
+//                                                        docs/PLUGINS.md and docs/PLUGIN-GUIDE.md (both in English)
 //   node tools/plugin.mjs install <zip path | https URL> [--sha256 <hex>] [--force]
 //                                                        install into plugins/<id>/. A local zip installs as it is. An
 //                                                        https URL must carry --sha256 (the hash of the zip bytes). The
