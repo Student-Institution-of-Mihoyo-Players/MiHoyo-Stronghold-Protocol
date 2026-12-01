@@ -1,0 +1,17 @@
+{
+  "records": 1,
+  "entries": [
+    {
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_damage_over_time",
+      "value": {
+        "name": "持续伤害",
+        "desc": "流派羁绊：成员的技能可施加持续伤害。",
+        "thresholds": [1],
+        "countMode": "BOARD",
+        "isCore": false,
+        "weight": 0
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 瓦尔特·杨",
     "en": "HSR · Welt Yang"
   },
-  "version": "1.0.0",
+  "version": "1.0.2",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -22,8 +22,8 @@
   ],
   "id": "hsr-welt",
   "description": {
-    "zh": "远程术师，擅长眩晕与范围减速。",
-    "en": "A ranged Caster with Arts stuns and an area slow."
+    "zh": "输出、辅助、控制。以范围减速削弱敌人，以远程溅射造成伤害。",
+    "en": "Damage, support and control. Debuffs enemies with an area slow and deals ranged splash damage."
   },
   "versions": [
     "act2autochess",
@@ -65,7 +65,8 @@
           ],
           "resultFour": [
             "voice/VO_ZH_Welt_Battle_Won_01.ogg"
-          ]
+          ],
+          "die": "voice/downed.mp3"
         }
       },
       "sfx": {
@@ -76,5 +77,8 @@
         }
       }
     }
+  },
+  "requires": {
+    "currency-protocol": "^0.1.2"
   }
 }

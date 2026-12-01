@@ -110,6 +110,7 @@ export class SkillRuntime {
     this.healSkill = s.heal ?? (unit.profile && unit.profile.dmgType === 'heal' && !!unit.profile.heal);
     // the official skill strategies automate the manual 开启: only MANUAL skills wait for the operation cooldown
     this.manual = String(d.skillType ?? 'MANUAL').toUpperCase() === 'MANUAL';
+    this.cooldownUntil = -Infinity;
     this.opReadyAt = -Infinity;   // no automatic cast before this battle time (AUTO_OP_COOLDOWN)
     this.nextCastAt = -Infinity;  // instant / charges with no attack of its own: no cast from the tick before (GitHub #298)
     if (this.kind === 'passive') this.baseSpCost = 0;
@@ -226,7 +227,7 @@ export class SkillRuntime {
     if (this.unit) this._normalize();
   }
 
-  get ready() { return !this.noSkill && this.kind !== 'passive' && this.charges >= 1; }
+  get ready() { return !this.noSkill && this.kind !== 'passive' && this.charges >= 1 && this.battle.time >= this.cooldownUntil - 1e-9; }
 
   get isTimed() { return this.kind === 'duration' || this.kind === 'ammo' || this.kind === 'toggle'; }
 
@@ -276,6 +277,7 @@ export class SkillRuntime {
     this.sp = 0;
     this._trigKeys = null;
     this._trigSet = null;
+    this.cooldownUntil = -Infinity;
     this.opReadyAt = -Infinity;   // (Battle._deploy starts the operation cooldown of the battle-start deployment)
     this.nextCastAt = -Infinity;
     if (this.noSkill) return;
@@ -544,7 +546,7 @@ export class SkillRuntime {
   /** Activate now (consumes one charge). Returns true on success. */
   activate(reason = 'manual', { free = false } = {}) {
     if (this.noSkill || this.kind === 'passive') return false;
-    if (!free && !this.ready) return false;
+    if (this.battle.time < this.cooldownUntil - 1e-9 || (!free && !this.ready)) return false;
     if (this.active && this.isTimed) return false;
     const u = this.unit;
     if (!u.alive || !u.deployed) return false;
@@ -634,6 +636,7 @@ export class SkillRuntime {
     this.ammoLeft = 0;
     this.ammoMax = 0;
     const n = this.activations;
+    if (this.spec.endCooldown > 0) this.cooldownUntil = b.time + this.spec.endCooldown;
     this._call('onEnd', { reason });
     // onEnd started the next cast (耀骑士临光 S2 retreats on its duration end and 不屈 redeploys her inside that call; the
     // deploy-timed skill starts again, PR #109): that cast owns the mods and its events — a trailing skillEnd would make

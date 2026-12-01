@@ -147,6 +147,11 @@ const MYDEI_FILES = ['README.md', 'plugin.json', 'plugin.lock.json', 'data/opera
 const CURRENCY_PROTOCOL_FILES = [
   'README.md', 'plugin.json', 'plugin.lock.json', 'i18n/en.json',
   'modules/bonds/chimera-garden/README.md', 'modules/bonds/chimera-garden/bond.json',
+  'modules/bonds/damage-over-time/bond.json',
+  'modules/bonds/area-attack/bond.json',
+  'modules/bonds/guard/bond.json',
+  'modules/bonds/roster-bonds.json',
+  'modules/bonds/follow-up/bond.json',
   'modules/bonds/grand-restaurant/bond.json', 'modules/bonds/counter/bond.json',
   'modules/bonds/express-rail/README.md', 'modules/bonds/express-rail/bond.json',
 ].map((file) => `plugins/currency-protocol/${file}`);

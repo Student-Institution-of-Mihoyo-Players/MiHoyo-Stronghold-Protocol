@@ -11,7 +11,7 @@
   "canHitFly": true,
   "rarity": 5,
   "as": "chess",
-  "chess": { "tier": 1, "bonds": ["bond_x_currency_protocol_chimera_garden"] },
+  "chess": { "tier": 1, "bonds": ["bond_x_currency_protocol_chimera_garden", "bond_x_currency_protocol_summon", "bond_x_currency_protocol_dreamweave"] },
   "forms": {
     "normal": {
       "stats": { "maxHp": 1700, "atk": 230, "def": 130, "res": 0, "cost": 12, "blockCnt": 1, "bat": 1.2 },

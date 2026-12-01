@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-welt",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "a712167aebec44ccb4ff6f59d60e6a4458223e25d2eb3f40986730f91ed2d687",
-      "bytes": 3166
+      "sha256": "85a5f611d2c398cae414e51ca0b90254c5887f045adaa63b07fe3b7dbe3001a9",
+      "bytes": 3149
     },
     "assets/art/welt/avatar.png": {
       "sha256": "682d710d08743f9a841ff2af99b2ff1661b81b6a2856e05a70f78c69c8b98115",
@@ -33,12 +33,12 @@
       "bytes": 161115
     },
     "operators/hsr_welt.json": {
-      "sha256": "8a9fd30f29d36eb80bcd3e10eee4e27586160027ef8ae861e29b9a59bc316a45",
-      "bytes": 3944
+      "sha256": "76afe7ff033660f7bac7f4efff668bb89fec1ebbebaaaa58ad98f4dd78546fab",
+      "bytes": 3293
     },
     "plugin.json": {
-      "sha256": "b36351062a6a7c3c2e7d2b52b57c11ad9ed7872be3590260db228cd473728c5a",
-      "bytes": 1918
+      "sha256": "d1c33a7b4a12f179c9917494c6d13715ad63103c622c900993c5bbba6f0f2689",
+      "bytes": 2097
     },
     "voice/VO_ZH_Welt_Basic_ATK_01.ogg": {
       "sha256": "8fb872bd9162f1a58d2e4469fe32e85aa76092c411826c69a0f39e6d6bf55876",
@@ -63,6 +63,10 @@
     "voice/VO_ZH_Welt_Ultimate_-_Unleash_01_2x.ogg": {
       "sha256": "28eab5e430800a3f34d765ffd37c3ebc13c11d37fd08f5d567ef995c969fcb97",
       "bytes": 148778
+    },
+    "voice/downed.mp3": {
+      "sha256": "ebbb0ba3e703ce505fdf98fc0de5f65d3e2a5e1b271a8efcf91d12294b9c192e",
+      "bytes": 126553
     }
   },
   "spine": {

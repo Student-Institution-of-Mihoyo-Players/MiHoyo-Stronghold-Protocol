@@ -5,41 +5,41 @@
     "chess": {
       "chess_x_hsr_hysilens_one_a": {
         "name": "Hysilens",
-        "subProfessionName": "Dreadnought",
+        "subProfessionName": "Core Caster",
         "trait": {
-          "desc": "Strikes one ground enemy with her sword, dealing physical damage.",
-          "descRaw": "Strikes one ground enemy with her sword, dealing physical damage."
+          "desc": "Deals Arts damage to one enemy.",
+          "descRaw": "Deals Arts damage to one enemy."
         },
         "skill": {
           "name": "Tide Strings",
-          "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
-          "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+          "desc": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect.",
+          "descRaw": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect."
         },
         "skills": [
           {
             "name": "Tide Strings",
-            "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
-            "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+            "desc": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect.",
+            "descRaw": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect."
           }
         ]
       },
       "chess_x_hsr_hysilens_one_b": {
         "name": "Hysilens",
-        "subProfessionName": "Dreadnought",
+        "subProfessionName": "Core Caster",
         "trait": {
-          "desc": "Strikes one ground enemy with her sword, dealing physical damage.",
-          "descRaw": "Strikes one ground enemy with her sword, dealing physical damage."
+          "desc": "Deals Arts damage to one enemy.",
+          "descRaw": "Deals Arts damage to one enemy."
         },
         "skill": {
           "name": "Tide Strings",
-          "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
-          "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+          "desc": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect.",
+          "descRaw": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect."
         },
         "skills": [
           {
             "name": "Tide Strings",
-            "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
-            "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+            "desc": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect.",
+            "descRaw": "At the start and end of the performance, enemies in range take physical damage equal to 60% of ATK every second for 4 seconds. Reapplication refreshes the effect."
           }
         ]
       }

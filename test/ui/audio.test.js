@@ -696,6 +696,29 @@ describe('operator battle voice', () => {
       ['voice/tide-strings-01.mp3', 'voice/tide-strings-02.mp3']);
   });
 
+  test('each HSR operator speaks its downed line through the voice channel', () => {
+    for (const id of ['anaxa-test', 'evernight-test', 'hysilens', 'march-test', 'mydei', 'welt']) {
+      const dir = path.join(ROOT, 'plugins/hsr-' + id);
+      const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(dir, 'plugin.json')));
+      const { charId, art } = JSON.parse(readFileSync(path.join(dir, operators[0])));
+      const voiceId = art?.assets?.voice ?? charId;
+      const line = voiceLine(audio, voiceId, 'die', 'cn').url;
+      assert.ok(line, id);
+      assert.ok(JSON.parse(readFileSync(path.join(dir, 'plugin.lock.json'))).files[line], line);
+      assert.equal(audio.sfx?.units?.[charId]?.die, undefined);
+      const manager = new AudioManager({ getManifest: () => ({ audio }) });
+      manager.ctx = {};
+      manager.voiceGain = {};
+      manager.setVoiceLang('cn');
+      manager._playUnitUrl = () => {};
+      const played = [];
+      manager._playVoice = url => played.push(url);
+      manager.setFieldUnits([{ id: 1, side: 'ally', spine: charId, voice: voiceId, kind: 'op' }]);
+      manager.handleBattleEvents([['die', 1]]);
+      assert.deepEqual(played, [line], id);
+    }
+  });
+
   test('Evernight selects Chinese or English lines, including her downed voice', () => {
     const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test/plugin.json')));
     const { charId } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test', operators[0])));

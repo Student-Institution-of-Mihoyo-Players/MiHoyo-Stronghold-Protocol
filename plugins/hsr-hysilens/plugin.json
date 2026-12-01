@@ -3,10 +3,10 @@
   "manifest": 2,
   "name": { "zh": "星穹铁道 · 海瑟音", "en": "HSR · Hysilens" },
   "description": {
-    "zh": "近战剑士，演奏琴弦使敌人持续受到物理伤害。",
-    "en": "A melee swordswoman whose violin inflicts physical damage over time."
+    "zh": "远程术士，演奏时多次对敌人施加持续物理伤害。",
+    "en": "A ranged caster whose violin repeatedly applies physical damage over time."
   },
-  "version": "1.0.4",
+  "version": "1.0.5",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -18,6 +18,7 @@
     "act1autochess@V1_1",
     "act3autochess@V3_1"
   ],
+  "requires": { "currency-protocol": "^0.1.1" },
   "permissions": ["data.add", "assets.add", "dsl"],
   "assets": {
     "chars": {
@@ -38,13 +39,9 @@
       }
     },
     "audio": {
-      "sfx": {
-        "units": {
-          "char_x_hsr_hysilens_one": { "die": "voice/downed.mp3" }
-        }
-      },
       "voice": {
         "char_x_hsr_hysilens_one": {
+          "die": "voice/downed.mp3",
           "select": "voice/select.mp3",
           "place": "voice/place.mp3",
           "start": "voice/start.mp3",

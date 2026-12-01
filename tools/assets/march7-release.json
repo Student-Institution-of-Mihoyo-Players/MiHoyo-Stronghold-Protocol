@@ -1,6 +1,6 @@
 {
   "id": "hsr-march-test",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": {
     "assets/art/march7/avatar.png": {
       "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
@@ -26,13 +26,13 @@
       "sha256": "516d2040cefc16d0a378fc3e735691d086f84cd3183707cd81987dfa6fda01de",
       "bytes": 281557
     },
+    "fx/flying-sword.png": {
+      "sha256": "704cb8ae7696d0f24870fb1ed59255670df69b957771b2746b8a8568abce61a7",
+      "bytes": 2218
+    },
     "fx/ice-hit-v2.png": {
       "sha256": "cc34b94bea9d3c0f43fc2bceb2ec5f18c1aa73596368cb9f8c7e39747af52cb8",
       "bytes": 54596
-    },
-    "fx/ice-shard-v2.png": {
-      "sha256": "cc2312c32a239b520816f315863b993396e67d33d01819b33e90c55fd1a81fea",
-      "bytes": 32606
     },
     "voice/VO_ZH_Archive_March_7th_1.ogg": {
       "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",
