@@ -41,7 +41,7 @@ test('only decoration is hidden: fixed English captions, aria-hidden art, the se
   const allowed = [/^\.title-bg > \.(title-reg|spa-backdrop|cross|title-bg__(art|glow|radar|target|ridges|ridge-art|haze))$/, /^\.title-screen > \.cross$/,
     /^\.hub-reg > \*$/, /^\.hub-bg > \.(hub-reg|spa-backdrop|hub-bg__(glow|ship|grid))$/, /^\.hub-radar$/,
     /^\.title-corner--tl$/, /^\.title-corner--tr \.micro$/, /^\.title-login \.micro$/, /^\.hub-reg__(word|wordtext|brk)$/,
-    /^\.lobby-hub \.hub-tile__en$/, /^\.lobby-hub \.tips__head \.micro$/, /^\.lobby-hub \.hub-plate__tag$/,
+    /^\.lobby-hub \.hub-tile__en$/, /^\.lobby-hub \.tips__head \.micro$/, /^\.lobby-hub (\.hub-plate )?\.hub-plate__tag$/,
     /^\.lobby-hub \.hub-entry \.hub-entry__(en|corner|icon)$/, /^\.emblem__bracket$/];
   for (const s of hidden) assert.ok(allowed.some((re) => re.test(s)), `${s} is not a known decoration`);
   // the backdrops are aria-hidden; the captions are literals
