@@ -129,8 +129,13 @@ html:not([data-sp-official]) .hub-reg__wordtext,
 html:not([data-sp-official]) .hub-reg__brk { display: none; }
 html:not([data-sp-official]) .hub-center__title,
 html:not([data-sp-official]) .hub-reg__title { font-family: var(--font-display); font-weight: 600; color: var(--text-hi); letter-spacing: .06em; text-shadow: 0 .04rem .2rem rgba(0, 0, 0, .35); }
+/* 盟约's 「盟约」 white like the rest of the title, as on the title screen (the base sets it in the accent) — one title, any season */
+html:not([data-sp-official]) .hub-center__title em { color: var(--text-hi); }
 html:not([data-sp-official]) .hub-center__en,
 html:not([data-sp-official]) .lobby-hub .hub-center__ver { color: var(--text-hi); opacity: .85; text-shadow: none; }
+
+/* the top bar's shade: the theme's ground in every season (the 规程 lobby set its own near-black brown) */
+html:not([data-sp-official]) .lobby-hub.lobby-hub .topbar { background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .85), transparent); }
 
 /* ---- the lobby: the top bar's buttons — bare white icons (Currency Wars' top-right controls) ----------------------- */
 html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) {
@@ -142,8 +147,11 @@ html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) {
 html:not([data-sp-official]) .lobby-hub .hub-ach,
 html:not([data-sp-official]) .lobby-hub .hub-tile,
 html:not([data-sp-official]) .lobby-hub .tips { background: var(--cw-navy); border: 1px solid var(--cw-line); border-radius: 0; box-shadow: 0 .06rem .2rem rgba(0, 0, 0, .35); }
+/* (hover and keyboard focus alike: the 规程 lobby's own rule turned the achievement card's focus border red) */
 html:not([data-sp-official]) .lobby-hub .hub-tile:hover,
-html:not([data-sp-official]) .lobby-hub .hub-ach:hover { border-color: var(--accent-400); }
+html:not([data-sp-official]) .lobby-hub .hub-tile:focus-visible,
+html:not([data-sp-official]) .lobby-hub .hub-ach:hover,
+html:not([data-sp-official]) .lobby-hub .hub-ach:focus-visible { border-color: var(--accent-400); }
 html:not([data-sp-official]) .lobby-hub .tips::before,
 html:not([data-sp-official]) .lobby-hub .tips::after { border-color: transparent; }
 html:not([data-sp-official]) .lobby-hub .hub-tile__icon {
@@ -158,8 +166,7 @@ html:not([data-sp-official]) .lobby-hub .hub-ach__scene { filter: hue-rotate(225
 /* ---- the lobby: the right-hand plates — Bond Link's square blue plate ---------------------------------------------- */
 html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate {
   color: var(--text-hi); border: 1px solid rgb(var(--accent-400-rgb) / .55); border-radius: 0;
-  background: var(--accent-800); /* fallback: no color-mix() */
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-700) 45%, var(--accent-800)), var(--accent-800));
+  background: var(--accent-800); /* the mixed face: below, only where color-mix() is supported */
   box-shadow: 0 .06rem .2rem rgba(0, 0, 0, .35);
 }
 html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate:not(:disabled):hover { border-color: var(--text-hi); box-shadow: 0 .06rem .2rem rgba(0, 0, 0, .35), 0 0 .14rem rgba(255, 255, 255, .25); }
@@ -256,8 +263,16 @@ html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate {
     linear-gradient(90deg, transparent, rgba(255, 255, 255, .2)) right .14rem bottom 18% / 46% 1px no-repeat,
     var(--cw-hex) left .02rem center / auto 150% no-repeat,
     linear-gradient(112deg, transparent 58%, rgba(255, 255, 255, .07) 58%, rgba(255, 255, 255, .03) 100%);
-  background: var(--cw-plate-pattern), var(--accent-800); /* fallback: no color-mix() */
-  background: var(--cw-plate-pattern), linear-gradient(180deg, color-mix(in srgb, var(--accent-700) 45%, var(--accent-800)), var(--accent-800));
+  background: var(--cw-plate-pattern), var(--accent-800);
+}
+/* the plate's mixed blue, only where color-mix() is supported: a declaration holding var() is kept at parse time and
+   becomes invalid at computed-value time where color-mix() is not understood, so an earlier plain one would not apply
+   (the plate went transparent) — as the sky above */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate {
+    background: var(--cw-plate-pattern), var(--accent-800); /* fallback: no color-mix() (the static guard; supported here) */
+    background: var(--cw-plate-pattern), linear-gradient(180deg, color-mix(in srgb, var(--accent-700) 45%, var(--accent-800)), var(--accent-800));
+  }
 }
 
 /* the navy panels (Data Bank, Advantage Layout): a faint diagonal band, the node dots */
@@ -372,13 +387,46 @@ html:not([data-sp-official]) {
 /* the two mode slabs share one height and one top edge whatever their captions do: the captions sit on a shared row
    above them, each at the row's bottom, so a caption that wraps to two lines (Korean, 1 Doctor · No time limit…) no
    longer makes its slab shorter than its neighbour (the base stretched each slab to fill its own column). Each column is
-   one slab wide, so on a phone at 大 / 特大 the pair also stays inside the plates' column above (it ran 14 px past it). */
+   one slab wide, so on a phone at 大 / 特大 the pair also stays inside the plates' column above (it ran 14 px past it).
+   The grid: row 1 the captions, row 2 the slabs (one row, so one height). Each wrap takes a column of it as a subgrid;
+   without subgrid (Safari 15, older Chromium) the wrap steps aside (display: contents) and its caption and slab are
+   placed in the grid themselves — the same two rows, the same columns; the wrap's rise animation moves onto the two */
+html:not([data-sp-official]) .lobby-hub .hub-entries {
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--hub-entry-w); grid-template-rows: auto auto;
+  column-gap: var(--hub-gap); row-gap: .05rem; justify-content: end; align-content: end;
+}
+html:not([data-sp-official]) .lobby-hub .hub-entry__group { align-self: end; }
+html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { width: 100%; }
 @supports (grid-template-rows: subgrid) {
-  html:not([data-sp-official]) .lobby-hub .hub-entries {
-    display: grid; grid-auto-flow: column; grid-auto-columns: var(--hub-entry-w); grid-template-rows: auto auto;
-    column-gap: var(--hub-gap); row-gap: .05rem; justify-content: end; align-content: end;
-  }
   html:not([data-sp-official]) .lobby-hub .hub-entry-wrap { display: grid; grid-row: span 2; grid-template-rows: subgrid; width: auto; min-width: 0; flex: none; }
-  html:not([data-sp-official]) .lobby-hub .hub-entry__group { align-self: end; }
-  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { width: 100%; }
+}
+@supports not (grid-template-rows: subgrid) {
+  html:not([data-sp-official]) .lobby-hub .hub-entries .hub-entry-wrap { display: contents; animation: none; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap > .hub-entry__group { grid-row: 1; min-width: 0; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap > .hub-entry { grid-row: 2; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap:nth-child(1) > * { grid-column: 1; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap:nth-child(2) > * { grid-column: 2; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap:nth-child(3) > * { grid-column: 3; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap:nth-child(4) > * { grid-column: 4; }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-sp-official]) .lobby-hub .hub-entries .hub-entry-wrap > * { animation: tr-rise 440ms var(--tr-ease) 300ms backwards; }
+    html:not([data-sp-official]) .lobby-hub .hub-entries .hub-entry-wrap:nth-child(2) > * { animation-delay: 360ms; }
+  }
+}
+
+/* the loadout plate on a short screen (phones): Bond Link's layout — the label on top, its counts right-aligned under it,
+   the icon (on its hexagon) centred beside both. On one line the three counts squeezed the label onto two lines from
+   中 up (Operator Loadout, オペレーター編成) and, in Korean at 特大, pushed the last count under the icon and the icon off
+   its hexagon (the plate wraps). Without counts the second row is empty (no height, no gap): the label stays centred */
+@media (max-height: 520px) {
+  html:not([data-sp-official]) .lobby-hub .hub-plate.hub-plate--loadout {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; grid-template-rows: auto auto;
+    column-gap: .08rem; row-gap: 0; align-content: center; align-items: center;
+  }
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__icon,
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .btn__icon { grid-column: 1; grid-row: 1 / span 2; margin-right: .06rem; }
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .btn__label { grid-column: 2 / -1; grid-row: 1; justify-self: end; text-align: right; }
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__n { grid-column: 3; grid-row: 2; margin: 3px 0 0; }
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__own { grid-column: 4; grid-row: 2; margin-top: 3px; }
+  html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__diy { grid-column: 5; }
 }

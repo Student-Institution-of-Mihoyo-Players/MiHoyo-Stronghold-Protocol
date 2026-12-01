@@ -145,8 +145,70 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
     await page.close();
   });
 
+  // one look in every season (audit of #20 at a7c6a827): the 规程 lobby (act3autochess@V3_1) and a 盟约 one
+  // (act2autochess) draw the same top-bar shade, the same achievement-card border on hover and on keyboard focus and the
+  // same white title; an installed season logo (entry/season_logo, served here through data/assets.json) is drawn on
+  // the title and in the lobby only under an official-art theme — the built-in look keeps its dot emblem
+  const LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>');
+  const seasonLook = async (version) => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 1600, height: 900 });
+    await page.setRequestInterception(true);
+    page.on('request', async (req) => {
+      if (!/\/assets\.json(\?|$)/.test(req.url()) || /local-assets/.test(req.url())) { req.continue(); return; }
+      let m = {};
+      try { const r = await fetch(req.url()); if (r.ok) m = await r.json(); } catch { /* none */ }
+      m.ui = { ...(m.ui || {}), 'entry/season_logo': LOGO };
+      req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(m) });
+    });
+    await page.evaluateOnNewDocument((v) => { try { localStorage.setItem('sp.pref.lobby.version', JSON.stringify(v)); } catch { /* none */ } }, version);
+    await page.goto(`http://127.0.0.1:${srv.port}/?lang=en`, { waitUntil: 'load' });
+    await page.waitForSelector('.title-login input', { timeout: 30000 });
+    await settle(page);
+    const logos = () => page.evaluate((src) => [...document.querySelectorAll('.title-main img, .hub-center__mark img')].filter((i) => i.getAttribute('src') === src).length, LOGO);
+    const flip = async (on) => { await page.evaluate((on) => { if (on) document.documentElement.setAttribute('data-sp-official', ''); else document.documentElement.removeAttribute('data-sp-official'); }, on); await new Promise((r) => setTimeout(r, 400)); };
+    const title = { logo: await logos(), em: await page.$eval('.title-cn em', (e) => getComputedStyle(e).color) };
+    await flip(true); title.officialLogo = await logos(); await flip(false);
+    await page.click('.title-login input'); await page.keyboard.type('Doctor'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+    await settle(page);
+    const lobby = await page.evaluate(() => {
+      const t = document.querySelector('.hub-center__title, .hub-reg__title');
+      return { season: document.querySelector('.lobby-hub').dataset.season, bar: getComputedStyle(document.querySelector('.lobby-hub .topbar')).backgroundImage,
+        title: getComputedStyle(t).color, em: t.querySelector('em') ? getComputedStyle(t.querySelector('em')).color : getComputedStyle(t).color };
+    });
+    lobby.logo = await logos();
+    // the achievement card on keyboard focus (Tab from the page, then focus it: the last input was the keyboard) and on hover
+    await page.keyboard.press('Tab');
+    lobby.focus = await page.$eval('.hub-ach', (e) => { e.focus(); return { visible: e.matches(':focus-visible'), border: getComputedStyle(e).borderTopColor }; });
+    await page.hover('.hub-ach'); await new Promise((r) => setTimeout(r, 100));
+    lobby.hover = await page.$eval('.hub-ach', (e) => getComputedStyle(e).borderTopColor);
+    await flip(true); lobby.officialLogo = await logos();
+    await page.close();
+    return { title, lobby };
+  };
+  test('the 规程 and 盟约 title and lobby share one look; an installed season logo is the official look\'s', async () => {
+    const reg = await seasonLook('act3autochess@V3_1');
+    const cov = await seasonLook('act2autochess');
+    assert.equal(reg.lobby.season, 'act3autochess', 'the 规程 lobby');
+    assert.notEqual(cov.lobby.season, 'act3autochess', 'a 盟约 lobby');
+    for (const [name, s] of [['规程', reg], ['盟约', cov]]) {
+      assert.equal(s.title.logo, 0, `${name} title: the built-in look draws the emblem, not the installed logo`);
+      assert.equal(s.lobby.logo, 0, `${name} lobby: the built-in look draws the emblem, not the installed logo`);
+      assert.equal(s.lobby.focus.visible, true, `${name}: the achievement card has keyboard focus`);
+      assert.equal(s.lobby.em, s.lobby.title, `${name}: one colour across the lobby title`);
+      assert.equal(s.title.em, s.lobby.title, `${name}: the lobby title in the title screen's white`);
+    }
+    // 盟约's logo shows under an official-art theme (the 规程 one comes from the local-client pack, not the manifest)
+    assert.ok(cov.title.officialLogo > 0, '盟约 title: the official look draws the installed logo');
+    assert.ok(cov.lobby.officialLogo > 0, '盟约 lobby: the official look draws the installed logo');
+    assert.equal(reg.lobby.bar, cov.lobby.bar, 'one top-bar shade');
+    assert.equal(reg.lobby.focus.border, cov.lobby.focus.border, 'one keyboard-focus border');
+    assert.equal(reg.lobby.hover, cov.lobby.hover, 'one hover border');
+  });
+
   // the composition pass (review of #20): the states and lengths the default capture does not show
-  for (const [lang, w, h, mobile, textSize] of [['ko', 1280, 720, false, 'lg'], ['ja', 844, 390, true, 'lg']]) {
+  for (const [lang, w, h, mobile, textSize] of [['ko', 1280, 720, false, 'lg'], ['ja', 844, 390, true, 'lg'], ['en', 844, 390, true, 'md'], ['ko', 844, 390, true, 'xl']]) {
     test(`${lang} ${w}×${h} at ${textSize}: an unpressable Start is the square slab too; the loadout counts are square chips; the mode slabs share one height and top edge, inside the plates' column`, async () => {
       const page = await (await browser.createBrowserContext()).newPage();
       await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
@@ -166,16 +228,29 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
       // the loadout counts, as LoadoutButton renders them with a saved loadout
       await page.evaluate(() => { document.querySelector('[data-testid="loadout-open"]').insertAdjacentHTML('beforeend', '<span class="lo-entry__n num">12</span><span class="lo-entry__own">Sub <b class="num">3</b></span><span class="lo-entry__own lo-entry__diy">DIY <b class="num">2</b></span>'); });
       await new Promise((r) => setTimeout(r, 200));
-      const chips = await page.$$eval('.hub-plate .lo-entry__n, .hub-plate .lo-entry__own', (els) => [...els].map((e) => {
-        const p = e.closest('.hub-plate').getBoundingClientRect(); const q = e.getBoundingClientRect();
-        return { r: getComputedStyle(e).borderTopLeftRadius, dy: (q.top + q.bottom) / 2 - (p.top + p.bottom) / 2, inside: q.right <= p.right - parseFloat(getComputedStyle(e.closest('.hub-plate')).paddingRight) + 1 };
-      }));
-      assert.equal(chips.length, 3);
-      for (const c of chips) {
+      // the plate with its counts: the label on one line, flush at the right padding; the icon on the plate's centre line;
+      // on a desktop the counts on that line beside the label, on a phone (Bond Link's layout) on a row of their own under
+      // it, right-aligned — never wrapped under the icon
+      const pl = await page.evaluate(() => {
+        const p = document.querySelector('[data-testid="loadout-open"]'); const pr = p.getBoundingClientRect(); const edge = pr.right - parseFloat(getComputedStyle(p).paddingRight);
+        const range = document.createRange(); range.selectNodeContents(p.querySelector('.btn__label')); const L = [...range.getClientRects()];
+        const g = p.querySelector('.lo-entry__icon, .btn__icon').getBoundingClientRect();
+        const chips = [...p.querySelectorAll('.lo-entry__n, .lo-entry__own')].map((e) => { const q = e.getBoundingClientRect(); return { r: getComputedStyle(e).borderTopLeftRadius, top: q.top, bottom: q.bottom, left: q.left, right: q.right }; });
+        return { cy: (pr.top + pr.bottom) / 2, edge, iconCy: (g.top + g.bottom) / 2, iconRight: g.right, lines: L.length, labelRight: Math.max(...L.map((z) => z.right)), labelBottom: Math.max(...L.map((z) => z.bottom)), chips };
+      });
+      assert.equal(pl.chips.length, 3);
+      assert.equal(pl.lines, 1, 'the label keeps one line beside its counts');
+      assert.ok(Math.abs(pl.iconCy - pl.cy) <= 1.5, `the icon on the plate's centre line (${(pl.iconCy - pl.cy).toFixed(1)})`);
+      for (const c of pl.chips) {
         assert.equal(c.r, '0px', 'a square chip');
-        assert.ok(Math.abs(c.dy) <= 1.5, `a chip on the plate's centre line (${c.dy.toFixed(1)})`);
-        assert.equal(c.inside, true, 'a chip inside the plate\'s padding');
+        assert.ok(c.right <= pl.edge + 1, 'a chip inside the plate\'s padding');
+        assert.ok(c.left > pl.iconRight, 'a chip clear of the icon (not wrapped under it)');
+        if (mobile) assert.ok(c.top >= pl.labelBottom - 1, `a chip on the row under the label (${c.top.toFixed(1)} vs ${pl.labelBottom.toFixed(1)})`);
+        else assert.ok(Math.abs((c.top + c.bottom) / 2 - pl.cy) <= 1.5, `a chip on the plate's centre line (${((c.top + c.bottom) / 2 - pl.cy).toFixed(1)})`);
       }
+      assert.ok(Math.abs(pl.chips[2].right - pl.edge) <= 1.5, 'the counts end at the right padding');
+      if (mobile) assert.ok(Math.abs(pl.labelRight - pl.edge) <= 1.5, `the label ends at the right padding (${pl.labelRight.toFixed(1)} vs ${pl.edge.toFixed(1)})`);
+      assert.ok(pl.chips.every((c) => Math.abs(c.top - pl.chips[0].top) <= 1), 'the counts share one row');
       const e = await page.evaluate(() => {
         const s = [...document.querySelectorAll('.hub-entry')].map((x) => x.getBoundingClientRect());
         const p = [...document.querySelectorAll('.hub-plate')].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0);
@@ -185,6 +260,62 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
       assert.ok(Math.abs(e.l) <= 1 && Math.abs(e.r) <= 1, `the slabs stay inside the plates' column (${e.l.toFixed(1)}, ${e.r.toFixed(1)})`);
       await page.close();
     });
+  }
+
+  // the mode slabs' layout, on both paths (audit of #20 at a7c6a827): the subgrid one, and the one a browser without
+  // subgrid takes (Safari 15, older Chromium) — forced here by serving the layer with its subgrid condition unmet, so
+  // `@supports (grid-template-rows: subgrid)` fails and `@supports not (…)` applies. Long translated captions, large text,
+  // desktop and phone: one height and top edge, inside the plates' column, each caption above its slab, each name clear
+  // of the diamonds.
+  const withoutSubgrid = (page) => page.evaluate(async () => {
+    const link = [...document.querySelectorAll('link[rel="stylesheet"]')].find((l) => (l.href || '').includes('lobby-astral.css'));
+    const text = await (await fetch(link.href)).text();
+    const style = document.createElement('style');
+    style.dataset.href = link.href; // the layer() helper finds it by its href
+    style.textContent = text.replaceAll('(grid-template-rows: subgrid)', '(grid-template-rows: no-such-subgrid)');
+    link.after(style);
+    link.disabled = true;
+  });
+  const SLAB_CASES = [['en', 1600, 900, false, 'md'], ['ko', 1280, 720, false, 'lg'], ['ko', 1366, 768, false, 'xl'], ['ja', 844, 390, true, 'lg'], ['en', 844, 390, true, 'xl']];
+  for (const path of ['subgrid', 'no subgrid']) {
+    for (const [lang, w, h, mobile, textSize] of SLAB_CASES) {
+      test(`mode slabs (${path}), ${lang} ${w}×${h} at ${textSize}: one height and top edge, inside the plates' column, captions above, names clear`, async () => {
+        const page = await (await browser.createBrowserContext()).newPage();
+        await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
+        await page.evaluateOnNewDocument((v) => { try { localStorage.setItem('sp.pref.settings', JSON.stringify({ textSize: v })); } catch { /* none */ } }, textSize);
+        await page.goto(`http://127.0.0.1:${srv.port}/?lang=${lang}`, { waitUntil: 'load' });
+        await page.waitForSelector('.title-login input', { timeout: 30000 });
+        if (path === 'no subgrid') await withoutSubgrid(page);
+        await settle(page);
+        await page.click('.title-login input'); await page.keyboard.type('Doctor'); await page.keyboard.press('Enter');
+        await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+        await settle(page);
+        const r = await page.evaluate(() => {
+          const wraps = [...document.querySelectorAll('.hub-entry-wrap')];
+          const slabs = wraps.map((x) => x.querySelector('.hub-entry').getBoundingClientRect());
+          const caps = wraps.map((x) => x.querySelector('.hub-entry__group').getBoundingClientRect());
+          const p = [...document.querySelectorAll('.hub-plate')].map((x) => x.getBoundingClientRect()).find((q) => q.width > 0);
+          const clear = wraps.map((x) => {
+            const e = x.querySelector('.hub-entry'); const b = e.getBoundingClientRect(); const pad = parseFloat(getComputedStyle(e).paddingLeft);
+            const range = document.createRange(); range.selectNodeContents(e.querySelector('.hub-entry__name')); const q = [...range.getClientRects()];
+            return Math.min(...q.map((z) => z.left)) >= b.left + pad - 1 && Math.max(...q.map((z) => z.right)) <= b.right - pad + 1;
+          });
+          return {
+            display: getComputedStyle(wraps[0]).display, n: wraps.length,
+            top: slabs[1].top - slabs[0].top, h: slabs[1].height - slabs[0].height, l: slabs[0].left - p.left, rr: slabs[1].right - p.right,
+            capBottom: caps[1].bottom - caps[0].bottom, above: caps.every((c, i) => c.bottom <= slabs[i].top + .5 && c.width > 0), clear,
+          };
+        });
+        assert.equal(r.n, 2);
+        assert.equal(r.display, path === 'subgrid' ? 'grid' : 'contents', 'the path under test is the one applied');
+        assert.ok(Math.abs(r.top) <= 1 && Math.abs(r.h) <= 1, `one top edge and one height (${r.top.toFixed(1)}, ${r.h.toFixed(1)})`);
+        assert.ok(Math.abs(r.l) <= 1 && Math.abs(r.rr) <= 1, `inside the plates' column (${r.l.toFixed(1)}, ${r.rr.toFixed(1)})`);
+        assert.ok(Math.abs(r.capBottom) <= 1, `the captions end level, on the slabs (${r.capBottom.toFixed(1)})`);
+        assert.equal(r.above, true, 'each caption above its slab');
+        assert.deepEqual(r.clear, [true, true], 'each name clear of the diamonds');
+        await page.close();
+      });
+    }
   }
 
   test('844×390 touch: Start keeps its whole touch area (the cut face is paint only); the mode slabs stay ≥ 44 px', async () => {

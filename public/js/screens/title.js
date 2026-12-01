@@ -224,7 +224,8 @@ export function TitleScreen() {
   const regLogo = official && regStart && !regStill ? localAsset(REGULATION_ART, 'entry_anim_season_logo') : null;
   const allianceArt = useLobbyArt();
   const alliance = !regStart && allianceArt;
-  const logo = uiUrl(assets, 'entry/season_logo');
+  // (盟约's extracted season logo, like 规程's: the official look's; the built-in look draws the emblem)
+  const logo = official ? uiUrl(assets, 'entry/season_logo') : null;
   const ridges = findUiAsset(assets, RIDGE_KEYS);
   // Track load/fail per URL (not as booleans reset in effects: an image can load before an effect runs).
   const [bgLoadedUrl, setBgLoadedUrl] = useState(null);

@@ -100,6 +100,25 @@ test('the sky has a real fallback: the plain sky by default, the mixed one only 
   assert.doesNotMatch(plain[1], /color-mix/, 'the default holds no color-mix() (a custom property cannot fall back after substitution)');
 });
 
+test('every color-mix() in the layer is gated on @supports (a var() declaration cannot fall back to an earlier one)', () => {
+  // a declaration holding var() is kept at parse time and turns invalid at computed-value time where color-mix() is not
+  // understood: the property then takes its initial value (a transparent plate), not the preceding declaration
+  const css = strip(read('public/css/screens/lobby-astral.css'));
+  const gate = '@supports (color: color-mix(in srgb, red 50%, blue))';
+  const open = [];
+  const bad = [];
+  let i = 0;
+  while (i < css.length) {
+    if (css.startsWith(gate, i)) { open.push('gate'); i = css.indexOf('{', i) + 1; continue; }
+    const ch = css[i];
+    if (ch === '{') open.push(css.slice(css.lastIndexOf('}', i) + 1, i).trim().startsWith('@supports') ? 'other' : 'rule');
+    else if (ch === '}') open.pop();
+    else if (css.startsWith('color-mix(', i) && !open.includes('gate')) bad.push(css.slice(Math.max(0, i - 60), i + 30).replace(/\s+/g, ' '));
+    i++;
+  }
+  assert.deepEqual(bad, [], 'a color-mix() outside the @supports gate');
+});
+
 test('an installed season\'s extracted title art stands in for the text title only under an official-art theme', () => {
   const title = read('public/js/screens/title.js');
   assert.match(title, /const official = useOfficialLook\(\);\n\s*const regStill = official && regStart &&/);
