@@ -163,10 +163,13 @@ describe('hub lobby (real server, headless Chrome)', { skip: !ENABLED && 'set SP
       await page.waitForFunction(() => document.querySelector('.proto__body')?.dataset.difficulty === 'NORMAL');
       st = await page.evaluate(() => ({
         stored: localStorage.getItem('sp.pref.lobby.difficulty'),
-        pic: document.querySelector('.proto__pic .ps image')?.getAttribute('href') || (document.querySelector('.proto__pic .ps') ? 'drawn' : null),
+        // the built-in look draws its rank emblem for the new difficulty (ui/rankEmblem.js); the event's scene is the
+        // official-art look's (test/ui/menus-astral.browser.test.js holds both)
+        pic: document.querySelector('.proto__pic .ps') ? 'scene' : document.querySelector('.proto__pic .proto-emblem .remb')
+          ? `emblem ${document.querySelector('.proto__pic .proto-emblem').dataset.difficulty}` : null,
       }));
       assert.equal(st.stored, '"NORMAL"', 'the difficulty is remembered');
-      assert.ok(st.pic === 'drawn' || /modeChoice\/normal_rhodes_island/.test(st.pic), st.pic);
+      assert.equal(st.pic, 'emblem NORMAL', 'the emblem of the chosen difficulty');
       await page.screenshot({ path: path.join(OUT, 'lobby-hub-protocol.png') });
       await escape(page);
       await page.waitForSelector('.modal', { hidden: true });

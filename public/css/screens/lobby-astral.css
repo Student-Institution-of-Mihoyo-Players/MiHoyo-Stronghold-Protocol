@@ -137,8 +137,9 @@ html:not([data-sp-official]) .lobby-hub .hub-center__ver { color: var(--text-hi)
 /* the top bar's shade: the theme's ground in every season (the 规程 lobby set its own near-black brown) */
 html:not([data-sp-official]) .lobby-hub.lobby-hub .topbar { background: linear-gradient(180deg, rgb(var(--bg-0-rgb) / .85), transparent); }
 
-/* ---- the lobby: the top bar's buttons — bare white icons (Currency Wars' top-right controls) ----------------------- */
-html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) {
+/* ---- the lobby: the top bar's buttons — bare white icons (Currency Wars' top-right controls) -----------------------
+   (not a dialog's: 设置 and 大厅背景与音乐 open their Modal inside the top bar, and its footer buttons are faces of their own) */
+html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled):not(.modal .btn) {
   --btn-bg: transparent; --btn-bg-hover: rgba(255, 255, 255, .1); --btn-fg: var(--text-hi); --btn-bd: transparent; --btn-bd-hover: rgba(255, 255, 255, .35); --btn-sheen: none;
   border-radius: 0; box-shadow: none;
 }
@@ -333,7 +334,7 @@ html:not([data-sp-official]) .lobby-hub .hub-tile__text { justify-content: cente
 html:not([data-sp-official]) .lobby-hub .hub-ach__label::before,
 html:not([data-sp-official]) .lobby-hub .hub-ach__label::after { border-color: transparent; }
 /* the top bar's icons white too (the button is; its .btn__icon carries the accent of its own) */
-html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) .btn__icon { color: var(--text-hi); }
+html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled):not(.modal .btn) .btn__icon { color: var(--text-hi); }
 
 /* ---- composition pass (review of #20): the states and the edge cases the default captures did not show ------------- */
 /* 开始 while it cannot be pressed (no callsign yet — what a first visit sees): the same cut-corner slab, unlit — a navy face
@@ -429,4 +430,12 @@ html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { width: 100%; }
   html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__n { grid-column: 3; grid-row: 2; margin: 3px 0 0; }
   html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__own { grid-column: 4; grid-row: 2; margin-top: 3px; }
   html:not([data-sp-official]) .lobby-hub .hub-plate--loadout > .lo-entry__diy { grid-column: 5; }
+}
+
+/* ---- a phone (≤ 520 px tall): the mode captions capped like the lobby's other phone labels (lobby.css: their size at 中,
+   a pixel more a step above it). The slabs no longer grow 7 px a step past the plates' column (#20 keeps them in it), so
+   at 特大 the uncapped caption (19 px) cut 「ドクター1–4名」 to an ellipsis in a 128 px slab; at 16 px it is whole
+   (test/ui/lobby-hub.e2e.test.js "every label of the hub inside its box") ---- */
+@media (max-height: 520px) {
+  html:not([data-sp-official]) .lobby-hub .hub-entry__group { font-size: min(calc(.22 * var(--t)), calc(.22 * 64px + var(--t-step, 0px))); }
 }

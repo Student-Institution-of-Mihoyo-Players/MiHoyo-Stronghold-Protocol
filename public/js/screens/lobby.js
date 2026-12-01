@@ -49,6 +49,7 @@ import { toast, toastError } from '../ui/toasts.js';
 import { GuideButton, openGuide } from '../ui/guide.js';
 import { RadarScene, CreateArt, JoinArt } from '../ui/allyArt.js';
 import { ProtocolScene } from '../ui/protocolScene.js';
+import { RankEmblem } from '../ui/rankEmblem.js';
 import { AchievementDialog, useStatsOpen } from './stats.js';
 import { SweepReport } from './sweep.js';
 import { Emblem } from './title.js';
@@ -587,6 +588,10 @@ const PROTOCOL_ART = { FUNNY: 'funny', NORMAL: 'normal', HARD: 'hard', ABYSS: 'a
 /** The selected difficulty's scene (ui/protocolScene.js): the official picture on the drawn grid, squares and cable. */
 function ProtocolArt({ difficulty, season = null }) {
   useData('assets', 'local');
+  // the built-in look draws its rank emblem in the selected difficulty's colour (ui/rankEmblem.js); the event's pictures
+  // (Rhodes Island's ship, 规程's monument) belong to the official-art look
+  const official = useOfficialLook();
+  if (!official) return html`<div class="proto-emblem" data-difficulty=${difficulty}><${RankEmblem} /></div>`;
   // 规程: its season key art (the 乌萨斯 monument) where 盟约 shows Rhodes Island's 选择模拟协议 picture, when extracted
   const reg = season === REGULATION ? localAsset(REGULATION_ART, 'bg_season_on') : null;
   if (reg) return html`<div class="proto-reg-art" data-difficulty=${difficulty}><img src=${reg} alt="" /></div>`;
@@ -601,8 +606,8 @@ function BackPlate({ onClick, class: cls = '' }) {
 }
 
 /**
- * 选择模拟协议 (laid out after the event's second screen): full screen — the selected difficulty's official picture and
- * brief at the left, the four difficulty cards down the right (the chosen one slides out with the 已选定 stamp), the hint
+ * 选择模拟协议 (laid out after the event's second screen): full screen — the selected difficulty's official picture (the
+ * built-in look's rank emblem in its colour: ProtocolArt) and brief at the left, the four difficulty cards down the right (the chosen one slides out with the 已选定 stamp), the hint
  * and 开始独立模拟 below them (with the test-room box while the server runs in test mode). The project's Modal (focus
  * trap, Esc, focus restored) styled to fill the screen. The lobby opens it for 独立模拟 only (a co-op room is created
  * from 选择同盟方式 and its difficulty changed in the room); the room (screens/room.js) opens it with `action` / `hint`
@@ -680,8 +685,15 @@ export function ProtocolSelect({ roomMode, difficulty, onDifficulty, onClose, on
   <//>`;
 }
 
+/** 选择同盟方式's picture: the radar is the official-art look's; the built-in look draws its emblem (ui/rankEmblem.js). */
+function AllyPicture() {
+  const official = useOfficialLook();
+  return official ? html`<${RadarScene} />` : html`<div class="proto-emblem ally-emblem"><${RankEmblem} variant="link" /></div>`;
+}
+
 /**
- * 选择同盟方式 (laid out after the event's screen after 同盟模拟, research 06 §3.2): full screen — a radar at the left with
+ * 选择同盟方式 (laid out after the event's screen after 同盟模拟, research 06 §3.2): full screen — a radar at the left (the
+ * built-in look's emblem: AllyPicture) with
  * 玩法说明 under it, at the right the 创建同盟 card (creates the room at once at `difficulty`, the remembered one, which the
  * host changes in the room; the test-room box under it while the server runs in test mode; AI teammates are added in the
  * room) and the 加入同盟 card (the key field — the project's TextField — with 观战, the recent keys that only fill it,
@@ -708,7 +720,7 @@ export function AllianceSelect({ onClose, onCreate, difficulty = 'FUNNY', code, 
       </header>
       <div class="proto-body ally-body">
         <section class="ally-stage">
-          <${RadarScene} />
+          <${AllyPicture} />
           <button type="button" class="ally-guide" onClick=${() => openGuide(0)}><span class="ally-guide__icon"><${Icon} name="book" /></span>${t('玩法说明')}</button>
         </section>
         <section class="ally-side">
