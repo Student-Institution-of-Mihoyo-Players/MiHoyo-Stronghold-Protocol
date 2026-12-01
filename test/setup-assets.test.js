@@ -165,7 +165,7 @@ test('Currency Protocol packages the declared icon even when the old icon is sti
 
 test('unified plugin-assets discovers all first-party locked-media plugins in the repository', () => {
   const ids = listLockedMediaPlugins(ROOT).map((s) => s.id);
-  for (const id of ['currency-protocol', 'hsr-anaxa-test', 'hsr-hysilens', 'hsr-march-test', 'hsr-welt']) {
+  for (const id of ['currency-protocol', 'hsr-anaxa-test', 'hsr-hysilens', 'hsr-march-test', 'hsr-mydei', 'hsr-welt']) {
     assert.ok(ids.includes(id), `missing first-party plugin media spec: ${id}`);
   }
 });

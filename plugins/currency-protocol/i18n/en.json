@@ -8,6 +8,14 @@
       },
       "bond_x_currency_protocol_express_rail": {
         "name": "Trailblaze Silver Rail"
+      },
+      "bond_x_currency_protocol_grand_restaurant": {
+        "name": "The Grand Restaurant",
+        "desc": "Faction bond. Counts deployed members."
+      },
+      "bond_x_currency_protocol_counter": {
+        "name": "Counter",
+        "desc": "Combat style bond. Counts deployed members."
       }
     }
   }
