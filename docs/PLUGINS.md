@@ -371,7 +371,7 @@ is a number of `data/enemies.json`), so a room's `cs` is the vanilla one whateve
 | `audio.sfx.ui[key]`, `audio.sfx.battle[key]` | audio |
 | `audio.sfx.units[id]` | `attack`, `hit`, `skill`, `die`, `born` (audio), `skills` / `attacks` / `hits` `{ <index>: audio }` |
 
-The optional `attack` voice slot plays on a hostile basic attack. It uses the voice volume and a ten-second cooldown per unit. Equipped skills use `skill1` through `skill4`. A slot containing several clips picks one at random.
+The optional `attack` voice slot plays on a hostile basic attack. It uses the voice volume and a ten-second cooldown per unit. Equipped skills use `skill1` through `skill4`. The optional `die` voice slot plays when an operator is defeated and follows the selected dub; `audio.sfx.units[id].die` remains a separate sound-effect channel. A slot containing several clips picks one at random.
 
 A value is a **path** inside the plugin folder — an image `.png .jpg .webp`, audio `.mp3 .ogg` —, a **Spine model**
 `{ skel, atlas, textures, pma }` (the `.skel` and the `.atlas` side by side with one name — pixi-spine looks for the atlas

@@ -1,42 +1,31 @@
-# 长夜月 · 战斗逻辑原型
+# HSR · Evernight
 
-这是独立角色插件，房间还需启用 `currency-protocol`。仅绑定该插件提供的 **Beast Garden（奇兽花园）** 羁绊；梦境交织和召唤流派羁绊尚未建立。
+Evernight is a tier-1 melee Specialist with one block and the Beast Garden (奇兽花园) bond supplied by `currency-protocol`. The planned Dreamweave (梦境交织) and Summon bonds are not implemented. Her normal attack uses an Arts projectile shaped like a small jellyfish. For projectile testing, the placeholder cross-shaped range reaches five tiles forward; its side coverage is unchanged.
 
-## 当前玩法
+Deploying Evernight during preparation places a separate jellyfish cluster on the first available tile directly in front of her. If that tile is unavailable, the cluster enters the hand. The cluster occupies one tile, blocks two enemies, and can be moved during preparation. Once combat begins, normal board locking applies. Its provisional redeploy time is 40 seconds. The engine records it as a `kind: summon` token, so the planned Summon bond can include it even though it is deployed as a separate piece.
 
-- 1 阶、特种近战位、本体阻挡 1。普通攻击按远程法术弹道结算；`orb` 用作战斗逻辑类型，画面上由插件特效绑定显示伞射小水母。
-- 为观察子弹飞行，普通和进阶形态的占位攻击范围在十字形正前方延长至 5 格；两侧格子不变。
-- 休整时部署长夜月，水母丛作为**独立的可部署棋子**优先摆在她朝向的正前方；该格不可用时进入手牌。备战期间可单独挪动，开战后按锁定棋盘战斗。占一格、阻挡 2、再部署时间暂定 40 秒。引擎数据仍以 `kind: summon` 标记可部署 token；将来的「召唤」羁绊须把这类可部署召唤物纳入加成对象，部署方式不改变其召唤物身份。
-- 自动触发技能「水母庇护（暂定）」只作用于该长夜月自己的水母丛：恢复其最大生命值的 25%，攻击速度 +30，持续 8 秒。初始技力 0、消耗 20；技力满时自动释放，不要求攻击范围内有敌人。若水母丛满血，治疗部分不会产生可见效果，但攻速加成仍会生效。
+Jellyfish Shelter (水母庇护, provisional) activates automatically at 20 SP, starting from 0 SP. It restores 25% of the maximum HP of Evernight's own cluster and gives that cluster +30 attack speed for eight seconds. It does not need a target in range. At full HP, only the attack-speed effect is visible. Another Evernight's cluster is never affected. Stats, cost, attack interval, range, SP, healing, and attack-speed values are prototype numbers ([ASSUMED]). The single in-game profession field is Specialist; the cluster's melee damage represents the Guard part of the design.
 
-`[ASSUMED]` 当前生命、攻击、防御、费用、攻击间隔、范围、技能 SP、治疗比例和攻速增益都是测试数值。以“特种”记录本体职业，以召唤物的近战输出表现设计中的“近卫”部分。游戏的角色职业字段只能填一个值。
+## Play
 
-## Spine 与美术
+Enable **Currency Protocol** and **HSR · Evernight** in the room's Plugins panel. Recruit Evernight from the tier-1 shop, place her during preparation, and move her cluster as needed before starting combat. To check the skill, let the cluster take damage and watch Evernight automatically heal and speed up her own cluster.
 
-战斗本体使用三周年 `1413_长夜月` 的坐姿骨架。首发 `Attack` 分段抬手，在 0.32 秒触发 `OnAttack`；连续射击使用带有轻微手臂和身体动作的 `AttackAim`，两发之间回到保留原始头发、飘带和呼吸动作的持伞 `Aim` 姿态。停止攻击后回到坐姿并隐藏雨伞。雨伞绑定右手骨骼，不做枪式后坐力。`Skill` 做短促抬伞动作；原始待机和表情保留。水母丛只是一张完整图和一个根骨，`Attack` 整张图上下弹动，不拆成多张部件；图片尺寸放大至先前的约 3.5 倍，骨架落点抵消原图底部的透明留白，触手接近格子地面。
+The battle model uses the supplied third-anniversary `1413_长夜月` seated Spine rig. The first `Attack` raises her arm and marks the shot at 0.32 seconds. `Aim` holds the umbrella while a target remains; `AttackAim` adds a small arm and body movement for follow-up shots. When no target remains, she returns to seated idle and the umbrella is hidden. The umbrella follows the right-hand bone without gun-style recoil. `Skill` briefly raises it. The cluster uses one image and a single-root-bone bounce for its attack.
 
-`local-art/evernight-art/` 只保留最新的雨伞、小水母子弹和水母丛原图。媒体在 Git 忽略的 `assets/spine/evernight/` 和 `fx/` 中。小水母单帧特效宽度约 0.55 格；骨架提供 `evernight-umbrella-tip` 发射点，蓄力 0.2 秒时跟随伞尖移动，再以 4 格/秒从最后的伞尖位置飞向目标。骨架尚未载入时使用角色前方 0.55 格的备用起点。这是画面时序；命中伤害仍由战斗模拟结算。单独的 `.cache/evernight-work/hsr-evernight-test-0.1.0-assets.zip` 包含 `assets/` 和 `fx/` 目录，提取到 `plugins/hsr-evernight-test/` 即可安装；不要将 ZIP 或媒体提交到 Git。源码检出的本地重建命令：
+The projectile charges at the `evernight-umbrella-tip` bone for 0.2 seconds, then flies at four tiles per second. If the rig has not loaded, the visual uses a fallback point 0.55 tiles in front of Evernight. Damage is still resolved by the combat simulation. The latest umbrella, projectile, and cluster source images are kept under `local-art/evernight-art/`; rebuild the runtime media from the repository root with `node local-art/evernight-spine-3.8/build-media.mjs`.
 
-```powershell
-node local-art/evernight-spine-3.8/build-media.mjs
-node tools/plugin.mjs pack hsr-evernight-test
-```
+The character artwork (`assets/art/evernight/avatar.png`, `shop-portrait.png`, and `illustration.png`) is cropped from the [Evernight illustration on the Honkai: Star Rail BWIKI](https://wiki.biligame.com/sr/%E9%95%BF%E5%A4%9C%E6%9C%88). The avatar focuses on her face, the shop portrait on her head and upper body, and the detail illustration keeps her centered without the source image's labels. The source image is stored locally at the Git-ignored `local-art/evernight-art/evernight-illustration-source.png`. Rebuild the three crops with `./local-art/evernight-spine-3.8/build-portraits.ps1` in PowerShell.
 
-头像、商店头像和详情立绘从 2560 × 1440 原画分别裁切，不重新绘制。`avatar.png` 聚焦面部，`shop-portrait.png` 聚焦头肩和上身，`illustration.png` 保留完整人物且避开原图中的标志与文字。原画保存在 Git 忽略的 `local-art/evernight-art/evernight-illustration-source.png`；重建命令：
+To restore the Git-ignored artwork, Spine models, effects, and voices to a clean checkout, install `hsr-evernight-test-0.1.0-assets.zip` from the repository root with `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>`. Package the media ZIP with `npm run package:plugin-assets -- hsr-evernight-test`. After changing any media or this README, run `node tools/plugin.mjs pack hsr-evernight-test` to refresh `plugin.lock.json`.
 
-```powershell
-& ./local-art/evernight-spine-3.8/build-portraits.ps1
-node tools/plugin.mjs pack hsr-evernight-test
-```
+## Chinese and English battle voices
 
-## 验证
+The plugin uses the [Chinese](https://honkai-star-rail.fandom.com/wiki/Evernight/Voice-Overs/Chinese) and [English](https://honkai-star-rail.fandom.com/wiki/Evernight/Voice-Overs) voice-over indexes. The lines chosen by the club are: Battle Begins: Weakness Break for selection, Treasure Opening 02 for deployment, Turn Begins 02 for battle start, Battle Begins: Danger Alert for first enemy contact, Assist Skill: Trailblaze Companions and Basic ATK 01 for random basic attacks, Enemy Target Found / Ultimate: Activate / Ultimate: Unleash for random skill casts, Talent 01 for settlement, and Downed 02 when defeated. The Assist Skill entry on the wiki points to the March 7th Assist Skill 01 audio file in both languages; the plugin uses that referenced file. These lines are adapted to this prototype's events rather than claiming to match their original HSR triggers.
 
-从仓库根目录运行：
+Choose **Chinese** or **English** in the game's voice settings. The corresponding `audio.voice` or `audio.voiceEn` bank is selected automatically. Other languages fall back to Chinese for this character. Basic-attack speech uses the voice channel's ten-second per-unit cooldown. The downed line uses the language-aware `die` voice slot, which this fork adds to the battle audio manager. Reapply the plugin in a room that had it enabled before the audio update.
 
-```powershell
-node tools/plugin.mjs check hsr-evernight-test --strict
-node --test test/plugins/evernight.test.js
-node tools/plugin.mjs pack hsr-evernight-test
-```
+Four short, locally synthesized placeholder effects play for umbrella firing, projectile impact, cluster attack, and Jellyfish Shelter. They use SFX volume independently of speech. Regenerate them with `node local-art/evernight-spine-3.8/build-sfx.mjs <path-to-ffmpeg>`. The Git-ignored `voice/cn/`, `voice/en/`, and `assets/audio/evernight/` files are included in the media ZIP. To fetch the voices again from the wiki's file API, run `./local-art/evernight-spine-3.8/download-voices.ps1` in PowerShell, then repack the plugin and media ZIP.
 
-针对性测试验证休整阶段的前方部署、阻挡 2、战斗中 40 秒再部署、水母丛攻击，以及两名长夜月的技能不会治疗或加速对方的水母丛。
+## Verification
+
+From the repository root, run `node tools/plugin.mjs check hsr-evernight-test --strict`, `node --test test/plugins/evernight.test.js`, and `node tools/plugin.mjs pack hsr-evernight-test`.

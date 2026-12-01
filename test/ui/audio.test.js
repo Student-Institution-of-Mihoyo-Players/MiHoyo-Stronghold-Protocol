@@ -696,6 +696,27 @@ describe('operator battle voice', () => {
       ['voice/tide-strings-01.mp3', 'voice/tide-strings-02.mp3']);
   });
 
+  test('Evernight selects Chinese or English lines, including her downed voice', () => {
+    const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test/plugin.json')));
+    const { charId } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test', operators[0])));
+    for (const lang of ['cn', 'en']) {
+      const expected = `voice/${lang}/downed.ogg`;
+      assert.equal(voiceLine(audio, charId, 'die', lang).url, expected);
+      assert.equal(voiceLine(audio, charId, 'attack', lang, () => 0).url, `voice/${lang}/attack-assist.ogg`);
+      assert.equal(voiceLine(audio, charId, 'attack', lang, () => 0.999).url, `voice/${lang}/attack-basic.ogg`);
+      const manager = new AudioManager({ getManifest: () => ({ audio }) });
+      manager.ctx = {};
+      manager.voiceGain = {};
+      manager.setVoiceLang(lang);
+      manager._playUnitUrl = () => {};
+      const played = [];
+      manager._playVoice = (url) => played.push(url);
+      manager.setFieldUnits([{ id: 1, side: 'ally', spine: charId, kind: 'op' }]);
+      manager.handleBattleEvents([['die', 1]]);
+      assert.deepEqual(played, [expected], `${lang} downed line follows the selected dub`);
+    }
+  });
+
   test('AudioManager.voice: manifest slots (a drawn array), the gate, and the battle events that drive them', async () => {
     const fw = fakeWindow();
     const origFetch = globalThis.fetch;

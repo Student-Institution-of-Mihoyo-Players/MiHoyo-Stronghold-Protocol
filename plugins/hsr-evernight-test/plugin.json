@@ -33,6 +33,50 @@
         }
       }
     },
+    "audio": {
+      "voice": {
+        "char_x_hsr_evernight_test_evernight": {
+          "select": "voice/cn/select.ogg",
+          "place": "voice/cn/place.ogg",
+          "start": "voice/cn/start.ogg",
+          "faceEnemy": "voice/cn/face-enemy.ogg",
+          "attack": ["voice/cn/attack-assist.ogg", "voice/cn/attack-basic.ogg"],
+          "skill1": ["voice/cn/skill-enemy-found.ogg", "voice/cn/skill-activate.ogg", "voice/cn/skill-unleash.ogg"],
+          "resultFour": "voice/cn/result.ogg",
+          "resultThree": "voice/cn/result.ogg",
+          "resultTwo": "voice/cn/result.ogg",
+          "resultLose": "voice/cn/result.ogg",
+          "die": "voice/cn/downed.ogg"
+        }
+      },
+      "voiceEn": {
+        "char_x_hsr_evernight_test_evernight": {
+          "select": "voice/en/select.ogg",
+          "place": "voice/en/place.ogg",
+          "start": "voice/en/start.ogg",
+          "faceEnemy": "voice/en/face-enemy.ogg",
+          "attack": ["voice/en/attack-assist.ogg", "voice/en/attack-basic.ogg"],
+          "skill1": ["voice/en/skill-enemy-found.ogg", "voice/en/skill-activate.ogg", "voice/en/skill-unleash.ogg"],
+          "resultFour": "voice/en/result.ogg",
+          "resultThree": "voice/en/result.ogg",
+          "resultTwo": "voice/en/result.ogg",
+          "resultLose": "voice/en/result.ogg",
+          "die": "voice/en/downed.ogg"
+        }
+      },
+      "sfx": {
+        "units": {
+          "char_x_hsr_evernight_test_evernight": {
+            "attack": "assets/audio/evernight/umbrella-shot.ogg",
+            "hit": "assets/audio/evernight/jellyfish-hit.ogg",
+            "skill": "assets/audio/evernight/jellyfish-shelter.ogg"
+          },
+          "token_x_hsr_evernight_test_jellyfish_cluster": {
+            "attack": "assets/audio/evernight/cluster-attack.ogg"
+          }
+        }
+      }
+    },
     "fx": {
       "flipbooks": {
         "jellyfish_projectile": {
