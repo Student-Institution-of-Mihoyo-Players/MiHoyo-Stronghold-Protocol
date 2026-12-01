@@ -15,6 +15,8 @@ export function useOfficialLook() {
     if (typeof MutationObserver !== 'function') return undefined;
     const mo = new MutationObserver(() => setOn(officialLook()));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sp-official'] });
+    // a theme applied between the first render and this effect: read the flag again now that the observer is on
+    setOn(officialLook());
     return () => mo.disconnect();
   }, []);
   return on;

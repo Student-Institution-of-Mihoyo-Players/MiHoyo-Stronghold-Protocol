@@ -100,15 +100,25 @@ html:not([data-sp-official]) .title-tag { color: var(--text-hi); }
 /* the sign-in card: a square navy panel */
 html:not([data-sp-official]) .title-login { background: var(--cw-navy); border: 1px solid var(--cw-line); border-radius: 0; box-shadow: 0 .06rem .24rem rgba(0, 0, 0, .4); }
 html:not([data-sp-official]) .title-login .micro { visibility: hidden; }
-/* 开始: the Start slab (while it can be pressed; disabled keeps its face) */
+/* 开始: the Start slab (while it can be pressed; disabled keeps its face). The button itself paints nothing and clips
+   nothing — its whole box and the expanded touch area css/devices.css draws on ::before take the taps (a clip-path or a
+   mask on it clips hit-testing: #17's Ready) — the cut-corner face is drawn on ::after, which components.css uses for the
+   focus ring; the ring is an inset outline here instead */
 html:not([data-sp-official]) .title-login .btn--xl:not(:disabled) {
   --btn-bg: var(--paper); --btn-bg-hover: var(--paper); --btn-fg: var(--text-on-paper); --btn-bd: transparent;
   /* the sheen stays see-through light and shade (components.css); the diamonds are laid over it as images of their own */
   --btn-sheen: linear-gradient(180deg, rgba(255, 255, 255, .25), rgb(var(--bg-0-rgb) / .08));
+  background-image: none;
+  border-radius: 0; box-shadow: none;
+  position: relative; isolation: isolate; background-color: transparent;
+}
+html:not([data-sp-official]) .title-login .btn--xl:not(:disabled)::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 1; transform: none; border: 0; border-radius: 0; clip-path: var(--cw-oct);
+  background-color: var(--paper);
   background-image: var(--cw-diamond), var(--cw-diamond), var(--cw-facet), var(--cw-facet), var(--btn-sheen);
   background-position: left .2rem center, right .2rem center, left .08rem center, right .08rem center, 0 0;
   background-size: .18rem .18rem, .18rem .18rem, .42rem .42rem, .42rem .42rem, auto; background-repeat: no-repeat;
-  border-radius: 0; clip-path: var(--cw-oct); box-shadow: none;
 }
 html:not([data-sp-official]) .title-login .btn--xl:not(:disabled):hover { filter: brightness(1.05); }
 html:not([data-sp-official]) .title-login .btn--xl:not(:disabled):focus-visible { outline: 2px solid var(--accent-600); outline-offset: -4px; }
@@ -208,4 +218,14 @@ html:not([data-sp-official]) .emblem__bracket { visibility: hidden; }
 @media (max-height: 520px) {
   html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { padding: .1rem .46rem; }
   html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__name { font-size: min(calc(.36 * var(--t)), calc(16px + var(--t-step, 0px))); }
+}
+
+/* the two mode slabs span the right column edge to edge (it is two slabs and a gap wide: lobby.css --hub-entry-w), as on a
+   phone: each wrap is one slab wide and the slab fills it — the long description above (1 Doctor · No time limit…) wraps
+   onto two lines instead of widening its wrap and leaving a gap beside the slab; the slabs' bottoms stay level */
+@media (min-height: 521px) {
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap { flex: 0 0 var(--hub-entry-w); width: var(--hub-entry-w); justify-content: flex-end; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { width: 100%; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry__group { white-space: normal; align-items: flex-start; line-height: 1.3; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry__long { overflow: visible; text-overflow: clip; }
 }

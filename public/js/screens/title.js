@@ -220,7 +220,8 @@ export function TitleScreen() {
   // (the built-in look draws the text title and the emblem: the still, which replaces them, belongs to the official look)
   const official = useOfficialLook();
   const regStill = official && regStart && (regPack ? true : regPack === undefined && !!localAsset(REGULATION_ENTRY, 'prefabs.json'));
-  const regLogo = regStart && !regStill ? localAsset(REGULATION_ART, 'entry_anim_season_logo') : null;
+  // (the extracted season logo, like the still: the official look's; the built-in look draws the emblem)
+  const regLogo = official && regStart && !regStill ? localAsset(REGULATION_ART, 'entry_anim_season_logo') : null;
   const allianceArt = useLobbyArt();
   const alliance = !regStart && allianceArt;
   const logo = uiUrl(assets, 'entry/season_logo');

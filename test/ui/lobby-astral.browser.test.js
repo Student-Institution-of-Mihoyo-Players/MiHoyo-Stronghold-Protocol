@@ -15,7 +15,8 @@ const enabled = process.env.RENDER_E2E === '1' && existsSync(CHROME);
 const skip = enabled ? false : 'set RENDER_E2E=1 (needs Chrome)';
 
 const TITLE = ['.title-login', '.title-login input', '.title-login .btn', '.title-lang', '.title-stats', '.title-settings', '.title-guide'];
-const LOBBY = ['.lobby-hub .topbar', '.lobby-hub .topbar .btn', '.hub-plate', '.hub-entry', '.hub-tile', '.tips', '.hub-ach', '.tips__nav'];
+// (the mode slabs are resized on purpose: they span the right column, below)
+const LOBBY = ['.lobby-hub .topbar', '.lobby-hub .topbar .btn', '.hub-plate', '.hub-tile', '.tips', '.hub-ach', '.tips__nav'];
 
 describe('the title and lobby layer in headless Chrome', { skip }, () => {
   let srv, browser;
@@ -68,6 +69,16 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
       });
       assert.equal(r.v, r.root, `the lobby's accent is the theme's (season ${r.season})`);
       assert.equal(r.labels, true, 'the labels stay');
+      // the mode slabs span the right column edge to edge, as on a phone: the plates' left edge to their right edge, the
+      // column's gap between them, no gap beside either (the maintainer's review of #20)
+      const span = await page.evaluate(() => {
+        const e = [...document.querySelectorAll('.hub-entry')].map((x) => x.getBoundingClientRect());
+        const p = [...document.querySelectorAll('.hub-plate')].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0);
+        const g = parseFloat(getComputedStyle(document.querySelector('.hub-entries')).columnGap) || 0;
+        return { l: e[0].left - p.left, r: e[1].right - p.right, between: e[1].left - e[0].right, g };
+      });
+      assert.ok(Math.abs(span.l) <= 1 && Math.abs(span.r) <= 1, `the slabs meet the plates' edges (${span.l.toFixed(1)}, ${span.r.toFixed(1)})`);
+      assert.ok(Math.abs(span.between - span.g) <= 1, `only the column's gap between them (${span.between.toFixed(1)} vs ${span.g.toFixed(1)})`);
       // the mode slabs: the label centred both ways, inside the room left between the end diamonds
       const off = await page.evaluate(() => [...document.querySelectorAll('.hub-entry')].map((e) => {
         const b = e.getBoundingClientRect(); const el = e.querySelector('.hub-entry__name'); const n = el.getBoundingClientRect();
@@ -106,6 +117,42 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
     // an own picture (ui/lobbyMedia.js OwnBackdrop, kept in IndexedDB): its element, as OwnBackdrop renders it
     await page.evaluate(() => { const el = document.createElement('div'); el.className = 'hub-bg__own hub-bg__own--image'; el.dataset.testid = 'own-backdrop'; document.querySelector('.hub-bg').append(el); });
     assert.equal(await shown('.hub-bg > .hub-bg__own'), 'shown', 'the own backdrop');
+    await page.close();
+  });
+
+  test('844×390 touch: Start keeps its whole touch area (the cut face is paint only); the mode slabs stay ≥ 44 px', async () => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });
+    await page.goto(`http://127.0.0.1:${srv.port}/?lang=en`, { waitUntil: 'load' });
+    await page.waitForSelector('.title-login input', { timeout: 30000 });
+    await settle(page);
+    // what ui/device.js installDeviceSupport sets on a touch screen
+    await page.evaluate(() => document.documentElement.classList.add('sp-coarse'));
+    await page.click('.title-login input'); await page.keyboard.type('Doctor');
+    await new Promise((r) => setTimeout(r, 300));
+    const r = await page.evaluate(() => {
+      const b = document.querySelector('.title-login .btn--xl'); const rr = b.getBoundingClientRect();
+      const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap-min')) || 44;
+      const hits = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === b || b.contains(e)); };
+      const ext = Math.max(0, (tap - rr.height) / 2);
+      return { h: rr.height, ext, clip: getComputedStyle(b).clipPath, mask: getComputedStyle(b).maskImage, face: getComputedStyle(b, '::after').clipPath,
+        corner: hits(rr.left + 2, rr.top + 2), above: hits(rr.left + rr.width / 2, rr.top - ext + 1),
+        // just below sits the guide button's own touch area (as on main, with this layer off): a control, never nothing
+        below: hits(rr.left + rr.width / 2, rr.bottom + ext - 1) || !!document.elementFromPoint(rr.left + rr.width / 2, rr.bottom + ext - 1)?.closest('button') };
+    });
+    assert.equal(r.clip, 'none', 'no clip-path on the button');
+    assert.equal(r.mask, 'none', 'no mask on the button');
+    assert.match(r.face, /polygon/, 'the cut corners live on the face (::after)');
+    assert.equal(r.corner, true, 'the cut corner takes the tap');
+    if (r.ext > 0) {
+      assert.equal(r.above, true, `the expanded touch area above (${r.h.toFixed(1)} px button)`);
+      assert.equal(r.below, true, 'below: Start, or the neighbouring control\'s own touch area');
+    }
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+    await settle(page);
+    const slabs = await page.$$eval('.hub-entry', (els) => els.map((e) => { const b = e.getBoundingClientRect(); return [b.width, b.height]; }));
+    for (const [w, h] of slabs) assert.ok(w >= 44 && h >= 44, `a mode slab is a large target (${w}×${h}): its cut corners cost no tap`);
     await page.close();
   });
 });
