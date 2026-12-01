@@ -70,6 +70,7 @@ plugins/hsr-welt/voice/
 /local-art/march7-spine-3.8/march7.atlas
 /local-art/march7-spine-3.8/march7.png
 /local-art/march7-spine-3.8/march7.skel
+plugin-zips/
 
 # --- tests & logs ----------------------------------------------------------------------------------
 /test-timings.xml
