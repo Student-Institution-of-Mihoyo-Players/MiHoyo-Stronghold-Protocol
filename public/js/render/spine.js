@@ -5,7 +5,7 @@
 // (`anims`: idle, deploy, attack{begin,loop,end}, attackDown, skill{begin,loop,end,idle}, die, move, stun).
 //
 // Driving (units.js calls these; the sim is authoritative, the actor only visualises):
-//   setBase('idle'|'move'|'stun')        the resting state from the snapshot anim code
+//   setBase('idle'|'move'|'stun'|'aim')  the resting state from the snapshot anim code (or aimed pose between shots)
 //   attack(interval, once)                one attack happened now (b.ev 'atk'): consumes its wind-up or starts at
 //                                         OnAttack, once; operator timeScale = loopDuration / interval;
 //                                         `once` (a one-off cast, style.js PROJ[kind].once — 暴鸰's bomb drop): the
@@ -816,9 +816,6 @@ export class SpineActor {
 
   _attackClip() {
     if (this.strike) return this.strike;
-    if (this.base === 'aim' && this.roles.attack?.loop === 'Attack' && this.has('AttackAim')) {
-      return { begin: null, loop: 'AttackAim', end: null };
-    }
     const sk = this.roles.skill;
     const mode = this.skillOn ? this.skillAttackMode?.() : null;
     if (this.skillOn && !this._skillLoopHeld()) {
@@ -848,7 +845,10 @@ export class SpineActor {
       return sk;
     }
     const a = this.roles.attack;
-    if (a && this.has(a.loop)) return a;
+    if (a && this.has(a.loop)) {
+      if (this.base === 'aim' && this.has('AttackAim')) return { begin: null, loop: 'AttackAim', end: null };
+      return a;
+    }
     return null;
   }
 

@@ -995,3 +995,127 @@ describe('GitHub #648: the Hidden Core 假想敌：管 (enemy_9021_acduml_2)', (
     assert.ok(Math.abs((h.hpFill.position.x - b.hpFill.position.x) - dx) < 1, `HP bar moved by ${h.hpFill.position.x - b.hpFill.position.x} px (1.4 tiles ≈ ${dx})`);
   });
 });
+
+describe('Spine Aim / AttackAim capability (generic, not character-hardcoded)', () => {
+  function spineStore(animations, anims, hits = {}) {
+    const entry = {
+      skel: '/s/aim.skel',
+      atlas: '/s/aim.atlas',
+      textures: ['/s/aim.png'],
+      anims,
+      animations,
+      hits,
+    };
+    return {
+      ...store({ spine: true }),
+      spineEntry: () => entry,
+      spine: {
+        acquire: async () => ({ animations: Object.keys(animations).map((name) => ({ name })) }),
+        release() {},
+      },
+    };
+  }
+
+  test('any skeleton with Aim holds aimed base between shots, uses AttackAim on follow-ups, and resets cleanly', async () => {
+    const assets = spineStore(
+      { Idle: 2, Aim: 2, Attack: 0.72, AttackAim: 0.72 },
+      { idle: 'Idle', attack: { begin: null, loop: 'Attack', end: null } },
+      { Attack: [0.32], AttackAim: [0.32] },
+    );
+    const v = new UnitView(
+      fakeViewCtx(fake.P, { assets, cam }),
+      { id: 31, side: 'ally', kind: 'chess', defId: 'char_x_demo_marksman', spine: 'char_x_demo_marksman', x: 5, y: 12, maxHp: 1000, atkInterval: 1.2 },
+      {},
+    );
+    const target = { alive: true, x: 7, y: 12 };
+    try {
+      await tick(); await tick();
+      assert.ok(v.actor, 'Spine actor loaded');
+      assert.equal(v._clipNames().get('Aim'), false);
+      assert.equal(v._clipNames().get('AttackAim'), false);
+      assert.equal(v.actor.base, 'idle');
+
+      // First shot raises into Attack, then transitions to Aim while the target stays alive.
+      v.onAttack(target, 1.0, 'orb');
+      assert.equal(v.actor.current, 'Attack');
+      v.sync({ x: 5, y: 12, hp: 1000, maxHp: 1000, sp: 0, spMax: 0, flags: 0, anim: 0 }, 1.1);
+      assert.equal(v.actor.base, 'aim');
+      v.actor.update(1.0);
+      assert.equal(v.actor.current, 'Aim');
+
+      // Follow-up shot while aimed plays AttackAim.
+      v.onAttack(target, 2.2, 'orb');
+      assert.equal(v.actor.current, 'AttackAim');
+
+      // Target dies -> returns to idle.
+      target.alive = false;
+      v.sync({ x: 5, y: 12, hp: 1000, maxHp: 1000, sp: 0, spMax: 0, flags: 0, anim: 0 }, 2.3);
+      assert.equal(v.actor.base, 'idle');
+
+      // Firing window expiry -> returns to idle even with a live target.
+      const target2 = { alive: true, x: 7, y: 12 };
+      v.onAttack(target2, 5.0, 'orb');
+      v.sync({ x: 5, y: 12, hp: 1000, maxHp: 1000, sp: 0, spMax: 0, flags: 0, anim: 0 }, 5.1);
+      assert.equal(v.actor.base, 'aim');
+      v.sync({ x: 5, y: 12, hp: 1000, maxHp: 1000, sp: 0, spMax: 0, flags: 0, anim: 0 }, 8.0);
+      assert.equal(v.actor.base, 'idle');
+
+      // die() and respawn() clear aimTarget.
+      v.onAttack(target2, 9.0, 'orb');
+      assert.equal(v.aimTarget, target2);
+      v.die();
+      assert.equal(v.aimTarget, null);
+      v.revive();
+      v.onAttack(target2, 10.0, 'orb');
+      assert.equal(v.aimTarget, target2);
+      v.respawn({ ...v.info });
+      assert.equal(v.aimTarget, null);
+    } finally { v.destroy(); }
+  });
+
+  test('a skeleton without Aim stays in idle between shots and omits Aim clips from _clipNames', async () => {
+    const assets = spineStore(
+      { Idle: 2, Attack: 0.72 },
+      { idle: 'Idle', attack: { begin: null, loop: 'Attack', end: null } },
+      { Attack: [0.32] },
+    );
+    const v = new UnitView(
+      fakeViewCtx(fake.P, { assets, cam }),
+      { id: 32, side: 'ally', kind: 'chess', defId: 'char_x_demo_plain', spine: 'char_x_demo_plain', x: 5, y: 12, maxHp: 1000, atkInterval: 1.2 },
+      {},
+    );
+    try {
+      await tick(); await tick();
+      assert.ok(v.actor);
+      assert.equal(v._clipNames().has('Aim'), false);
+      assert.equal(v._clipNames().has('AttackAim'), false);
+      v.onAttack({ alive: true, x: 7, y: 12 }, 1.0, 'orb');
+      v.sync({ x: 5, y: 12, hp: 1000, maxHp: 1000, sp: 0, spMax: 0, flags: 0, anim: 0 }, 1.1);
+      assert.equal(v.actor.base, 'idle');
+    } finally { v.destroy(); }
+  });
+
+  test('skill attack clips keep priority over AttackAim while a skill is active', async () => {
+    const assets = spineStore(
+      { Idle: 2, Aim: 2, Attack: 0.72, AttackAim: 0.72, Skill_Begin: 0.3, Skill_Loop: 0.8, Skill_End: 0.3 },
+      {
+        idle: 'Idle',
+        attack: { begin: null, loop: 'Attack', end: null },
+        skill: { begin: 'Skill_Begin', loop: 'Skill_Loop', end: 'Skill_End', index: 0, idle: null },
+      },
+      { Attack: [0.32], AttackAim: [0.32], Skill_Loop: [0.4] },
+    );
+    const v = new UnitView(
+      fakeViewCtx(fake.P, { assets, cam }),
+      { id: 33, side: 'ally', kind: 'chess', defId: 'char_x_demo_skill', spine: 'char_x_demo_skill', x: 5, y: 12, maxHp: 1000, atkInterval: 1.2 },
+      {},
+    );
+    try {
+      await tick(); await tick();
+      v.actor.setBase('aim');
+      assert.equal(v.actor._attackClip()?.loop, 'AttackAim');
+      v.actor.setSkill(true);
+      assert.equal(v.actor._attackClip()?.loop, 'Skill_Loop');
+    } finally { v.destroy(); }
+  });
+});
