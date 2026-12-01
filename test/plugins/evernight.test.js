@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../server/data.js';
-import { createPluginRegistry } from '../../server/plugins/registry.js';
 import { buildContentSet } from '../../server/plugins/contentSet.js';
 import { makeBattle, enemyRec } from '../helpers/battleHarness.js';
+import { fixture } from '../helpers/contentFixtures.js';
 import { DataSource } from '../../server/sim/simdata.js';
 import { PlayerPieces } from '../../server/match/player/pieces.js';
 
@@ -29,20 +30,26 @@ test('prep placement puts the deployable in front and falls back to hand if bloc
   assert.equal(hand[0]?.id, tokenId, 'occupied front tile leaves the piece in hand');
 });
 
-function composedData() {
-  const registry = createPluginRegistry({
-    publicDir: path.join(ROOT, 'public'),
-    packsDir: path.join(ROOT, 'packs'),
-    pluginsDir: path.join(ROOT, 'plugins'),
-    dataDir: path.join(ROOT, 'data'),
-  });
-  const set = buildContentSet({ registry, ids: ['currency-protocol', 'hsr-evernight-test'] });
+function composedData(t) {
+  const f = fixture(t);
+  // CI checks out plugin definitions without the separately distributed media ZIP.
+  // Compose the actual gameplay records in a media-free fixture so these battle tests
+  // do not depend on ignored local art; plugin packaging checks validate the media.
+  for (const pluginId of ['currency-protocol', 'hsr-evernight-test']) {
+    const root = path.join(ROOT, 'plugins', pluginId);
+    const { assets: _assets, ...manifest } = JSON.parse(fs.readFileSync(path.join(root, 'plugin.json'), 'utf8'));
+    manifest.permissions = manifest.permissions.filter(permission => permission !== 'assets.add');
+    const files = [...(manifest.data ?? []), ...(manifest.operators ?? []), ...Object.values(manifest.i18n ?? {})];
+    f.put(pluginId, manifest, Object.fromEntries(files.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')])));
+    assert.equal(fs.existsSync(path.join(f.dir, 'plugins', pluginId, 'assets')), false);
+  }
+  const set = buildContentSet({ registry: f.registry, ids: ['currency-protocol', 'hsr-evernight-test'] });
   assert.deepEqual(set.problems, []);
   return new DataSource(set.data);
 }
 
-test('Evernight uses a preplaced blocking jellyfish deployable', () => {
-  const h = makeBattle({ data: composedData(), units: [
+test('Evernight uses a preplaced blocking jellyfish deployable', t => {
+  const h = makeBattle({ data: composedData(t), units: [
     { uid: 'evernight', chessId: id, row: 10, col: 5 },
     { kind: 'token', tokenId, ownerUid: 'evernight', row: 10, col: 6 },
   ] });
@@ -66,8 +73,8 @@ test('Evernight uses a preplaced blocking jellyfish deployable', () => {
   assert.equal(clusters[0].alive, true, 'the deployable returns after its 40-second timer');
 });
 
-test('skill heals and hastens only its own cluster', () => {
-  const h = makeBattle({ data: composedData(), units: [
+test('skill heals and hastens only its own cluster', t => {
+  const h = makeBattle({ data: composedData(t), units: [
     { uid: 'evernight-a', chessId: id, row: 10, col: 5 },
     { uid: 'evernight-b', chessId: id, row: 10, col: 8 },
     { kind: 'token', tokenId, ownerUid: 'evernight-a', row: 10, col: 6 },
@@ -90,8 +97,8 @@ test('skill heals and hastens only its own cluster', () => {
   assert.equal(own.s.aspd, ownBefore);
 });
 
-test('Evernight AUTO skill activates at full SP even without an enemy', () => {
-  const h = makeBattle({ data: composedData(), units: [
+test('Evernight AUTO skill activates at full SP even without an enemy', t => {
+  const h = makeBattle({ data: composedData(t), units: [
     { uid: 'evernight', chessId: id, row: 10, col: 5 },
     { kind: 'token', tokenId, ownerUid: 'evernight', row: 10, col: 6 },
   ] });
@@ -106,10 +113,10 @@ test('Evernight AUTO skill activates at full SP even without an enemy', () => {
   assert.ok(cluster.hp > cluster.s.maxHp / 2);
 });
 
-test('jellyfish cluster attacks nearby enemies', () => {
+test('jellyfish cluster attacks nearby enemies', t => {
   const data = new DataSource({ enemies: {
     enemy_evernight_probe: enemyRec({ key: 'enemy_evernight_probe', hp: 10000, def: 0, atk: 0, speed: 0 }),
-  } }, composedData());
+  } }, composedData(t));
   const h = makeBattle({ data, units: [
     { uid: 'evernight', chessId: id, row: 10, col: 5 },
     { kind: 'token', tokenId, ownerUid: 'evernight', row: 10, col: 6 },

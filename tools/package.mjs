@@ -150,8 +150,8 @@ const CURRENCY_PROTOCOL_FILES = [
 /** Only these repository-owned plugin resources ship. Plugin media is distributed separately. */
 export const isPluginResource = (rel) => rel === 'plugins/README.md' || rel === 'plugins/AGENTS.md'
   || rel.startsWith('plugins/_template/') || MARCH7_FILES.includes(rel)
-  || ANAXA_FILES.includes(rel) || EVERNIGHT_FILES.includes(rel) || CURRENCY_PROTOCOL_FILES.includes(rel);
-  || ANAXA_FILES.includes(rel) || WELT_FILES.includes(rel) || HYSILENS_FILES.includes(rel)
+  || ANAXA_FILES.includes(rel) || EVERNIGHT_FILES.includes(rel)
+  || WELT_FILES.includes(rel) || HYSILENS_FILES.includes(rel)
   || CURRENCY_PROTOCOL_FILES.includes(rel);
 /** Research tables read at run time: server/sim/nodeData.js (the Node sim's fallback) and tools/fetch-assets.mjs. */
 export const RUNTIME_RESEARCH = ['sources/arknights/03-operators.json', 'sources/arknights/05-enemies.json', 'sources/arknights/05-maps.json', 'sources/arknights/07-assets.json'];
@@ -175,8 +175,8 @@ const NOT_TRACKED_SHIP = ['public/dev/', 'public/assets/', 'public/fonts/', 'pub
 export const PLAYER_NPM_SCRIPTS = ['start', 'setup', 'doctor', 'launch', 'postinstall', 'vendor', 'assets'];
 /** Markdown copied into the zip. Relative links to anything else are rewritten at stage time. */
 export const PLAYER_MARKDOWN = [
-  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...ANAXA_FILES, ...EVERNIGHT_FILES, ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
-  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...ANAXA_FILES, ...WELT_FILES, ...HYSILENS_FILES,
+  ...ROOT_FILES, ...PLAYER_DOCS, ...MARCH7_FILES, ...ANAXA_FILES, ...EVERNIGHT_FILES,
+  ...WELT_FILES, ...HYSILENS_FILES,
   ...CURRENCY_PROTOCOL_FILES, 'plugins/README.md', 'plugins/AGENTS.md',
 ].filter((f) => f.endsWith('.md'));
 /** Where a packaged doc link points when the file itself is not in the zip. */
