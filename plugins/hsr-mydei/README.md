@@ -16,10 +16,12 @@ For reference, the original kit also includes the basic attack 踏破征途的�
 
 The model uses the 1404 archive's Spine 3.8 rig and idle with battle-specific punch, skill and downed animations. Rebuild it with `python3 local-art/mydei-spine-3.8/build-media.py <1404-archive.zip>`. The shop, avatar and detail screens use the portrait, icon and splash art from the [BWIKI character page](https://wiki.biligame.com/sr/万敌). [Download the splash art](https://patchwiki.biligame.com/images/sr/6/62/tqa52hs54f5ktkz1p2oaw0rlqghzr3s.png)
 
-The character's Chinese battle lines play on these events. [BWIKI voice catalogue](https://wiki.biligame.com/sr/万敌/语音)
+The character's Chinese battle lines play on these events. [BWIKI voice catalogue](https://wiki.biligame.com/sr/万敌/语音) · [Fandom Chinese voice-overs](https://honkai-star-rail.fandom.com/wiki/Mydei/Voice-Overs/Chinese)
 
-| Event | Download |
+| Event | Source |
 | --- | --- |
+| Selection (`select`) | Battle Begins: Weakness Break 01 (`VO_ZH_Mydei_Battle_Begins_-_Weakness_Break_01.ogg`) |
+| Deployment (`place`) | Return to Battle 01 (`VO_ZH_Mydei_Return_to_Battle_01.ogg`) |
 | Battle start | [回合开始·一](https://patchwiki.biligame.com/images/sr/e/e0/0zxnh2h0vq0ffu5lpam84hk56svmjl5.mp3) |
 | Basic attack | [普攻](https://patchwiki.biligame.com/images/sr/f/fc/as9qi14bt19nrtp85rhcjaustbn9agn.mp3) |
 | Skill (two variants) | [战技·一](https://patchwiki.biligame.com/images/sr/f/f1/kym7dclc4we7vx7a6r4ctqfmwykx9gt.mp3) · [战技·二](https://patchwiki.biligame.com/images/sr/0/08/m56iyk6qfeghfduylykiypkoncuizjb.mp3) |

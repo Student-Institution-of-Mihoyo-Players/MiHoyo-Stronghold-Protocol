@@ -42,7 +42,7 @@ const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.st
   'handoff/notes.md', 'pv/movie.mp4', '3，9，11回合情况/notes.txt', 'docs/research/10-networking-hosting.md',
   'test/helpers/other.js', 'test/helpers/battleHarness.js/extra', 'test/e2e/out/private.png',
   'plugins/hsr-march-test/assets/art/march7/avatar.png', 'plugins/hsr-march-test/fx/ice-hit-v2.png', 'plugins/hsr-march-test/voice/local.ogg',
-  'plugins/hsr-anaxa-test/assets/art/anaxa/avatar.png', 'plugins/hsr-anaxa-test/assets/spine/anaxa/anaxa.skel',
+  'plugins/hsr-anaxa-test/assets/art/anaxa/avatar.png', 'plugins/hsr-anaxa-test/assets/spine/anaxa/anaxa.skel', 'plugins/hsr-anaxa-test/voice/select.ogg',
   'plugins/hsr-evernight-test/assets/art/evernight/jellyfish-cluster-v5.png',
   'plugins/hsr-welt/assets/art/welt/avatar.png', 'plugins/hsr-welt/assets/spine/welt/welt.skel', 'plugins/hsr-welt/voice/local.ogg',
   'plugins/hsr-hysilens/assets/spine/hysilens/hysilens.skel', 'plugins/hsr-hysilens/voice/local.ogg',

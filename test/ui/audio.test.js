@@ -719,6 +719,76 @@ describe('operator battle voice', () => {
     }
   });
 
+  test('each HSR operator provides select, place, attack and skill1 lines through the voice channel', () => {
+    for (const id of ['anaxa-test', 'evernight-test', 'hysilens', 'march-test', 'mydei', 'welt']) {
+      const dir = path.join(ROOT, 'plugins/hsr-' + id);
+      const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(dir, 'plugin.json')));
+      const { charId, art } = JSON.parse(readFileSync(path.join(dir, operators[0])));
+      const voiceId = art?.assets?.voice ?? charId;
+      const lockFiles = JSON.parse(readFileSync(path.join(dir, 'plugin.lock.json'))).files;
+      const bank = audio.voice?.[voiceId] ?? {};
+      for (const slot of ['select', 'place', 'attack', 'skill1']) {
+        const raw = bank[slot];
+        const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+        assert.ok(list.length > 0, `${id}: missing voice slot ${slot}`);
+        for (const file of list) assert.ok(lockFiles[file], `${id}: ${file} missing from plugin.lock.json`);
+      }
+
+      const makeManager = () => {
+        const manager = new AudioManager({ getManifest: () => ({ audio }) });
+        manager.ctx = {};
+        manager.voiceGain = {};
+        manager.voiceGate = new VoiceGate({ gapMs: 0 });
+        manager.setVoiceLang('cn');
+        manager._playUnitUrl = () => {};
+        const played = [];
+        manager._playVoice = (url) => played.push(url);
+        return { manager, played };
+      };
+
+      const inSlot = (slot, url) => {
+        const raw = bank[slot];
+        return (Array.isArray(raw) ? raw : [raw]).includes(url);
+      };
+
+      // select
+      {
+        const { manager, played } = makeManager();
+        assert.equal(manager.voice(voiceId, 'select'), true, `${id}: select`);
+        assert.equal(played.length, 1, `${id}: select played`);
+        assert.ok(inSlot('select', played[0]), `${id}: select url`);
+      }
+      // place (second deploy in battle uses place)
+      {
+        const { manager, played } = makeManager();
+        manager.setFieldUnits([{ id: 1, side: 'ally', spine: charId, voice: voiceId, kind: 'op' }]);
+        manager.startVoiceDone = true;
+        manager.handleBattleEvents([['deploy', 1]]);
+        assert.equal(played.length, 1, `${id}: place played`);
+        assert.ok(inSlot('place', played[0]), `${id}: place url`);
+      }
+      // attack (hostile basic attack)
+      {
+        const { manager, played } = makeManager();
+        manager.setFieldUnits([
+          { id: 1, side: 'ally', spine: charId, voice: voiceId, kind: 'op' },
+          { id: 2, side: 'enemy', spine: 'target' },
+        ]);
+        manager.handleBattleEvents([['atk', 1, 2, 'none']]);
+        assert.equal(played.length, 1, `${id}: attack played`);
+        assert.ok(inSlot('attack', played[0]), `${id}: attack url`);
+      }
+      // skill1
+      {
+        const { manager, played } = makeManager();
+        manager.setFieldUnits([{ id: 1, side: 'ally', spine: charId, voice: voiceId, kind: 'op' }]);
+        manager.handleBattleEvents([['skill', 1, 1]]);
+        assert.equal(played.length, 1, `${id}: skill1 played`);
+        assert.ok(inSlot('skill1', played[0]), `${id}: skill1 url`);
+      }
+    }
+  });
+
   test('Evernight selects Chinese or English lines, including her downed voice', () => {
     const { assets: { audio }, operators } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test/plugin.json')));
     const { charId } = JSON.parse(readFileSync(path.join(ROOT, 'plugins/hsr-evernight-test', operators[0])));
