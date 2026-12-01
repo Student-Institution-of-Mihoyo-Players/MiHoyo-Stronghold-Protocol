@@ -6,8 +6,24 @@
       "bond_x_currency_protocol_chimera_garden": {
         "name": "Beast Garden"
       },
+      "bond_x_currency_protocol_damage_over_time": {
+        "name": "Damage over Time",
+        "desc": "Members apply damage over time with their skills."
+      },
       "bond_x_currency_protocol_express_rail": {
         "name": "Trailblaze Silver Rail"
+      },
+      "bond_x_currency_protocol_area_attack": {
+        "name": "Area Attack",
+        "desc": "Members can damage multiple enemies."
+      },
+      "bond_x_currency_protocol_follow_up": {
+        "name": "Follow-Up",
+        "desc": "Follow-Up style bond."
+      },
+      "bond_x_currency_protocol_guard": {
+        "name": "Guard",
+        "desc": "Guard style bond."
       },
       "bond_x_currency_protocol_grand_restaurant": {
         "name": "The Grand Restaurant",
@@ -16,6 +32,18 @@
       "bond_x_currency_protocol_counter": {
         "name": "Counter",
         "desc": "Combat style bond. Counts deployed members."
+      },
+      "bond_x_currency_protocol_summon": {
+        "name": "Summon",
+        "desc": "Summon bond."
+      },
+      "bond_x_currency_protocol_dreamweave": {
+        "name": "Dreamweave",
+        "desc": "Dreamweave bond."
+      },
+      "bond_x_currency_protocol_combo": {
+        "name": "Combo",
+        "desc": "Combo bond."
       }
     }
   }

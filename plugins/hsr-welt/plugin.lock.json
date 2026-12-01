@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-welt",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "a712167aebec44ccb4ff6f59d60e6a4458223e25d2eb3f40986730f91ed2d687",
-      "bytes": 3166
+      "sha256": "f840b90e7c02b303500f67c92b23e222a62f3c88677260d8f3eb8bd03707f522",
+      "bytes": 3336
     },
     "assets/art/welt/avatar.png": {
       "sha256": "682d710d08743f9a841ff2af99b2ff1661b81b6a2856e05a70f78c69c8b98115",
@@ -33,16 +33,20 @@
       "bytes": 161115
     },
     "operators/hsr_welt.json": {
-      "sha256": "8a9fd30f29d36eb80bcd3e10eee4e27586160027ef8ae861e29b9a59bc316a45",
-      "bytes": 3944
+      "sha256": "76afe7ff033660f7bac7f4efff668bb89fec1ebbebaaaa58ad98f4dd78546fab",
+      "bytes": 3293
     },
     "plugin.json": {
-      "sha256": "b36351062a6a7c3c2e7d2b52b57c11ad9ed7872be3590260db228cd473728c5a",
-      "bytes": 1918
+      "sha256": "47d2470e639e480a61422d2a754c307d5c2a194ee35deebda10a02c64f0d7c20",
+      "bytes": 2242
     },
     "voice/VO_ZH_Welt_Basic_ATK_01.ogg": {
       "sha256": "8fb872bd9162f1a58d2e4469fe32e85aa76092c411826c69a0f39e6d6bf55876",
       "bytes": 23564
+    },
+    "voice/VO_ZH_Welt_Basic_ATK_02.ogg": {
+      "sha256": "ea0737014fe531b41f8439d0b84dcd08fc516b0d435cbbc3bce8f918650410d9",
+      "bytes": 27927
     },
     "voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg": {
       "sha256": "b728e7dc5ef59f5a31ca2139cd1d9bb40be3e2abd2863d2e8a4cedbc8f4d5bb8",
@@ -51,6 +55,14 @@
     "voice/VO_ZH_Welt_Battle_Won_01.ogg": {
       "sha256": "0210532f693a7e6765e67710962ffb363d66bc8b2b0079f2ffba8e0a8d7460c8",
       "bytes": 71218
+    },
+    "voice/VO_ZH_Welt_Return_to_Battle_01.ogg": {
+      "sha256": "3056400ae5fd41646986271e4dc9c3cb6ac742a99ab52e6c0a7bc1696b1e7483",
+      "bytes": 45007
+    },
+    "voice/VO_ZH_Welt_Turn_Begins_01.ogg": {
+      "sha256": "eda1130340d007a9070d220daf638b0bd10707f4a9c28c18ae6a0e10ced0b1af",
+      "bytes": 41743
     },
     "voice/VO_ZH_Welt_Ultimate_-_Activate_01.ogg": {
       "sha256": "7707bedd723d74902db1cdb016f627aaefea5f872073dbe125451b9b5523615a",
@@ -63,6 +75,10 @@
     "voice/VO_ZH_Welt_Ultimate_-_Unleash_01_2x.ogg": {
       "sha256": "28eab5e430800a3f34d765ffd37c3ebc13c11d37fd08f5d567ef995c969fcb97",
       "bytes": 148778
+    },
+    "voice/downed.mp3": {
+      "sha256": "ebbb0ba3e703ce505fdf98fc0de5f65d3e2a5e1b271a8efcf91d12294b9c192e",
+      "bytes": 126553
     }
   },
   "spine": {

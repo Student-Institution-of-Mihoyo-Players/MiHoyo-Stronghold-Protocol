@@ -1,0 +1,19 @@
+{
+  "records": 1,
+  "entries": [
+    {
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_follow_up",
+      "value": {
+        "name": "追击",
+        "desc": "追击流派羁绊。",
+        "thresholds": [
+          1
+        ],
+        "countMode": "BOARD",
+        "isCore": false,
+        "weight": 0
+      }
+    }
+  ]
+}

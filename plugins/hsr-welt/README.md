@@ -1,23 +1,25 @@
 # HSR · Welt Yang
 
-Welt is a tier-3 high-ground Core Caster with the Support bond (助力). His ranged attacks deal Arts damage. Gravitational Shock rolls a 25% chance to stun a surviving enemy for 0.8 seconds whenever Welt successfully deals Arts damage.
+Welt is a tier-1 high-ground Core Caster with the Trailblaze Silver Rail and Area Attack bonds. Both forms have the same ten-tile attack grid. Basic attacks deal full Arts damage to the target and 50% damage to all other enemies within one tile of it.
 
-Gravitational Singularity automatically casts when Welt has 18 SP and a target in range. He starts with 12 SP. The black hole stays where the priority enemy was at cast time. For five seconds, targetable enemies within 1.5 tiles have 45% lower movement speed. Enemies entering the area are picked up by the next pulse. The ground ring shows the slow area. The renderer draws the black shadow and white accretion disk in code and distorts the nearby battlefield around the shadow. Both regular and elite Welt use the same kit. Balance, rarity and bond are provisional ([ASSUMED]).
+Simulated Black Hole costs 20 SP, starts with 2 SP, and recovers SP automatically. The skill lasts ten seconds and keeps Welt's normal attack range. Its stationary field slows enemies within 1.5 tiles of the original target by 45%, including later arrivals. After the skill ends, a five-second cooldown prevents another cast even if his SP is full. [ASSUMED] The slow strength and radius follow the existing prototype.
 
 ## Play
 
-Enable **HSR · Welt Yang** in the room's Plugins panel. Reach shop level 3, refresh for Welt, then deploy him on high ground facing the approaching enemies. For a quick check, run the dummy scenario in Plugin Studio and replay the battle past six seconds.
+Enable **Currency Protocol** and **HSR · Welt Yang** in the room's Plugins panel. Refresh for Welt, then deploy him on high ground facing the approaching enemies. For a quick check, run the dummy scenario in Plugin Studio and replay the battle past eighteen seconds.
 
 The battle model uses the supplied Spine 4.1 standing idle and a locally authored `Attack` clip. The `OnAttack` marker releases a yellow projectile with a row of glowing dots from the raised hand. Run `node local-art/welt-spine-4.1/build-attack.mjs <original-welt.skel>` from the repository root to rebuild the attack clip from the original rig.
 
 The character artwork (`assets/art/welt/avatar.png`, `portrait.png`, and `illust.png`) is cropped and scaled from Welt's official splash art on the [Honkai: Star Rail BWIKI](https://wiki.biligame.com/sr/%E7%93%A6%E5%B0%94%E7%89%B9).
 
-To restore the artwork, Spine model and Chinese voices to a clean checkout or release, install `hsr-welt-1.0.0-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-welt`. To install a complete standalone plugin ZIP, use `node tools/plugin.mjs install <path-to-zip>` with this fork's renderer and simulation changes present.
+To restore the artwork, Spine model and Chinese voices to a clean checkout or release, install `hsr-welt-1.0.3-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-welt`. To install a complete standalone plugin ZIP, use `node tools/plugin.mjs install <path-to-zip>` with this fork's renderer and simulation changes present.
 
 ## Chinese battle voices
 
-The local plugin uses six clips from the [Fandom Chinese voice-over index](https://honkai-star-rail.fandom.com/wiki/Welt/Voice-Overs/Chinese). The first operator to deploy speaks the opening line if it is Welt. On each black hole cast, the voice bank picks one of three variants: Ultimate Unleash at normal speed, Ultimate Unleash at 2×, or Ultimate Activate. The 2× clip is a voice variant. Perfect battle results use Battle Won if Welt is selected as the settlement speaker.
+The local plugin uses nine clips from the [Fandom Chinese voice-over index](https://honkai-star-rail.fandom.com/wiki/Welt/Voice-Overs/Chinese) plus the downed line from BWIKI. Turn Begins 01 plays on selection (`select`) and Return to Battle 01 plays on deployment (`place`). The first operator to deploy speaks the opening line if it is Welt. Basic attacks randomly select between Basic ATK 01 and 02 on the voice channel (`attack`). On each black hole cast, the voice bank picks one of three variants: Ultimate Unleash at normal speed, Ultimate Unleash at 2×, or Ultimate Activate. The 2× clip is a voice variant. Perfect battle results use Battle Won if Welt is selected as the settlement speaker.
 
-Choose **Chinese** in the voice settings and reapply the plugin in a room that already had it enabled. The basic attack line uses SFX volume. Opening, skill, and settlement lines use voice volume.
+Choose **Chinese** in the voice settings and reapply the plugin in a room that already had it enabled. All battle lines use the voice channel and voice volume.
 
 The media ZIP contains the Git-ignored files under `assets/art/welt/`, `assets/spine/welt/` and `voice/`. Run `node tools/plugin.mjs pack hsr-welt --zip` after replacing media to refresh the lock and local installation ZIP.
+
+The Chinese downed line uses the die voice slot. [BWIKI voice source](https://wiki.biligame.com/sr/瓦尔特/语音)

@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-mydei",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "e506f66dc5aa9ad431991db510d84342eb1c911f4ec9f392a9e1f105eba5f3ce",
-      "bytes": 2954
+      "sha256": "80e531be123e26ae377602ae06239e0e7d144985024099b20cc6e20baf3d0126",
+      "bytes": 3253
     },
     "assets/art/mydei/avatar.png": {
       "sha256": "6a30629ed687531e2710305f5e89ac0d0124cfb816fa16dcfccf0ea9457e15be",
@@ -41,8 +41,8 @@
       "bytes": 2511
     },
     "plugin.json": {
-      "sha256": "040499de44819354ba400a4a2d4adf5d1040f55eb15da7427dd8c61004da3e84",
-      "bytes": 1664
+      "sha256": "d75c8ba706bdbd128ae0d5dd5ab34283d05ffb5b154eb2d792d2f81195e73bfb",
+      "bytes": 1640
     },
     "voice/attack.mp3": {
       "sha256": "9c8f0fe09814a1c2035ed73505e6ddfd65089624961d6537d2fa77f680487f16",
@@ -51,6 +51,14 @@
     "voice/down.mp3": {
       "sha256": "751de9a1723b87e27524ac78c5e0327276f6b14cc1945797d58cebed4eb14fd3",
       "bytes": 81644
+    },
+    "voice/place.ogg": {
+      "sha256": "cf34b679fa1e6de6edbfece06c07087254130cab4135de8512a20c126b5c4689",
+      "bytes": 86595
+    },
+    "voice/select.ogg": {
+      "sha256": "9332dbea94211b1c0f5f782b34ca3742a49ee228893509a0949de61e1928990c",
+      "bytes": 81896
     },
     "voice/skill-1.mp3": {
       "sha256": "c148c511030a1c7ce1718fcab2acbde824a4d0b196a1304a3a9321e11ca6d510",

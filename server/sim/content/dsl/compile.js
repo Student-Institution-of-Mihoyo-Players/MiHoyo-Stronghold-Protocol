@@ -96,6 +96,7 @@ function compileAttack(atk, env) {
 
 function compileSkill(sk, env) {
   const spec = {};
+  if (sk.endCooldown != null) spec.endCooldown = sk.endCooldown;
   if (sk.kind) spec.kind = sk.kind;
   if (typeof sk.id === 'string') spec.id = sk.id;
   for (const k of ['duration', 'ammo', 'spCost', 'initSp']) {
@@ -134,6 +135,8 @@ function compileTrait(tr, env) {
       duration: tr.onHitStatus.duration != null ? resolveValue(tr.onHitStatus.duration, env, null) : undefined,
     };
   }
+  if (tr.splashRadius != null) out.splashRadius = baked('skill.attack.splashRadius', tr.splashRadius, env);
+  if (tr.splashScale != null) out.splashScale = baked('skill.attack.atkScale', tr.splashScale, env);
   if (tr.mods) out.mods = resolveMods(tr.mods, env, null);
   return Object.keys(out).length ? out : null;
 }

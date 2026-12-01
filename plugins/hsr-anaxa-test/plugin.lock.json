@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-anaxa-test",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "238b79584f79d11ee082f202f08aee702437e14805e6ace5bb04c288bd880102",
-      "bytes": 2593
+      "sha256": "789b64adc04586221952525b6ff8828342077b5e687f14a77b5ef77e86c27bf2",
+      "bytes": 2754
     },
     "assets/art/anaxa/avatar.png": {
       "sha256": "b695c7b0c60201557aa99b2e64e01dcdbe93ef527a1ff6ea717b9705513077d4",
@@ -19,6 +19,10 @@
     "assets/art/anaxa/shop-portrait.png": {
       "sha256": "1b268f956c14682f13fcfdd2c4de4a99fcc5ff060b2a3b1a0042e65edbaf372d",
       "bytes": 187490
+    },
+    "assets/audio/downed.mp3": {
+      "sha256": "a47b856f779abcec2271bd0c6422a07c6c02eac31c2a7ceb863233fb14b3c837",
+      "bytes": 78764
     },
     "assets/spine/anaxa/1405.png": {
       "sha256": "ce0d01d13be55980fe41f1ed6df5275c5991b7b50b93bf0876b994f23546fdda",
@@ -37,12 +41,36 @@
       "bytes": 141812
     },
     "data/operator.json": {
-      "sha256": "aca6e6b10ca1ef9133e1302c9cd68f6c1b10f573a93a1f94b6a34b2b15e717e6",
-      "bytes": 1347
+      "sha256": "acdcc443151d844bf41bd9178fcf15f2dd702751085f9bfbd57e0bf046fe790f",
+      "bytes": 1448
     },
     "plugin.json": {
-      "sha256": "ac8c1fd72b6c90269b1e1dde1ce01cf816e3a5ad87545baba48a5ab87842d185",
-      "bytes": 1113
+      "sha256": "932125ecdbe20c95f73e5e413c990ca6bdfda34306848bde825874b194258878",
+      "bytes": 1538
+    },
+    "voice/attack-01.ogg": {
+      "sha256": "8276bd6a0286d5ed158da685bbb0ef808f09525c38e85a032b802037dfe62b31",
+      "bytes": 40919
+    },
+    "voice/attack-02.ogg": {
+      "sha256": "f06a170a1e965e939635656b43bf61b112a3ca784855f7f758951e3e4dfa7dcf",
+      "bytes": 25264
+    },
+    "voice/place.ogg": {
+      "sha256": "213d1782e3681d32a6e43d8b2de2b3572bd6a2bce78e834b17a1dd410fd5e077",
+      "bytes": 79001
+    },
+    "voice/select.ogg": {
+      "sha256": "8291819b17515fddbd63d0269bc5a94acfeaa45643320de7db0fb7c9f6b861b4",
+      "bytes": 50428
+    },
+    "voice/skill-01.ogg": {
+      "sha256": "576dae96b184efc09146b136efbbbe8402d02b61cfd3e046a3ac3db7b33e20f4",
+      "bytes": 60711
+    },
+    "voice/skill-02.ogg": {
+      "sha256": "89b4a7c1b118cb3a03ae4379c9e99bff0f3eb3a55e07daf03a536366de8fdbe3",
+      "bytes": 54144
     }
   },
   "spine": {

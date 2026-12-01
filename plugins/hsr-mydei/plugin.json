@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 万敌",
     "en": "HSR · Mydei"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -57,19 +57,15 @@
     "audio": {
       "voice": {
         "char_x_hsr_mydei_one": {
+          "select": "voice/select.ogg",
+          "place": "voice/place.ogg",
           "start": "voice/start.mp3",
           "attack": "voice/attack.mp3",
           "skill1": [
             "voice/skill-1.mp3",
             "voice/skill-2.mp3"
-          ]
-        }
-      },
-      "sfx": {
-        "units": {
-          "char_x_hsr_mydei_one": {
-            "die": "voice/down.mp3"
-          }
+          ],
+          "die": "voice/down.mp3"
         }
       }
     }

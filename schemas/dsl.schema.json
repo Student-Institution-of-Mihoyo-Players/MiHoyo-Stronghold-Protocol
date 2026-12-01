@@ -641,6 +641,7 @@
     },
     "skill": {
       "type": "object",
+      "allOf": [{ "if": { "required": ["endCooldown"] }, "then": { "required": ["kind"], "properties": { "kind": { "const": "duration" } } } }],
       "additionalProperties": false,
       "if": {
         "required": ["attack"],
@@ -650,6 +651,7 @@
       },
       "then": { "required": ["kind"], "properties": { "kind": { "const": "duration" } } },
       "properties": {
+        "endCooldown": { "type": "number", "minimum": 0 },
         "kind": { "$ref": "#/definitions/skillKind" },
         "id": { "type": "string" },
         "duration": { "$ref": "#/definitions/value" },
@@ -749,6 +751,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "splashRadius": { "type": "number", "minimum": 0 },
+        "splashScale": { "type": "number", "minimum": 0 },
         "onHitStatus": { "$ref": "#/definitions/onHitStatus" },
         "mods": { "$ref": "#/definitions/mods" }
       }

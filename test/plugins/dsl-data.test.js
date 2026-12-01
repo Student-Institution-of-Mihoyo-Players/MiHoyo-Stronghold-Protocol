@@ -121,24 +121,68 @@ test('Mydei pays HP once to strike his surrounding tiles in either form', (t) =>
   }
 });
 
-test('Hysilens swings for physical damage and her song follows only the enemies in range at the cast', (t) => {
+function characterContent(t, id) {
   const f = fixture(t);
-  const source = new URL('../../plugins/hsr-hysilens/', import.meta.url);
+  const source = new URL('../../plugins/' + id + '/', import.meta.url);
   const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, source), 'utf8'));
+  const currency = read('../currency-protocol/plugin.json');
+  delete currency.assets;
+  currency.permissions = ['data.add'];
+  const files = [...currency.data, currency.i18n.en];
+  f.put('currency-protocol', currency, Object.fromEntries(files.map(file => [file, read('../currency-protocol/' + file)])));
   const plugin = read('plugin.json');
   delete plugin.assets;
   plugin.permissions = ['data.add', 'dsl'];
-  const id = 'hsr-hysilens';
-  f.put(id, plugin, {
-    'data/operator.json': read('data/operator.json'),
-    'i18n/en.json': read('i18n/en.json'),
-  });
-  const set = buildContentSet({ registry: f.registry, ids: [id] });
+  const docs = [...plugin.operators, ...Object.values(plugin.i18n || {})];
+  f.put(id, plugin, Object.fromEntries(docs.map(file => [file, read(file)])));
+  const set = buildContentSet({ registry: f.registry, ids: ['currency-protocol', id] });
   assert.deepEqual(set.problems, []);
 
+  return set;
+}
+
+test('both March forms block two and hit a single enemy four tiles straight ahead', (t) => {
+  const set = characterContent(t, 'hsr-march-test');
+  for (const form of ['a', 'b']) {
+    const chessId = 'chess_x_hsr_march_test_one_' + form;
+    const rec = set.data.chess[chessId];
+    assert.equal(rec.tier, 1);
+    assert.equal(rec.position, 'MELEE');
+    assert.equal(rec.stats.blockCnt, 2);
+    assert.deepEqual(rec.bonds.map(id => set.data.bonds[id].name), ['开拓银轨', '追击', '守护']);
+    assert.deepEqual(rec.rangeGrid, [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]);
+    const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+      units: [{ chessId, row: 10, col: 5, dir: 'RIGHT' }] });
+    h.step();
+    const march = h.unit(chessId);
+    const dummy = enemyRec({ key: 'dummy', hp: 10000, def: 0, speed: 0 });
+    const spawn = (row, col) => h.b.spawnEnemy(dummy.key, { routeIndex: 0, pos: [row, col], def: dummy });
+    const side = spawn(11, 6);
+    const beyond = spawn(10, 10);
+    const pair = [spawn(10, 9), spawn(10, 9)];
+    const hits = [];
+    h.b.on('damaged', ({ source, target, dmg }) => {
+      if (source === march && dmg.isAttack) hits.push(target);
+    });
+    h.run(3);
+    assert.ok(hits.length > 0);
+    assert.ok(pair.includes(hits[0]));
+    assert.ok(hits.every(target => target === hits[0]));
+    assert.ok(!hits.includes(side) && !hits.includes(beyond));
+    assert.deepEqual(h.b.errors, []);
+  }
+});
+
+test('Hysilens has both bonds and reapplies Tide Strings at the end of her performance', (t) => {
+  const set = characterContent(t, 'hsr-hysilens');
   for (const [form, atk] of [['a', 530], ['b', 680]]) {
     const chessId = `chess_x_hsr_hysilens_one_${form}`;
-    assert.equal(set.data.chess[chessId].position, 'MELEE');
+    const rec = set.data.chess[chessId];
+    assert.equal(rec.position, 'RANGED');
+    assert.equal(rec.profession, 'CASTER');
+    assert.equal(rec.tier, 2);
+    assert.equal(rec.stats.blockCnt, 1);
+    assert.deepEqual(rec.bonds, ['bond_x_currency_protocol_chimera_garden', 'bond_x_currency_protocol_damage_over_time']);
     const h = makeBattle({
       data: new DataSource(set.data),
       units: [{ chessId, row: 10, col: 5 }],
@@ -153,34 +197,37 @@ test('Hysilens swings for physical damage and her song follows only the enemies 
     const attacks = [];
     const pulses = [];
     let castTime = null;
+    let endTime = null;
+    h.b.on('skillEnd', () => { endTime = h.b.time; });
     h.b.on('skillStart', () => { castTime = h.b.time; });
     h.b.on('damaged', ({ source, target, dmg, amount }) => {
       if (source !== unit) return;
-      assert.equal(dmg.type, 'phys');
+      assert.equal(dmg.type, dmg.tags.includes('dot') ? 'phys' : 'arts');
       if (dmg.tags.includes('dot')) pulses.push({ id: target.id, time: h.b.time, amount });
       else if (dmg.isAttack) attacks.push({ time: h.b.time, amount });
     });
 
     h.step(2);
-    assert.equal(attacks[0]?.amount, atk - 100);
+    assert.equal(attacks[0]?.amount, atk);
     assert.equal(castTime, null);
     unit.skill.gainSp(12, 'talent');
     h.runUntil(() => castTime !== null, 1);
     assert.notEqual(castTime, null);
     assert.equal(pulses.length, 0);
-    assert.equal(h.b.relocate(unit, 11, 5), true);
-    const late = spawn(11, 6);
-    h.run(4.25);
-    assert.equal(pulses.length, 8);
+    const late = spawn(10, 7);
+    h.run(6);
+    assert.ok(endTime > castTime);
+    assert.equal(pulses.length, 14);
     for (const enemy of affected) {
       const hits = pulses.filter(({ id }) => id === enemy.id);
-      assert.equal(hits.length, 4);
+      assert.equal(hits.length, 5);
       for (const [i, hit] of hits.entries()) {
-        close(hit.time - castTime, i + 1);
+        close(hit.time, i === 0 ? castTime + 1 : endTime + i);
         close(hit.amount, atk * 0.6 - 100);
       }
     }
-    assert.ok(!pulses.some(({ id }) => id === late.id || id === unaffected.id));
+    assert.equal(pulses.filter(({ id }) => id === late.id).length, 4);
+    assert.ok(!pulses.some(({ id }) => id === unaffected.id));
     assert.ok(attacks.length > 1, 'basic attacks resume after playing the violin');
     assert.ok(attacks.every(({ time }) => time < castTime || time >= castTime + 1.6 - 1e-7));
     assert.deepEqual(h.b.errors, []);
@@ -241,40 +288,60 @@ test('a data-plugin DSL operator fights the same battle on the server and in the
   assert.deepEqual(resultDigest(browser.result()), resultDigest(server.result()));
 });
 
-test('Welt applies a seeded Arts stun and a fixed slow zone that affects later arrivals', (t) => {
-  const f = fixture(t);
-  const welt = JSON.parse(fs.readFileSync(new URL('../../plugins/hsr-welt/operators/hsr_welt.json', import.meta.url), 'utf8'));
-  f.put('hsr-welt', { permissions: ['data.add', 'dsl'], operators: ['welt.json'] }, { 'welt.json': welt });
-  const set = buildContentSet({ registry: f.registry, ids: ['hsr-welt'] });
-  assert.deepEqual(set.problems, []);
+test('Welt deals ranged splash damage and creates a ten-second slow zone with a five-second cooldown', (t) => {
+  const set = characterContent(t, 'hsr-welt');
   const enemy = 'enemy_1007_slime';
   const play = (form, departure, flying = false) => {
     const id = 'chess_x_hsr_welt_caster_' + form;
+    const rec = set.data.chess[id];
+    assert.equal(rec.tier, 1);
+    assert.equal(rec.position, 'RANGED');
+    assert.deepEqual(rec.bonds, ['bond_x_currency_protocol_express_rail', 'bond_x_currency_protocol_area_attack']);
+    assert.deepEqual(rec.rangeGrid, [[0, 0], [0, 1], [0, 2], [0, 3], [-1, 0], [-1, 1], [-1, 2], [1, 0], [1, 1], [1, 2]]);
+    assert.deepEqual(rec.talents, []);
     const foe = flying ? 'enemy_1005_yokai' : enemy;
     const h = makeBattle({
-      data: new DataSource(set.data), seed: 1, autoFinish: false, timeLimit: 20,
+      data: new DataSource(set.data), seed: 1, autoFinish: false, timeLimit: 45,
       units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }],
       enemies: [{ key: foe, pos: [10, 7], mods: { hpMul: 100, speedMul: 0 } }],
     });
     const unit = h.unit(id);
-    const casts = h.runUntil(() => unit.skill.activations > 0, 12);
+    assert.equal(unit.skill.spCost, 20);
+    assert.equal(unit.skill.initSp, 2);
+    assert.equal(unit.skill.spType, 'time');
+    const neighbor = h.spawn(foe, { pos: [11, 7], mods: { hpMul: 100, speedMul: 0 } });
+    const outside = h.spawn(foe, { pos: [12, 7], mods: { hpMul: 100, speedMul: 0 } });
+    const hits = [];
+    h.b.on('damaged', ({ source, target, dmg, amount }) => {
+      if (source === unit && dmg.isAttack) hits.push({ target, amount, splash: dmg.isSplash });
+    });
+    const casts = h.runUntil(() => unit.skill.activations > 0, 19);
     assert.ok(casts, JSON.stringify({ skill: unit.skill.id, rule: unit.skill.rule, ready: unit.skill.ready,
       sp: unit.skill.sp, range: unit.rangeKeys, alive: unit.alive, enemies: h.enemies().map(e => [e.x, e.y]), errors: h.battle.errors }));
+    const main = hits.find(hit => !hit.splash);
+    const secondary = hits.find(hit => hit.splash);
+    assert.ok(main && secondary);
+    assert.notEqual(main.target, secondary.target);
+    assert.ok([main.target, secondary.target].includes(neighbor));
+    close(secondary.amount, main.amount / 2);
+    assert.ok(!hits.some(hit => hit.target === outside));
+    assert.ok(unit.skill.active);
+    close(unit.skill.duration, 10);
     const [event] = h.eventsOf('fx').filter((e) => e[1] === 'blackHole');
     assert.ok(event);
     const [,, x, y, extra] = event;
-    const target = h.enemy(foe);
+    const target = main.target;
     if (flying) {
       assert.equal(target.isFlying, true);
       assert.ok(h.eventsOf('atk').some((e) => e[1] === unit.id && e[2] === target.id && e[3] === 'bolt'));
     }
     close(target.x, x);
     close(target.y, y);
-    assert.deepEqual(extra, { radius: 1.5, dur: 5, persistent: true });
+    assert.deepEqual(extra, { radius: 1.5, dur: 10, persistent: true });
     assert.ok(target.findBuff('slow'));
     const [field] = h.battle.snapshot().blackHoles;
     assert.deepEqual(field.slice(1, 4), [x, y, 1.5]);
-    close(field[5] - field[4], 5);
+    close(field[5] - field[4], 10);
 
     const entrant = h.spawn(enemy, { pos: [12, 7], mods: { hpMul: 100 } });
     entrant.pauseUntil = Infinity;
@@ -290,12 +357,20 @@ test('Welt applies a seeded Arts stun and a fixed slow zone that affects later a
     assert.ok(entrant.findBuff('slow'), 'a later entrant is slowed by the existing field');
     close(entrant.s.moveSpeed, freeSpeed * 0.55);
     assert.deepEqual(h.battle.snapshot().blackHoles, [field]);
-    h.run(5);
+    h.run(10);
     assert.ok(!entrant.findBuff('slow'), 'the slow expires when the field ends');
     close(entrant.s.moveSpeed, freeSpeed);
     assert.equal(h.battle.snapshot().blackHoles, undefined);
     assert.ok(h.eventsOf('dmg').some((e) => e[3] === 'arts'));
-    assert.ok(h.hooksOf('statusApplied').some((e) => e.status === 'stun' && e.source === h.unit(id)));
+    if (!departure) {
+      assert.equal(unit.skill.active, false);
+      unit.skill.gainSp(20, 'talent');
+      h.run(4.5);
+      assert.equal(unit.skill.activations, 1);
+      h.run(0.5);
+      assert.equal(unit.skill.activations, 2);
+    }
+    assert.ok(!h.hooksOf('statusApplied').some((e) => e.status === 'stun' && e.source === h.unit(id)));
     assert.deepEqual(h.battle.errors, []);
     return h.events;
   };

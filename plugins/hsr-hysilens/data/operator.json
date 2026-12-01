@@ -3,36 +3,36 @@
   "charId": "char_x_hsr_hysilens_one",
   "name": "海瑟音",
   "art": { "assets": { "voice": "char_x_hsr_hysilens_one" } },
-  "profession": "WARRIOR",
-  "subProfessionId": "fearless",
-  "subProfessionName": "无畏者",
-  "position": "MELEE",
+  "profession": "CASTER",
+  "subProfessionId": "corecaster",
+  "subProfessionName": "中坚术师",
+  "position": "RANGED",
   "rarity": 5,
   "as": "chess",
-  "chess": { "tier": 2, "bonds": ["emptyShip"] },
-  "dmgType": "phys",
-  "attackKind": "melee",
+  "chess": { "tier": 2, "bonds": ["bond_x_currency_protocol_chimera_garden", "bond_x_currency_protocol_damage_over_time"] },
+  "dmgType": "arts",
+  "attackKind": "ranged",
   "forms": {
     "normal": {
       "stats": { "maxHp": 2200, "atk": 530, "def": 170, "bat": 1.4, "cost": 13, "blockCnt": 1 },
-      "rangeGrid": [[0, 0], [0, 1]]
+      "rangeGrid": [[0, 0], [0, 1], [0, 2]]
     },
     "elite": {
       "stats": { "maxHp": 2750, "atk": 680, "def": 220, "bat": 1.4, "cost": 13, "blockCnt": 1 },
-      "rangeGrid": [[0, 0], [0, 1]]
+      "rangeGrid": [[0, 0], [0, 1], [0, 2]]
     }
   },
-  "trait": { "desc": "挥剑攻击一名地面敌人，造成物理伤害。" },
+  "trait": { "desc": "攻击一名敌人，造成法术伤害。" },
   "skills": [
     {
       "skillId": "skx_hsr_hysilens_tide_strings",
       "name": "潮弦",
-      "desc": "拉动琴弦，使近战范围内的敌人每秒受到相当于海瑟音{ratio:0%}攻击力的物理伤害，持续4秒。",
+      "desc": "在演奏开始和结束时分别对攻击范围内的敌人施加持续伤害：每秒造成相当于海瑟音{ratio:0%}攻击力的物理伤害，持续4秒。再次施加时刷新持续时间。",
       "skillType": "MANUAL",
       "duration": 1.6,
       "spCost": 12,
       "initSp": 6,
-      "trigger": { "rule": "CUSTOM_RANGE", "rawRule": "DEFAULT", "customRangeGrid": [[0, 0], [0, 1]] },
+      "trigger": { "rule": "CUSTOM_RANGE", "rawRule": "DEFAULT", "customRangeGrid": [[0, 0], [0, 1], [0, 2]] },
       "bb": { "ratio": 0.6 },
       "default": true
     }
@@ -46,6 +46,18 @@
         "attack": { "noAttack": true },
         "on": {
           "start": [
+            {
+              "damage": {
+                "target": "enemiesInRange",
+                "type": "phys",
+                "isSkill": true,
+                "amount": { "mul": [{ "stat": "atk", "of": "self" }, { "bb": "ratio" }] },
+                "times": 4,
+                "interval": 1
+              }
+            }
+          ],
+          "end": [
             {
               "damage": {
                 "target": "enemiesInRange",

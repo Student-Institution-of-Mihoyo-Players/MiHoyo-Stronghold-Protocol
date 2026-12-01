@@ -21,6 +21,8 @@ Vanilla matches never touch these files. Data plugins attach battle specs under 
 - [ASSUMED] Content builders reject invalid specs up front; if runtime compilation still fails (`PLUGIN_DSL_*` / `PLUGIN_DATA_BOUND`), that battle aborts as `forced` (`content:dsl`, `result.errors > 0`) without falling back to an empty or generic kit.
 - `budget`: optional integer `1..10000000` (default `8000` `[ASSUMED]` actions per plugin per battle).
 - `skill` defines the default skill; `skills` overrides additional skill IDs. Omitted `duration`/`sp`/`initSp` fall back to operator data; omitted `ammo` evaluates to `0` (`ammo` required for ammo skills); always specify `kind` cleanly. `on` accepts `start` / `end` / `hit` / `attack` / `tick` (`on.start` precedes `skillStart`).
+- A duration skill may set `endCooldown` in seconds. SP can recover during this period, but the next cast waits for it to finish.
+- A trait may set `splashRadius` (tiles) and `splashScale` (damage multiplier for secondary targets) on basic attacks.
 - For a `duration` skill, `attack.noAttack: true` suspends basic attacks while the skill is active.
 
 Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `script`, `import`.
