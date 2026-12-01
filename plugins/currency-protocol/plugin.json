@@ -5,7 +5,7 @@
     "zh": "货币协议",
     "en": "Currency Protocol"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -26,12 +26,16 @@
   "assets": {
     "bonds": {
       "bond_x_currency_protocol_chimera_garden": "assets/bonds/beast-garden.png",
-      "bond_x_currency_protocol_express_rail": "assets/bonds/trailblaze-silver-rail.png"
+      "bond_x_currency_protocol_express_rail": "assets/bonds/trailblaze-silver-rail.png",
+      "bond_x_currency_protocol_grand_restaurant": "assets/bonds/golden-hotel.png",
+      "bond_x_currency_protocol_counter": "assets/bonds/counter.png"
     }
   },
   "data": [
     "modules/bonds/chimera-garden/bond.json",
-    "modules/bonds/express-rail/bond.json"
+    "modules/bonds/express-rail/bond.json",
+    "modules/bonds/grand-restaurant/bond.json",
+    "modules/bonds/counter/bond.json"
   ],
   "i18n": {
     "en": "i18n/en.json"
