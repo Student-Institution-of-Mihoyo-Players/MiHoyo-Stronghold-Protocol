@@ -103,8 +103,9 @@ html:not([data-sp-official]) .title-login .micro { visibility: hidden; }
 /* 开始: the Start slab (while it can be pressed; disabled keeps its face) */
 html:not([data-sp-official]) .title-login .btn--xl:not(:disabled) {
   --btn-bg: var(--paper); --btn-bg-hover: var(--paper); --btn-fg: var(--text-on-paper); --btn-bd: transparent;
-  /* (--btn-sheen feeds background-image: images only; their places and sizes below) */
-  --btn-sheen: var(--cw-diamond), var(--cw-diamond), var(--cw-facet), var(--cw-facet), linear-gradient(180deg, var(--paper), var(--paper-2));
+  /* the sheen stays see-through light and shade (components.css); the diamonds are laid over it as images of their own */
+  --btn-sheen: linear-gradient(180deg, rgba(255, 255, 255, .25), rgb(var(--bg-0-rgb) / .08));
+  background-image: var(--cw-diamond), var(--cw-diamond), var(--cw-facet), var(--cw-facet), var(--btn-sheen);
   background-position: left .2rem center, right .2rem center, left .08rem center, right .08rem center, 0 0;
   background-size: .18rem .18rem, .18rem .18rem, .42rem .42rem, .42rem .42rem, auto; background-repeat: no-repeat;
   border-radius: 0; clip-path: var(--cw-oct); box-shadow: none;
