@@ -68,4 +68,27 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
       await page.close();
     });
   }
+
+  test('a chosen lobby scene and the player\'s own backdrop stay visible over the sky; the title heading is drawn', async () => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 1600, height: 900 });
+    // the 夜巡 scene, as the lobby media settings store it (ui/lobbyMedia.js 'lobby.media')
+    await page.evaluateOnNewDocument(() => { try { localStorage.setItem('sp.pref.lobby.media', JSON.stringify({ scene: 'night' })); } catch { /* none */ } });
+    await page.goto(`http://127.0.0.1:${srv.port}/?lang=zh`, { waitUntil: 'load' });
+    await page.waitForSelector('.title-login input', { timeout: 30000 });
+    await settle(page);
+    const heading = await page.$eval('.title-cn', (e) => ({ sr: e.classList.contains('sr-only'), h: e.getBoundingClientRect().height, vis: getComputedStyle(e).visibility }));
+    assert.equal(heading.sr, false, 'the heading is not screen-reader-only in the built-in look');
+    assert.ok(heading.h > 20 && heading.vis === 'visible', 'the heading is drawn');
+    await page.click('.title-login input'); await page.keyboard.type('Doctor'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+    await settle(page);
+    const shown = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0 ? 'shown' : 'hidden'; }, sel);
+    assert.equal(await shown('.hub-scene'), 'shown', 'the chosen scene');
+    assert.equal(await shown('.hub-scene .hub-bg__sky'), 'shown', "the scene's sky");
+    // an own picture (ui/lobbyMedia.js OwnBackdrop, kept in IndexedDB): its element, as OwnBackdrop renders it
+    await page.evaluate(() => { const el = document.createElement('div'); el.className = 'hub-bg__own hub-bg__own--image'; el.dataset.testid = 'own-backdrop'; document.querySelector('.hub-bg').append(el); });
+    assert.equal(await shown('.hub-bg > .hub-bg__own'), 'shown', 'the own backdrop');
+    await page.close();
+  });
 });

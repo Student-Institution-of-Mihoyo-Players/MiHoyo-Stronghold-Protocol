@@ -38,7 +38,8 @@ test('every rule steps aside for an official-art theme', () => {
 
 test('only decoration is hidden: fixed English captions, aria-hidden art, the season lettering and brackets', () => {
   const hidden = RULES.filter((r) => r.decls.display === 'none' || r.decls.visibility === 'hidden').map((r) => r.sel.replace('html:not([data-sp-official]) ', ''));
-  const allowed = [/^\.title-bg > \*$/, /^\.title-screen > \.cross$/, /^\.hub-reg > \*$/, /^\.hub-bg > \*$/, /^\.hub-radar$/,
+  const allowed = [/^\.title-bg > \.(title-reg|spa-backdrop|cross|title-bg__(art|glow|radar|target|ridges|ridge-art|haze))$/, /^\.title-screen > \.cross$/,
+    /^\.hub-reg > \*$/, /^\.hub-bg > \.(hub-reg|spa-backdrop|hub-bg__(glow|ship|grid))$/, /^\.hub-radar$/,
     /^\.title-corner--tl$/, /^\.title-corner--tr \.micro$/, /^\.title-login \.micro$/, /^\.hub-reg__(word|wordtext|brk)$/,
     /^\.lobby-hub \.hub-tile__en$/, /^\.lobby-hub \.tips__head \.micro$/, /^\.lobby-hub \.hub-plate__tag$/,
     /^\.lobby-hub \.hub-entry \.hub-entry__(en|corner)$/, /^\.emblem__bracket$/];
@@ -49,6 +50,8 @@ test('only decoration is hidden: fixed English captions, aria-hidden art, the se
   assert.match(read('public/js/screens/title.js'), /class=\$\{`title-bg[^`]*`\} aria-hidden/);
   assert.match(read('public/js/screens/lobby.js'), /<span class="hub-plate__tag">REPORT<\/span>/);
   assert.match(read('public/js/screens/lobby.js'), /<\$\{MicroLabel\}>TACTICAL TIPS<\/\/>/);
+  // review of #20: the player's own lobby picture / video and the chosen lobby scene are settings — never hidden
+  for (const s of hidden) assert.doesNotMatch(s, /hub-bg__own|hub-scene|\.hub-bg > \*|\.title-bg > \*/, s);
   // a season's tokens go back to the theme's (not to a new colour)
   const season = rule(/\.lobby-hub\.lobby-hub\[data-season\]$/);
   for (const k of ['--accent-400', '--accent-500', '--accent-600', '--accent-glow']) assert.equal(season[k], 'inherit', k);
@@ -69,7 +72,8 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 
 test('titles and mode cards keep their ink on the sky and on their faces (Astral, Classic)', () => {
   const failures = [];
-  const sky = RULES.find((r) => r.decls['--astral-sky']).decls['--astral-sky'];
+  // (the mixed sky: the last declaration, in the @supports block)
+  const sky = strip(read('public/css/screens/lobby-astral.css')).match(/--astral-sky:([^;]*color-mix[^;]*);/)[1];
   const bloom = /radial-gradient\(60% 55% at 50% 42%, (color-mix\([^()]*(?:\([^()]*\)[^()]*)*\))/.exec(sky)[1];
   for (const [name, th] of Object.entries(THEMES)) {
     const check = (label, ink, face, need) => { const r = ratio(colour(ink, th), colour(face, th)); if (r < need) failures.push(`${name} · ${label}: ${r.toFixed(2)}:1`); };
@@ -78,8 +82,25 @@ test('titles and mode cards keep their ink on the sky and on their faces (Astral
     check('title tag line on the bloom', rule(/\.title-tag$/).color, bloom, 4.5);
     const coop = rule(/\.hub-entry\.hub-entry--coop$/);
     check('同盟模拟 on its light face', coop.color, 'var(--paper-2)', 4.5);
-    check('a light plate', 'var(--text-on-paper)', 'var(--paper-2)', 4.5);
+    check('a blue plate\'s label', rule(/\.hub-plate \.hub-plate__label$/).color, 'color-mix(in srgb, var(--accent-700) 45%, var(--accent-800))', 4.5);
     check('独立模拟 on its violet face', rule(/\.hub-entry\.hub-entry$/).color, 'color-mix(in srgb, var(--accent-800) 72%, var(--tier-4))', 4.5);
+    check('开始 on the Start slab', 'var(--text-on-paper)', 'var(--paper-2)', 4.5);
   }
   assert.deepEqual(failures, []);
+});
+
+test('the sky has a real fallback: the plain sky by default, the mixed one only where color-mix() is supported', () => {
+  const css = strip(read('public/css/screens/lobby-astral.css'));
+  const sup = css.indexOf('@supports (color: color-mix(in srgb, red 50%, blue))');
+  assert.ok(sup > 0, 'an @supports block');
+  const before = css.slice(0, sup);
+  const plain = /--astral-sky:([^;]*);/.exec(before);
+  assert.ok(plain, 'a default sky outside it');
+  assert.doesNotMatch(plain[1], /color-mix/, 'the default holds no color-mix() (a custom property cannot fall back after substitution)');
+});
+
+test('an installed season\'s extracted title art stands in for the text title only under an official-art theme', () => {
+  const title = read('public/js/screens/title.js');
+  assert.match(title, /const official = useOfficialLook\(\);\n\s*const regStill = official && regStart &&/);
+  assert.match(read('public/js/screens/lobby.js'), /\$\{official && chinese && lockup \?/);
 });
