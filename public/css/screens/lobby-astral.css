@@ -319,3 +319,66 @@ html:not([data-sp-official]) .lobby-hub .hub-ach__label::before,
 html:not([data-sp-official]) .lobby-hub .hub-ach__label::after { border-color: transparent; }
 /* the top bar's icons white too (the button is; its .btn__icon carries the accent of its own) */
 html:not([data-sp-official]) .lobby-hub .topbar .btn:not(:disabled) .btn__icon { color: var(--text-hi); }
+
+/* ---- composition pass (review of #20): the states and the edge cases the default captures did not show ------------- */
+/* 开始 while it cannot be pressed (no callsign yet — what a first visit sees): the same cut-corner slab, unlit — a navy face
+   with a rim and dark facets — instead of the base's rounded pill, the one round shape on the screen. Painted on ::after
+   like the live slab, so the button's box and its touch area stay whole */
+html:not([data-sp-official]) .title-login .btn--xl:disabled {
+  --btn-bd: transparent; border-radius: 0; box-shadow: none; background-color: transparent; background-image: none;
+  position: relative; isolation: isolate;
+}
+html:not([data-sp-official]) .title-login .btn--xl:disabled::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 1; transform: none; border: 1px solid transparent; border-radius: 0; clip-path: var(--cw-oct);
+  background:
+    var(--cw-quad-dark) left .08rem center / .42rem .42rem no-repeat, var(--cw-quad-dark) right .08rem center / .42rem .42rem no-repeat,
+    linear-gradient(180deg, rgb(var(--bg-2-rgb) / .9), rgb(var(--bg-0-rgb) / .9)) padding-box,
+    linear-gradient(rgb(var(--accent-400-rgb) / .4), rgb(var(--accent-400-rgb) / .4)) border-box;
+}
+
+/* the loadout plate's counts (adjusted / substitutes / DIY): square chips like the plates around them, not round pills —
+   the count on paper (the plate's one light accent), the two labelled counts navy with a rim; a size smaller and tighter,
+   so a long label keeps its line beside them */
+html:not([data-sp-official]) .lobby-hub .hub-plate .lo-entry__n,
+html:not([data-sp-official]) .lobby-hub .hub-plate .lo-entry__own {
+  height: 1.5em; padding: 0 .42em; border-radius: 0; font-size: .7em; line-height: 1; letter-spacing: .02em;
+}
+html:not([data-sp-official]) .lobby-hub .hub-plate .lo-entry__n { min-width: 1.5em; color: var(--text-on-paper); background: var(--paper); }
+html:not([data-sp-official]) .lobby-hub .hub-plate .lo-entry__own {
+  color: var(--text-hi); background: rgb(var(--bg-0-rgb) / .6); box-shadow: inset 0 0 0 1px rgb(var(--accent-400-rgb) / .55);
+}
+
+/* 密钥加入's pennant: its rim drawn as a layer under the face, so it follows the point as well (an inset shadow clipped by
+   the pennant's polygon lost both slanted edges and left a sliver of its bottom edge under the point) */
+html:not([data-sp-official]) .lobby-hub .hub-tile__icon { position: relative; box-shadow: none; background: var(--accent-400); }
+html:not([data-sp-official]) .lobby-hub .hub-tile__icon::before {
+  content: ''; position: absolute; inset: 1px 1px 1.5px; background: var(--bg-0); clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+}
+html:not([data-sp-official]) .lobby-hub .hub-tile__icon .icon { position: relative; }
+
+/* 独立模拟's end diamonds: a light core on the dark facets, as 同盟模拟 has a blue one on its light facets (the facets alone
+   read as a smudge on the navy) */
+html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry:not(.hub-entry--coop) {
+  --cw-ends:
+    var(--cw-diamond-lite) left .17rem center / .16rem .16rem no-repeat, var(--cw-diamond-lite) right .17rem center / .16rem .16rem no-repeat,
+    var(--cw-quad-dark) left .06rem center / .38rem .38rem no-repeat, var(--cw-quad-dark) right .06rem center / .38rem .38rem no-repeat,
+    var(--cw-dot) left .5rem center / 6px 6px no-repeat, var(--cw-dot) right .5rem center / 6px 6px no-repeat;
+}
+html:not([data-sp-official]) {
+  --cw-diamond-lite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5z' fill='%23dfe4ff' fill-opacity='.8'/%3E%3C/svg%3E");
+}
+
+/* the two mode slabs share one height and one top edge whatever their captions do: the captions sit on a shared row
+   above them, each at the row's bottom, so a caption that wraps to two lines (Korean, 1 Doctor · No time limit…) no
+   longer makes its slab shorter than its neighbour (the base stretched each slab to fill its own column). Each column is
+   one slab wide, so on a phone at 大 / 特大 the pair also stays inside the plates' column above (it ran 14 px past it). */
+@supports (grid-template-rows: subgrid) {
+  html:not([data-sp-official]) .lobby-hub .hub-entries {
+    display: grid; grid-auto-flow: column; grid-auto-columns: var(--hub-entry-w); grid-template-rows: auto auto;
+    column-gap: var(--hub-gap); row-gap: .05rem; justify-content: end; align-content: end;
+  }
+  html:not([data-sp-official]) .lobby-hub .hub-entry-wrap { display: grid; grid-row: span 2; grid-template-rows: subgrid; width: auto; min-width: 0; flex: none; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry__group { align-self: end; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { width: 100%; }
+}

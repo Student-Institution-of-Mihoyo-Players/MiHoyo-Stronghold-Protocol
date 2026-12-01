@@ -145,6 +145,48 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
     await page.close();
   });
 
+  // the composition pass (review of #20): the states and lengths the default capture does not show
+  for (const [lang, w, h, mobile, textSize] of [['ko', 1280, 720, false, 'lg'], ['ja', 844, 390, true, 'lg']]) {
+    test(`${lang} ${w}×${h} at ${textSize}: an unpressable Start is the square slab too; the loadout counts are square chips; the mode slabs share one height and top edge, inside the plates' column`, async () => {
+      const page = await (await browser.createBrowserContext()).newPage();
+      await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
+      await page.evaluateOnNewDocument((v) => { try { localStorage.setItem('sp.pref.settings', JSON.stringify({ textSize: v })); } catch { /* none */ } }, textSize);
+      await page.goto(`http://127.0.0.1:${srv.port}/?lang=${lang}`, { waitUntil: 'load' });
+      await page.waitForSelector('.title-login input', { timeout: 30000 });
+      await settle(page);
+      // no callsign yet: Start is disabled — square, its face the cut slab on ::after (not the base's rounded pill)
+      const start = await page.$eval('.title-login .btn--xl', (b) => ({ dis: b.disabled, r: getComputedStyle(b).borderTopLeftRadius, clip: getComputedStyle(b, '::after').clipPath, own: getComputedStyle(b).clipPath }));
+      assert.equal(start.dis, true, 'Start waits for a callsign');
+      assert.equal(start.r, '0px', 'the disabled Start is square');
+      assert.match(start.clip, /polygon/, 'its face is the cut slab');
+      assert.equal(start.own, 'none', 'the button itself clips nothing (its touch area)');
+      await page.click('.title-login input'); await page.keyboard.type('Doctor'); await page.keyboard.press('Enter');
+      await page.waitForSelector('.lobby-hub', { timeout: 30000 });
+      await settle(page);
+      // the loadout counts, as LoadoutButton renders them with a saved loadout
+      await page.evaluate(() => { document.querySelector('[data-testid="loadout-open"]').insertAdjacentHTML('beforeend', '<span class="lo-entry__n num">12</span><span class="lo-entry__own">Sub <b class="num">3</b></span><span class="lo-entry__own lo-entry__diy">DIY <b class="num">2</b></span>'); });
+      await new Promise((r) => setTimeout(r, 200));
+      const chips = await page.$$eval('.hub-plate .lo-entry__n, .hub-plate .lo-entry__own', (els) => [...els].map((e) => {
+        const p = e.closest('.hub-plate').getBoundingClientRect(); const q = e.getBoundingClientRect();
+        return { r: getComputedStyle(e).borderTopLeftRadius, dy: (q.top + q.bottom) / 2 - (p.top + p.bottom) / 2, inside: q.right <= p.right - parseFloat(getComputedStyle(e.closest('.hub-plate')).paddingRight) + 1 };
+      }));
+      assert.equal(chips.length, 3);
+      for (const c of chips) {
+        assert.equal(c.r, '0px', 'a square chip');
+        assert.ok(Math.abs(c.dy) <= 1.5, `a chip on the plate's centre line (${c.dy.toFixed(1)})`);
+        assert.equal(c.inside, true, 'a chip inside the plate\'s padding');
+      }
+      const e = await page.evaluate(() => {
+        const s = [...document.querySelectorAll('.hub-entry')].map((x) => x.getBoundingClientRect());
+        const p = [...document.querySelectorAll('.hub-plate')].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0);
+        return { top: s[1].top - s[0].top, h: s[1].height - s[0].height, l: s[0].left - p.left, r: s[1].right - p.right };
+      });
+      assert.ok(Math.abs(e.top) <= 1 && Math.abs(e.h) <= 1, `the slabs share a top edge and a height (${e.top.toFixed(1)}, ${e.h.toFixed(1)})`);
+      assert.ok(Math.abs(e.l) <= 1 && Math.abs(e.r) <= 1, `the slabs stay inside the plates' column (${e.l.toFixed(1)}, ${e.r.toFixed(1)})`);
+      await page.close();
+    });
+  }
+
   test('844×390 touch: Start keeps its whole touch area (the cut face is paint only); the mode slabs stay ≥ 44 px', async () => {
     const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });
