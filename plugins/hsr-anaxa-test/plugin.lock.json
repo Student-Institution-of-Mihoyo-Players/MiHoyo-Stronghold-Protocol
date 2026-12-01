@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-anaxa-test",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "9d252a23f1f78479ab90e0bccb417d23d9ea14430bf97af7fc1ba46811f53669",
-      "bytes": 2428
+      "sha256": "789b64adc04586221952525b6ff8828342077b5e687f14a77b5ef77e86c27bf2",
+      "bytes": 2754
     },
     "assets/art/anaxa/avatar.png": {
       "sha256": "b695c7b0c60201557aa99b2e64e01dcdbe93ef527a1ff6ea717b9705513077d4",
@@ -45,8 +45,32 @@
       "bytes": 1448
     },
     "plugin.json": {
-      "sha256": "3a4cca824c90b02f45714235e79a755db215fc3d14c958b7b45fc925ddbacd57",
-      "bytes": 1254
+      "sha256": "932125ecdbe20c95f73e5e413c990ca6bdfda34306848bde825874b194258878",
+      "bytes": 1538
+    },
+    "voice/attack-01.ogg": {
+      "sha256": "8276bd6a0286d5ed158da685bbb0ef808f09525c38e85a032b802037dfe62b31",
+      "bytes": 40919
+    },
+    "voice/attack-02.ogg": {
+      "sha256": "f06a170a1e965e939635656b43bf61b112a3ca784855f7f758951e3e4dfa7dcf",
+      "bytes": 25264
+    },
+    "voice/place.ogg": {
+      "sha256": "213d1782e3681d32a6e43d8b2de2b3572bd6a2bce78e834b17a1dd410fd5e077",
+      "bytes": 79001
+    },
+    "voice/select.ogg": {
+      "sha256": "8291819b17515fddbd63d0269bc5a94acfeaa45643320de7db0fb7c9f6b861b4",
+      "bytes": 50428
+    },
+    "voice/skill-01.ogg": {
+      "sha256": "576dae96b184efc09146b136efbbbe8402d02b61cfd3e046a3ac3db7b33e20f4",
+      "bytes": 60711
+    },
+    "voice/skill-02.ogg": {
+      "sha256": "89b4a7c1b118cb3a03ae4379c9e99bff0f3eb3a55e07daf03a536366de8fdbe3",
+      "bytes": 54144
     }
   },
   "spine": {

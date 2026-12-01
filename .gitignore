@@ -55,13 +55,12 @@ plugins/*
 !plugins/hsr-evernight-test/
 plugins/hsr-anaxa-test/.*
 plugins/hsr-anaxa-test/assets/
+plugins/hsr-anaxa-test/voice/
 plugins/hsr-evernight-test/.*
 plugins/hsr-evernight-test/assets/
 plugins/hsr-evernight-test/fx/
 plugins/hsr-evernight-test/voice/
 !plugins/hsr-hysilens/
-plugins/hsr-anaxa-test/.*
-plugins/hsr-anaxa-test/assets/
 plugins/hsr-hysilens/.*
 plugins/hsr-hysilens/assets/
 plugins/hsr-hysilens/voice/

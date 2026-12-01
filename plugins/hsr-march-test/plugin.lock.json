@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-march-test",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "4dd9e6f192e51483652e160efd51163d98921c3f7bf8a3b8a3941fb4020d6122",
-      "bytes": 3261
+      "sha256": "fdc07ab9f5ba8390addba8fdd089736cef70ac3446cab090d48b62f8290bf788",
+      "bytes": 3296
     },
     "assets/art/march7/avatar.png": {
       "sha256": "e4389c78ed8523dcd47e4651498d07dec989cd274b25946d9c6b5519c57f0f33",
@@ -45,8 +45,8 @@
       "bytes": 54596
     },
     "plugin.json": {
-      "sha256": "8a3a1f4998c382ed342513b05edeb144c6fa8e034804cac15fbc2ed9ac51013e",
-      "bytes": 2531
+      "sha256": "e689f04758cbded85f2a759f834c119aabd6bdab0dc51cb9eebcddc5cf57cc13",
+      "bytes": 2619
     },
     "voice/VO_ZH_Archive_March_7th_1.ogg": {
       "sha256": "6f6120134fdf2ee0086ed5c6f23bda5a5e67cf56b15702cae8c0e35736cbf6be",
@@ -55,6 +55,10 @@
     "voice/VO_ZH_Archive_March_7th_6.ogg": {
       "sha256": "728c42302c85624c7e93700b022cf964c59737bbcec92f2f11b1e3f2573572f5",
       "bytes": 154505
+    },
+    "voice/VO_ZH_March_7th_Basic_ATK_01.ogg": {
+      "sha256": "4982979fa92816b18100003136ffd4df989eb875e2b98353e5d811d0543f9dea",
+      "bytes": 21218
     },
     "voice/VO_ZH_March_7th_Battle_Begins_-_Danger_Alert_01.ogg": {
       "sha256": "6f2c9ca470533760e07e8789a36be6431baa0178b43a38102b6658c44a94f7e1",

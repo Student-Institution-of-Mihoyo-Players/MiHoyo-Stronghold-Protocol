@@ -17,6 +17,7 @@ const clips = {
   place: ['VO_ZH_Archive_March_7th_1.ogg'],
   start: ['VO_ZH_March_7th_Battle_Begins_-_Danger_Alert_01.ogg'],
   faceEnemy: ['VO_ZH_March_7th_Battle_Begins_-_Weakness_Break_01.ogg'],
+  attack: ['VO_ZH_March_7th_Basic_ATK_01.ogg'],
   skill1: ['VO_ZH_March_7th_Skill_01.ogg', 'VO_ZH_March_7th_Skill_02.ogg'],
   die: ['VO_ZH_March_7th_Downed_01.ogg'],
 };

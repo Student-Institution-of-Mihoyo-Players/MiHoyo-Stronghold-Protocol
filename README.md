@@ -26,7 +26,7 @@ The source checkout and game releases include the first-party plugin definitions
 
 ```bash
 # Install a single plugin media ZIP (skipping base Arknights assets)
-npm run setup -- --no-assets --no-local --no-scenes --plugin-assets "./hsr-march-test-1.0.1-assets.zip"
+npm run setup -- --no-assets --no-local --no-scenes --plugin-assets "./hsr-march-test-1.0.2-assets.zip"
 
 # Or install all matching *-assets.zip archives from one folder
 npm run setup -- --no-assets --no-local --no-scenes --plugin-assets "./plugin-zips"

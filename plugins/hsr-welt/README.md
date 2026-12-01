@@ -12,13 +12,13 @@ The battle model uses the supplied Spine 4.1 standing idle and a locally authore
 
 The character artwork (`assets/art/welt/avatar.png`, `portrait.png`, and `illust.png`) is cropped and scaled from Welt's official splash art on the [Honkai: Star Rail BWIKI](https://wiki.biligame.com/sr/%E7%93%A6%E5%B0%94%E7%89%B9).
 
-To restore the artwork, Spine model and Chinese voices to a clean checkout or release, install `hsr-welt-1.0.2-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-welt`. To install a complete standalone plugin ZIP, use `node tools/plugin.mjs install <path-to-zip>` with this fork's renderer and simulation changes present.
+To restore the artwork, Spine model and Chinese voices to a clean checkout or release, install `hsr-welt-1.0.3-assets.zip` with SHA-256 verification from the project root using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` (or pass a directory containing multiple `*-assets.zip` files). Package the media ZIP with `npm run package:plugin-assets -- hsr-welt`. To install a complete standalone plugin ZIP, use `node tools/plugin.mjs install <path-to-zip>` with this fork's renderer and simulation changes present.
 
 ## Chinese battle voices
 
-The local plugin uses six clips from the [Fandom Chinese voice-over index](https://honkai-star-rail.fandom.com/wiki/Welt/Voice-Overs/Chinese). The first operator to deploy speaks the opening line if it is Welt. On each black hole cast, the voice bank picks one of three variants: Ultimate Unleash at normal speed, Ultimate Unleash at 2×, or Ultimate Activate. The 2× clip is a voice variant. Perfect battle results use Battle Won if Welt is selected as the settlement speaker.
+The local plugin uses nine clips from the [Fandom Chinese voice-over index](https://honkai-star-rail.fandom.com/wiki/Welt/Voice-Overs/Chinese) plus the downed line from BWIKI. Turn Begins 01 plays on selection (`select`) and Return to Battle 01 plays on deployment (`place`). The first operator to deploy speaks the opening line if it is Welt. Basic attacks randomly select between Basic ATK 01 and 02 on the voice channel (`attack`). On each black hole cast, the voice bank picks one of three variants: Ultimate Unleash at normal speed, Ultimate Unleash at 2×, or Ultimate Activate. The 2× clip is a voice variant. Perfect battle results use Battle Won if Welt is selected as the settlement speaker.
 
-Choose **Chinese** in the voice settings and reapply the plugin in a room that already had it enabled. The basic attack line uses SFX volume. Opening, skill, and settlement lines use voice volume.
+Choose **Chinese** in the voice settings and reapply the plugin in a room that already had it enabled. All battle lines use the voice channel and voice volume.
 
 The media ZIP contains the Git-ignored files under `assets/art/welt/`, `assets/spine/welt/` and `voice/`. Run `node tools/plugin.mjs pack hsr-welt --zip` after replacing media to refresh the lock and local installation ZIP.
 

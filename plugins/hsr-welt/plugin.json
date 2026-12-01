@@ -5,7 +5,7 @@
     "zh": "星穹铁道 · 瓦尔特·杨",
     "en": "HSR · Welt Yang"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "app": ">=0.4.0 <0.5.0",
   "api": 2,
   "class": "content",
@@ -52,8 +52,18 @@
     "audio": {
       "voice": {
         "char_x_hsr_welt_caster": {
+          "select": [
+            "voice/VO_ZH_Welt_Turn_Begins_01.ogg"
+          ],
+          "place": [
+            "voice/VO_ZH_Welt_Return_to_Battle_01.ogg"
+          ],
           "start": [
             "voice/VO_ZH_Welt_Battle_Begins_-_Danger_Alert_01.ogg"
+          ],
+          "attack": [
+            "voice/VO_ZH_Welt_Basic_ATK_01.ogg",
+            "voice/VO_ZH_Welt_Basic_ATK_02.ogg"
           ],
           "skill1": [
             "voice/VO_ZH_Welt_Ultimate_-_Unleash_01.ogg",
@@ -67,13 +77,6 @@
             "voice/VO_ZH_Welt_Battle_Won_01.ogg"
           ],
           "die": "voice/downed.mp3"
-        }
-      },
-      "sfx": {
-        "units": {
-          "char_x_hsr_welt_caster": {
-            "attack": "voice/VO_ZH_Welt_Basic_ATK_01.ogg"
-          }
         }
       }
     }
