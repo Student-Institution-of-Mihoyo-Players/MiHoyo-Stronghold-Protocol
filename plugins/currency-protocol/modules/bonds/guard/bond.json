@@ -1,0 +1,19 @@
+{
+  "records": 1,
+  "entries": [
+    {
+      "file": "bonds",
+      "id": "bond_x_currency_protocol_guard",
+      "value": {
+        "name": "守护",
+        "desc": "守护流派羁绊。",
+        "thresholds": [
+          1
+        ],
+        "countMode": "BOARD",
+        "isCore": false,
+        "weight": 0
+      }
+    }
+  ]
+}

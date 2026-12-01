@@ -2,15 +2,17 @@
   "op": 1,
   "charId": "char_x_hsr_march_test_one",
   "name": "三月七 / March 7th",
-  "profession": "SNIPER",
-  "subProfessionId": "fastshot",
-  "position": "RANGED",
+  "profession": "WARRIOR",
+  "subProfessionId": "lord",
+  "position": "MELEE",
   "rarity": 4,
   "as": "chess",
   "chess": {
-    "tier": 2,
+    "tier": 1,
     "bonds": [
-      "bond_x_currency_protocol_express_rail"
+      "bond_x_currency_protocol_express_rail",
+      "bond_x_currency_protocol_follow_up",
+      "bond_x_currency_protocol_guard"
     ]
   },
   "forms": {
@@ -21,26 +23,10 @@
         "def": 120,
         "bat": 1,
         "cost": 10,
-        "blockCnt": 1
+        "blockCnt": 2
       },
       "rangeGrid": [
         [
-          1,
-          0
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          2
-        ],
-        [
-          1,
-          3
-        ],
-        [
           0,
           0
         ],
@@ -57,20 +43,8 @@
           3
         ],
         [
-          -1,
-          0
-        ],
-        [
-          -1,
-          1
-        ],
-        [
-          -1,
-          2
-        ],
-        [
-          -1,
-          3
+          0,
+          4
         ]
       ]
     },
@@ -81,26 +55,10 @@
         "def": 160,
         "bat": 1,
         "cost": 10,
-        "blockCnt": 1
+        "blockCnt": 2
       },
       "rangeGrid": [
         [
-          1,
-          0
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          2
-        ],
-        [
-          1,
-          3
-        ],
-        [
           0,
           0
         ],
@@ -117,20 +75,8 @@
           3
         ],
         [
-          -1,
-          0
-        ],
-        [
-          -1,
-          1
-        ],
-        [
-          -1,
-          2
-        ],
-        [
-          -1,
-          3
+          0,
+          4
         ]
       ],
       "skills": [
@@ -207,5 +153,9 @@
       "spine": "char_x_hsr_march_test_one",
       "voice": "char_x_hsr_march_test_one"
     }
+  },
+  "attackKind": "ranged",
+  "trait": {
+    "desc": "阻挡／中近距离输出。释放飞剑对范围内一个敌人造成物理伤害。 / Blocks enemies and launches a sword at one target for physical damage."
   }
 }

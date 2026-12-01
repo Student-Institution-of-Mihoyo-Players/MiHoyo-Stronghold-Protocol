@@ -16,6 +16,14 @@
       "bond_x_currency_protocol_area_attack": {
         "name": "Area Attack",
         "desc": "Members can damage multiple enemies."
+      },
+      "bond_x_currency_protocol_follow_up": {
+        "name": "Follow-Up",
+        "desc": "Follow-Up style bond."
+      },
+      "bond_x_currency_protocol_guard": {
+        "name": "Guard",
+        "desc": "Guard style bond."
       }
     }
   }

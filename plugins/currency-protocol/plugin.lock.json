@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "currency-protocol",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "bbaa4994511aee2cf11fb33a09815c872053704a8ca971befe1d7429df9b49f0",
-      "bytes": 2340
+      "sha256": "97676ab485365a4a109f241cc1056c0a944b1d977b123da441b4e2b9f0c2b99e",
+      "bytes": 2513
     },
     "assets/bonds/beast-garden.png": {
       "sha256": "3dcf169bcd2d1a3410b75f492bacb19fab865689b2dcd1a09ea7a461697d6b3b",
@@ -17,8 +17,8 @@
       "bytes": 3388
     },
     "i18n/en.json": {
-      "sha256": "1f56cb51220cfa98debb138ae47183282245eb9665b2f088553c480e5590e26c",
-      "bytes": 572
+      "sha256": "ad8af05587a8c65c9becb4fe5c66bc933e01dbab1b06f03e26f46c53bbb1b0ad",
+      "bytes": 808
     },
     "modules/bonds/area-attack/bond.json": {
       "sha256": "7e2e3437487b1f161fc2c8450942fff68629cc395b34cb977a4f8deb65e37a17",
@@ -44,9 +44,17 @@
       "sha256": "c26afb697ac0cda15e23118e2e308083ce16c52acec4cdbacd9502225545db4b",
       "bytes": 408
     },
+    "modules/bonds/follow-up/bond.json": {
+      "sha256": "8984e120fd640c001e0c443bc1d10632c9f2da59465cf40736e90d2d3274657d",
+      "bytes": 338
+    },
+    "modules/bonds/guard/bond.json": {
+      "sha256": "26551b836cebfaec85348ae2bf2420dd97138486d39bba4dc5dd16c02cf0cc6a",
+      "bytes": 334
+    },
     "plugin.json": {
-      "sha256": "2124750cf747dfc20968c8d74762c9824fe37b8b91d32dcafc483336c45c68e3",
-      "bytes": 1095
+      "sha256": "803591a1e5e5a102381b1e6131f1c41e6f74f0e585c01efc70321162c6282d25",
+      "bytes": 1173
     }
   },
   "spine": {}

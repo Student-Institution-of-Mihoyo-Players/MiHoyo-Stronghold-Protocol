@@ -89,6 +89,38 @@ function characterContent(t, id) {
   return set;
 }
 
+test('both March forms block two and hit a single enemy four tiles straight ahead', (t) => {
+  const set = characterContent(t, 'hsr-march-test');
+  for (const form of ['a', 'b']) {
+    const chessId = 'chess_x_hsr_march_test_one_' + form;
+    const rec = set.data.chess[chessId];
+    assert.equal(rec.tier, 1);
+    assert.equal(rec.position, 'MELEE');
+    assert.equal(rec.stats.blockCnt, 2);
+    assert.deepEqual(rec.bonds.map(id => set.data.bonds[id].name), ['开拓银轨', '追击', '守护']);
+    assert.deepEqual(rec.rangeGrid, [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]);
+    const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+      units: [{ chessId, row: 10, col: 5, dir: 'RIGHT' }] });
+    h.step();
+    const march = h.unit(chessId);
+    const dummy = enemyRec({ key: 'dummy', hp: 10000, def: 0, speed: 0 });
+    const spawn = (row, col) => h.b.spawnEnemy(dummy.key, { routeIndex: 0, pos: [row, col], def: dummy });
+    const side = spawn(11, 6);
+    const beyond = spawn(10, 10);
+    const pair = [spawn(10, 9), spawn(10, 9)];
+    const hits = [];
+    h.b.on('damaged', ({ source, target, dmg }) => {
+      if (source === march && dmg.isAttack) hits.push(target);
+    });
+    h.run(3);
+    assert.ok(hits.length > 0);
+    assert.ok(pair.includes(hits[0]));
+    assert.ok(hits.every(target => target === hits[0]));
+    assert.ok(!hits.includes(side) && !hits.includes(beyond));
+    assert.deepEqual(h.b.errors, []);
+  }
+});
+
 test('Hysilens has both bonds and reapplies Tide Strings at the end of her performance', (t) => {
   const set = characterContent(t, 'hsr-hysilens');
   for (const [form, atk] of [['a', 530], ['b', 680]]) {
