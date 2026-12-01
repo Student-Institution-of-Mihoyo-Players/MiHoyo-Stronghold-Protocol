@@ -64,17 +64,17 @@ describe('the menus layer in headless Chrome', { skip }, () => {
     await srv?.close();
   });
 
-  /** The lobby in a fresh context: viewport, language, 文字大小, season; optionally a played history. */
-  const lobby = async ({ w = 1600, h = 900, mobile = false, lang = 'en', size = null, version = COV, stats = false } = {}) => {
+  /** The lobby in a fresh context: viewport, language, 文字大小, season; optionally a played history, the Classic preset. */
+  const lobby = async ({ w = 1600, h = 900, mobile = false, lang = 'en', size = null, version = COV, stats = false, classic = false } = {}) => {
     const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
-    await page.evaluateOnNewDocument((size, version, stats) => {
+    await page.evaluateOnNewDocument((size, version, stats, classic) => {
       try {
-        if (size) localStorage.setItem('sp.pref.settings', JSON.stringify({ textSize: size }));
+        if (size || classic) localStorage.setItem('sp.pref.settings', JSON.stringify({ ...(size ? { textSize: size } : {}), ...(classic ? { uiTheme: 'preset:classic' } : {}) }));
         localStorage.setItem('sp.pref.lobby.version', JSON.stringify(version));
         if (stats) localStorage.setItem('sp.pref.stats', stats);
       } catch { /* none */ }
-    }, size, version, stats ? records : null);
+    }, size, version, stats ? records : null, classic);
     await page.goto(`http://127.0.0.1:${srv.port}/?lang=${lang}`, { waitUntil: 'load' });
     await page.waitForSelector('.title-login input', { timeout: 30000 });
     await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }'; document.head.append(s); });
@@ -265,6 +265,126 @@ describe('the menus layer in headless Chrome', { skip }, () => {
     assert.equal(r.vis, 'visible');
     assert.equal(r.bg, r.red, 'the tone colour');
     assert.ok(r.h >= 2);
+    await page.close();
+  });
+
+  test('the full-screen menus keep their own face over the generic dialog\'s: the sky for 选择模拟协议, 选择同盟方式, S.W.E.E.P. and its codex; 成就统计 its slab', async () => {
+    // (review of the audit fixes: a more specific generic dialog rule turned them all near-black)
+    const faces = {};
+    for (const name of ['solo', 'team', 'sweep', 'achievements']) {
+      const page = await lobby({ version: REG });
+      await open(page, name);
+      faces[name] = await page.$eval(MENUS[name].box, (b) => getComputedStyle(b).backgroundImage);
+      if (name === 'sweep') {
+        await page.click('.sw-tab:nth-child(3)'); await wait(500); await page.click('.sw-allcodex');
+        await page.waitForSelector('.modal__box.sw-codex', { visible: true }); await wait(400);
+        faces.codex = await page.$eval('.modal__box.sw-codex', (b) => getComputedStyle(b).backgroundImage);
+      }
+      if (name === 'achievements') faces.achvColour = await page.$eval(MENUS[name].box, (b) => getComputedStyle(b).backgroundColor);
+      await page.close();
+    }
+    for (const name of ['solo', 'team', 'sweep', 'codex']) assert.match(faces[name], /gradient/, `${name}: the sky`);
+    assert.match(faces.achvColour, /^rgba\(8, 10, 34, 0\.95\)$/, '成就统计: its own slab (bg-0 at .95)');
+  });
+
+  // ---- audit of #27 at 1a712fed: variants the base sheets style apart stay apart --------------------------------------
+  /** In the page: WCAG contrast of an element's text against the first mostly opaque background up its ancestors. */
+  const contrastOf = (sel) => {
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map((c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    let bg = [0, 0, 0];
+    for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > 0.5) { bg = c; break; } }
+    const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(bg)].sort((x, y) => y - x);
+    return { ratio: (a + 0.05) / (b + 0.05), fg: getComputedStyle(el).color, bg: `rgb(${bg.slice(0, 3).join(', ')})` };
+  };
+  /** In the page: a theme token's colour as computed. */
+  const tokenColour = (name) => { const i = document.createElement('i'); i.style.color = getComputedStyle(document.documentElement).getPropertyValue(name); document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; };
+
+  test('装备报告 (规程): 进阶效果 keeps its gold chip with dark ink — measured in the report, built-in look and Classic', async () => {
+    for (const classic of [false, true]) {
+      const look = classic ? 'Classic' : 'built-in';
+      const page = await lobby({ version: REG, classic });
+      await open(page, 'sweep');
+      await page.click('.sw-tab:nth-child(4)');
+      await page.waitForSelector('.sw-tile', { visible: true }); await wait(400);
+      // the first item with an advanced effect
+      let found = await page.$('.sw-fx__k--gold');
+      const tiles = await page.$$('.sw-tile');
+      for (let i = 0; !found && i < tiles.length; i++) { await tiles[i].click(); await wait(150); found = await page.$('.sw-fx__k--gold'); }
+      assert.ok(found, `${look}: an item with 进阶效果`);
+      const gold = await page.evaluate(contrastOf, '.sw-fx__k--gold');
+      const basic = await page.evaluate(contrastOf, '.sw-fx__k:not(.sw-fx__k--gold)');
+      const face = await page.$eval('.sw-fx__k--gold', (e) => getComputedStyle(e).backgroundColor);
+      assert.ok(gold.ratio >= 4.5, `${look}: 进阶效果 ${gold.fg} on ${gold.bg} = ${gold.ratio.toFixed(2)}:1`);
+      assert.equal(face, await page.evaluate(tokenColour, '--gold'), `${look}: the theme's gold face`);
+      if (basic) assert.ok(basic.ratio >= 4.5 && basic.bg !== gold.bg, `${look}: 基础效果 stays the dark chip (${basic.ratio.toFixed(2)}:1)`);
+      await page.close();
+    }
+  });
+
+  test('游戏版本: 预览 amber in the 规程 row as in the others; a warning note amber', async () => {
+    for (const version of [REG, COV]) {
+      const page = await lobby({ version });
+      await open(page, 'version');
+      const amber = await page.evaluate(tokenColour, '--amber');
+      const r = await page.evaluate(() => {
+        const tags = [...document.querySelectorAll('.verpick__badge.is-preview')].map((b) => ({ reg: !!b.closest('.is-reg'), color: getComputedStyle(b).color }));
+        // a warning note as ui/versionPicker.js draws it for a version this mode cannot use (the lobby offers every one)
+        const note = document.querySelector('.verpick__note'); note.classList.add('is-warn'); const warn = getComputedStyle(note).color;
+        note.classList.remove('is-warn');
+        return { tags, warn, plain: getComputedStyle(note).color };
+      });
+      assert.ok(r.tags.some((x) => x.reg) && r.tags.some((x) => !x.reg), `${version}: 预览 tags in both seasons' rows`);
+      for (const tag of r.tags) assert.equal(tag.color, amber, `${version}: 预览 in a ${tag.reg ? '规程' : '盟约'} row`);
+      assert.equal(r.warn, amber, `${version}: a warning note`);
+      assert.notEqual(r.plain, amber, 'a plain note is not amber');
+      await page.close();
+    }
+  });
+
+  test('协议已失效 and 替换装备 paint their own box: the layer leaves their face, edge, tone and shadow (协议已失效 see-through)', async () => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 1600, height: 900 });
+    await page.goto(`http://127.0.0.1:${srv.port}/dev/game-mock.html?shot=1&phase=PREP`, { waitUntil: 'load' });
+    await page.waitForSelector('.gtop__exit', { visible: true, timeout: 30000 });
+    // the two dialogs' boxes with the shared Modal's classes, as ui/downedPlate.js and ui/equipReplace.js open them (the
+    // dialogs themselves need the art pack: the next test draws 协议已失效 where it is installed)
+    await page.evaluate(() => {
+      for (const v of ['downm', 'eqr']) {
+        const veil = document.createElement('div'); veil.className = v === 'downm' ? 'modal downm-veil' : 'modal';
+        veil.innerHTML = `<div class="modal__box brackets modal__box--${v === 'eqr' ? 'red' : 'mint'} ${v}"><div class="modal__stripe"></div><div class="modal__body"></div></div>`;
+        document.body.append(veil);
+      }
+    });
+    const paint = () => page.evaluate(() => ['downm', 'eqr'].map((v) => {
+      const box = document.querySelector(`.modal__box.${v}`); const cs = getComputedStyle(box); const tone = getComputedStyle(box, '::after');
+      const stripe = getComputedStyle(box.querySelector('.modal__stripe'));
+      return `${v}: ${cs.backgroundColor} | ${cs.backgroundImage.slice(0, 80)} | ${cs.boxShadow} | ${cs.borderTopColor} ${cs.borderTopWidth} | radius ${cs.borderTopLeftRadius} | tone ${tone.display} ${tone.borderTopColor} | stripe ${stripe.display} ${stripe.backgroundImage.slice(0, 40)} ${stripe.marginLeft}`;
+    }));
+    const layer = (on) => page.evaluate((on) => { [...document.styleSheets].find((s) => (s.href || '').includes('menus-astral.css')).disabled = !on; }, on);
+    await layer(false); const off = await paint();
+    await layer(true); const on = await paint();
+    assert.deepEqual(on, off, 'the same box with the layer on');
+    assert.match(on[0], /^downm: rgba\(0, 0, 0, 0\) \| none \| none \|/, 'see-through, no shadow');
+    await page.close();
+  });
+
+  test('协议已失效 itself (where the art pack is installed): the outer box draws nothing round its panel', async (t) => {
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.setViewport({ width: 1600, height: 900 });
+    await page.goto(`http://127.0.0.1:${srv.port}/dev/game-mock.html?shot=1&render=fallback&phase=SETTLE`, { waitUntil: 'load' });
+    await page.waitForSelector('.gm__hud', { timeout: 30000 });
+    await wait(1500);
+    // my LP runs out while the team plays on (as test/ui/downed-plate.e2e.test.js knocks out)
+    await page.evaluate(() => { const M = globalThis.__MOCK__; M.mutate((s) => { s.priv.alive = false; s.priv.lp = 0; s.pub.players.forEach((p, i) => { if (i === 0) { p.alive = false; p.lp = 0; } }); }); M.pushPublic(); });
+    const shown = await page.waitForSelector('[data-testid="downed-plate"]', { timeout: 4000 }).then(() => true, () => false);
+    if (!shown) { t.skip('no art pack here: 协议已失效 is not drawn (test/ui/downed-plate.e2e.test.js)'); await page.close(); return; }
+    await wait(500);
+    const r = await page.$eval('.modal__box.downm', (box) => { const cs = getComputedStyle(box); return [cs.backgroundColor, cs.backgroundImage, cs.boxShadow]; });
+    assert.deepEqual(r, ['rgba(0, 0, 0, 0)', 'none', 'none'], 'the outer box draws nothing');
+    assert.ok(await page.$('.downm__panel'), 'its panel');
     await page.close();
   });
 });

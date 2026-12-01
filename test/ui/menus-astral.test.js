@@ -70,7 +70,7 @@ test('only decoration is hidden: English captions, the event\'s drawings and off
     /^\.modal__head > \.micro$/, /^\.modal__box\.setdlg \.sw-sec__name > \.micro$/, /^\.modal__box \.set-row__label > \.micro$/, /^\.lmedia__head > \.micro$/,
     /^\.bgset__en$/, /^\.proto-title__mode i$/, /^\.guide__titles > \.micro$/, /^\.guide__chmicro$/, /^\.sw \.sw-sec__name > i$/, /^\.achv__en$/,
     // the tone frame (the hairlines are the edge) and the mint tone's empty stripe
-    /^\.modal__box\.brackets::after$/, /^\.guide__box\.brackets::after$/, /^\.modal__box--mint > \.modal__stripe$/,
+    /^\.modal__box\.brackets:not\(\.downm, \.eqr\)::after$/, /^\.guide__box\.brackets::after$/, /^\.modal__box--mint > \.modal__stripe$/,
     // the event's backdrops and drawings (aria-hidden), the ring and glow of 已选定, the rook mark's glyphs (its box stays)
     /^\.proto__bg$/, /^\.sw__bg$/, /^\.sw__lines$/, /^\.pcard__glow$/, /^\.pcard__ring$/, /^\.mf-art text$/, /^\.sw-hero__c$/, /^\.achv__banner::before$/,
     /^\.proto-foot \.proto-start__mark > \*$/,
@@ -104,7 +104,7 @@ test('`!important` only sets aside the event\'s inline pictures in 成就统计 
 test('a dialog keeps its tone line (a red leave dialog\'s red), its own border and the boxes inside it', () => {
   // the layer sets no stripe colour of its own: .modal__box--red / --amber … keep theirs (components.css)
   assert.deepEqual(RULES.filter((r) => '--mstripe' in r.decls).map((r) => r.sel), []);
-  const box = rule('.modal__box');
+  const box = rule('.modal__box:not(.downm, .eqr)');
   assert.equal(box['border-radius'], '0');
   assert.ok(!('border' in box) && !('border-width' in box), 'the border keeps its width (only its colours change)');
   // no border, padding, size or type metric a label's box depends on: those are measured in Chrome
@@ -117,7 +117,7 @@ test('a dialog keeps its tone line (a red leave dialog\'s red), its own border a
     // 设置: the slider's line drawn inside its box (border-color only), the 已选定 stamp's transform
     /^\.sw-disc img /, /^\.achv \.st-achievement__bonds \.bglyph \{ inset|^\.achv \.st-achievement__bonds \.bglyph \{/,
     // the tone line along the top edge (2px, as before; edge to edge now the corners are square)
-    /^\.modal__stripe \{ margin, height \}$/,
+    /^\.modal__box:not\(\.downm, \.eqr\) > \.modal__stripe \{ margin, height \}$/,
     // the zero-height English line of a 玩法说明 chapter (its width kept)
     /^\.guide__chmicro \{ height \}$/,
   ];
@@ -188,3 +188,104 @@ test('every color-mix() in the layer is gated on @supports (a var() declaration 
   }
   assert.deepEqual(bad, []);
 });
+
+// ---- the cascade (audit of #27 at 1a712fed): the gate (html:not(...)) makes a generic layer rule outrank a base sheet's
+// variant of the same element — 进阶效果's gold chip, 协议已失效's see-through box, 游戏版本's 预览 and warning — so a
+// variant the base sheets style apart must be styled apart by the layer too
+const baseRules = [];
+for (const dir of ['public/css', 'public/css/screens']) {
+  for (const f of readdirSync(join(ROOT, dir)).filter((x) => x.endsWith('.css') && !/astral/.test(x))) {
+    for (const m of strip(read(join(dir, f))).replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const props = [...m[2].matchAll(/([\w-]+)\s*:\s*([^;]+)/g)].map(([, p]) => p.trim());
+      for (const sel of m[1].replace(/^[\s\S]*@(media|supports)[^{]*$/, '').split(/,(?![^(]*\))/).map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean)) baseRules.push({ file: f, sel, props });
+    }
+  }
+}
+/** A selector's last compound and what comes before it; the classes of the compound (outside :not()) and those it excludes. */
+const split = (sel) => {
+  // (the last combinator outside parentheses: :not(.a, .b) holds a space of its own)
+  let i = 0;
+  for (let k = 0, depth = 0; k < sel.length; k++) {
+    if (sel[k] === '(') depth++;
+    else if (sel[k] === ')') depth--;
+    else if (!depth && /[ >+~]/.test(sel[k])) i = k + 1;
+  }
+  const last = sel.slice(i); const bare = last.replace(/:not\([^)]*\)/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+  return { ctx: sel.slice(0, i).trim(), cls: bare.match(/\.[\w-]+/g) || [], not: [...last.matchAll(/:not\(([^)]*)\)/g)].flatMap((m) => m[1].match(/\.[\w-]+/g) || []), pseudo: /::?[\w-]/.test(last.replace(/:not\([^)]*\)/g, '')) };
+};
+const PAINT = /^(color|background(-color|-image)?|border(-(top|right|bottom|left))?-color|box-shadow)$/;
+const paints = (a, b) => a === b || (/^background/.test(a) && /^background/.test(b)) || (/border.*color/.test(a) && /border.*color/.test(b));
+
+test('a variant the base sheets style apart (a modifier on the same element) stays apart under the layer', () => {
+  const layer = RULES.map((r) => ({ ...r, ...split(r.sel.slice(G.length)), props: Object.keys(r.decls) }));
+  const problems = [];
+  // (an element by its own class, not a state alone — .is-on is many elements'; a base context that names none of the
+  // layer's is another element of that class: the room's .rs-ready .icon is not 设置's)
+  const ctxClasses = (c) => c.match(/\.[\w-]+/g) || [];
+  for (const L of layer.filter((x) => x.cls.length === 1 && !x.pseudo && !/^\.(is|has)-/.test(x.cls[0]))) {
+    const [k] = L.cls;
+    for (const B of baseRules) {
+      const b = split(B.sel);
+      if (b.pseudo || !b.cls.includes(k) || b.cls.length < 2) continue;
+      if (b.ctx && L.ctx && !ctxClasses(b.ctx).some((c) => ctxClasses(L.ctx).includes(c))) continue;
+      for (const m of b.cls.filter((c) => c !== k && !L.not.includes(c))) {
+        for (const p of B.props.filter((q) => PAINT.test(q) && L.props.some((lp) => paints(lp, q)))) {
+          // the layer styles that variant in the same context (or a later rule of its own covers it)
+          const covered = layer.some((X) => X.ctx === L.ctx && X.cls.includes(k) && X.cls.includes(m) && X.props.some((xp) => paints(xp, p)));
+          if (!covered) problems.push(`${B.file}: ${B.sel} { ${p} } — the layer's ${L.sel.slice(G.length)} overrides it`);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...new Set(problems)], []);
+});
+
+test('the dialogs that paint their own box keep it: 协议已失效 (see-through) and 替换装备 (#14\'s face); the full screens are restyled on purpose', () => {
+  const generic = RULES.find((r) => /^html:not\(\[data-sp-official\]\) \.modal__box:not/.test(r.sel) && 'background' in r.decls);
+  assert.ok(generic, 'the generic dialog face');
+  const skipped = split(generic.sel.slice(G.length)).not;
+  const own = new Set(baseRules.filter((B) => /^\.modal__box\.[\w-]+$/.test(B.sel) && B.props.some((p) => /^(background|box-shadow)/.test(p))).map((B) => B.sel.slice('.modal__box'.length)));
+  assert.ok(own.has('.downm') && own.has('.eqr'), [...own].join(' '));
+  for (const v of own) {
+    const restyled = RULES.some((r) => r.sel === `${G}.modal__box${v}` && 'background' in r.decls);
+    assert.ok(skipped.includes(v) || restyled, `${v}: neither left alone nor restyled by the layer`);
+  }
+  assert.deepEqual(skipped.sort(), ['.downm', '.eqr'], 'left alone: the see-through box and #14\'s face');
+  for (const sel of RULES.map((r) => r.sel).filter((s) => /\.modal__box(\.brackets)?(:not[^ ]*)?( > \.modal__stripe|::after)$/.test(s) && !/--mint|\.(proto|ally|sw|achv|guide)/.test(s))) {
+    assert.match(sel, /:not\(\.downm, \.eqr\)/, `${sel}: leaves the two alone`);
+  }
+});
+
+test('the semantic chips keep their meaning: 进阶效果 gold with dark ink, 预览 and a warning amber in both seasons', () => {
+  const failures = [];
+  for (const [name, th] of Object.entries(THEMES)) {
+    const gold = rule('.sw-fx__k.sw-fx__k--gold');
+    const r = ratio(colour(gold.color, th), colour(gold.background, th));
+    if (r < 4.5) failures.push(`${name} · 进阶效果: ${r.toFixed(2)}:1`);
+    for (const sel of ['.verpick__badge.is-preview', '.verpick__row.is-reg .verpick__badge.is-preview', '.verpick__note.is-warn']) {
+      const a = ratio(colour(rule(sel).color, th), colour('var(--bg-1)', th));
+      if (a < 4.5) failures.push(`${name} · ${sel}: ${a.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(failures, []);
+  assert.equal(rule('.sw-fx__k.sw-fx__k--gold').background, 'var(--gold)');
+  for (const sel of ['.verpick__badge.is-preview', '.verpick__row.is-reg .verpick__badge.is-preview', '.verpick__note.is-warn']) assert.equal(rule(sel).color, 'var(--amber)', sel);
+});
+
+test('the generic dialog face never outranks a menu that restyles its own box: equal or lower specificity, and earlier in the layer', () => {
+  // (review of the audit fixes: two chained :not()s outranked .modal__box.sw / .proto / .ally / .achv, and the sky gave
+  // way to the dialog's near-black face; one :not() with a list counts as its most specific argument)
+  const spec = (sel) => {
+    const s = sel.replace(/:not\(([^)]*)\)/g, (m, a) => ` ${a.split(',').map((x) => x.trim()).sort((x, y) => y.length - x.length)[0]} `);
+    return [(s.match(/#[\w-]+/g) || []).length, (s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) || []).length, (s.match(/(^|[\s>+~])[a-z][\w-]*/g) || []).length];
+  };
+  const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const generic = RULES.findIndex((r) => /^html:not\(\[data-sp-official\]\) \.modal__box:not\(/.test(r.sel) && 'background' in r.decls);
+  const own = RULES.map((r, i) => ({ ...r, i })).filter((r) => /^html:not\(\[data-sp-official\]\) \.modal__box\.[\w-]+$/.test(r.sel) && Object.keys(r.decls).some((p) => /^(background|box-shadow|border)/.test(p)));
+  assert.ok(own.length >= 5, own.map((r) => r.sel).join(' '));
+  for (const r of own) {
+    assert.ok(cmp(spec(RULES[generic].sel), spec(r.sel)) <= 0, `${r.sel}: outranked by ${RULES[generic].sel}`);
+    assert.ok(r.i > generic, `${r.sel}: before the generic face`);
+  }
+});
+

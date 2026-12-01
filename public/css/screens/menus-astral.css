@@ -17,18 +17,20 @@
    before devices.css (the last layout sheet) and ui-theme.css. test/ui/menus-astral.test.js holds the gates and the inks.
    ========================================================================================== */
 
-/* ---- the dialog: a square near-black slab between two light hairlines (curr_22 Point Rewards) ------------------------- */
-html:not([data-sp-official]) .modal__box {
+/* ---- the dialog: a square near-black slab between two light hairlines (curr_22 Point Rewards) -------------------------
+   Not the dialogs that paint their own box (audit of #27): 协议已失效 (.downm, game.css: a see-through box, the field
+   showing round its panel and buttons) and 替换装备 (.eqr, game-panels.css: #14's face, its red tone frame and line) */
+html:not([data-sp-official]) .modal__box:not(.downm, .eqr) {
   border-radius: 0;
   border-color: var(--rim-hi) var(--rim); /* its own 1px border: the hairlines top and bottom, quieter at the sides */
   background: rgb(var(--bg-0-rgb) / .94);
   box-shadow: 0 .2rem .8rem rgba(0, 0, 0, .6);
 }
 /* the tone (a red leave dialog, an amber warning) stays as a solid line along the top; the default tone has none */
-html:not([data-sp-official]) .modal__stripe { margin: 0; height: 2px; opacity: 1; background: var(--mstripe); }
+html:not([data-sp-official]) .modal__box:not(.downm, .eqr) > .modal__stripe { margin: 0; height: 2px; opacity: 1; background: var(--mstripe); }
 html:not([data-sp-official]) .modal__box--mint > .modal__stripe { visibility: hidden; }
 /* (the tone frame's tinted edge, theme.css .brackets: the hairlines are the edge here, the stripe says the tone) */
-html:not([data-sp-official]) .modal__box.brackets::after { display: none; }
+html:not([data-sp-official]) .modal__box.brackets:not(.downm, .eqr)::after { display: none; }
 html:not([data-sp-official]) .modal__head,
 html:not([data-sp-official]) .modal__box.setdlg .modal__head,
 html:not([data-sp-official]) .modal__box.verpick .modal__head { background: none; }
@@ -117,7 +119,10 @@ html:not([data-sp-official]) .verpick__badge,
 html:not([data-sp-official]) .verpick__row.is-reg .verpick__badge { border-color: var(--rim-hi); color: var(--text-md); }
 html:not([data-sp-official]) .verpick__badge.is-current,
 html:not([data-sp-official]) .verpick__row.is-reg .verpick__badge.is-current { border-color: var(--paper); background: var(--paper); color: var(--text-on-paper); }
-html:not([data-sp-official]) .verpick__badge.is-preview { border-color: rgb(var(--amber-rgb) / .6); color: var(--amber); }
+/* (the 预览 tag and a warning keep their amber in both seasons: the 规程 row's own tag rule above is the more specific) */
+html:not([data-sp-official]) .verpick__badge.is-preview,
+html:not([data-sp-official]) .verpick__row.is-reg .verpick__badge.is-preview { border-color: rgb(var(--amber-rgb) / .6); color: var(--amber); }
+html:not([data-sp-official]) .verpick__note.is-warn { color: var(--amber); }
 
 /* ---- 大厅背景与音乐: the parts as dark slabs, their names white; the scene swatches lit white when chosen ---------- */
 html:not([data-sp-official]) .lmedia__part { border-color: var(--rim); background: rgb(var(--bg-1-rgb) / .5); }
@@ -139,6 +144,11 @@ html:not([data-sp-official]) .modal__box.ally {
   background: var(--accent-800); /* fallback: no color-mix() (the sky's own) */
   background: var(--astral-sky);
 }
+/* (full screen: no dialog shadow, as lobby.css and sweep.css have it) */
+html:not([data-sp-official]) .modal__box.proto,
+html:not([data-sp-official]) .modal__box.ally,
+html:not([data-sp-official]) .modal__box.sw,
+html:not([data-sp-official]) .modal__box.sw-codex { box-shadow: none; }
 html:not([data-sp-official]) .proto__bg { display: none; }
 /* the back plate: a dark square with a white chevron, the rook on a plain navy plate (the dots go) */
 html:not([data-sp-official]) .proto-back { background: rgb(var(--bg-0-rgb) / .72); border-color: var(--rim-hi); box-shadow: 0 .04rem .14rem rgba(0, 0, 0, .35); }
@@ -336,7 +346,9 @@ html:not([data-sp-official]) .achv .st-profile__trophies b { color: var(--text-h
 html:not([data-sp-official]) .achv .st-titlehex__decoration { visibility: hidden; }
 html:not([data-sp-official]) .achv .st-titlehex__texture { background: linear-gradient(var(--accent-500), var(--accent-600) 50%, var(--accent-500)) 0 0 / 100% 1.71%; }
 html:not([data-sp-official]) .achv .st-titlehex__active { filter: drop-shadow(0 0 max(.05rem, calc(3px * var(--sp-ui, 1))) rgb(var(--accent-glow-rgb) / .5)); }
-html:not([data-sp-official]) .achv .st-titlehex__count { color: var(--text-hi); }
+/* (a count in the accent, an earned title's white with its glow: the event's teal / white distinction in the theme's colours) */
+html:not([data-sp-official]) .achv .st-titlehex__count { color: var(--accent-400); }
+html:not([data-sp-official]) .achv .st-titlehex__count.is-bright { color: var(--text-hi); }
 html:not([data-sp-official]) .achv .st-titlehex__count.is-bright { text-shadow: 0 0 max(.045rem, calc(2px * var(--sp-ui, 1))) rgb(var(--accent-glow-rgb) / .7); }
 html:not([data-sp-official]) .achv .st-titlehex__count.is-bright::before { background: radial-gradient(ellipse, rgb(var(--accent-500-rgb) / .6), transparent 75%) center / contain no-repeat; }
 html:not([data-sp-official]) .achv .st-titlehex__name { color: var(--text-md); }
@@ -471,6 +483,8 @@ html:not([data-sp-official]) .sw-kind { color: var(--text-md); }
 html:not([data-sp-official]) .sw-text { text-shadow: none; }
 html:not([data-sp-official]) .sw-text__h { color: var(--text-hi); }
 html:not([data-sp-official]) .sw-fx__k { border-radius: 0; background: rgb(var(--bg-2-rgb) / .9); }
+/* 进阶效果: the official gold chip with dark ink (sweep.css), in the theme's gold and its ink for a light fill */
+html:not([data-sp-official]) .sw-fx__k.sw-fx__k--gold { background: var(--gold); color: var(--text-on-paper); }
 html:not([data-sp-official]) .sw-text .sw-flavor,
 html:not([data-sp-official]) .sw-box__note,
 html:not([data-sp-official]) .sw-ethumbs__sep,
@@ -508,6 +522,10 @@ html:not([data-sp-official]) .sw-search { border-color: var(--rim-hi); backgroun
 html:not([data-sp-official]) .sw-search .icon { color: var(--text-md); }
 html:not([data-sp-official]) .sw-codex__list { border-right-color: var(--rim-hi); }
 html:not([data-sp-official]) .sw-eth { background: rgb(var(--bg-2-rgb) / .8); border-color: var(--rim-hi); }
+/* (an elite's gold edge, a leader's red one and the chosen one's white stay: sweep.css tells them apart by their edge) */
+html:not([data-sp-official]) .sw-eth.is-elite { border-color: rgb(var(--gold-rgb) / .7); }
+html:not([data-sp-official]) .sw-eth.is-boss { border-color: rgb(var(--red-premium-rgb) / .8); }
+html:not([data-sp-official]) .sw-eth.is-on { border-color: var(--paper); }
 html:not([data-sp-official]) .sw-ranks { border-color: var(--rim-hi); background: rgb(var(--bg-0-rgb) / .7); }
 html:not([data-sp-official]) .sw-ranks__n { color: var(--text-hi); border-right-color: var(--rim); }
 html:not([data-sp-official]) .sw-ranks button { color: var(--text-lo); }
