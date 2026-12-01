@@ -13,6 +13,9 @@
   "assets": {
     "chars": {
       "char_x_hsr_evernight_test_evernight": {
+        "avatar": "assets/art/evernight/avatar.png",
+        "portrait": "assets/art/evernight/shop-portrait.png",
+        "illust": "assets/art/evernight/illustration.png",
         "spine": { "front": {
           "skel": "assets/spine/evernight/evernight.skel",
           "atlas": "assets/spine/evernight/evernight.atlas",
