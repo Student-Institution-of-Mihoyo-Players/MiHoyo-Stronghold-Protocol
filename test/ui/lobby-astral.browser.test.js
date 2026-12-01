@@ -1,7 +1,8 @@
 // test/ui/lobby-astral.browser.test.js — the Astral title and lobby layer (public/css/screens/lobby-astral.css) as Chrome
 // renders the real app (title, then a callsign, then the lobby), desktop and phone: with the layer switched off and on,
 // every control keeps its place and size (only the season's decorative lettering in the centre stack may go); the season's
-// red accent is gone from the lobby; the labels the layer keeps stay drawn.
+// red accent is gone from the lobby; the labels the layer keeps stay drawn; a mode slab's label sits on its centre line,
+// level with the diamonds, clear of them. Run in English (the longest labels; the maintainer's review language).
 //
 // Opt-in (starts Chrome): RENDER_E2E=1 node --test test/ui/lobby-astral.browser.test.js
 
@@ -32,6 +33,8 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
   const settle = async (page) => {
     await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }'; document.head.append(s); });
     for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 300)); }
+    // the web fonts in: a fallback face sets every label at another width
+    await page.evaluate(() => document.fonts.ready);
     await new Promise((r) => setTimeout(r, 800));
   };
   const boxes = (page, sels) => page.evaluate((sels) => sels.flatMap((s) => [...document.querySelectorAll(s)].map((e, i) => {
@@ -49,7 +52,7 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
     test(`${w}×${h}: the title and the lobby keep every control's box; the season's red is gone`, async () => {
       const page = await (await browser.createBrowserContext()).newPage();
       await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
-      await page.goto(`http://127.0.0.1:${srv.port}/?lang=zh`, { waitUntil: 'load' });
+      await page.goto(`http://127.0.0.1:${srv.port}/?lang=en`, { waitUntil: 'load' });
       await page.waitForSelector('.title-login input', { timeout: 30000 });
       await settle(page);
       assert.deepEqual(await same(page, TITLE), [], 'title');
@@ -64,7 +67,21 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
         return { v, root, season: hub.dataset.season, labels: shown('.hub-tile__label') && shown('.hub-entry__name') && shown('.hub-plate__label, .hub-plate .btn__label') };
       });
       assert.equal(r.v, r.root, `the lobby's accent is the theme's (season ${r.season})`);
-      assert.equal(r.labels, true, 'the Chinese labels stay');
+      assert.equal(r.labels, true, 'the labels stay');
+      // the mode slabs: the label centred both ways, inside the room left between the end diamonds
+      const off = await page.evaluate(() => [...document.querySelectorAll('.hub-entry')].map((e) => {
+        const b = e.getBoundingClientRect(); const el = e.querySelector('.hub-entry__name'); const n = el.getBoundingClientRect();
+        // the text as drawn (its line boxes): a word too long for the room overflows the element's box
+        const range = document.createRange(); range.selectNodeContents(el); const lines = [...range.getClientRects()];
+        const tl = Math.min(...lines.map((r) => r.left)), tr = Math.max(...lines.map((r) => r.right));
+        const pad = parseFloat(getComputedStyle(e).paddingLeft);
+        return { name: e.querySelector('.hub-entry__name').textContent, dy: (n.top + n.bottom) / 2 - (b.top + b.bottom) / 2, dx: (n.left + n.right) / 2 - (b.left + b.right) / 2,
+          clear: tl >= b.left + pad - 1 && tr <= b.right - pad + 1, text: `${tl.toFixed(0)}–${tr.toFixed(0)} in ${(b.left + pad).toFixed(0)}–${(b.right - pad).toFixed(0)}` };
+      }));
+      for (const o of off) {
+        assert.ok(Math.abs(o.dy) <= 1 && Math.abs(o.dx) <= 1, `${o.name}: label centred (dx ${o.dx.toFixed(1)}, dy ${o.dy.toFixed(1)})`);
+        assert.equal(o.clear, true, `${o.name}: label clear of the diamonds (${o.text})`);
+      }
       await page.close();
     });
   }
@@ -74,7 +91,7 @@ describe('the title and lobby layer in headless Chrome', { skip }, () => {
     await page.setViewport({ width: 1600, height: 900 });
     // the 夜巡 scene, as the lobby media settings store it (ui/lobbyMedia.js 'lobby.media')
     await page.evaluateOnNewDocument(() => { try { localStorage.setItem('sp.pref.lobby.media', JSON.stringify({ scene: 'night' })); } catch { /* none */ } });
-    await page.goto(`http://127.0.0.1:${srv.port}/?lang=zh`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${srv.port}/?lang=en`, { waitUntil: 'load' });
     await page.waitForSelector('.title-login input', { timeout: 30000 });
     await settle(page);
     const heading = await page.$eval('.title-cn', (e) => ({ sr: e.classList.contains('sr-only'), h: e.getBoundingClientRect().height, vis: getComputedStyle(e).visibility }));

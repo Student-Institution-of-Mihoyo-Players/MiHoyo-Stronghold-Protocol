@@ -163,18 +163,25 @@ html:not([data-sp-official]) .lobby-hub .hub-plate__tag { visibility: hidden; }
 /* ---- the lobby: the mode entries — chamfered slabs; 同盟模拟 the light Start slab ---------------------------------- */
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry {
   --cw-e: rgb(var(--accent-400-rgb) / .55);
-  --cw-face: linear-gradient(160deg, var(--accent-800), var(--bg-0) 92%);
+  --cw-ends: var(--cw-facet) left .06rem center / .38rem .38rem no-repeat, var(--cw-facet) right .06rem center / .38rem .38rem no-repeat;
+  --cw-face: var(--cw-ends), linear-gradient(160deg, var(--accent-800), var(--bg-0) 92%);
+  /* the label on the slab's centre line, level with the diamonds: even padding (the base reserves the corner icon's
+     height on top) and room at each side for a diamond, so the label never runs under one */
   align-items: center; justify-content: center; color: var(--text-hi);
+  /* (the base padding: .12rem + the icon + .04rem on top, .14rem below — the same total, split evenly: the box keeps its size) */
+  padding: calc((.12rem + .42 * var(--t) + .04rem + .14rem + var(--cw-en-h)) / 2 - 1px) .48rem; /* (− 1px: the 2px edge where the base has a 1px border) */
+  /* the English caption's line (hidden: it put the label off centre) and the name's .04rem top margin, given back as padding */
+  --cw-en-h: calc(.11 * var(--t) * 1.5 + .04rem);
   border: 2px solid transparent; border-radius: 0; clip-path: var(--cw-oct); box-shadow: none;
   background: var(--cw-face) padding-box, linear-gradient(var(--cw-e), var(--cw-e)) border-box;
 }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { --cw-face: linear-gradient(160deg, var(--accent-800), var(--bg-0) 92%); /* fallback: no color-mix() (the static guard; supported here) */ --cw-face: linear-gradient(160deg, color-mix(in srgb, var(--accent-800) 72%, var(--tier-4)), var(--bg-0) 92%); }
+  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { --cw-face: var(--cw-ends), linear-gradient(160deg, var(--accent-800), var(--bg-0) 92%); /* fallback: no color-mix() (the static guard; supported here) */ --cw-face: var(--cw-ends), linear-gradient(160deg, color-mix(in srgb, var(--accent-800) 72%, var(--tier-4)), var(--bg-0) 92%); }
 }
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry--coop {
   --cw-e: rgb(var(--accent-600-rgb) / .95);
-  --cw-face: var(--cw-diamond) left .22rem center / .18rem .18rem no-repeat, var(--cw-diamond) right .22rem center / .18rem .18rem no-repeat,
-    var(--cw-facet) left .08rem center / .46rem .46rem no-repeat, var(--cw-facet) right .08rem center / .46rem .46rem no-repeat,
+  --cw-face: var(--cw-diamond) left .17rem center / .16rem .16rem no-repeat, var(--cw-diamond) right .17rem center / .16rem .16rem no-repeat,
+    var(--cw-facet) left .06rem center / .38rem .38rem no-repeat, var(--cw-facet) right .06rem center / .38rem .38rem no-repeat,
     linear-gradient(180deg, var(--paper), var(--paper-2));
   color: var(--text-on-paper);
 }
@@ -182,11 +189,23 @@ html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry:hover,
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry:focus-visible { --cw-e: var(--text-hi); box-shadow: none; outline: none; }
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry--coop:hover,
 html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry--coop:focus-visible { --cw-e: var(--accent-900); }
-html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry--coop .hub-entry__icon { color: var(--text-on-paper); opacity: .2; }
-html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__en,
+/* the corner icon (aria-hidden) goes: the line above each slab shows the same icon, and it pulled the label off centre */
+html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__icon { display: none; }
 html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__corner { visibility: hidden; }
-html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__name { font-family: var(--font-display); font-weight: 600; text-align: center; }
+html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__name {
+  /* a step smaller than the base .3 (so a long word fits between the diamonds), on the base's line pitch (.3 × 1.1): the box keeps its height */
+  margin: 0; font-size: calc(.26 * var(--t)); line-height: calc(.33 * var(--t)); font-family: var(--font-display); font-weight: 600; text-align: center; text-wrap: balance;
+}
+/* the hidden English caption keeps no line of its own above the name (it sat above the centre) */
+html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__en { display: none; }
 html:not([data-sp-official]) .lobby-hub .hub-entry__group { color: var(--text-hi); opacity: .85; }
 
 /* the emblem's [ ] brackets (an Arknights frame): hidden, their space kept so the rook stays centred */
 html:not([data-sp-official]) .emblem__bracket { visibility: hidden; }
+
+/* short screens (phones): the base gives the slabs a fixed min-height and .1rem of padding (lobby.css) — keep that height;
+   smaller end diamonds, side room for them, and the label a step smaller so it fits between them */
+@media (max-height: 520px) {
+  html:not([data-sp-official]) .lobby-hub .hub-entry.hub-entry { padding: .1rem .46rem; }
+  html:not([data-sp-official]) .lobby-hub .hub-entry .hub-entry__name { font-size: min(calc(.36 * var(--t)), calc(16px + var(--t-step, 0px))); }
+}
