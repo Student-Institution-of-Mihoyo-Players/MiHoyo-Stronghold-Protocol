@@ -69,6 +69,10 @@ plugins/hsr-march-test/.*
 plugins/hsr-march-test/assets/
 plugins/hsr-march-test/fx/
 plugins/hsr-march-test/voice/
+!plugins/hsr-mydei/
+plugins/hsr-mydei/.*
+plugins/hsr-mydei/assets/
+plugins/hsr-mydei/voice/
 !plugins/hsr-welt/
 plugins/hsr-welt/.*
 plugins/hsr-welt/assets/

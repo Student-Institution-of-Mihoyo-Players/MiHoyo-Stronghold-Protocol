@@ -15,7 +15,7 @@ Do not move character records or art into this plugin yet. After the roster and 
 - `assets/bonds/beast-garden.png`: Beast Garden icon (local, Git-ignored runtime media).
 - `assets/bonds/trailblaze-silver-rail.png`: Trailblaze Silver Rail icon (local, Git-ignored runtime media).
 
-No character currently declares the bond. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
+Mydei belongs to Beast Garden and The Grand Restaurant (faction bonds) and Counter (a combat style bond). The Grand Restaurant and Counter modules supply the icons, membership and board-count thresholds. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
 
 Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy.
 
