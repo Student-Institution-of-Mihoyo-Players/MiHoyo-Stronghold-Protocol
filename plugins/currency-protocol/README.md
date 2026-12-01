@@ -15,7 +15,7 @@ Do not move character records or art into this plugin yet. After the roster and 
 - `assets/bonds/beast-garden.png`: Beast Garden icon (local, Git-ignored runtime media).
 - `assets/bonds/trailblaze-silver-rail.png`: Trailblaze Silver Rail icon (local, Git-ignored runtime media).
 
-No character currently declares the bond. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
+Hysilens uses Beast Garden and the Damage over Time style bond. [ASSUMED] The style is displayed with one deployed member and has no additional team bonus. The special shop, Chimera collection/progress, and battle button/effects remain future implementation work; see the module README for the recorded assumptions.
 
 Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy.
 

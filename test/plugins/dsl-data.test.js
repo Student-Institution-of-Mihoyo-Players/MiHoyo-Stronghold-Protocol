@@ -69,10 +69,15 @@ function melee(id, dsl) {
 
 const passive = { dsl: 1, skill: { kind: 'passive', mods: { atkPct: 0.5 } } };
 
-test('Hysilens swings for physical damage and her song follows only the enemies in range at the cast', (t) => {
+test('Hysilens has both bonds and reapplies Tide Strings at the end of her performance', (t) => {
   const f = fixture(t);
   const source = new URL('../../plugins/hsr-hysilens/', import.meta.url);
   const read = (rel) => JSON.parse(fs.readFileSync(new URL(rel, source), 'utf8'));
+  const currency = read('../currency-protocol/plugin.json');
+  delete currency.assets;
+  currency.permissions = ['data.add'];
+  const files = [...currency.data, currency.i18n.en];
+  f.put('currency-protocol', currency, Object.fromEntries(files.map(file => [file, read('../currency-protocol/' + file)])));
   const plugin = read('plugin.json');
   delete plugin.assets;
   plugin.permissions = ['data.add', 'dsl'];
@@ -81,12 +86,17 @@ test('Hysilens swings for physical damage and her song follows only the enemies 
     'data/operator.json': read('data/operator.json'),
     'i18n/en.json': read('i18n/en.json'),
   });
-  const set = buildContentSet({ registry: f.registry, ids: [id] });
+  const set = buildContentSet({ registry: f.registry, ids: ['currency-protocol', id] });
   assert.deepEqual(set.problems, []);
 
   for (const [form, atk] of [['a', 530], ['b', 680]]) {
     const chessId = `chess_x_hsr_hysilens_one_${form}`;
-    assert.equal(set.data.chess[chessId].position, 'MELEE');
+    const rec = set.data.chess[chessId];
+    assert.equal(rec.position, 'RANGED');
+    assert.equal(rec.profession, 'CASTER');
+    assert.equal(rec.tier, 2);
+    assert.equal(rec.stats.blockCnt, 1);
+    assert.deepEqual(rec.bonds, ['bond_x_currency_protocol_chimera_garden', 'bond_x_currency_protocol_damage_over_time']);
     const h = makeBattle({
       data: new DataSource(set.data),
       units: [{ chessId, row: 10, col: 5 }],
@@ -101,34 +111,37 @@ test('Hysilens swings for physical damage and her song follows only the enemies 
     const attacks = [];
     const pulses = [];
     let castTime = null;
+    let endTime = null;
+    h.b.on('skillEnd', () => { endTime = h.b.time; });
     h.b.on('skillStart', () => { castTime = h.b.time; });
     h.b.on('damaged', ({ source, target, dmg, amount }) => {
       if (source !== unit) return;
-      assert.equal(dmg.type, 'phys');
+      assert.equal(dmg.type, dmg.tags.includes('dot') ? 'phys' : 'arts');
       if (dmg.tags.includes('dot')) pulses.push({ id: target.id, time: h.b.time, amount });
       else if (dmg.isAttack) attacks.push({ time: h.b.time, amount });
     });
 
     h.step(2);
-    assert.equal(attacks[0]?.amount, atk - 100);
+    assert.equal(attacks[0]?.amount, atk);
     assert.equal(castTime, null);
     unit.skill.gainSp(12, 'talent');
     h.runUntil(() => castTime !== null, 1);
     assert.notEqual(castTime, null);
     assert.equal(pulses.length, 0);
-    assert.equal(h.b.relocate(unit, 11, 5), true);
-    const late = spawn(11, 6);
-    h.run(4.25);
-    assert.equal(pulses.length, 8);
+    const late = spawn(10, 7);
+    h.run(6);
+    assert.ok(endTime > castTime);
+    assert.equal(pulses.length, 14);
     for (const enemy of affected) {
       const hits = pulses.filter(({ id }) => id === enemy.id);
-      assert.equal(hits.length, 4);
+      assert.equal(hits.length, 5);
       for (const [i, hit] of hits.entries()) {
-        close(hit.time - castTime, i + 1);
+        close(hit.time, i === 0 ? castTime + 1 : endTime + i);
         close(hit.amount, atk * 0.6 - 100);
       }
     }
-    assert.ok(!pulses.some(({ id }) => id === late.id || id === unaffected.id));
+    assert.equal(pulses.filter(({ id }) => id === late.id).length, 4);
+    assert.ok(!pulses.some(({ id }) => id === unaffected.id));
     assert.ok(attacks.length > 1, 'basic attacks resume after playing the violin');
     assert.ok(attacks.every(({ time }) => time < castTime || time >= castTime + 1.6 - 1e-7));
     assert.deepEqual(h.b.errors, []);
