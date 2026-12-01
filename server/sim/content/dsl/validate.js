@@ -47,10 +47,10 @@ const META_KEY_RE = /^effect:[A-Za-z0-9_-]{1,64}:[A-Za-z0-9_\-.:#]+$/;
 const LOCAL_KEY_RE = /^[A-Za-z0-9_\-.:#]+$/;
 // Closed like schemas/dsl.schema.json. The runtime validator is the data-plugin admission gate.
 const TOP_KEYS = new Set(['dsl', 'pluginId', 'budget', 'skill', 'skills', 'talents', 'trait', 'meta']);
-const SKILL_KEYS = new Set(['kind', 'id', 'duration', 'ammo', 'spCost', 'initSp', 'charges', 'maxCharges', 'spType', 'trigger', 'heal', 'activateOnDeploy', 'mods', 'flags', 'targeting', 'attack', 'on']);
+const SKILL_KEYS = new Set(['kind', 'id', 'endCooldown', 'duration', 'ammo', 'spCost', 'initSp', 'charges', 'maxCharges', 'spType', 'trigger', 'heal', 'activateOnDeploy', 'mods', 'flags', 'targeting', 'attack', 'on']);
 const TARGET_KEYS = new Set(['rangeGrid', 'priority', 'maxTargets', 'rangeExtend', 'noRangeExtend', 'showOwnRange', 'allInRange']);
 const ATTACK_KEYS = new Set(['atkScale', 'splashRadius', 'maxTargets', 'dmgType', 'noAttack', 'onHitStatus']);
-const TRAIT_KEYS = new Set(['onHitStatus', 'mods']);
+const TRAIT_KEYS = new Set(['onHitStatus', 'mods', 'splashRadius', 'splashScale']);
 const TALENT_KEYS = new Set(['when', 'seconds', 'below', 'cooldown', 'if', 'do']);
 const ON_KEYS = new Set(['start', 'end', 'hit', 'attack', 'tick']);
 const META_KEYS = new Set(['key', 'on']);
@@ -167,6 +167,9 @@ function walkSkill(sk, path, fail) {
   for (const k of ['duration', 'ammo', 'spCost', 'initSp', 'charges', 'maxCharges']) {
     if (sk[k] != null) walkValue(sk[k], `${path}.${k}`, fail);
   }
+  if (sk.endCooldown != null && (sk.kind !== 'duration' || !Number.isFinite(sk.endCooldown) || sk.endCooldown < 0)) {
+    fail('PLUGIN_DSL_SKILL', path + '.endCooldown', 'endCooldown 需要限时技能和非负秒数');
+  }
   if (sk.mods != null) walkMods(sk.mods, `${path}.mods`, fail);
   if (sk.flags != null) walkMods(sk.flags, `${path}.flags`, fail);
   if (sk.targeting != null) walkTargeting(sk.targeting, `${path}.targeting`, fail);
@@ -211,6 +214,9 @@ function walkAttack(atk, path, fail) {
 function walkTrait(tr, path, fail) {
   if (!isObj(tr)) { fail('PLUGIN_DSL_SKILL', path, 'trait 必须是对象'); return; }
   rejectUnknown(tr, TRAIT_KEYS, path, 'PLUGIN_DSL_SKILL', fail, '未知 trait 字段');
+  for (const key of ['splashRadius', 'splashScale']) {
+    if (tr[key] != null && (!Number.isFinite(tr[key]) || tr[key] < 0)) fail('PLUGIN_DSL_SKILL', path + '.' + key, '溅射参数需要非负数值');
+  }
   if (tr.onHitStatus != null) {
     if (!isObj(tr.onHitStatus) || typeof tr.onHitStatus.key !== 'string') fail('PLUGIN_DSL_SKILL', `${path}.onHitStatus`, '特性 onHitStatus 需要 key');
     else if (tr.onHitStatus.duration != null) walkValue(tr.onHitStatus.duration, `${path}.onHitStatus.duration`, fail);

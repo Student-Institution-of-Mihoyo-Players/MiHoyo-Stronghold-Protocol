@@ -8,9 +8,10 @@
   "rarity": 4,
   "as": "chess",
   "chess": {
-    "tier": 3,
+    "tier": 1,
     "bonds": [
-      "deputShip"
+      "bond_x_currency_protocol_express_rail",
+      "bond_x_currency_protocol_area_attack"
     ]
   },
   "forms": {
@@ -124,56 +125,28 @@
   "skills": [
     {
       "skillId": "skx_hsr_welt_singularity",
-      "name": "引力奇点 / Gravitational Singularity",
-      "desc": "在射程内优先目标处召唤黑洞，持续 {lifetime} 秒。半径 {radius} 格内的敌人移动速度降低 {slow:0%}。 / Creates a black hole at the priority target in range for {lifetime}s. Enemies within {radius} tiles move {slow:0%} slower.",
+      "name": "模拟黑洞 / Simulated Black Hole",
+      "desc": "在目标处生成持续 10 秒的黑洞，半径 {radius} 格内的敌人移速降低 {slow:0%}。结束后冷却 5 秒。 / Creates a black hole for 10s, slowing enemies within {radius} tiles by {slow:0%}. Cooldown after ending: 5s.",
       "skillType": "AUTO",
-      "spCost": 18,
-      "initSp": 12,
+      "spCost": 20,
+      "initSp": 2,
       "bb": {
-        "lifetime": 5,
         "radius": 1.5,
         "slow": 0.45
       },
-      "default": true
+      "default": true,
+      "duration": 10
     }
   ],
   "trait": {
-    "desc": "攻击造成法术伤害。 / Attacks deal Arts damage."
+    "desc": "远程法术攻击，对命中目标周围 1 格内的其他敌人造成 50% 溅射伤害。 / Ranged Arts attacks deal 50% splash damage to other enemies within one tile of the target."
   },
   "kit": {
     "dsl": {
       "dsl": 1,
       "pluginId": "hsr-welt",
-      "talents": [
-        {
-          "when": "damageDealt",
-          "if": {
-            "damageType": "arts",
-            "chance": {
-              "talent": [
-                0,
-                "chance"
-              ]
-            }
-          },
-          "do": [
-            {
-              "status": {
-                "target": "target",
-                "key": "stun",
-                "duration": {
-                  "talent": [
-                    0,
-                    "stun"
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      ],
       "skill": {
-        "kind": "instant",
+        "kind": "duration",
         "trigger": "SEARCH",
         "on": {
           "start": [
@@ -184,9 +157,7 @@
                 "radius": {
                   "bb": "radius"
                 },
-                "duration": {
-                  "bb": "lifetime"
-                },
+                "duration": 10,
                 "value": {
                   "bb": "slow"
                 },
@@ -194,7 +165,12 @@
               }
             }
           ]
-        }
+        },
+        "endCooldown": 5
+      },
+      "trait": {
+        "splashRadius": 1,
+        "splashScale": 0.5
       }
     }
   },
@@ -202,15 +178,5 @@
     "assets": {
       "voice": "char_x_hsr_welt_caster"
     }
-  },
-  "talents": [
-    {
-      "name": "引力震荡 / Gravitational Shock",
-      "desc": "法术伤害有 {chance:0%} 概率使敌人眩晕 {stun} 秒。 / Arts damage has a {chance:0%} chance to stun enemies for {stun}s.",
-      "bb": {
-        "chance": 0.25,
-        "stun": 0.8
-      }
-    }
-  ]
+  }
 }

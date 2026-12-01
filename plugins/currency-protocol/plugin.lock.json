@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "currency-protocol",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "d142ce474e6ad5b7fd4b1a7f0ffdb1323ee47c252b2b1c114f91fe038873f541",
-      "bytes": 2183
+      "sha256": "bbaa4994511aee2cf11fb33a09815c872053704a8ca971befe1d7429df9b49f0",
+      "bytes": 2340
     },
     "assets/bonds/beast-garden.png": {
       "sha256": "3dcf169bcd2d1a3410b75f492bacb19fab865689b2dcd1a09ea7a461697d6b3b",
@@ -17,8 +17,12 @@
       "bytes": 3388
     },
     "i18n/en.json": {
-      "sha256": "71fe28a0e155d81576cd50998d3e4732c2e4d8a95fd8fcce0593c91608706c4f",
-      "bytes": 429
+      "sha256": "1f56cb51220cfa98debb138ae47183282245eb9665b2f088553c480e5590e26c",
+      "bytes": 572
+    },
+    "modules/bonds/area-attack/bond.json": {
+      "sha256": "7e2e3437487b1f161fc2c8450942fff68629cc395b34cb977a4f8deb65e37a17",
+      "bytes": 373
     },
     "modules/bonds/chimera-garden/README.md": {
       "sha256": "4b8f0e8975c6d866be39f164505643d160282a6a96aadd1b7f3c2ed02a0a0766",
@@ -41,8 +45,8 @@
       "bytes": 408
     },
     "plugin.json": {
-      "sha256": "4078263477784a8a76c05955614c40190cd2c5fcb381e3408463a877475de2f7",
-      "bytes": 1052
+      "sha256": "2124750cf747dfc20968c8d74762c9824fe37b8b91d32dcafc483336c45c68e3",
+      "bytes": 1095
     }
   },
   "spine": {}

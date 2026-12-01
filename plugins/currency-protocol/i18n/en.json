@@ -12,6 +12,10 @@
       },
       "bond_x_currency_protocol_express_rail": {
         "name": "Trailblaze Silver Rail"
+      },
+      "bond_x_currency_protocol_area_attack": {
+        "name": "Area Attack",
+        "desc": "Members can damage multiple enemies."
       }
     }
   }
