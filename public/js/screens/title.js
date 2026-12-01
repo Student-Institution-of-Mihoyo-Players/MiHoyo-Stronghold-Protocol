@@ -48,6 +48,7 @@ import { NoticesButton } from '../ui/notices.js';
 import { sanitizeName, isValidName } from '../ui/playerName.js';
 import { AllianceBackdrop, useLobbyArt } from '../ui/allianceScene.js';
 import { RegulationBackdrop, RegulationStill, useRegulationPack, REGULATION, REGULATION_ART } from '../ui/regulationBackdrop.js';
+import { useOfficialLook } from '../ui/officialLook.js';
 import { REGULATION_ENTRY } from '../ui/regulationFilm.js';
 import { seasonOf, startupVersion } from '../versions.js';
 import { uiUrl } from '../ui/assetUrls.js';
@@ -216,11 +217,15 @@ export function TitleScreen() {
   // still's layout from the first drawing when the local manifest lists the group, so the column does not jump
   useData('local');
   const regPack = useRegulationPack(regStart);
-  const regStill = regStart && (regPack ? true : regPack === undefined && !!localAsset(REGULATION_ENTRY, 'prefabs.json'));
-  const regLogo = regStart && !regStill ? localAsset(REGULATION_ART, 'entry_anim_season_logo') : null;
+  // (the built-in look draws the text title and the emblem: the still, which replaces them, belongs to the official look)
+  const official = useOfficialLook();
+  const regStill = official && regStart && (regPack ? true : regPack === undefined && !!localAsset(REGULATION_ENTRY, 'prefabs.json'));
+  // (the extracted season logo, like the still: the official look's; the built-in look draws the emblem)
+  const regLogo = official && regStart && !regStill ? localAsset(REGULATION_ART, 'entry_anim_season_logo') : null;
   const allianceArt = useLobbyArt();
   const alliance = !regStart && allianceArt;
-  const logo = uiUrl(assets, 'entry/season_logo');
+  // (盟约's extracted season logo, like 规程's: the official look's; the built-in look draws the emblem)
+  const logo = official ? uiUrl(assets, 'entry/season_logo') : null;
   const ridges = findUiAsset(assets, RIDGE_KEYS);
   // Track load/fail per URL (not as booleans reset in effects: an image can load before an effect runs).
   const [bgLoadedUrl, setBgLoadedUrl] = useState(null);
