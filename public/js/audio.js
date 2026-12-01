@@ -402,7 +402,7 @@ export function unitSoundPlays(mix, roll) {
  * prep-only slots (编入队伍 / 任命队长 / 干员报到) keep their levels although nothing plays them (see the header).
  */
 export const VOICE_PRIORITY = Object.freeze({
-  start: 100, faceEnemy: 90,
+  start: 100, faceEnemy: 90, attack: 50,
   skill1: 70, skill2: 70, skill3: 70, skill4: 70,
   resultFour: 85, resultThree: 85, resultTwo: 85, resultLose: 85,
   gacha: 60, squadFirst: 45, squad: 30, place: 20, select: 10,
@@ -413,7 +413,7 @@ export const VOICE_PRIORITY = Object.freeze({
  * has none — official FOCUS_CHAR `cooldown: 0` (it was 1.5 s until 0.2.2, when a tap in the prep made it audible).
  */
 export const VOICE_COOLDOWN_MS = Object.freeze({
-  start: 0, faceEnemy: 3000,
+  start: 0, faceEnemy: 3000, attack: 10000,
   skill1: 10000, skill2: 10000, skill3: 10000, skill4: 10000,
   resultFour: 0, resultThree: 0, resultTwo: 0, resultLose: 0,
   gacha: 0, squadFirst: 0, squad: 0, place: 0, select: 0,
@@ -1474,7 +1474,7 @@ export class AudioManager {
    * an operator the player tapped, in every phase (ui/detailPanel.js `voice`; the owner's request of 2026-10-08). The
    * line must pass VoiceGate: one at a time, a global gap, a per-unit cooldown, higher priority wins.
    * @param {string} charId e.g. 'char_263_skadi'
-   * @param {'start'|'faceEnemy'|'select'|'place'|'skill1'|'skill2'|'skill3'|'skill4'|'squad'|'squadFirst'
+   * @param {'start'|'faceEnemy'|'attack'|'select'|'place'|'skill1'|'skill2'|'skill3'|'skill4'|'squad'|'squadFirst'
    *   |'resultFour'|'resultThree'|'resultTwo'|'resultLose'|'gacha'} slot
    * @param {{ unitKey?: string|number|null, volume?: number }} [o] `unitKey` = the cooldown key (a battle unit id)
    * @returns {boolean} whether such a line exists and started
@@ -1758,7 +1758,10 @@ export class AudioManager {
           if (!src) continue;
           // only a hostile attack authors the target's next impact (a heal — an ally aiming at an ally — never does)
           const tgt = this.units.get(e[2]);
-          if (tgt && tgt.side !== src.side) this.lastAttacker.set(e[2], { def: src.def, at: now, skillIndex: src.skillIndex ?? null, skillActive: !!src.skillActive });
+          if (tgt && tgt.side !== src.side) {
+            this.lastAttacker.set(e[2], { def: src.def, at: now, skillIndex: src.skillIndex ?? null, skillActive: !!src.skillActive });
+            if (!src.skillActive && unitSoundClass(src) === 'char') this.voice(src.voice, 'attack', { unitKey: e[1] });
+          }
           if (!this.unit(src.def, 'attack', e[1], src.skillIndex ?? undefined, src.skillActive) && src.side === 'enemy') this.battle('enemyHit', { unitKey: `${e[1]}:atk`, volume: 0.35 });
         } else if (kind === 'dmg') {
           const by = this.lastAttacker.get(e[1]);

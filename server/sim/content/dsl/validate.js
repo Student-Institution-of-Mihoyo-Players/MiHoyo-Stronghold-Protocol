@@ -9,7 +9,7 @@ import { TICK } from '../../constants.js';
 import { dslLiteralProblem } from './bounds.js';
 import {
   TRIGGERS, CONDITIONS, ACTIONS, TARGETS, META_TRIGGERS, META_ACTIONS, VALUE_OPS, SKILL_KINDS, STAT_NAMES,
-  PLUGIN_ID_RE,
+  PLUGIN_ID_RE, DAMAGE_TYPES, ZONE_ANCHORS, MAX_ZONE_DURATION, MAX_ZONE_RADIUS,
 } from './vocab.js';
 
 export const DSL_CODES = Object.freeze([
@@ -49,7 +49,7 @@ const LOCAL_KEY_RE = /^[A-Za-z0-9_\-.:#]+$/;
 const TOP_KEYS = new Set(['dsl', 'pluginId', 'budget', 'skill', 'skills', 'talents', 'trait', 'meta']);
 const SKILL_KEYS = new Set(['kind', 'id', 'duration', 'ammo', 'spCost', 'initSp', 'charges', 'maxCharges', 'spType', 'trigger', 'heal', 'activateOnDeploy', 'mods', 'flags', 'targeting', 'attack', 'on']);
 const TARGET_KEYS = new Set(['rangeGrid', 'priority', 'maxTargets', 'rangeExtend', 'noRangeExtend', 'showOwnRange', 'allInRange']);
-const ATTACK_KEYS = new Set(['atkScale', 'splashRadius', 'maxTargets', 'dmgType', 'onHitStatus']);
+const ATTACK_KEYS = new Set(['atkScale', 'splashRadius', 'maxTargets', 'dmgType', 'noAttack', 'onHitStatus']);
 const TRAIT_KEYS = new Set(['onHitStatus', 'mods']);
 const TALENT_KEYS = new Set(['when', 'seconds', 'below', 'cooldown', 'if', 'do']);
 const ON_KEYS = new Set(['start', 'end', 'hit', 'attack', 'tick']);
@@ -61,13 +61,14 @@ const PREP_BODY_KEYS = Object.freeze({
   gainItem: new Set(['item']),
 });
 const ACTION_BODY_KEYS = Object.freeze({
-  damage: new Set(['target', 'amount', 'times', 'type', 'isSkill', 'isAttack', 'canDodge', 'tags', 'lose', 'minRemain', 'from', 'then']),
+  damage: new Set(['target', 'amount', 'times', 'interval', 'type', 'isSkill', 'isAttack', 'canDodge', 'tags', 'lose', 'minRemain', 'from', 'then']),
   heal: new Set(['target', 'amount', 'then']),
   sp: new Set(['target', 'amount', 'then']),
   dp: new Set(['target', 'amount', 'fx', 'then']),
   push: new Set(['target', 'force', 'effect', 'then']),
   pull: new Set(['target', 'force', 'then']),
   status: new Set(['target', 'key', 'duration', 'value', 'then']),
+  statusZone: new Set(['at', 'key', 'radius', 'duration', 'value', 'fx', 'then']),
   buff: new Set(['target', 'key', 'mods', 'duration', 'persist', 'tags', 'then']),
   fx: new Set(['target', 'kind', 'at', 'radius', 'skill', 'token', 'n', 'dur', 'id', 'then']),
   spawnToken: new Set(['target', 'token', 'tile', 'mem', 'fx', 'stop', 'duration', 'uniqueOwner', 'then']),
@@ -170,6 +171,9 @@ function walkSkill(sk, path, fail) {
   if (sk.flags != null) walkMods(sk.flags, `${path}.flags`, fail);
   if (sk.targeting != null) walkTargeting(sk.targeting, `${path}.targeting`, fail);
   if (sk.attack != null) walkAttack(sk.attack, `${path}.attack`, fail);
+  if (sk.attack?.noAttack === true && sk.kind !== 'duration') {
+    fail('PLUGIN_DSL_SKILL', `${path}.attack.noAttack`, 'noAttack 只适用于限时技能');
+  }
   if (sk.on != null) {
     if (!isObj(sk.on)) fail('PLUGIN_DSL_SKILL', `${path}.on`, 'on 必须是对象');
     else {
@@ -194,6 +198,9 @@ function walkTargeting(tg, path, fail) {
 function walkAttack(atk, path, fail) {
   if (!isObj(atk)) { fail('PLUGIN_DSL_SKILL', path, 'attack 必须是对象'); return; }
   rejectUnknown(atk, ATTACK_KEYS, path, 'PLUGIN_DSL_SKILL', fail, '未知 attack 字段');
+  if (Object.hasOwn(atk, 'noAttack') && typeof atk.noAttack !== 'boolean') {
+    fail('PLUGIN_DSL_SKILL', `${path}.noAttack`, 'noAttack 必须是布尔值');
+  }
   for (const k of ['atkScale', 'splashRadius', 'maxTargets']) if (atk[k] != null) walkValue(atk[k], `${path}.${k}`, fail);
   if (atk.onHitStatus != null) {
     if (!isObj(atk.onHitStatus) || typeof atk.onHitStatus.key !== 'string') fail('PLUGIN_DSL_SKILL', `${path}.onHitStatus`, 'onHitStatus 需要 key');
@@ -236,6 +243,9 @@ function walkCond(cond, path, fail) {
   for (const [k, v] of Object.entries(cond)) {
     if (!CONDITIONS.includes(k)) { fail('PLUGIN_DSL_CONDITION', `${path}.${k}`, `未知条件 ${k}`); continue; }
     if (k === 'chance' || k === 'selfHpBelow' || k === 'enemiesInRange') walkValue(v, `${path}.${k}`, fail);
+    if (k === 'damageType' && !DAMAGE_TYPES.includes(v)) {
+      fail('PLUGIN_DSL_CONDITION', `${path}.damageType`, 'damageType 需要 phys、arts、true 或 elemental');
+    }
     if (k === 'bondActive' && isObj(v)) {
       const extra = Object.keys(v).filter((x) => x !== 'id' && x !== 'tier');
       if (extra.length) fail('PLUGIN_DSL_CONDITION', `${path}.bondActive.${extra[0]}`, `未知条件字段 ${extra.join(', ')}`);
@@ -288,6 +298,14 @@ function walkActionBody(verb, body, path, fail) {
     if (body.times != null && !(Number.isInteger(body.times) && body.times >= 1 && body.times <= TIMES_MAX)) {
       fail('PLUGIN_DSL_NUMBER', `${path}.times`, `times 必须是 1 到 ${TIMES_MAX} 的整数`);
     }
+    if (Object.hasOwn(body, 'interval')) {
+      if (typeof body.interval !== 'number' || !Number.isFinite(body.interval) || body.interval < TICK || body.interval > 30) {
+        fail('PLUGIN_DSL_NUMBER', `${path}.interval`, 'interval 必须在 1/30 到 30 秒之间');
+      }
+      if (body.lose || body.minRemain != null || body.isAttack) {
+        fail('PLUGIN_DSL_ACTION', path, '持续伤害不能与生命流失或攻击标记一起使用');
+      }
+    }
     if (body.minRemain != null) walkValue(body.minRemain, `${path}.minRemain`, fail);
   }
   if (verb === 'heal' || verb === 'sp' || verb === 'dp' || verb === 'shield' || verb === 'layers') {
@@ -300,6 +318,18 @@ function walkActionBody(verb, body, path, fail) {
     if (typeof body.key !== 'string' || !body.key) fail('PLUGIN_DSL_ACTION', `${path}.key`, 'status 需要状态名');
     if (body.duration != null) walkValue(body.duration, `${path}.duration`, fail);
     if (body.value != null) walkValue(body.value, `${path}.value`, fail);
+  }
+  if (verb === 'statusZone') {
+    if (typeof body.key !== 'string' || !body.key) fail('PLUGIN_DSL_ACTION', `${path}.key`, 'statusZone 需要状态名');
+    if (body.at != null && !ZONE_ANCHORS.includes(body.at)) fail('PLUGIN_DSL_TARGET', `${path}.at`, '未知的 statusZone 中心');
+    for (const [key, max] of [['radius', MAX_ZONE_RADIUS], ['duration', MAX_ZONE_DURATION]]) {
+      walkValue(body[key], `${path}.${key}`, fail);
+      if (body[key] == null || (typeof body[key] === 'number' && !(body[key] > 0 && body[key] <= max))) {
+        fail('PLUGIN_DSL_NUMBER', `${path}.${key}`, `${key} 必须大于 0 且不超过 ${max}`);
+      }
+    }
+    if (body.value != null) walkValue(body.value, `${path}.value`, fail);
+    if (body.fx != null && (typeof body.fx !== 'string' || !body.fx)) fail('PLUGIN_DSL_ACTION', `${path}.fx`, 'fx 需要特效名称');
   }
   if (verb === 'buff') {
     if (body.mods != null) walkMods(body.mods, `${path}.mods`, fail);

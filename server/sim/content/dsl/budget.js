@@ -87,6 +87,7 @@ export function trackTimer(battle, pluginId, sched, limit) {
     try { sched.cancel(); } catch { /* ignore */ }
     return;
   }
+  s.timers = s.timers.filter((timer) => !timer.cancelled);
   s.timers.push(sched);
 }
 

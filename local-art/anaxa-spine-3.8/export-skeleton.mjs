@@ -1,4 +1,4 @@
-// Local authoring export. Implements the subset of Spine 3.8 used by the 1405 rig.
+// Local authoring export for the 1405 and 1410 rigs.
 // Binary layout follows the installed @pixi-spine/runtime-3.8 SkeletonBinary reader.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -56,6 +56,8 @@ function index(values, value) {
 const bone = (name) => index(rig.bones.map((b) => b.name), name);
 const slot = (name) => index(rig.slots.map((s) => s.name), name);
 const attachment = (value) => value == null ? uint(0) : ref(value);
+const ik = (name) => index((rig.ik ?? []).map((constraint) => constraint.name), name);
+const boneTimelines = ['rotate', 'translate', 'scale', 'shear'];
 
 list(rig.bones, (b, i) => {
   string(b.name);
@@ -179,18 +181,20 @@ entries(rig.animations, (name, animation) => {
   entries(animation.bones, (boneName, timelines) => {
     bone(boneName);
     entries(timelines, (kind, frames) => {
-      assert.ok(kind === 'rotate' || kind === 'translate' || kind === 'shear');
-      byte(kind === 'rotate' ? 0 : kind === 'translate' ? 1 : 3);
+      index(boneTimelines, kind);
       list(frames, (f, i) => {
         floats(f.time ?? 0);
         if (kind === 'rotate') floats(f.angle ?? 0);
-        else floats(f.x ?? 0, f.y ?? 0);
+        else {
+          const fallback = kind === 'scale' ? 1 : 0;
+          floats(f.x ?? fallback, f.y ?? fallback);
+        }
         if (i < frames.length - 1) curve(f);
       });
     });
   });
   entries(animation.ik, (name, frames) => {
-    index(rig.ik.map((c) => c.name), name);
+    ik(name);
     list(frames, (f, i) => {
       floats(f.time ?? 0, f.mix ?? 1, f.softness ?? 0);
       byte(f.bendPositive === false ? -1 : 1);

@@ -21,12 +21,15 @@ Vanilla matches never touch these files. Data plugins attach battle specs under 
 - [ASSUMED] Content builders reject invalid specs up front; if runtime compilation still fails (`PLUGIN_DSL_*` / `PLUGIN_DATA_BOUND`), that battle aborts as `forced` (`content:dsl`, `result.errors > 0`) without falling back to an empty or generic kit.
 - `budget`: optional integer `1..10000000` (default `8000` `[ASSUMED]` actions per plugin per battle).
 - `skill` defines the default skill; `skills` overrides additional skill IDs. Omitted `duration`/`sp`/`initSp` fall back to operator data; omitted `ammo` evaluates to `0` (`ammo` required for ammo skills); always specify `kind` cleanly. `on` accepts `start` / `end` / `hit` / `attack` / `tick` (`on.start` precedes `skillStart`).
+- For a `duration` skill, `attack.noAttack: true` suspends basic attacks while the skill is active.
 
 Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `script`, `import`.
 
 ## 2. Triggers
 
 `always`, `deploy`, `battleStart`, `attack`, `hitDealt`, `hitTaken`, `kill`, `allyDeath`, `skillStart`, `skillEnd`, `every`, `hpBelow` (`[ASSUMED]` engine mappings: `always` runs at install if alive else once on first `deploy`; `hitDealt`/`hitTaken` ignore `dsl`-tagged hits to avoid self-recursion; `every` requires `seconds >= 1/30`; `hpBelow` arms per drop below threshold). `cooldown` (seconds) resets on redeploy (`deploySeq`); defeated units only run `battleStart`, `allyDeath`, and `deploy`. Conditions run first; `chance` rolls last on `battle.rng` (missed rolls spend 0 budget).
+
+`damageDealt` runs on the engine's `damageApplied` hook after positive damage settles on a surviving enemy. Fully blocked, cancelled, or zero-damage hits, HP loss, lethal hits, and damage tagged `dsl` are excluded. Settlement checks the final damage amount before special HP rules, so the hook can fire even if those rules remove zero HP. Use the `damageType` condition to match the final damage type (`phys`, `arts`, `true`, or `elemental`).
 
 ## 3. Conditions, Targets & Values
 
@@ -41,7 +44,15 @@ Disallowed keys: `loop`, `while`, `for`, `code`, `js`, `eval`, `external`, `scri
 
 Every action delegates directly to built-in engine helpers: `buff` (`addBuff`, auto-tagged `plugin:<id>`), `status` (`applyStatus`), `damage` (`dealDamage`, auto-tagged `dsl`; `lose: true` uses `loseHp` respecting `minRemain`, `from: "lastSpawn"`, optional `times: 1..8`), `heal`, `sp`, `dp` (`addDp`), `push` / `pull`, `spawnToken` (`tile: "around"` or `{ r, c }`, `stop: true`), `layers` (`addLayers`), `shield` (visible unless `visible: false`), and `fx` (`0.3.1` custom `{ kind: "plugin", id, at, dur <= 30 }`, see [PLUGINS.md §9](PLUGINS.md#operator-effects-031)).
 
+`statusZone` snapshots a ground position at cast time. Set `at` to `self` (default), `target`, `source`, `lastSpawn`, or `firstEnemyInRange` (uses attack target priority). If the anchor exists, the zone applies `key` and optional `value` through `applyStatus` to targetable enemies within `radius`. Radius and duration accept value expressions and are capped at 10 tiles and 30 seconds. The effect applies immediately and refreshes every three battle ticks until expiry, including after the caster dies or retreats. Enemies leaving the area can retain the status for up to one pulse plus one tick. Each pulse consumes one action, regardless of target count. Optional `fx` emits a procedural effect at the fixed position. A `blackHole` zone also appears in battle snapshots. If the plugin exhausts its budget, refreshes stop and the range indicator expires by the last successful pulse's deadline.
+
 `[ASSUMED]` `then` chains up to 4 levels (placed beside an action or inside its object, never both) and runs per-target for targeted actions (`damage`, `status`, `buff`, `heal`, `sp`, `push`, `pull`, `shield`) or once after completion for others.
+
+`damage.interval` [ASSUMED] applies a periodic damage buff to each chosen target. Hits are due at successive
+multiples of the interval (1/30–30 seconds) after application, for a total of `times` hits (1–8, default 1).
+Each hit lands on the first simulation tick at or after its due time and uses the amount calculated on
+application, applies the target's mitigation, and bypasses dodge by default. The buff stays on the target as it moves
+out of range, and reapplication from the same source and skill refreshes it. `then` runs when the buff is applied.
 
 ## 5. Budgets & Reentrancy
 

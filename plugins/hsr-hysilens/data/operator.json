@@ -1,0 +1,64 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_hysilens_one",
+  "name": "海瑟音",
+  "art": { "assets": { "voice": "char_x_hsr_hysilens_one" } },
+  "profession": "WARRIOR",
+  "subProfessionId": "fearless",
+  "subProfessionName": "无畏者",
+  "position": "MELEE",
+  "rarity": 5,
+  "as": "chess",
+  "chess": { "tier": 2, "bonds": ["emptyShip"] },
+  "dmgType": "phys",
+  "attackKind": "melee",
+  "forms": {
+    "normal": {
+      "stats": { "maxHp": 2200, "atk": 530, "def": 170, "bat": 1.4, "cost": 13, "blockCnt": 1 },
+      "rangeGrid": [[0, 0], [0, 1]]
+    },
+    "elite": {
+      "stats": { "maxHp": 2750, "atk": 680, "def": 220, "bat": 1.4, "cost": 13, "blockCnt": 1 },
+      "rangeGrid": [[0, 0], [0, 1]]
+    }
+  },
+  "trait": { "desc": "挥剑攻击一名地面敌人，造成物理伤害。" },
+  "skills": [
+    {
+      "skillId": "skx_hsr_hysilens_tide_strings",
+      "name": "潮弦",
+      "desc": "拉动琴弦，使近战范围内的敌人每秒受到相当于海瑟音{ratio:0%}攻击力的物理伤害，持续4秒。",
+      "skillType": "MANUAL",
+      "duration": 1.6,
+      "spCost": 12,
+      "initSp": 6,
+      "trigger": { "rule": "CUSTOM_RANGE", "rawRule": "DEFAULT", "customRangeGrid": [[0, 0], [0, 1]] },
+      "bb": { "ratio": 0.6 },
+      "default": true
+    }
+  ],
+  "kit": {
+    "dsl": {
+      "dsl": 1,
+      "pluginId": "hsr-hysilens",
+      "skill": {
+        "kind": "duration",
+        "attack": { "noAttack": true },
+        "on": {
+          "start": [
+            {
+              "damage": {
+                "target": "enemiesInRange",
+                "type": "phys",
+                "isSkill": true,
+                "amount": { "mul": [{ "stat": "atk", "of": "self" }, { "bb": "ratio" }] },
+                "times": 4,
+                "interval": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

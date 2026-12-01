@@ -91,7 +91,7 @@ What this version does with each class:
 | Class | Carries | This version |
 |---|---|---|
 | `lang` | a language: UI strings, optionally game texts | **loaded** — listed in `/packs/index.json`, files served at `/packs/<id>/<file>` |
-| `cosmetic` | art, models (Spine 3.8), audio (fonts and theme colours later) | **loaded** (P1a, §9) — a room's host switches it on for the room, a player for themself; the files its overlay names served at `/p/<id>/<hash8>/<path>` |
+| `cosmetic` | art, models (Spine 3.8 or 4.1), audio (fonts and theme colours later) | **loaded** (P1a, §9) — a room's host switches it on for the room, a player for themself; the files its overlay names served at `/p/<id>/<hash8>/<path>` |
 | `content` | data patches and new records: numbers, economy, modes, waves, operators, enemies | **loaded** (P1b, §10; P1c, §11) — a room's host switches it on for the room: a content set of its own, unofficial matches; the set's files served at `/cs/<cs16>/…` |
 | `script` | code the battle or the match runs | **off by default** — valid lock in sandbox mode; owner pin and player consent in trusted modes (§13) |
 | `ui` | an interface widget: an html page in a sandboxed frame | **loaded** (P4, §14) — a player switches it on for this browser; its frame files served at `/p/<id>/<hash8>/<path>` with a frame CSP |
@@ -210,11 +210,20 @@ use `node tools/plugin.mjs install <zip>`. HTTPS installs also require `--sha256
 
 For a plugin maintained in this fork and delivered with the game, track its definition, code or data, and
 `plugin.lock.json`. Run `node tools/plugin.mjs pack <id>` to refresh the lock after media changes. Keep the runtime
-media paths Git-ignored and publish the media as a separate ZIP on the matching
-GitHub Release. March 7th is the working example. `npm run package:march7` builds
-`hsr-march-test-<plugin-version>-assets.zip`, and `npm run setup` caches it in `.cache/plugin-assets/`, verifies the
-files against the release lock, and extracts them into `plugins/hsr-march-test/`. Each new first-party plugin that needs
-automatic installation requires its own setup and release-packaging integration. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
+media paths (`assets/`, `fx/`, `voice/`) Git-ignored and publish the media as a separate
+`<id>-<plugin-version>-assets.zip` on the matching GitHub Release.
+
+All current and future first-party plugins use the unified hash-verified tool (`tools/assets/plugin-assets.mjs`):
+- **Package media ZIP:** `npm run package:plugin-assets -- <id> [output-dir]` builds
+  `<id>-<plugin-version>-assets.zip` into `.cache/plugin-assets/` (or `output-dir`), verifying every media file
+  against the plugin's lock.
+- **Install media ZIP(s):** `npm run setup -- --plugin-assets <zip|dir>` (add `--no-assets --no-local --no-scenes` to
+  skip base-game assets) verifies every file's size and SHA-256 against the plugin's `plugin.lock.json` (or dedicated
+  release lock under `tools/assets/<id>-release.json` when present) before writing any file into `plugins/<id>/`, and
+  caches the verified ZIP in `.cache/plugin-assets/`. The flag is repeatable, accepts `<id>=<zip>` if a ZIP was
+  renamed, and accepts a flat directory containing `<id>-<version>-assets.zip` files (unrelated files in the directory
+  are ignored; each ZIP contains plugin-relative paths such as `assets/`, `fx/`, `voice/` with no outer wrapper
+  folder). Do not add bespoke per-plugin setup flags or rely on unverified manual `unzip`. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
 
 ### Plugin release checklist
 
@@ -223,9 +232,14 @@ Follow this checklist when adding a first-party plugin that ships with the game 
 1. Add a per-plugin file list in [`tools/package.mjs`](../tools/package.mjs), following `ANAXA_FILES`. List
    `plugin.json`, `plugin.lock.json`, the README, and each required data, code, and translation file. Connect the
    list to `isPluginResource` and `PLAYER_MARKDOWN` so the release includes the files and rewrites README links.
-2. Keep runtime media Git-ignored and package it in the plugin's separate assets ZIP. Keep the game release
-   allowlist limited to the tracked files that the plugin needs.
-3. Add the shipped files to `REQUIRED` and representative media paths to `PRIVATE` in
+2. Keep runtime media (`assets/`, `fx/`, `voice/`) Git-ignored, run `node tools/plugin.mjs pack <id>` so every media
+   file is pinned in `plugin.lock.json`, and package the separate media ZIP with
+   `npm run package:plugin-assets -- <id>`.
+3. Document installation in the plugin's README using `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>`
+   (do not instruct manual `unzip` without hash verification or add a new per-plugin setup flag), and verify the
+   round-trip with `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <zip>` and
+   `node tools/plugin.mjs check <id> --strict`.
+4. Add the shipped files to `REQUIRED` and representative media paths to `PRIVATE` in
    [`test/plugin-package.test.js`](../test/plugin-package.test.js). Run `node --test test/plugin-package.test.js`
    to confirm the full and lite release plans include the plugin files and exclude its media.
 
@@ -356,6 +370,8 @@ is a number of `data/enemies.json`), so a room's `cs` is the vanilla one whateve
 | `audio.voice[charId]`, `audio.voiceJp[charId]`, `audio.voiceEn[charId]`, `audio.voiceKr[charId]`, `audio.voiceNative[charId]` (the operator's own-language dub) | `<slot>`: an audio file or a list of 1–16 |
 | `audio.sfx.ui[key]`, `audio.sfx.battle[key]` | audio |
 | `audio.sfx.units[id]` | `attack`, `hit`, `skill`, `die`, `born` (audio), `skills` / `attacks` / `hits` `{ <index>: audio }` |
+
+The optional `attack` voice slot plays on a hostile basic attack. It uses the voice volume and a ten-second cooldown per unit. Equipped skills use `skill1` through `skill4`. A slot containing several clips picks one at random.
 
 A value is a **path** inside the plugin folder — an image `.png .jpg .webp`, audio `.mp3 .ogg` —, a **Spine model**
 `{ skel, atlas, textures, pma }` (the `.skel` and the `.atlas` side by side with one name — pixi-spine looks for the atlas

@@ -14,6 +14,8 @@
 // full hand. The shop bar (HUD_REM.shopBarTop) and the funds card sit in the bottom band under the hand, so they
 // stay clear as well. The ready button is the top-right column (.gtop padding + clock + .readybtn).
 // A viewport at most 720 CSS px wide keeps the phone top sheet and ignores a stored position.
+// The built-in HUD layout (css/screens/game-astral.css: alliances down the left to 2.3rem, the squad down the right, Ready
+// bottom right) keeps this home clear too: 2.88rem is right of the alliance column, and the right-hand blocks are far off.
 
 export const DOCK_POS_KEY = 'sp.testConsolePos';
 

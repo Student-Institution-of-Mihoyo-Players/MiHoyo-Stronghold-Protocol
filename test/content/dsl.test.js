@@ -170,6 +170,16 @@ test('validator and schema agree on the fixtures, and compileDsl throws the code
     ['lee key', LEE_KEY, null],
     ['every tick', { dsl: 1, talents: [{ when: 'every', seconds: 1 / 30, do: [{ dp: { amount: 1 } }] }] }, null],
     ['div ok', { dsl: 1, skill: { kind: 'instant', on: { start: [{ damage: { target: 'self', amount: { div: [0, 2] } } }] } } }, null],
+    ['periodic damage', { dsl: 1, skill: { kind: 'duration', attack: { noAttack: true }, on: {
+      start: [{ damage: { target: 'enemiesInRange', amount: 10, interval: 1, times: 4 } }],
+    } } }, null],
+    ['invalid damage interval', { dsl: 1, skill: { kind: 'instant', on: {
+      start: [{ damage: { amount: 10, interval: 0 } }],
+    } } }, 'PLUGIN_DSL_NUMBER'],
+    ['periodic HP loss', { dsl: 1, skill: { kind: 'instant', on: {
+      start: [{ damage: { amount: 10, interval: 1, lose: true } }],
+    } } }, 'PLUGIN_DSL_ACTION'],
+    ['instant attack lock', { dsl: 1, skill: { kind: 'instant', attack: { noAttack: true } } }, 'PLUGIN_DSL_SKILL'],
     ['one value op', { dsl: 1, skill: { kind: 'duration', mods: { atkPct: { bb: 'atk', default: 0 } } } }, null],
     ['stat of', { dsl: 1, skill: { kind: 'duration', mods: { atkPct: { stat: 'atk', of: 'self' } } } }, null],
     ['version', { dsl: 2, skill: { kind: 'duration' } }, 'PLUGIN_DSL_VERSION'],
@@ -434,6 +444,37 @@ test('always waits until the first deploy when the unit is not alive yet', () =>
   for (const t of kit.talents) t.install(h3.battle, unit);
   assert.ok(unit.findBuff('live'));
   assert.equal(unit.s.atk, before + 7);
+});
+
+test('periodic damage measures intervals from opening hooks and expires after the last hit', () => {
+  const id = 'dsl_dot_clock';
+  const cases = [
+    { when: 'battleStart', interval: TICK, hitTicks: [1, 2] },
+    { when: 'deploy', interval: 1, hitTicks: [30, 60] },
+    { when: 'battleStart', interval: 1.5 * TICK, hitTicks: [2, 3] },
+  ];
+  for (const { when, interval, hitTicks } of cases) {
+    const spec = {
+      dsl: 1, pluginId: 'dotclock',
+      talents: [{ when, do: [{ damage: { target: 'self', amount: 20, interval, times: 2 } }] }],
+    };
+    const h = makeBattle({
+      content: 'generic', autoFinish: false,
+      units: [{ chessId: id, row: 10, col: 5 }],
+      defs: { chess: { [id]: chessRec({ id, profession: 'WARRIOR' }) } },
+      kits: { [id]: kitOfSpec(spec) },
+    });
+    const hits = [];
+    h.b.on('damaged', ({ dmg }) => {
+      if (dmg.tags.includes('dot')) hits.push(h.b.tickCount);
+    });
+    h.step(hitTicks.at(-1) + 1);
+    assert.deepEqual(hits, hitTicks, when);
+    assert.ok(!h.unit(id).buffs.some((buff) => buff.tags.includes('dot')));
+    h.step(2);
+    assert.deepEqual(hits, hitTicks);
+    assert.deepEqual(h.b.errors, []);
+  }
 });
 
 test('allAllies stays on the owner in a unite battle', () => {

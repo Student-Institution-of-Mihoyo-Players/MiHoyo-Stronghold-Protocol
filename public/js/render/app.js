@@ -265,16 +265,18 @@ export async function createFieldView(host, options = {}) {
   const stage = app.stage;
   const backdrop = new P.Container();
   const world = new P.Container();
+  const lensLayer = new P.Container();
   const layers = {
     ground: new P.Container(), anim: new P.Container(), overlay: new P.Container(), shadow: new P.Container(),
     groundFx: new P.Container(), fxNormal: new P.Container(), units: new P.Container(), fxAdd: new P.Container(),
-    bars: new P.Container(), text: new P.Container(), screen: new P.Container(),
+    blackHole: new P.Container(), bars: new P.Container(), text: new P.Container(), screen: new P.Container(),
     // the official battle effects (render/vfx): their ground pass under the units, their over pass above them
     vfxGround: new P.Container(), vfxOver: new P.Container(),
   };
   layers.units.sortableChildren = true;
-  world.addChild(layers.ground, layers.anim, layers.overlay, layers.shadow, layers.groundFx, layers.vfxGround, layers.fxNormal, layers.units, layers.fxAdd, layers.vfxOver, layers.bars, layers.text);
-  stage.addChild(backdrop, world, layers.screen);
+  world.addChild(lensLayer, layers.blackHole, layers.bars, layers.text);
+  lensLayer.addChild(backdrop, layers.ground, layers.anim, layers.overlay, layers.shadow, layers.groundFx, layers.vfxGround, layers.fxNormal, layers.units, layers.fxAdd, layers.vfxOver);
+  stage.addChild(world, layers.screen);
 
   const bg = backdropTextures();
   const bgGrad = new P.Sprite(bg.gradient);
@@ -395,7 +397,7 @@ export async function createFieldView(host, options = {}) {
   const tiles = new TileField({ ground: layers.ground, overlay: layers.overlay, props: layers.units, anim: layers.anim });
   setupCleanup.push(() => tiles.destroy());
   const fx = new FxSystem({
-    P, layers, cam: () => cam, settings, assets, heightAt, redVignette: bg.red, surfaceLayer: ctx.surfaceLayer,
+    P, layers, lensLayer, cam: () => cam, settings, assets, heightAt, redVignette: bg.red, surfaceLayer: ctx.surfaceLayer,
     timeScale: () => ctx.timeScale(),
     loadLevel: () => loadLevel,
     fieldRect: () => (mode === 'battle' && battleMeta ? battleMeta.rect : null),
@@ -1815,6 +1817,7 @@ export async function createFieldView(host, options = {}) {
       }
       case 'status': { const v = views.get(e[1]); if (v) { v.onStatus?.(e[2], !!e[3]); wiring.status(v, e[2], !!e[3]); } break; }
       case 'fx': {
+        if (e[1] === 'blackHole' && e[4]?.persistent === true) break; // the snapshot owns its lifespan
         if (e[1] === 'copy' && e[4]?.id != null && e[4]?.src != null) {
           const src = infos.get(e[4].src);
           if (src) (views.get(e[4].id) || battleView(e[4].id))?.copyFrom?.(ctx.lookupDef(src));
@@ -1855,7 +1858,7 @@ export async function createFieldView(host, options = {}) {
         // a kit fx the official skill / talent effects stand for (render/vfx/skillfx.js, talentfx.js) is not drawn procedurally
         const custom = !(late > 0) && pluginFx.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
         const official = !(late > 0) && wiring.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
-        if (!(late > 0) && !official && !officialForm && !custom) fx.simFx(e[1], Number(e[2]), Number(e[3]), e[4]);
+        if (!(late > 0) && !official && !officialForm && !custom) fx.simFx(e[1], Number(e[2]), Number(e[3]), e[4], now);
         break;
       }
       case 'layer': {
@@ -2045,10 +2048,6 @@ export async function createFieldView(host, options = {}) {
       // a drag under a still pointer follows a camera flight — the shop-collapsed zoom of a deploy (GitHub #602) starts
       // as the piece is picked up: the target tile and the dragged piece are judged again at the pointer
       if (flying && mode === 'prep' && drag.dragging) drag.refresh();
-      if (board3d) {
-        if (board3d.lost) onBoard3dLost();
-        else board3d.render(cam, clock);
-      }
       tiles.project(cam);
       updateBackdrop(clock);
       syncGrassFx();
@@ -2063,7 +2062,11 @@ export async function createFieldView(host, options = {}) {
           // skill effects' per-frame part reads the views' fresh sample (render/vfx/skillfx.js sync)
           const gdt = presentation.ended ? dt : ofxPrevT == null ? 0 : Math.min(opts.playbackTime ? Infinity : 0.25, Math.max(0, renderT - ofxPrevT));
           ofxPrevT = renderT;
-          if (justEnded) { wiring.clear(); ofx.finish(); pluginFx.finish(); }
+          if (justEnded) { wiring.clear(); ofx.finish(); pluginFx.finish(); fx.blackHoles.clear(); }
+          if (!presentation.ended) {
+            fx.blackHoles.sync(interp.blackHolesAt(renderT));
+            fx.blackHoles.update(renderT);
+          }
           pluginFx.update(gdt);
           if (!presentation.ended) { pluginFx.sync(views.values()); wiring.sync(views.values()); }
           // [ASSUMED] Bound long-lived one-shots to two presentation seconds after completion.
@@ -2101,6 +2104,10 @@ export async function createFieldView(host, options = {}) {
       fx.update(dt);
       stepClipBounds();
       impostors.flush();
+      if (board3d) {
+        if (board3d.lost) onBoard3dLost();
+        else board3d.render(cam, clock, fx.blackHoles.activeLenses ? fx.blackHoles.lenses : null);
+      }
     } catch (err) {
       if (!frame.warned) { frame.warned = true; console.error('[render] frame failed', err); }
     }

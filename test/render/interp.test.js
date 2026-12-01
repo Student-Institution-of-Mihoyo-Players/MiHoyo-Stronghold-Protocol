@@ -4,11 +4,39 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { SnapshotBuffer, normalizeSnapshot, isCosmeticEvent, frameTime } from '../../public/js/render/interp.js';
+import { BlackHoles } from '../../public/js/render/fx/blackHole.js';
+import { LENS_LIMIT } from '../../public/js/render/fx/gravityLens.js';
+import { presetCamera } from '../../public/js/render/projection.js';
+import { fakeViewCtx, installFakePixi } from './fakepixi.js';
 
 const fxFormOf = (e) => (e && e[0] === 'fx' && e[4] && Object.hasOwn(e[4], 'form') ? e[4].form : undefined);
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 const snap = (t, units) => ({ fieldId: 'n:1', t, units, dp: 10, killed: 0, total: 5 });
 const U = (id, x, y, hp = 100, anim = 0, flags = 0) => [id, x, y, hp, 100, 5, 10, flags, anim];
+
+test('black hole snapshots restore a late view and keep every range ring beyond the lens limit', (t) => {
+  const fake = installFakePixi();
+  t.after(() => fake.restore());
+  const ctx = fakeViewCtx(fake.P, { cam: () => presetCamera('normal', { width: 800, height: 600 }) });
+  const holes = new BlackHoles(ctx, () => 0);
+  const buffer = new SnapshotBuffer();
+  const cast = Array.from({ length: LENS_LIMIT + 3 }, (_, i) => [i + 1, 5 + i * 0.12, 10, 1.5, 1, 6]);
+  buffer.push({ ...snap(5.8, []), blackHoles: [...cast, null, [100, 4, 10, 11, 1, 6]] }, 10);
+  assert.equal(buffer.blackHolesAt(5.7), undefined);
+  holes.sync(buffer.blackHolesAt(buffer.snapToNewest()));
+  holes.update(5.8);
+  assert.equal(ctx.layers.groundFx.children.length, cast.length);
+  assert.equal(holes.activeLenses, LENS_LIMIT);
+  assert.equal(ctx.layers.fxNormal.children.length, LENS_LIMIT);
+  assert.ok(near(holes.lenses[3], 0.5));
+
+  buffer.push(snap(6.1, []), 11);
+  holes.sync(buffer.blackHolesAt(buffer.snapToNewest()));
+  holes.update(6.1);
+  assert.equal(ctx.layers.groundFx.children.length, 0);
+  assert.equal(holes.activeLenses, 0);
+  holes.destroy();
+});
 
 /** Feed snapshots every 0.1 game s at 2× (every 50 ms real) starting at real time 0. */
 function feed(buf, frames, t0 = 0, realStep = 0.05, gameStep = 0.1) {

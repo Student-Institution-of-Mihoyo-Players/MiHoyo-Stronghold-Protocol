@@ -1,6 +1,6 @@
 // server/sim/content/dsl/vocab.js — closed vocabulary of the P2 DSL (DESIGN §32.7, docs/PLUGIN-DSL.md).
 //
-// Triggers, conditions, actions, targets and value expressions. No loops and no state outside the battle:
+// Triggers, conditions, actions, targets and value expressions. No author-defined loops or state outside the battle:
 // cooldown and the hpBelow latch live in the handler closure installed on that unit. Every action goes through
 // a SIM.md §6 helper. Damage dealt here carries a `dsl` tag; a DSL `hitDealt` handler ignores that tag so a
 // plugin cannot re-enter on its own output (SIM.md §5).
@@ -17,17 +17,23 @@ import { clampDsl } from './bounds.js';
 export { TICK, DEFAULT_BUDGET };
 
 export const TRIGGERS = Object.freeze([
-  'always', 'deploy', 'battleStart', 'attack', 'hitDealt', 'hitTaken', 'kill', 'allyDeath',
+  'always', 'deploy', 'battleStart', 'attack', 'hitDealt', 'damageDealt', 'hitTaken', 'kill', 'allyDeath',
   'skillStart', 'skillEnd', 'every', 'hpBelow',
 ]);
 
 export const CONDITIONS = Object.freeze([
-  'chance', 'targetHas', 'selfHpBelow', 'enemiesInRange', 'bondActive', 'skillActive',
+  'chance', 'targetHas', 'selfHpBelow', 'enemiesInRange', 'bondActive', 'skillActive', 'damageType',
 ]);
 
 export const ACTIONS = Object.freeze([
-  'buff', 'status', 'damage', 'heal', 'sp', 'dp', 'push', 'pull', 'spawnToken', 'layers', 'shield', 'fx',
+  'buff', 'status', 'statusZone', 'damage', 'heal', 'sp', 'dp', 'push', 'pull', 'spawnToken', 'layers', 'shield', 'fx',
 ]);
+
+export const DAMAGE_TYPES = Object.freeze(['phys', 'arts', 'true', 'elemental']);
+export const ZONE_ANCHORS = Object.freeze(['self', 'target', 'source', 'lastSpawn', 'firstEnemyInRange']);
+export const MAX_ZONE_DURATION = 30;
+export const MAX_ZONE_RADIUS = 10;
+const ZONE_PULSE = 3 * TICK;
 
 export const TARGETS = Object.freeze([
   'self', 'target', 'source', 'alliesInRange', 'enemiesInRange', 'enemiesInRadius', 'lowestHpAlly', 'allAllies',
@@ -185,6 +191,7 @@ export function evalCond(cond, rt) {
 
 function evalOne(key, value, rt) {
   const unit = rt.unit;
+  if (key === 'damageType') return rt.dmg?.type === value;
   if (key === 'targetHas') {
     const name = typeof value === 'string' ? value : value && value.key;
     return hasMark(rt.target, name);
@@ -304,6 +311,47 @@ function doFx(body, rt) {
   rt.battle.fx(body.kind, { x: anchor.x, y: anchor.y, ...extra });
 }
 
+function doStatusZone(body, rt) {
+  const { battle, unit, env, pluginId } = rt;
+  const anchor = body.at === 'firstEnemyInRange' ? enemiesInGrid(battle, unit, null, { n: 1 })[0] : anchorOf(body.at, rt);
+  if (!anchor || !finite(anchor.x) || !finite(anchor.y)) return;
+  const { x, y } = anchor;
+  const radius = Math.min(MAX_ZONE_RADIUS, resolveValue(body.radius, env, rt));
+  const duration = Math.min(MAX_ZONE_DURATION, resolveValue(body.duration, env, rt));
+  if (!(radius > 0 && duration > 0)) return;
+  const value = body.value == null ? undefined : resolveValue(body.value, env, rt);
+  const end = battle.time + duration;
+  let lastStatusEnd = battle.time;
+  const apply = (remaining) => {
+    const duration = Math.min(ZONE_PULSE + TICK, remaining);
+    lastStatusEnd = battle.time + duration;
+    for (const foe of battle.foesInRadius(x, y, radius)) {
+      battle.applyStatus(foe, body.key, { duration, value, source: unit });
+    }
+  };
+  const visual = body.fx === 'blackHole' ? battle.blackHoleFx(x, y, radius, duration) : null;
+  if (body.fx && !visual) battle.fx(body.fx, { x, y, radius, dur: duration });
+  apply(duration);
+  if (duration <= ZONE_PULSE) return;
+
+  const timer = battle.every(ZONE_PULSE, () => {
+    const remaining = end - battle.time;
+    if (remaining <= 1e-9 || !charge(battle, unit, pluginId, env.budget)) {
+      timer.cancel();
+      return;
+    }
+    apply(remaining);
+    if (remaining <= ZONE_PULSE + 1e-9) timer.cancel();
+  }); // The field is independent of the caster's deployment.
+  trackTimer(battle, pluginId, visual ? {
+    get cancelled() { return timer.cancelled; },
+    cancel() {
+      timer.cancel();
+      visual[5] = Math.min(visual[5], lastStatusEnd);
+    },
+  } : timer, env.budget);
+}
+
 function tokenIdOf(body, env) {
   const t = body.token;
   if (typeof t === 'string') return t;
@@ -349,6 +397,34 @@ function doDamage(body, target, rt) {
   if (!(amount > 0) || !finite(amount)) return;
   const tags = Array.isArray(body.tags) ? body.tags.slice() : [];
   if (!tags.includes('dsl')) tags.push('dsl');
+  if (body.interval != null) {
+    const interval = body.interval;
+    const times = body.times ?? 1;
+    if (!tags.includes('dot')) tags.push('dot');
+    const { battle, pluginId, skill } = rt;
+    const appliedAt = battle.time;
+    let pulse = 1;
+    battle.addBuff(target, {
+      key: `dsl:${pluginId}:dot:${src.id}:${skill?.id ?? ''}`,
+      source: src,
+      // The buff pass can count the application tick toward expiry.
+      duration: times * interval + battle.dt,
+      visible: true,
+      tags: ['plugin:' + pluginId, 'dot'],
+      onTick({ unit, buff }) {
+        if (battle.time + 1e-9 < appliedAt + pulse * interval) return;
+        const last = pulse++ === times;
+        battle.dealDamage({
+          source: src, target: unit, amount, type: body.type || 'phys',
+          attackType: 'BUFF', calculation: 'precomputed',
+          canDodge: body.canDodge ?? false, ignoreSelect: true,
+          isSkill: !!body.isSkill, tags: tags.slice(),
+        });
+        if (last) battle.removeBuff(unit, buff);
+      },
+    });
+    return;
+  }
   if (body.lose) {
     // [ASSUMED] `lose: true` calls battle.loseHp (流失). `minRemain` skips the loss when it would leave HP below
     // that remainder (风丸 pays half her current HP only while at least 1 remains). The dsl tag is still applied.
@@ -377,6 +453,7 @@ function applyBody(verb, body, rt, thenList) {
   const env = rt.env;
   const pluginId = rt.pluginId;
   if (verb === 'fx') { doFx(body, rt); return; }
+  if (verb === 'statusZone') { doStatusZone(body, rt); return; }
   if (verb === 'dp') {
     const n = resolveValue(body.amount, env, rt);
     if (!finite(n)) return;
@@ -597,6 +674,14 @@ export function installTrigger(talent, battle, unit, env) {
       if (ctx.source !== unit) return;
       if (ctx.dmg && Array.isArray(ctx.dmg.tags) && ctx.dmg.tags.includes('dsl')) return;
       fire({ ...ctx, hook: 'hitDealt' });
+    }, { owner: unit });
+    return;
+  }
+  if (when === 'damageDealt') {
+    battle.on('damageApplied', (ctx) => {
+      if (ctx.source !== unit || ctx.target.side === unit.side || !ctx.target.alive || ctx.target.hp <= 0) return;
+      if (Array.isArray(ctx.dmg?.tags) && ctx.dmg.tags.includes('dsl')) return;
+      fire({ ...ctx, hook: 'damageDealt' });
     }, { owner: unit });
     return;
   }

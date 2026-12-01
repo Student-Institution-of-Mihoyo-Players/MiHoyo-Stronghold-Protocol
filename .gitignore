@@ -30,6 +30,10 @@ data/local-fx.json
 /public/fonts
 /.cache
 
+# --- design references: Currency Wars screenshots, (c) HoYoverse, for local comparison only, NEVER committed ---------
+# tools/fetch-references.mjs → reference/currency-wars/prydwen/; browser captures of the wiki → reference/currency-wars/wiki/
+/reference/
+
 # --- Python (optional local-client extraction) ----------------------------------------------------
 .venv*/
 venv/
@@ -54,13 +58,25 @@ plugins/hsr-anaxa-test/assets/
 plugins/hsr-evernight-test/.*
 plugins/hsr-evernight-test/assets/
 plugins/hsr-evernight-test/fx/
+!plugins/hsr-hysilens/
+plugins/hsr-anaxa-test/.*
+plugins/hsr-anaxa-test/assets/
+plugins/hsr-hysilens/.*
+plugins/hsr-hysilens/assets/
+plugins/hsr-hysilens/voice/
 plugins/hsr-march-test/.*
 plugins/hsr-march-test/assets/
 plugins/hsr-march-test/fx/
 plugins/hsr-march-test/voice/
+!plugins/hsr-welt/
+plugins/hsr-welt/.*
+plugins/hsr-welt/assets/
+plugins/hsr-welt/fx/
+plugins/hsr-welt/voice/
 /local-art/march7-spine-3.8/march7.atlas
 /local-art/march7-spine-3.8/march7.png
 /local-art/march7-spine-3.8/march7.skel
+plugin-zips/
 
 # --- tests & logs ----------------------------------------------------------------------------------
 /test-timings.xml

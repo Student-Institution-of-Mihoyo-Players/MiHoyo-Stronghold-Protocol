@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "lang": "en",
+  "files": {
+    "chess": {
+      "chess_x_hsr_hysilens_one_a": {
+        "name": "Hysilens",
+        "subProfessionName": "Dreadnought",
+        "trait": {
+          "desc": "Strikes one ground enemy with her sword, dealing physical damage.",
+          "descRaw": "Strikes one ground enemy with her sword, dealing physical damage."
+        },
+        "skill": {
+          "name": "Tide Strings",
+          "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
+          "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+        },
+        "skills": [
+          {
+            "name": "Tide Strings",
+            "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
+            "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+          }
+        ]
+      },
+      "chess_x_hsr_hysilens_one_b": {
+        "name": "Hysilens",
+        "subProfessionName": "Dreadnought",
+        "trait": {
+          "desc": "Strikes one ground enemy with her sword, dealing physical damage.",
+          "descRaw": "Strikes one ground enemy with her sword, dealing physical damage."
+        },
+        "skill": {
+          "name": "Tide Strings",
+          "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
+          "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+        },
+        "skills": [
+          {
+            "name": "Tide Strings",
+            "desc": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range.",
+            "descRaw": "Plays the violin, inflicting physical damage equal to 60% of Hysilens’s ATK every second for 4 seconds on enemies in melee range."
+          }
+        ]
+      }
+    }
+  }
+}

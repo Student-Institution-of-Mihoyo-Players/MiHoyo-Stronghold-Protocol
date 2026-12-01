@@ -178,7 +178,10 @@ export class MatchTestCommands {
     const blocked = this._testQuiet();
     if (blocked) return blocked;
     const rec = ps.gd.chess(id);
-    if (!rec || (rec.isDiy && !rec.diyFor)) return fail(ERR.BAD_TARGET);
+    if (!rec) return fail(ERR.BAD_TARGET, 'chessUnknown');
+    if (rec.isDiy && !rec.diyFor) return fail(ERR.BAD_TARGET, 'chessDiy');
+    if (this.bondChoice?.picked === null) return fail(ERR.BAD_TARGET, 'bondChoice');
+    if (this.chessExcluded(rec)) return fail(ERR.BAD_TARGET, 'chessBanned');
     const owned = ps.acquireChess(id, { source: 'grant' });
     if (!owned) return fail(ERR.BAD_TARGET);
     return OK;

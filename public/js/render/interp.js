@@ -178,7 +178,14 @@ export function normalizeSnapshot(snap) {
       (face || (face = new Map())).set(e[0], e[1]);
     }
   }
-  return { t, units, down, ammo, wolves, coins, energy, charges, layers, neg, motes, stand, standCut, face, raw: snap };
+  const blackHoles = Array.isArray(snap.blackHoles) ? snap.blackHoles.filter((field) => {
+    if (!Array.isArray(field) || field.length !== 6) return false;
+    const [id, x, y, radius, start, end] = field;
+    return Number.isSafeInteger(id) && id > 0 && Number.isFinite(x) && Number.isFinite(y)
+      && Number.isFinite(radius) && radius > 0 && radius <= 10
+      && Number.isFinite(start) && Number.isFinite(end) && end > start && end - start <= 30.001;
+  }) : undefined;
+  return { t, units, down, ammo, wolves, coins, energy, charges, layers, neg, motes, stand, standCut, face, blackHoles, raw: snap };
 }
 
 /**
@@ -216,7 +223,7 @@ export class SnapshotBuffer {
   }
 
   reset() {
-    /** @type {{t:number, units:Map<any, any[]>, raw:any, at:number}[]} ascending by t */
+    /** @type {{t:number, units:Map<any, any[]>, raw:any, blackHoles?:number[][], at:number}[]} ascending by t */
     this.snaps = [];
     /** @type {{t:number, at:number}[]} arrival log for rate estimation */
     this.arrivals = [];
@@ -387,6 +394,12 @@ export class SnapshotBuffer {
     if (!s.length || !Number.isFinite(time)) return null;
     const ia = this._indexAt(time);
     return s[ia < 0 ? 0 : ia].down || null;
+  }
+
+  /** Persistent black holes in the snapshot shown at this battle time. */
+  blackHolesAt(time = this.renderT) {
+    const i = this._indexAt(time);
+    return i >= 0 ? this.snaps[i].blackHoles : undefined;
   }
 
   /**

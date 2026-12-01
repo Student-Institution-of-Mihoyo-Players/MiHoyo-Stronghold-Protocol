@@ -5,8 +5,8 @@
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "012ba2379af65373de859a0bfe7dc8a2d196e88962c1c70f2a9768bfa4799af2",
-      "bytes": 2468
+      "sha256": "238b79584f79d11ee082f202f08aee702437e14805e6ace5bb04c288bd880102",
+      "bytes": 2593
     },
     "assets/art/anaxa/avatar.png": {
       "sha256": "b695c7b0c60201557aa99b2e64e01dcdbe93ef527a1ff6ea717b9705513077d4",

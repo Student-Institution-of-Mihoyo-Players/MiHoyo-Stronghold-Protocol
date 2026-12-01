@@ -123,6 +123,7 @@ function resolveIdle(names, find, durations) {
   const idleLike = (animated) => firstLike(names, /(^|_)idle/i,
     (n) => !/skill|stun|down/i.test(n) && (!animated || !(Number(durations?.[n]) <= 0)));
   return find('Idle')
+    ?? find('Move_Stand_Idle')
     ?? (durations ? idleLike(true) : null)
     ?? idleLike(false)
     ?? find('Default')
