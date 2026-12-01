@@ -23,6 +23,9 @@ const REQUIRED = ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas/
   'plugins/hsr-hysilens/plugin.json', 'plugins/hsr-hysilens/plugin.lock.json',
   'plugins/hsr-hysilens/README.md', 'plugins/hsr-hysilens/data/operator.json', 'plugins/hsr-hysilens/i18n/en.json',
   'plugins/currency-protocol/plugin.json', 'plugins/currency-protocol/plugin.lock.json', 'plugins/currency-protocol/README.md',
+  'plugins/hsr-mydei/plugin.json', 'plugins/hsr-mydei/plugin.lock.json', 'plugins/hsr-mydei/README.md',
+  'plugins/hsr-mydei/data/operator.json', 'plugins/hsr-mydei/i18n/en.json',
+  'plugins/currency-protocol/modules/bonds/grand-restaurant/bond.json', 'plugins/currency-protocol/modules/bonds/counter/bond.json',
   'plugins/currency-protocol/i18n/en.json',
   'plugins/currency-protocol/modules/bonds/chimera-garden/README.md', 'plugins/currency-protocol/modules/bonds/chimera-garden/bond.json',
   'plugins/currency-protocol/modules/bonds/express-rail/README.md', 'plugins/currency-protocol/modules/bonds/express-rail/bond.json'];
@@ -34,6 +37,8 @@ const PRIVATE = ['plugins/mine/plugin.json', 'plugins/config.json', 'plugins/.st
   'plugins/hsr-anaxa-test/assets/art/anaxa/avatar.png', 'plugins/hsr-anaxa-test/assets/spine/anaxa/anaxa.skel',
   'plugins/hsr-welt/assets/art/welt/avatar.png', 'plugins/hsr-welt/assets/spine/welt/welt.skel', 'plugins/hsr-welt/voice/local.ogg',
   'plugins/hsr-hysilens/assets/spine/hysilens/hysilens.skel', 'plugins/hsr-hysilens/voice/local.ogg',
+  'plugins/hsr-mydei/assets/art/mydei/avatar.png', 'plugins/hsr-mydei/assets/spine/mydei/1404.skel', 'plugins/hsr-mydei/voice/skill-1.mp3',
+  'plugins/currency-protocol/assets/bonds/golden-hotel.png', 'plugins/currency-protocol/assets/bonds/counter.png',
   'plugins/currency-protocol/assets/bonds/beast-garden.png', 'plugins/currency-protocol/assets/bonds/trailblaze-silver-rail.png'];
 
 test('full and lite include author resources, refuse even tracked private plugins and all other tests', () => {

@@ -1,0 +1,79 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_mydei_one",
+  "name": "万敌",
+  "art": { "assets": { "voice": "char_x_hsr_mydei_one" } },
+  "profession": "WARRIOR",
+  "subProfessionId": "fearless",
+  "subProfessionName": "狂战士",
+  "position": "MELEE",
+  "rarity": 5,
+  "as": "chess",
+  "chess": {
+    "tier": 2,
+    "bonds": ["bond_x_currency_protocol_chimera_garden", "bond_x_currency_protocol_grand_restaurant", "bond_x_currency_protocol_counter"]
+  },
+  "forms": {
+    "normal": {
+      "stats": { "maxHp": 2400, "atk": 480, "def": 160, "bat": 1.5, "cost": 13, "blockCnt": 1 },
+      "rangeGrid": [[0, 0], [0, 1]]
+    },
+    "elite": {
+      "stats": { "maxHp": 3000, "atk": 610, "def": 200, "bat": 1.5, "cost": 13, "blockCnt": 1 },
+      "rangeGrid": [[0, 0], [0, 1]]
+    }
+  },
+  "trait": { "desc": "近战攻击一名地面敌人，施放战技时消耗自身生命。" },
+  "skills": [
+    {
+      "skillId": "skx_hsr_mydei_deaths_are_legion",
+      "name": "万死无悔",
+      "desc": "消耗当前生命值的{hp_cost:0%}（至少保留1点），对自身所在格及周围八格内的所有敌人造成相当于自身生命上限{ratio:0%}的法术伤害。",
+      "skillType": "MANUAL",
+      "duration": 0.65,
+      "spCost": 12,
+      "initSp": 6,
+      "rangeGrid": [[-1,-1], [-1,0], [-1,1], [0,-1], [0,0], [0,1], [1,-1], [1,0], [1,1]],
+      "trigger": {
+        "rule": "CUSTOM_RANGE",
+        "customRangeGrid": [[-1,-1], [-1,0], [-1,1], [0,-1], [0,0], [0,1], [1,-1], [1,0], [1,1]]
+      },
+      "bb": { "hp_cost": 0.5, "ratio": 0.25 },
+      "default": true
+    }
+  ],
+  "kit": {
+    "dsl": {
+      "dsl": 1,
+      "pluginId": "hsr-mydei",
+      "skill": {
+        "kind": "duration",
+        "targeting": { "rangeGrid": "skill" },
+        "attack": { "noAttack": true },
+        "on": {
+          "start": [
+            {
+              "damage": {
+                "target": "self",
+                "lose": true,
+                "minRemain": 1,
+                "amount": { "min": [
+                  { "mul": [{ "stat": "hp" }, { "bb": "hp_cost" }] },
+                  { "max": [0, { "sub": [{ "stat": "hp" }, 1] }] }
+                ] }
+              }
+            },
+            {
+              "damage": {
+                "target": "enemiesInRange",
+                "type": "arts",
+                "isSkill": true,
+                "amount": { "mul": [{ "stat": "maxHp" }, { "bb": "ratio" }] }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

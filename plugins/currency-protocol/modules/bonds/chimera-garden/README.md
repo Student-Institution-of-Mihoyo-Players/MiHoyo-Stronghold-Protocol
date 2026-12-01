@@ -15,4 +15,4 @@ Character contributors keep each character in a separate content plugin during d
 
 [ASSUMED] The workbook discussion settled on 3/6, +2 progress per purchased character, and a Chimera at activation and every 40 progress. The exact 6-member shop-rate bonus and whether progress is match-wide or per player still need a final numeric/rules pass. This initial module only registers the bond record and icon; shop UI, progress tracking, Chimera inventory, and battle effects are not implemented yet.
 
-No character is bound to this bond yet. That keeps the module reusable and lets future roster entries join the same bond without making March 7th a required member.
+Anaxa and Mydei reference Beast Garden as a core faction bond from their respective character plugins.

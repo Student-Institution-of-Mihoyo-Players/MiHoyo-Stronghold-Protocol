@@ -1,0 +1,138 @@
+{
+  "lock": 1,
+  "id": "hsr-mydei",
+  "version": "1.0.0",
+  "generator": "tools/plugin.mjs pack",
+  "files": {
+    "README.md": {
+      "sha256": "e506f66dc5aa9ad431991db510d84342eb1c911f4ec9f392a9e1f105eba5f3ce",
+      "bytes": 2954
+    },
+    "assets/art/mydei/avatar.png": {
+      "sha256": "6a30629ed687531e2710305f5e89ac0d0124cfb816fa16dcfccf0ea9457e15be",
+      "bytes": 50640
+    },
+    "assets/art/mydei/illustration.png": {
+      "sha256": "5d0387955178c9f85a0a515b767efe42ce52f7b8f3ac4e084331737ffaab600c",
+      "bytes": 4102982
+    },
+    "assets/art/mydei/portrait.png": {
+      "sha256": "742894bed7f78a444a34162b08fd5624ab104198b119005845a819e07f1a7659",
+      "bytes": 59784
+    },
+    "assets/spine/mydei/1404.atlas": {
+      "sha256": "11cd11ac523eaa2b96ca1817aed1e2393f41e8fa9783637484ea7f76d9e8e735",
+      "bytes": 3996
+    },
+    "assets/spine/mydei/1404.png": {
+      "sha256": "bccac4d21bb1b79f931910698ce55a8fa5ba383611251091c79bec99b74cba49",
+      "bytes": 303404
+    },
+    "assets/spine/mydei/1404.skel": {
+      "sha256": "e55a2a3bdf7c9c7fb17c609912449edb85dda6d4e5165f7722135686db6abfc1",
+      "bytes": 134839
+    },
+    "data/operator.json": {
+      "sha256": "d8b09e5526685d6a5ef6395ee0f6ea72e4356d92e1525bf1156fb2bb3d71462b",
+      "bytes": 2487
+    },
+    "i18n/en.json": {
+      "sha256": "1ff7295f2cb43e4e93163770bda30595cebeff8dbb34b2c79daa3900593eafd3",
+      "bytes": 2511
+    },
+    "plugin.json": {
+      "sha256": "040499de44819354ba400a4a2d4adf5d1040f55eb15da7427dd8c61004da3e84",
+      "bytes": 1664
+    },
+    "voice/attack.mp3": {
+      "sha256": "9c8f0fe09814a1c2035ed73505e6ddfd65089624961d6537d2fa77f680487f16",
+      "bytes": 39404
+    },
+    "voice/down.mp3": {
+      "sha256": "751de9a1723b87e27524ac78c5e0327276f6b14cc1945797d58cebed4eb14fd3",
+      "bytes": 81644
+    },
+    "voice/skill-1.mp3": {
+      "sha256": "c148c511030a1c7ce1718fcab2acbde824a4d0b196a1304a3a9321e11ca6d510",
+      "bytes": 59564
+    },
+    "voice/skill-2.mp3": {
+      "sha256": "2669f08e5ac3e283b033dbb779f717c71cb23bd6ff1f66442dd875f3ef6b5e64",
+      "bytes": 58604
+    },
+    "voice/start.mp3": {
+      "sha256": "c00445fb7a0b830e1157038387eb831a6373542272ad8232135677a5ed89c420",
+      "bytes": 97004
+    }
+  },
+  "spine": {
+    "assets/spine/mydei/1404.skel": {
+      "sha256": "e55a2a3bdf7c9c7fb17c609912449edb85dda6d4e5165f7722135686db6abfc1",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Idle",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Idle": 4,
+        "Attack": 0.52,
+        "Skill_1": 0.65,
+        "Die": 0.5
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.24
+        ]
+      },
+      "bounds": {
+        "x": -150,
+        "y": 0,
+        "width": 274,
+        "height": 384
+      }
+    }
+  }
+}

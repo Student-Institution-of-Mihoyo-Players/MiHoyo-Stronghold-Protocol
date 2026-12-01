@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "manifest": 2,
+  "name": {
+    "zh": "星穹铁道 · 万敌",
+    "en": "HSR · Mydei"
+  },
+  "version": "1.0.0",
+  "app": ">=0.4.0 <0.5.0",
+  "api": 2,
+  "class": "content",
+  "scope": [
+    "room"
+  ],
+  "permissions": [
+    "data.add",
+    "dsl",
+    "assets.add"
+  ],
+  "operators": [
+    "data/operator.json"
+  ],
+  "description": {
+    "zh": "以生命为代价攻击身边敌人的二阶近卫。",
+    "en": "A tier-2 Guard who spends HP to strike nearby enemies."
+  },
+  "requires": {
+    "currency-protocol": "^0.1.1"
+  },
+  "versions": [
+    "act2autochess",
+    "act2autochess@V2_1",
+    "act1autochess",
+    "act1autochess@V1_1",
+    "act3autochess@V3_1"
+  ],
+  "i18n": {
+    "en": "i18n/en.json"
+  },
+  "assets": {
+    "chars": {
+      "char_x_hsr_mydei_one": {
+        "avatar": "assets/art/mydei/avatar.png",
+        "portrait": "assets/art/mydei/portrait.png",
+        "illust": "assets/art/mydei/illustration.png",
+        "spine": {
+          "front": {
+            "skel": "assets/spine/mydei/1404.skel",
+            "atlas": "assets/spine/mydei/1404.atlas",
+            "textures": [
+              "assets/spine/mydei/1404.png"
+            ]
+          }
+        }
+      }
+    },
+    "audio": {
+      "voice": {
+        "char_x_hsr_mydei_one": {
+          "start": "voice/start.mp3",
+          "attack": "voice/attack.mp3",
+          "skill1": [
+            "voice/skill-1.mp3",
+            "voice/skill-2.mp3"
+          ]
+        }
+      },
+      "sfx": {
+        "units": {
+          "char_x_hsr_mydei_one": {
+            "die": "voice/down.mp3"
+          }
+        }
+      }
+    }
+  }
+}
