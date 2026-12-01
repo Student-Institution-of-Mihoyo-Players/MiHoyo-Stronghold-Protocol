@@ -19,4 +19,4 @@ No character currently declares the bond. The special shop, Chimera collection/p
 
 Run `node tools/plugin.mjs check currency-protocol --json` when iterating on the plugin manifest and data. Runtime media is kept out of Git and distributed separately under the project's plugin-media policy.
 
-Run `npm run package:currency-protocol` to write the icons ZIP to `.cache/plugin-assets/`, alongside the March 7th media ZIP. Install a received ZIP with `npm run setup -- --currency-protocol-assets <ZIP>`.
+Run `npm run package:currency-protocol` (or `npm run package:plugin-assets -- currency-protocol`) to write the icons ZIP to `.cache/plugin-assets/`. Install a received ZIP with hash verification via `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <ZIP>`.

@@ -2,7 +2,7 @@
 
 A first HSR shop character for all five official Stronghold Protocol versions listed in `plugin.json`. March is a tier-2 high-ground ranged unit. Frostguard shields the injured ally with the lowest remaining HP percentage in her attack range for 30% of her max HP in normal form and 40% in elite form, for up to six seconds. Her temporary 开拓银轨 bond is owned by the shared `currency-protocol` plugin; this character plugin only references its bond ID.
 
-Ask the project developers for the matching March 7th assets ZIP. From the project root, run `npm run setup -- --no-assets --no-local --no-scenes --march7-assets <path-to-zip>` to install the art, Spine model, effects, and Chinese battle voices.
+Ask the project developers for the matching March 7th assets ZIP. From the project root, run `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <path-to-zip>` to verify and install the art, Spine model, effects, and Chinese battle voices.
 
 Edit `data/operator.json` in VS Code. `forms` controls the two sets of stats and ranges. `skills` and `forms.elite.skills` provide the skill values, and `kit.dsl` specifies when to apply the shield. The normal and elite forms share March's avatar, shop portrait, and full illustration from `assets/art/march7/`. The battle model in `assets/spine/march7/` uses the seated rig for `Idle`, all six emotes, `Attack`, Frostguard (`Skill_1`), and the knockdown (`Die`). The attack release is marked by `OnAttack` at frame 8. Her `chess.bonds` entry references the temporary 开拓银轨 record in `currency-protocol`.
 
