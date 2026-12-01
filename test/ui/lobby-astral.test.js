@@ -42,13 +42,14 @@ test('only decoration is hidden: fixed English captions, aria-hidden art, the se
     /^\.hub-reg > \*$/, /^\.hub-bg > \.(hub-reg|spa-backdrop|hub-bg__(glow|ship|grid))$/, /^\.hub-radar$/,
     /^\.title-corner--tl$/, /^\.title-corner--tr \.micro$/, /^\.title-login \.micro$/, /^\.hub-reg__(word|wordtext|brk)$/,
     /^\.lobby-hub \.hub-tile__en$/, /^\.lobby-hub \.tips__head \.micro$/, /^\.lobby-hub \.hub-plate__tag$/,
-    /^\.lobby-hub \.hub-entry \.hub-entry__(en|corner)$/, /^\.emblem__bracket$/];
+    /^\.lobby-hub \.hub-entry \.hub-entry__(en|corner|icon)$/, /^\.emblem__bracket$/];
   for (const s of hidden) assert.ok(allowed.some((re) => re.test(s)), `${s} is not a known decoration`);
   // the backdrops are aria-hidden; the captions are literals
   assert.match(read('public/js/screens/lobby.js'), /<div class="hub-bg" aria-hidden="true">/);
   assert.match(read('public/js/screens/lobby.js'), /<div class="hub-radar" aria-hidden="true">/);
   assert.match(read('public/js/screens/title.js'), /class=\$\{`title-bg[^`]*`\} aria-hidden/);
   assert.match(read('public/js/screens/lobby.js'), /<span class="hub-plate__tag">REPORT<\/span>/);
+  assert.match(read('public/js/screens/lobby.js'), /<span class="hub-entry__icon" aria-hidden="true">/);
   assert.match(read('public/js/screens/lobby.js'), /<\$\{MicroLabel\}>TACTICAL TIPS<\/\/>/);
   // review of #20: the player's own lobby picture / video and the chosen lobby scene are settings — never hidden
   for (const s of hidden) assert.doesNotMatch(s, /hub-bg__own|hub-scene|\.hub-bg > \*|\.title-bg > \*/, s);
