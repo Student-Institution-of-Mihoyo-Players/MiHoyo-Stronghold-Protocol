@@ -22,7 +22,8 @@ people read [docs/PLUGIN-GUIDE.md](../docs/PLUGIN-GUIDE.md).
    parsed from the skeleton) and `plugins/_dist/<id>-<version>.zip`. Pack again after any change to a skeleton.
 5. **Release packaging:** When adding a first-party plugin or changing its shipped file set, follow the
    [plugin release checklist](../docs/PLUGINS.md#plugin-release-checklist). Confirm the game release includes
-   the tracked plugin files and the separate media ZIP contains its runtime art and audio.
+   the tracked plugin files, package its media ZIP with `npm run package:plugin-assets -- <id>`, and verify
+   installation through `npm run setup -- --no-assets --no-local --no-scenes --plugin-assets <zip|dir>`.
 
 ## Where to put media
 
@@ -31,9 +32,12 @@ Put runtime files inside `plugins/<id>/`. Use `assets/art/<character>/` for imag
 Reference them with plugin-relative paths in the manifest. Use supported `{ "ref": "<key>" }` slots to reuse installed
 base-game assets.
 
-For first-party plugins, keep the media Git-ignored and distribute it in a separate GitHub Release ZIP. Track the
-plugin definition and generated lock. March 7th has setup and release packaging already wired up. Use the standard
-plugin ZIP to distribute a standalone plugin. [Plugin asset locations](../docs/PLUGINS.md#plugin-asset-locations)
+For first-party plugins, keep the media Git-ignored and distribute it as `<id>-<version>-assets.zip` on the matching
+GitHub Release. Track the plugin definition and generated `plugin.lock.json`. All current and future first-party
+plugins **must** use the unified hash-verified installer (`npm run setup -- --plugin-assets <zip|dir>`, implemented in
+`tools/assets/plugin-assets.mjs`) and packager (`npm run package:plugin-assets -- <id>`) instead of manual extraction
+or per-plugin `--<name>-assets` setup flags. Use the standard plugin ZIP (`node tools/plugin.mjs pack <id> --zip`) to
+distribute a standalone third-party plugin. [Plugin asset locations](../docs/PLUGINS.md#plugin-asset-locations)
 
 ## Rules the checker enforces (so you can plan, not guess)
 

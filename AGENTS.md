@@ -46,7 +46,10 @@ through shape tokens, screens through the shared components.
 - **No game art in git.** `public/assets/` is ignored; never commit extracted or downloaded game files.
 - **Plugin media.** Before creating or updating a plugin, read [the plugin author instructions](plugins/AGENTS.md)
   and [plugin asset locations](docs/PLUGINS.md#plugin-asset-locations). Keep plugin-owned runtime media inside its
-  plugin folder. For first-party plugins, keep the media Git-ignored and deliver it as a separate release ZIP.
+  plugin folder. For first-party plugins, keep the media Git-ignored, package it as `<id>-<version>-assets.zip`
+  matching `plugin.lock.json` (`npm run package:plugin-assets -- <id>`), and install it via the unified hash-verified
+  flag `npm run setup -- --plugin-assets <zip|dir>` (never document manual `unzip` without hash verification or add new
+  per-plugin `--<name>-assets` flags).
 - **Language.** Repository documentation, PRs, and agent defaults use **English** while **preserving full Chinese support** (both in-game UI/data packs and for Chinese-speaking contributors and agents).
 - **Interface look.** Follow [docs/UI-STYLE.md](docs/UI-STYLE.md):
   - A colour is a role token on `:root`, never a literal that repeats one.

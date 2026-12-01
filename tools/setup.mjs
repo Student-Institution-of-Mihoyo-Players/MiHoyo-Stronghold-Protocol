@@ -33,8 +33,7 @@
 //   --check          report only, change nothing (exit 1 when something essential is missing)
 //   --offline        same read-only checks as --check; --no-network is an alias
 //   --no-assets      skip art/audio and optional plugin asset downloads
-//   --march7-assets <zip>  install the March 7th assets from a local release ZIP
-//   --currency-protocol-assets <zip>  install Currency Protocol icons from a local release ZIP
+//   --plugin-assets <zip|dir>  install hash-verified first-party plugin media from a local ZIP, <id>=<zip>, or directory of *-assets.zip (repeatable)
 //   --refresh-index  re-download needed official tables (otherwise existing tables are reused)
 //   --asset-source=M direct (default) or mirror (opt-in; no public-IP lookup)
 //                    SP_ASSET_SOURCE sets the default; SP_GITHUB_PROXY sets the HTTPS prefix (https://gh-proxy.com/)
@@ -864,22 +863,22 @@ function ensureVenv(py, log) {
 // ---------------------------------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const o = { check: false, offline: false, refresh: false, assets: true, march7Archive: '', currencyProtocolArchive: '', local: 'ask', scenes: 'ask', game: null, yes: false, quiet: false, help: false, source: process.env.SP_ASSET_SOURCE || 'direct' };
+  const o = { check: false, offline: false, refresh: false, assets: true, pluginAssets: [], local: 'ask', scenes: 'ask', game: null, yes: false, quiet: false, help: false, source: process.env.SP_ASSET_SOURCE || 'direct' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--check') o.check = true;
     else if (a === '--offline' || a === '--no-network') { o.offline = true; o.check = true; }
     else if (a === '--refresh-index') o.refresh = true;
     else if (a === '--no-assets') o.assets = false;
-    else if (a === '--march7-assets') {
-      o.march7Archive = argv[++i];
-      if (!o.march7Archive || o.march7Archive.startsWith('--')) throw new Error('--march7-assets 需要一个本地 ZIP 路径');
-      o.march7Archive = path.resolve(o.march7Archive);
+    else if (a === '--plugin-assets') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) throw new Error('--plugin-assets 需要一个本地 ZIP 或目录路径');
+      o.pluginAssets.push(value);
     }
-    else if (a === '--currency-protocol-assets') {
-      o.currencyProtocolArchive = argv[++i];
-      if (!o.currencyProtocolArchive || o.currencyProtocolArchive.startsWith('--')) throw new Error('--currency-protocol-assets 需要一个本地 ZIP 路径');
-      o.currencyProtocolArchive = path.resolve(o.currencyProtocolArchive);
+    else if (a.startsWith('--plugin-assets=')) {
+      const value = a.slice('--plugin-assets='.length);
+      if (!value) throw new Error('--plugin-assets 需要一个本地 ZIP 或目录路径');
+      o.pluginAssets.push(value);
     }
     else if (a === '--asset-source') o.source = argv[++i];
     else if (a.startsWith('--asset-source=')) o.source = a.slice('--asset-source='.length);
@@ -977,29 +976,38 @@ async function main() {
     else add('warn', '美术/音频 public/assets', `缺 ${assets.missing}/${assets.total} 个文件 → 重新运行 setup 续传`);
   }
 
-  if ((opts.assets && fs.existsSync(path.join(ROOT, 'plugins/hsr-march-test/plugin.lock.json'))) || opts.march7Archive) {
-    const label = '三月七插件素材';
+  const handledPluginAssets = new Set();
+  if (opts.pluginAssets.length) {
     try {
-      const { setupMarch7 } = await import('./assets/march7.mjs');
-      const state = await setupMarch7(ROOT, { archive: opts.march7Archive, check: opts.check });
-      if (state === 'missing') add('warn', label, '缺少素材 → 重新运行 npm run setup');
-      else add('ok', label, state === 'installed' ? '已从 ZIP 安装' : '已安装');
+      const { resolvePluginAssetInputs, setupPluginAssets } = await import('./assets/plugin-assets.mjs');
+      const jobs = resolvePluginAssetInputs(ROOT, opts.pluginAssets);
+      for (const job of jobs) {
+        handledPluginAssets.add(job.id);
+        const label = `插件素材 ${job.id}`;
+        try {
+          const state = setupPluginAssets(ROOT, { id: job.id, archive: job.archive, check: opts.check });
+          if (state === 'missing') add('warn', label, '素材缺失；检查模式未写入 ZIP 内容');
+          else add('ok', label, state === 'installed' ? '已校验并从 ZIP 安装' : '已安装');
+        } catch (error) {
+          add(opts.check ? 'warn' : 'err', label, `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
+          if (!opts.check) fatal = true;
+        }
+      }
     } catch (error) {
-      add(opts.march7Archive && !opts.check ? 'err' : 'warn', label, `${error.message} → npm run setup -- --march7-assets <ZIP>`);
-      if (opts.march7Archive && !opts.check) fatal = true;
+      add(opts.check ? 'warn' : 'err', '插件素材', `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
+      if (!opts.check) fatal = true;
     }
   }
 
-  if (opts.currencyProtocolArchive) {
-    const label = '货币协议插件图标';
+  if (opts.assets && !handledPluginAssets.has('hsr-march-test') && fs.existsSync(path.join(ROOT, 'plugins/hsr-march-test/plugin.lock.json'))) {
+    const label = '三月七插件素材';
     try {
-      const { setupCurrencyProtocol } = await import('./assets/currency-protocol.mjs');
-      const state = setupCurrencyProtocol(ROOT, { archive: opts.currencyProtocolArchive, check: opts.check });
-      if (state === 'missing') add('warn', label, '图标缺失；检查模式未写入 ZIP 内容');
+      const { setupMarch7 } = await import('./assets/march7.mjs');
+      const state = await setupMarch7(ROOT, { check: opts.check });
+      if (state === 'missing') add('warn', label, '缺少素材 → 重新运行 npm run setup');
       else add('ok', label, state === 'installed' ? '已从 ZIP 安装' : '已安装');
     } catch (error) {
-      add(opts.check ? 'warn' : 'err', label, `${error.message} → npm run setup -- --currency-protocol-assets <ZIP>`);
-      if (!opts.check) fatal = true;
+      add('warn', label, `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
     }
   }
 
