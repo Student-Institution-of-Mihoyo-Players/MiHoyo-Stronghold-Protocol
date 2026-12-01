@@ -1,10 +1,18 @@
 {
   "id": "currency-protocol",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "files": {
     "assets/bonds/beast-garden.png": {
       "sha256": "3dcf169bcd2d1a3410b75f492bacb19fab865689b2dcd1a09ea7a461697d6b3b",
       "bytes": 5678
+    },
+    "assets/bonds/counter.png": {
+      "sha256": "b3c375d0466d144c3bdbb7bb14b18e2d21ee4e712aa231f5cdc6f96943b7220e",
+      "bytes": 7425
+    },
+    "assets/bonds/golden-hotel.png": {
+      "sha256": "23f1cc1a07f79bc806cb48677f200cdd592dfb5e6eacda9741985770287980f7",
+      "bytes": 7311
     },
     "assets/bonds/trailblaze-silver-rail.png": {
       "sha256": "2eb95a70851ecf76e77da88779f52b1756823ad8a27dda80266a5f21898392fc",

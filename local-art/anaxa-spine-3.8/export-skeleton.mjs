@@ -1,4 +1,4 @@
-// Local authoring export for the 1405 and 1410 rigs.
+// Local authoring export for the supplied HSR 3.8 rigs.
 // Binary layout follows the installed @pixi-spine/runtime-3.8 SkeletonBinary reader.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -99,6 +99,23 @@ list(rig.transform ?? [], (c) => {
     c.rotateMix ?? 1, c.translateMix ?? 1, c.scaleMix ?? 1, c.shearMix ?? 1);
 });
 uint(0); // Path constraints.
+function vertices(values, count) {
+  const weighted = values.length !== count * 2;
+  byte(weighted);
+  if (weighted) {
+    let cursor = 0;
+    for (let i = 0; i < count; i++) {
+      const weights = values[cursor++];
+      uint(weights);
+      for (let j = 0; j < weights; j++) {
+        uint(values[cursor++]);
+        floats(...values.slice(cursor, cursor + 3));
+        cursor += 3;
+      }
+    }
+    assert.equal(cursor, values.length);
+  } else floats(...values);
+}
 entries(rig.skins[0].attachments, (slotName, parts) => {
   slot(slotName);
   entries(parts, (key, part) => {
@@ -110,6 +127,13 @@ entries(rig.skins[0].attachments, (slotName, parts) => {
       floats(part.rotation ?? 0, part.x ?? 0, part.y ?? 0, part.scaleX ?? 1, part.scaleY ?? 1,
         part.width, part.height);
       color(part.color);
+      return;
+    }
+    if (part.type === 'clipping') {
+      byte(6);
+      slot(part.end);
+      uint(part.vertexCount);
+      vertices(part.vertices, part.vertexCount);
       return;
     }
     assert.equal(part.type, 'mesh');
@@ -124,21 +148,7 @@ entries(rig.skins[0].attachments, (slotName, parts) => {
       buffer.writeUInt16BE(triangle);
       chunks.push(buffer);
     });
-    const weighted = part.vertices.length !== part.uvs.length;
-    byte(weighted);
-    if (weighted) {
-      let cursor = 0;
-      for (let i = 0; i < count; i++) {
-        const weights = part.vertices[cursor++];
-        uint(weights);
-        for (let j = 0; j < weights; j++) {
-          uint(part.vertices[cursor++]);
-          floats(...part.vertices.slice(cursor, cursor + 3));
-          cursor += 3;
-        }
-      }
-      assert.equal(cursor, part.vertices.length);
-    } else floats(...part.vertices);
+    vertices(part.vertices, count);
     uint(part.hull ?? 0);
   });
 });

@@ -5,7 +5,7 @@
 // (`anims`: idle, deploy, attack{begin,loop,end}, attackDown, skill{begin,loop,end,idle}, die, move, stun).
 //
 // Driving (units.js calls these; the sim is authoritative, the actor only visualises):
-//   setBase('idle'|'move'|'stun')        the resting state from the snapshot anim code
+//   setBase('idle'|'move'|'stun'|'aim')  the resting state from the snapshot anim code (or aimed pose between shots)
 //   attack(interval, once)                one attack happened now (b.ev 'atk'): consumes its wind-up or starts at
 //                                         OnAttack, once; operator timeScale = loopDuration / interval;
 //                                         `once` (a one-off cast, style.js PROJ[kind].once — 暴鸰's bomb drop): the
@@ -603,6 +603,7 @@ export class SpineActor {
   }
 
   _baseName() {
+    if (this.base === 'aim' && this.has('Aim')) return 'Aim';
     if (this.base === 'move') {
       const mv = this.roles.move;
       if (mv && this.has(mv.loop)) return mv.loop;
@@ -635,7 +636,7 @@ export class SpineActor {
   /** Resting state from the snapshot. */
   setBase(base) {
     if (this.dead) return;
-    const b = base === 'move' || base === 'stun' ? base : 'idle';
+    const b = base === 'move' || base === 'stun' || base === 'aim' ? base : 'idle';
     // a mode change clip plays out first; the resting state it lands in is remembered
     if (this.mode === 'change') { this.stunWanted = b === 'stun'; if (b !== 'stun') this.base = b; return; }
     if (b === 'stun') { this._enterStun(); return; }
@@ -844,7 +845,10 @@ export class SpineActor {
       return sk;
     }
     const a = this.roles.attack;
-    if (a && this.has(a.loop)) return a;
+    if (a && this.has(a.loop)) {
+      if (this.base === 'aim' && this.has('AttackAim')) return { begin: null, loop: 'AttackAim', end: null };
+      return a;
+    }
     return null;
   }
 

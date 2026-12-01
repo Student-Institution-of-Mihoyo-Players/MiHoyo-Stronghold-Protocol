@@ -10,11 +10,14 @@ export const VOICE_TREES = Object.freeze({ jp: 'voiceJp', en: 'voiceEn', kr: 'vo
 
 const TREE = Object.freeze({ cn: 'voice', ...VOICE_TREES });
 
+/** Official and plugin operator IDs share the char_ prefix; plugins may add more segments. */
+export const isVoiceCharId = (id) => typeof id === 'string' && id.length <= 80 && /^char_[a-z0-9]+(?:_[a-z0-9]+)+$/.test(id);
+
 export function sanitizeVoiceOverrides(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [id, lang] of Object.entries(raw).slice(0, 512)) {
-    if (/^char_[0-9]+_[a-z0-9]+$/.test(id) && id.length <= 80 && VOICE_PICKS.includes(lang)) out[id] = lang;
+    if (isVoiceCharId(id) && VOICE_PICKS.includes(lang)) out[id] = lang;
   }
   return out;
 }
