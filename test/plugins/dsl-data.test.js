@@ -872,3 +872,47 @@ test('Little Ica follows without taking a tile, heals per target, and After Rain
     assert.deepEqual(h.b.errors, []);
   }
 });
+
+test('Little Ica rescues enemy-credited source-less damage and restores After Rain after redeployment', t => {
+  const set = characterContent(t, 'hsr-hyacine');
+  for (const elite of [false, true]) {
+    const id = 'chess_x_hsr_hyacine_one_' + (elite ? 'b' : 'a');
+    const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+      units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' },
+        { chessId: 'chess_char_1_02_a', row: 10, col: 6, dir: 'RIGHT' }] });
+    h.b.start();
+    const unit = h.unit(id), ally = h.unit('chess_char_1_02_a');
+    const enemy = h.spawn('dummy', { pos: [10, 9], routeIndex: 0,
+      def: enemyRec({ key: 'dummy', hp: 50000, speed: 0, atk: 0 }) });
+    unit.atkCd = 100;
+    ally.atkCd = 100;
+    h.b.dealHPLose({ source: ally, target: ally, amount: 500 });
+    unit.skill.gainSp(24, 'talent');
+    h.step();
+    assert.ok(unit.skill.active);
+    const rescue = unit.maxHp * (elite ? 0.05 : 0.04);
+    const speed = ally.s.aspd;
+    const before = ally.hp;
+    h.b.dealDamage({ source: null, credit: enemy, target: ally, amount: 200, type: 'true' });
+    close(ally.hp, before - 200 + rescue);
+    close(ally.s.aspd, speed + (elite ? 30 : 20));
+    const after = ally.hp;
+    h.b.dealDamage({ source: null, credit: enemy, target: ally, amount: 100, type: 'true' });
+    close(ally.hp, after - 100);
+    h.run(2.1);
+    const friendly = ally.hp;
+    h.b.dealDamage({ source: null, credit: unit, target: ally, amount: 100, type: 'true' });
+    close(ally.hp, friendly - 100);
+    const cap = ally.maxHp;
+    h.b.retreat(ally, { reason: 'raid' });
+    assert.ok(h.b.redeploy(ally, { free: true, tile: [10, 6], keepSp: true }));
+    const redeployedHp = ally.hp;
+    h.step();
+    close(ally.maxHp, cap);
+    close(ally.hp, redeployedHp);
+    unit.skill.end('test');
+    close(ally.maxHp, cap / (elite ? 1.20 : 1.15));
+    close(ally.hp, Math.min(redeployedHp, ally.maxHp));
+    assert.deepEqual(h.b.errors, []);
+  }
+});

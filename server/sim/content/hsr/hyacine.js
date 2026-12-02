@@ -22,7 +22,7 @@ export function hyacineKit(bb) {
       affected.delete(ally);
     }
     for (const ally of eligible) {
-      if (affected.has(ally)) continue;
+      if (affected.has(ally) && ally.buffs.includes(affected.get(ally))) continue;
       changeCap(ally, () => affected.set(ally, battle.addBuff(ally, {
         key: 'hyacine:afterRain:' + unit.id, source: unit, mods: { hpMul: 1 + bb.cap },
       })));
@@ -46,8 +46,8 @@ export function hyacineKit(bb) {
         ica.y = unit.y - 0.22;
         if (unit.skill.active) syncAura(battle, unit, battle.alliesInGrid(unit).filter(a => a !== ica));
       }, { owner: unit });
-      battle.on('damageApplied', ({ source, target, hpRemoved }) => {
-        if (!ica?.alive || !unit.alive || source?.side !== 'enemy' || target.side !== 'ally'
+      battle.on('damageApplied', ({ source, credit, target, hpRemoved }) => {
+        if (!ica?.alive || !unit.alive || (source ?? credit)?.side !== 'enemy' || target.side !== 'ally'
           || target === ica || target.hp <= 0 || hpRemoved <= 0 || !battle.alliesInGrid(unit).includes(target)
           || (cooldown.get(target) ?? 0) > battle.time + 1e-9) return;
         cooldown.set(target, battle.time + 2);
