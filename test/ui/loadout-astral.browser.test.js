@@ -7,6 +7,11 @@
 //   a chip's and a tile's text inside its box;
 // - the built-in look draws the sky, round tier-ringed portraits and the drawn tier marker; an official-art theme (a flip of
 //   html[data-sp-official]) brings back the old look and the event's tier sprite.
+// - (#29's audit) the name's tier band, measured in pixels, keeps the white name at 4.5:1 for all six tiers in the built-in
+//   look and Classic, desktop and phone; the round portrait never clips the tier chip or the customized flag (a normal and
+//   a customized operator, desktop and phone); and no element the base sheets colour by its own class is repainted by a
+//   generic element rule of the layers (the cascade read in the page: a statistics difficulty keeps its colour; the time
+//   and the chevron, which the base's own `.st-table td` already draws grey, stay that grey under the white cells).
 //
 // Opt-in (starts Chrome): RENDER_E2E=1 node --test test/ui/loadout-astral.browser.test.js
 
@@ -70,16 +75,17 @@ describe('the data screens\' layers in headless Chrome', { skip }, () => {
   });
 
   /** The lobby (盟约, a played history) in a fresh context at a viewport, language and 文字大小. */
-  const lobby = async ({ w = 1600, h = 900, mobile = false, lang = 'en', size = null } = {}) => {
+  const lobby = async ({ w = 1600, h = 900, mobile = false, lang = 'en', size = null, classic = false, loadout = null } = {}) => {
     const page = await (await browser.createBrowserContext()).newPage();
     await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile });
-    await page.evaluateOnNewDocument((size, stats) => {
+    await page.evaluateOnNewDocument((size, stats, classic, loadout) => {
       try {
-        if (size) localStorage.setItem('sp.pref.settings', JSON.stringify({ textSize: size }));
+        if (size || classic) localStorage.setItem('sp.pref.settings', JSON.stringify({ ...(size ? { textSize: size } : {}), ...(classic ? { uiTheme: 'preset:classic' } : {}) }));
         localStorage.setItem('sp.pref.lobby.version', JSON.stringify('act2autochess'));
         localStorage.setItem('sp.pref.stats', stats);
+        if (loadout) localStorage.setItem('sp.pref.loadout', loadout);
       } catch { /* none */ }
-    }, size, records);
+    }, size, records, classic, loadout);
     await page.goto(`http://127.0.0.1:${srv.port}/?lang=${lang}`, { waitUntil: 'load' });
     await page.waitForSelector('.title-login input', { timeout: 30000 });
     await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }'; document.head.append(s); });
@@ -170,5 +176,199 @@ describe('the data screens\' layers in headless Chrome', { skip }, () => {
     const hasArt = await page.evaluate(async () => { const r = await fetch('/assets.json').catch(() => null); const j = r && r.ok ? await r.json() : {}; return !!j.ui?.['shopLevelSprite/shop_level_tag_1']; });
     if (hasArt) assert.equal(official.sprite, true, 'the event\'s sprite under an official-art theme');
     await page.close();
+  });
+
+  /** The brightest pixel of the name's band (its glyphs and shadow hidden) against the name's colour. */
+  const bandContrast = async (page) => {
+    const info = await page.evaluate(() => {
+      const n = document.querySelector('.lo-dhead__name'); const r = n.getBoundingClientRect(); const ink = getComputedStyle(n).color;
+      n.style.color = 'transparent'; n.style.textShadow = 'none';
+      return { ink, x: r.left, y: r.top, w: r.width, h: r.height, fs: parseFloat(getComputedStyle(n).fontSize) };
+    });
+    await wait(100);
+    const png = await page.screenshot({ clip: { x: info.x, y: info.y, width: Math.max(1, info.w), height: Math.max(1, info.h) }, encoding: 'base64' });
+    return page.evaluate(async (png, info) => {
+      const n = document.querySelector('.lo-dhead__name'); n.style.color = ''; n.style.textShadow = '';
+      const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      const L = (r, gg, b) => [r, gg, b].map((c) => { const s = c / 255; return s <= .03928 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+      let max = 0; for (let i = 0; i < d.length; i += 4) max = Math.max(max, L(d[i], d[i + 1], d[i + 2]));
+      const li = L(...info.ink.match(/\d+/g).slice(0, 3).map(Number));
+      return { ratio: (Math.max(li, max) + .05) / (Math.min(li, max) + .05), fs: info.fs };
+    }, png, info);
+  };
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: the name's tier band keeps the white name at 4.5:1 for every tier, built-in look and Classic (measured)`, async () => {
+      const problems = []; const seen = [];
+      for (const classic of [false, true]) {
+        const page = await lobby({ w, h, mobile, classic });
+        await VIEWS.list(page); await settle(page);
+        const byTier = await page.evaluate(() => { const m = {}; for (const c of document.querySelectorAll('.lo-card')) { const t = /lo-card--t(\d)/.exec(c.className)?.[1]; if (t && !m[t]) m[t] = c.dataset.chess; } return m; });
+        assert.deepEqual(Object.keys(byTier).sort(), ['1', '2', '3', '4', '5', '6'], 'an operator of every tier');
+        for (const [tier, id] of Object.entries(byTier)) {
+          await page.evaluate((id) => { const c = document.querySelector(`.lo-card[data-chess="${id}"] .lo-card__pick`); c.scrollIntoView({ block: 'center' }); c.click(); }, id);
+          await page.waitForFunction((t) => document.querySelector('.lo-dhead')?.dataset.tier === t && document.querySelector('.lo-dhead__name')?.getBoundingClientRect().width > 0, {}, tier);
+          await wait(250);
+          const { ratio, fs } = await bandContrast(page);
+          seen.push(`${classic ? 'classic' : 'astral'} t${tier} ${ratio.toFixed(2)} @${fs.toFixed(0)}px`);
+          if (ratio < 4.5) problems.push(`${classic ? 'Classic' : 'built-in'} tier ${tier}: ${ratio.toFixed(2)}:1 (${fs.toFixed(0)} px)`);
+          if (mobile) { await page.click('.lo-detail-back'); await page.waitForSelector('.lo-card', { visible: true }); await wait(200); }
+        }
+        await page.close();
+      }
+      assert.equal(seen.length, 12, seen.join(' · '));
+      assert.deepEqual(problems, []);
+    });
+  }
+
+  /** In the page: each indicator visible and not cut by a clipping box up to its row (rounded corners as ellipses). */
+  const CLIPPED = (sel) => {
+    const out = [];
+    const radius = (v, size) => (v.endsWith('%') ? parseFloat(v) / 100 * size : parseFloat(v)) || 0;
+    for (const el of document.querySelectorAll(sel)) {
+      const r = el.getBoundingClientRect(); if (!r.width) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility !== 'visible' || Number(cs.opacity) === 0 || cs.display === 'none') { out.push(`${sel}: hidden`); continue; }
+      const pts = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
+      for (let a = el.parentElement; a; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+          const b = a.getBoundingClientRect();
+          const bl = parseFloat(s.borderLeftWidth), bt = parseFloat(s.borderTopWidth), br = parseFloat(s.borderRightWidth), bb = parseFloat(s.borderBottomWidth);
+          const box = { l: b.left + bl, t: b.top + bt, r: b.right - br, b: b.bottom - bb };
+          const corner = (v, bx, by) => [Math.max(0, radius(v, b.width) - bx), Math.max(0, radius(v, b.height) - by)];
+          const cr = { tl: corner(s.borderTopLeftRadius, bl, bt), tr: corner(s.borderTopRightRadius, br, bt), bl: corner(s.borderBottomLeftRadius, bl, bb), br: corner(s.borderBottomRightRadius, br, bb) };
+          const inEll = (px, py, cx, cy, [rx, ry]) => !rx || !ry || ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1;
+          for (const [px, py] of pts) {
+            let ok = px >= box.l && px <= box.r && py >= box.t && py <= box.b;
+            if (ok && px < box.l + cr.tl[0] && py < box.t + cr.tl[1]) ok = inEll(px, py, box.l + cr.tl[0], box.t + cr.tl[1], cr.tl);
+            if (ok && px > box.r - cr.tr[0] && py < box.t + cr.tr[1]) ok = inEll(px, py, box.r - cr.tr[0], box.t + cr.tr[1], cr.tr);
+            if (ok && px < box.l + cr.bl[0] && py > box.b - cr.bl[1]) ok = inEll(px, py, box.l + cr.bl[0], box.b - cr.bl[1], cr.bl);
+            if (ok && px > box.r - cr.br[0] && py > box.b - cr.br[1]) ok = inEll(px, py, box.r - cr.br[0], box.b - cr.br[1], cr.br);
+            if (!ok) { out.push(`${sel} (${el.closest('[data-chess]')?.dataset.chess}): corner ${px.toFixed(0)},${py.toFixed(0)} cut by ${a.className || a.tagName}`); break; }
+          }
+        }
+        if (a.matches('.lo-card')) break;
+      }
+    }
+    return out;
+  };
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: the round portrait clips neither the tier chip nor the customized flag (a normal and a customized operator)`, async () => {
+      // 刺玫 customized (潜能 1), as test/ui/loadout.e2e.test.js changes her; every other row normal
+      const loadout = JSON.stringify({ v: 2, byChar: {}, ops: { char_494_vendla: { potential: 1 } }, entries: {} });
+      const page = await lobby({ w, h, mobile, loadout });
+      await VIEWS.list(page); await settle(page);
+      await page.evaluate(() => document.querySelector('.lo-card[data-chess="chess_char_1_06_a"]')?.scrollIntoView({ block: 'center' })); await wait(300);
+      const rows = await page.evaluate(() => ({
+        changed: [...document.querySelectorAll('.lo-card.is-changed')].map((c) => c.dataset.chess),
+        normal: document.querySelectorAll('.lo-card:not(.is-changed) .lo-card__tier').length,
+        flags: document.querySelectorAll('.lo-card__flag').length,
+        ring: getComputedStyle(document.querySelector('.lo-card__art')).borderTopLeftRadius,
+      }));
+      assert.deepEqual(rows.changed, ['chess_char_1_06_a'], 'a customized operator');
+      assert.ok(rows.normal >= 5 && rows.flags === 1, `normal rows and the flag (${JSON.stringify(rows)})`);
+      assert.equal(rows.ring, '50%', 'the portrait is round');
+      const problems = [...await page.evaluate(CLIPPED, '.lo-card__tier'), ...await page.evaluate(CLIPPED, '.lo-card__flag')];
+      // the old way (the frame clipping round) is caught: the check is not blind
+      await page.evaluate(() => { const s = document.createElement('style'); s.id = 'probe'; s.textContent = 'html:not([data-sp-official]) .lo .lo-card__art { overflow: hidden; }'; document.head.append(s); });
+      const before = await page.evaluate(CLIPPED, '.lo-card__tier');
+      await page.evaluate(() => document.getElementById('probe').remove());
+      assert.ok(before.length > 0, 'a frame clipping round would cut the chip');
+      assert.deepEqual(problems, []);
+      await page.close();
+    });
+  }
+
+  /** In the page: elements the base sheets colour by their own class whose colour a generic element rule of the two layers
+   *  takes over (the gate's specificity): the cascade's winner, read from the page's stylesheets, with the layers and without. */
+  const CASCADE = () => {
+    const PROPS = ['color', 'background-color', 'background-image', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'box-shadow'];
+    const top = (sel) => { const out = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { const c = sel[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { out.push(sel.slice(s, i).trim()); s = i + 1; } } out.push(sel.slice(s).trim()); return out; };
+    const close = (sel, i) => { for (let d = 0; i < sel.length; i++) { if (sel[i] === '(') d++; else if (sel[i] === ')' && !--d) return i; } return sel.length; };
+    const ident = (sel, i) => { while (i < sel.length && /[\w-]|\\/.test(sel[i])) i += sel[i] === '\\' ? 2 : 1; return i; };
+    const cmp = (x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    const spec = (sel) => {
+      const n = [0, 0, 0];
+      for (let i = 0; i < sel.length;) {
+        const c = sel[i];
+        if (c === '#') { n[0]++; i = ident(sel, i + 1); } else if (c === '.') { n[1]++; i = ident(sel, i + 1); } else if (c === '[') { n[1]++; i = sel.indexOf(']', i) + 1; } else if (c === ':') {
+          if (sel[i + 1] === ':') { n[2]++; i = ident(sel, i + 2); if (sel[i] === '(') i = close(sel, i) + 1; continue; }
+          const s = i + 1; i = ident(sel, s); const name = sel.slice(s, i).toLowerCase();
+          if (sel[i] === '(') {
+            const e = close(sel, i); const inner = sel.slice(i + 1, e); i = e + 1;
+            if (name === 'where') continue;
+            if (['not', 'is', 'has', 'matches'].includes(name)) { const best = top(inner).map(spec).sort(cmp).pop(); n[0] += best[0]; n[1] += best[1]; n[2] += best[2]; } else n[1]++;
+          } else if (['before', 'after', 'first-line', 'first-letter'].includes(name)) n[2]++; else n[1]++;
+        } else if (/[a-zA-Z]/.test(c)) { n[2]++; i = ident(sel, i); } else i++;
+      }
+      return n;
+    };
+    const lastCompound = (sel) => { let i = 0; for (let k = 0, d = 0; k < sel.length; k++) { if (sel[k] === '(') d++; else if (sel[k] === ')') d--; else if (!d && /[ >+~]/.test(sel[k])) i = k + 1; } return sel.slice(i); };
+    const classesOf = (cmpd) => cmpd.replace(/:[\w-]+\([^)]*\)/g, '').match(/\.[\w-]+/g) || [];
+    const rules = []; let order = 0;
+    const walk = (list, own) => {
+      for (const r of list) {
+        if (r instanceof CSSStyleRule) { const props = PROPS.filter((p) => r.style.getPropertyValue(p)); if (props.length) for (const sel of top(r.selectorText)) if (!sel.includes('::')) rules.push({ sel, own, style: r.style, props, order: order++, spec: spec(sel), need: classesOf(lastCompound(sel)).map((x) => x.slice(1)) }); }
+        else if (r instanceof CSSMediaRule) { if (matchMedia(r.media.mediaText).matches) walk(r.cssRules, own); }
+        else if (r instanceof CSSSupportsRule) { if (CSS.supports(r.conditionText)) walk(r.cssRules, own); }
+        else if (r.cssRules) walk(r.cssRules, own);
+      }
+    };
+    for (const sh of document.styleSheets) { if (sh.disabled) continue; let list; try { list = sh.cssRules; } catch { continue; } walk(list, /\/(loadout|stats)-astral\.css/.test(sh.href || '')); }
+    const winner = (el, prop, withOwn) => {
+      let best = null;
+      for (const r of rules) {
+        if ((!withOwn && r.own) || !r.props.includes(prop) || r.need.some((c) => !el.classList.contains(c))) continue;
+        let ok = false; try { ok = el.matches(r.sel); } catch { /* an unknown pseudo-class */ }
+        if (!ok) continue;
+        const imp = r.style.getPropertyPriority(prop) === 'important' ? 1 : 0;
+        if (!best || imp - best.imp || cmp(r.spec, best.spec) || r.order - best.order) {
+          const better = !best || imp > best.imp || (imp === best.imp && (cmp(r.spec, best.spec) > 0 || (!cmp(r.spec, best.spec) && r.order > best.order)));
+          if (better) best = { ...r, imp };
+        }
+      }
+      return best;
+    };
+    const out = [];
+    for (const L of rules.filter((r) => r.own && !r.need.length && /^[a-z]/i.test(lastCompound(r.sel)) && !/[[#:]/.test(lastCompound(r.sel)))) {
+      for (const el of document.querySelectorAll(L.sel)) {
+        if (!el.classList.length || !el.getClientRects().length || el.style.length && L.props.some((p) => el.style.getPropertyValue(p))) continue;
+        for (const prop of L.props) {
+          const w = winner(el, prop, true);
+          if (w?.order !== L.order) continue;
+          const base = winner(el, prop, false);
+          if (base && classesOf(lastCompound(base.sel)).some((c) => el.classList.contains(c.slice(1)))) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} { ${prop} }: ${base.sel} → ${L.sel}`);
+        }
+      }
+    }
+    return [...new Set(out)];
+  };
+  test('no element the base sheets colour by its own class is repainted by a generic element rule; the statistics cells keep their colours', async () => {
+    const problems = [];
+    for (const [name, go] of Object.entries(VIEWS)) {
+      const page = await lobby();
+      await go(page); await settle(page);
+      for (const p of await page.evaluate(CASCADE)) problems.push(`${name}: ${p}`);
+      if (name === 'stats-0' || name === 'stats-3') {
+        const cells = await page.evaluate(() => {
+          const as = (v, within) => { const e = document.createElement('i'); e.style.color = v; within.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+          const row = (sel, want) => [...document.querySelectorAll(sel)].map((td) => ({ sel, got: getComputedStyle(td).color, want: as(want(td), td.parentElement) }));
+          return [
+            ...row('.st-table td.st-diff', (td) => td.style.getPropertyValue('--d-color') || 'var(--text-md)'),
+            ...row('.st-table td.st-t', () => 'var(--text-md)'),
+            ...row('.st-table td.st-go', () => 'var(--text-md)'),
+            ...row('.st-table td:not([class])', () => 'var(--text-hi)'),
+          ];
+        });
+        const kinds = new Set(cells.map((c) => c.sel));
+        assert.ok(name === 'stats-0' ? kinds.has('.st-table td.st-diff') : kinds.has('.st-table td.st-t') && kinds.has('.st-table td.st-go'), `${name}: reads its cells (${[...kinds]})`);
+        for (const c of cells) if (c.got !== c.want) problems.push(`${name}: ${c.sel} ${c.got} (want ${c.want})`);
+        if (name === 'stats-0' && new Set(cells.filter((c) => c.sel.includes('st-diff')).map((c) => c.got)).size < 3) problems.push(`${name}: the difficulties share one colour`);
+      }
+      await page.close();
+    }
+    assert.deepEqual(problems, []);
   });
 });

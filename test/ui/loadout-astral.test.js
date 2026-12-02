@@ -7,7 +7,7 @@
 // Chrome: test/ui/loadout-astral.browser.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { G, read, strip, rulesOf, THEMES, contrast, variantCollisions, ungatedColorMix } from '../helpers/astralLayer.js';
+import { G, read, strip, rulesOf, THEMES, colour, contrast, variantCollisions, ungatedColorMix } from '../helpers/astralLayer.js';
 
 const LO = 'public/css/screens/loadout-astral.css';
 const ST = 'public/css/screens/stats-astral.css';
@@ -84,6 +84,54 @@ test('every color-mix() is behind @supports', () => {
 test('the states the base sheets tell apart stay apart (the gate outranks them: #27\'s audit)', () => {
   assert.deepEqual(variantCollisions(LO_RULES), [], 'loadout-astral.css');
   assert.deepEqual(variantCollisions(ST_RULES), [], 'stats-astral.css');
+  // (a generic cell rule outranks a variant stated on the element: #29's audit — the check reads element-final rules too)
+  const probe = [...ST_RULES.filter((r) => r.sel !== `${G}.st-table td.st-diff`)];
+  assert.ok(variantCollisions(probe).some((x) => /\.st-table td\.st-diff \{ color \}/.test(x)), 'the check sees a variant on an element');
+  // the statistics cells the base sheet tells apart: a difficulty in its colour, the time and the chevron secondary (the grey the base draws them in)
+  assert.equal(rule(ST_RULES, '.st-table td.st-diff').color, 'var(--d-color, var(--text-md))');
+  assert.equal(rule(ST_RULES, '.st-table td.st-t').color, 'var(--text-md)');
+  assert.equal(rule(ST_RULES, '.st-table td.st-go').color, 'var(--text-md)');
+});
+
+test('the name\'s tier band keeps the white name readable for every tier, built-in look and Classic, along the whole band', () => {
+  // the band: the tier's colour darkened on the panel's ink at the leading edge (opaque), fading to a thin tint at 70%, then
+  // nothing; composited over the detail panel (bg-0 at .86) over the brightest underlay possible (white). The name is
+  // 17 px at the least (not large text): 4.5:1.
+  const bg = rule(LO_RULES, '.lo-dhead__name').background;
+  const m = /^linear-gradient\(90deg, color-mix\(in srgb, var\(--tc, var\(--tier-1\)\) ([\d.]+)%, var\(--bg-0\)\), color-mix\(in srgb, var\(--tc, var\(--tier-1\)\) ([\d.]+)%, transparent\) 70%, transparent\)$/.exec(bg);
+  assert.ok(m, `the band's shape: ${bg}`);
+  const [lead, tint] = [Number(m[1]) / 100, Number(m[2]) / 100];
+  assert.match(rule(LO_RULES, '.lo-detail').background, /^rgb\(var\(--bg-0-rgb\) \/ \.86\)$/);
+  const rgb = (c) => `rgb(${c.map((x) => Math.round(x)).join(', ')})`;
+  const failures = [];
+  for (const [name, th] of Object.entries(THEMES)) {
+    const ink = 'var(--text-hi)';
+    const panel = colour('var(--bg-0)', th).map((c) => c * .86 + 255 * .14);
+    for (let t = 1; t <= 6; t++) {
+      const tier = colour(`var(--tier-${t})`, th);
+      const a = colour(`color-mix(in srgb, var(--tier-${t}) ${lead * 100}%, var(--bg-0))`, th);
+      // premultiplied steps from the opaque edge (alpha 1) to the tint (alpha `tint`) at 70%, then to nothing at 100%
+      for (let x = 0; x <= 1.0001; x += .05) {
+        const f = Math.min(x / .7, 1); const g = x > .7 ? (x - .7) / .3 : 0;
+        const alpha = x <= .7 ? 1 - f * (1 - tint) : tint * (1 - g);
+        const pre = x <= .7 ? a.map((c, i) => c * (1 - f) + tier[i] * tint * f) : tier.map((c) => c * tint * (1 - g));
+        const shown = pre.map((c, i) => c + panel[i] * (1 - alpha));
+        const r = contrast(ink, rgb(shown), th);
+        if (r < 4.5) failures.push(`${name} tier ${t} at ${(x * 100).toFixed(0)}%: ${r.toFixed(2)}:1`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('the round portrait clips only its picture: the tier chip in its corner is never cut by the ring', () => {
+  const art = rule(LO_RULES, '.lo-card__art');
+  assert.equal(art['border-radius'], '50%');
+  assert.equal(art.overflow, 'visible', 'the frame lets its corner chip out');
+  assert.equal(rule(LO_RULES, '.lo-card__art > img')['border-radius'], '50%', 'the picture is round');
+  // the chip lives in the frame; the customized flag is the row's own (not clipped by the frame)
+  const src = read('public/js/screens/loadout.js');
+  assert.match(src, /<span class="lo-card__art">\s*<\$\{OperatorImage\}[^\n]*\n\s*<\$\{TierChip\}[^\n]*class="lo-card__tier" \/>\s*<\/span>/);
 });
 
 test('the light faces keep ink on them, the dark slabs white type, the states their colour (built-in look and Classic)', () => {

@@ -76,7 +76,9 @@ html:not([data-sp-official]) .lo-list__head { background: linear-gradient(180deg
 html:not([data-sp-official]) .lo .lo-card { background: rgb(var(--bg-0-rgb) / .62); border-color: var(--rim); border-left-color: var(--rim); }
 html:not([data-sp-official]) .lo .lo-card:hover { background: rgb(var(--bg-0-rgb) / .74); border-color: var(--rim-hi); border-left-color: var(--rim-hi); }
 html:not([data-sp-official]) .lo .lo-card.is-sel { background: rgb(var(--bg-1-rgb) / .82); border-color: var(--paper); border-left-color: var(--paper); box-shadow: inset 0 0 0 1px var(--paper); }
-html:not([data-sp-official]) .lo-card__art { border-radius: 50%; border-color: var(--tc); background: rgb(var(--bg-2-rgb) / .9); box-shadow: 0 0 0 2px var(--tc); }
+/* (the round clip is the picture's own: the frame lets its corner badge out — the tier chip sits on the ring's corner) */
+html:not([data-sp-official]) .lo-card__art { overflow: visible; border-radius: 50%; border-color: var(--tc); background: rgb(var(--bg-2-rgb) / .9); box-shadow: 0 0 0 2px var(--tc); }
+html:not([data-sp-official]) .lo-card__art > img { border-radius: 50%; }
 html:not([data-sp-official]) .lo-card__flag { background: linear-gradient(225deg, var(--paper) 50%, transparent 50%); }
 /* a skill's frame: white for the chosen one (the official sprite frame belongs to the official-art look) */
 html:not([data-sp-official]) .lo-sicon { border-color: var(--rim-hi); background: rgb(var(--bg-1-rgb) / .9); }
@@ -103,11 +105,13 @@ html:not([data-sp-official]) .lo-dhead[data-tier="5"] { --tc: var(--tier-5); }
 html:not([data-sp-official]) .lo-dhead[data-tier="6"] { --tc: var(--tier-6); }
 html:not([data-sp-official]) .lo-dhead__art { border-color: var(--rim-hi); background: rgb(var(--bg-2-rgb) / .9); }
 /* the name on its tier's band (Firefly's cost band): the colour from the left, fading out (the plain name without
-   color-mix()) */
+   color-mix()). The leading edge is the tier's colour darkened on the panel's ink (opaque, so what is under it does not
+   matter): 40% keeps the white name at 4.5:1 or more for every tier in the built-in look and Classic (Classic's near-white
+   tier 2 the lowest, 4.9:1), at the smallest name (17 px, not large text) */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   html:not([data-sp-official]) .lo-dhead__name {
     background: none; /* fallback: no color-mix() (the static guard; supported here) */
-    background: linear-gradient(90deg, color-mix(in srgb, var(--tc, var(--tier-1)) 62%, transparent), color-mix(in srgb, var(--tc, var(--tier-1)) 18%, transparent) 70%, transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tc, var(--tier-1)) 40%, var(--bg-0)), color-mix(in srgb, var(--tc, var(--tier-1)) 18%, transparent) 70%, transparent);
     text-shadow: 0 1px .04rem rgba(0, 0, 0, .45);
   }
 }

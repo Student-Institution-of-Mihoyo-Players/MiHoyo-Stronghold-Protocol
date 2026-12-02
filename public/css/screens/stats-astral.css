@@ -131,7 +131,12 @@ html:not([data-sp-official]) .st-table tr.is-clickable:hover td,
 html:not([data-sp-official]) .st-table tr.is-clickable:focus-visible td { background: rgb(var(--bg-2-rgb) / .8); }
 html:not([data-sp-official]) .st-table tr.is-clickable:focus-visible { outline-color: var(--paper); }
 html:not([data-sp-official]) .st-table tr.is-clickable:hover .st-go { color: var(--text-hi); }
-html:not([data-sp-official]) .st-t { color: var(--text-md); }
+/* the cells the base sheet tells apart keep their meaning (the generic cell above outranks them): a difficulty in its own
+   colour; the time and the row's chevron secondary, in the grey the base draws them (its `.st-table td` outranks their
+   own `.st-t` / `.st-go`), under the white of the other cells */
+html:not([data-sp-official]) .st-table td.st-diff { color: var(--d-color, var(--text-md)); }
+html:not([data-sp-official]) .st-table td.st-t,
+html:not([data-sp-official]) .st-table td.st-go { color: var(--text-md); }
 html:not([data-sp-official]) .st-bar { background: var(--rim-hi); }
 html:not([data-sp-official]) .st-bar i { background: var(--paper); }
 html:not([data-sp-official]) .st-chip { border-color: var(--rim-hi); }

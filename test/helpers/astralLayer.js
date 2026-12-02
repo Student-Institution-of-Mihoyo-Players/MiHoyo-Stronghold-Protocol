@@ -46,13 +46,16 @@ const lum = ([r, g, b]) => [r, g, b].map((c) => { const s = c / 255; return s <=
 export const contrast = (ink, face, theme) => { const [x, y] = [lum(colour(ink, theme)), lum(colour(face, theme))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 /** Every rule of the base stylesheets (not the Astral layers): { file, sel, props }. */
+let baseCache = null;
 export function baseRules() {
+  if (baseCache) return baseCache;
   const out = [];
   for (const dir of ['public/css', 'public/css/screens']) {
     for (const f of readdirSync(join(ROOT, dir)).filter((x) => x.endsWith('.css') && !/astral/.test(x))) {
       for (const r of rulesOf(join(dir, f))) out.push({ file: f, sel: r.sel, props: Object.keys(r.decls) });
     }
   }
+  baseCache = out;
   return out;
 }
 /** A selector's last compound and what comes before it; the classes of the compound (outside :not()) and those it excludes. */
@@ -65,9 +68,11 @@ export function split(sel) {
     else if (!depth && /[ >+~]/.test(sel[k])) i = k + 1;
   }
   const last = sel.slice(i); const bare = last.replace(/:not\([^)]*\)/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
-  return { ctx: sel.slice(0, i).trim(), cls: bare.match(/\.[\w-]+/g) || [], not: [...last.matchAll(/:not\(([^)]*)\)/g)].flatMap((m) => m[1].match(/\.[\w-]+/g) || []),
+  return { ctx: sel.slice(0, i).trim(), tag: /^[a-z][\w-]*/i.exec(bare)?.[0].toLowerCase() || null, cls: bare.match(/\.[\w-]+/g) || [],
+    not: [...last.matchAll(/:not\(([^)]*)\)/g)].flatMap((m) => m[1].match(/\.[\w-]+/g) || []),
     pseudo: /::?[\w-]/.test(last.replace(/:not\([^)]*\)/g, '')) };
 }
+
 const PAINT = /^(color|background(-color|-image)?|border(-(top|right|bottom|left))?-color|box-shadow)$/;
 const paints = (a, b) => a === b || (/^background/.test(a) && /^background/.test(b)) || (/border.*color/.test(a) && /border.*color/.test(b));
 /**
@@ -88,6 +93,22 @@ export function variantCollisions(rules) {
       for (const m of b.cls.filter((c) => c !== k && !L.not.includes(c))) {
         for (const p of B.props.filter((q) => PAINT.test(q) && L.props.some((lp) => paints(lp, q)))) {
           const covered = layer.some((X) => X.ctx === L.ctx && X.cls.includes(k) && X.cls.includes(m) && X.props.some((xp) => paints(xp, p)));
+          if (!covered) problems.push(`${B.file}: ${B.sel} { ${p} } — the layer's ${L.sel.slice(G.length)} overrides it`);
+        }
+      }
+    }
+  }
+  // A rule that ends in an element (`.st-table td`) outranks the variants the base sheets state on that element in the same
+  // context (`.st-table td.st-diff`): the layer must restate each such paint on `ctx tag.class` itself. (A class the markup
+  // writes on the element, styled by a bare `.st-t`, is checked in the real page: test/ui/loadout-astral.browser.test.js.)
+  for (const L of layer.filter((x) => x.tag && !x.cls.length && !x.pseudo)) {
+    for (const B of baseRules()) {
+      const b = split(B.sel);
+      if (b.pseudo || b.tag !== L.tag || !b.cls.length) continue;
+      if (Boolean(b.ctx) !== Boolean(L.ctx) || (b.ctx && !ctxClasses(b.ctx).some((c) => ctxClasses(L.ctx).includes(c)))) continue;
+      for (const m of b.cls.filter((c) => !L.not.includes(c))) {
+        for (const p of B.props.filter((q) => PAINT.test(q) && L.props.some((lp) => paints(lp, q)))) {
+          const covered = layer.some((X) => X.ctx === L.ctx && X.tag === L.tag && X.cls.includes(m) && X.props.some((xp) => paints(xp, p)));
           if (!covered) problems.push(`${B.file}: ${B.sel} { ${p} } — the layer's ${L.sel.slice(G.length)} overrides it`);
         }
       }
