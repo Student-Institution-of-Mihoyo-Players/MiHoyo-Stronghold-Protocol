@@ -792,7 +792,7 @@ A `rangeExtend` on a `persist` never-expiring buff is **permanent**: it also wid
 a running skill's range too, unless that skill's range ignores 攻击距离 (`targeting.noRangeExtend`; PRTS 数值范围 "根据配置
 不同，任何范围都可以受/不受该属性影响" — 信仰搅拌机 S3 "此技能的攻击范围不受“攻击距离”属性影响").
 **Flags:** `stun freeze sleep silence disarm stealth stealthOff invulnerable unblockable levitate fear cold reveal bind noHeal
-healFree untargetable blockFly noMove noSp burstLock hidden attract float noDisplace isolated groundbind camou liftoff` (`float` = 近地悬浮 (an air
+healFree untargetable blockFly noMove noSp burstLock hidden attract float noDisplace isolated groundbind noHpLoss camou liftoff` (`float` = 近地悬浮 (an air
 unit, `Unit.isFlying`), `groundbind` = 缚地 (the status below: an enemy air unit counts as a ground unit), `liftoff` = an ally's 起飞 (蒂比's skills; gamedata_const ba.liftoff "不阻挡地面敌人且不会被地面敌人攻击，
 可以阻挡飞行敌人"): it blocks no ground enemy (`Battle._blockerFor`) and has 对地规避 — no ground enemy (not `isFlying`)
 selects it, so no selected damage or status of one lands on it (`targeting.js evadesGround`), while what selects nobody
@@ -808,7 +808,7 @@ its 禁疗 狼群, which the skill text grants), flag `healFree` = 禁疗 that a
 only other units' heals and heal picks): 史尔特尔's 余烬 sets both, shown as the status 'healFree' — only an HP-regen
 attribute (`heal` opts `regen`) and a heal that "无视禁疗" (`ignoreHealFree`: her S3's start heal) reach her (PRTS 异常效果
 HEAL_FREE "受到的治疗量变为0"; DESIGN §22.7), `stealthOff` = an enemy 隐匿 source switched off after a block
-(`stealthOff:<source buff key>`, below), `camou` = 迷彩 (below)). `taunt: true` as a flag counts
+(`stealthOff:<source buff key>`, below), `camou` = 迷彩 (below), `noHpLoss` = 生命流失免疫 (`Battle.dealHPLose` / `loseHp` returns `0`, used by attached companions that cannot die independently)). `taunt: true` as a flag counts
 as +1 taunt level (DESIGN §5.3).
 
 **Statuses** — `battle.applyStatus(target, key, { duration, source, value, force, refresh, point, stackAs })` (returns true if
@@ -972,7 +972,10 @@ stages; gauge intake has its own pipeline.
 Final HP handling includes special-HP mapping, `fatal` prevention, statistics, `hpChanged` for nonzero HP loss,
 `modifierApplied`/`damageApplied` for positive ordinary damage, legacy `damaged`, hurt-SP and death handling.
 `amount` and `hpRemoved` are different quantities: a positive damage instance can remove zero HP under special
-HP rules. The client's damage number shows `amount`, and its red mark compares that final damage — after barriers,
+HP rules. During boss-field server takeover (`CreditPool.applyDamage`), `hpRemoved` and gameplay damage accounting
+(`damageApplied`, `hpChanged`, `modifierApplied`, `onApplied`, `credit.stats.dmg`, `damageDealt`, `taken`) reflect the
+hit's actual gameplay HP removal (acknowledged replay slice plus newly credited pool drop), while shared-pool credit
+(`SharedBossPool.damage`, `bossDamage`, `leaderHits`) records only the newly credited drop past `acked`. The client's damage number shows `amount`, and its red mark compares that final damage — after barriers,
 fixed reductions and `hpDamage` — with the expected damage (`attack/hit.js officialDamageMark`; PRTS 作战机制 「伤害红字」:
 the expected damage leaves out 屏障吸收 and the other 后置增益, the number is the final damage, which can differ from the
 HP change); a yellow MISS uses the amount left at the dodging effect's position. `onApplied` runs after successful settlement and fatal/kill processing; a fully absorbed/cancelled hit

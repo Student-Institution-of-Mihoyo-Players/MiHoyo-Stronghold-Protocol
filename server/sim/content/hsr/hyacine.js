@@ -1,3 +1,5 @@
+import { strongestSourceBuff } from './strongestAura.js';
+
 const ICA = 'token_x_hsr_hyacine_ica';
 
 // Other max-HP effects preserve HP percentage. After Rain preserves absolute HP
@@ -10,41 +12,84 @@ function changeCap(ally, change) {
   if (before !== after) ally.hp = Math.min(hp, after);
 }
 
+const AFTER_RAIN = strongestSourceBuff('hyacine:afterRain', {
+  mods: (v) => ({ hpMul: 1 + v }),
+  sourceActive: (src) => !!src.skill?.active,
+  wrap: changeCap,
+});
+
 export function hyacineKit(bb) {
   let ica = null;
   const cooldown = new WeakMap();
-  const affected = new Map();
+  const affected = new Set();
   function syncAura(battle, unit, allies) {
     const eligible = new Set(allies);
-    for (const [ally, buff] of affected) {
+    for (const ally of affected) {
       if (eligible.has(ally)) continue;
-      changeCap(ally, () => battle.removeBuff(ally, buff));
       affected.delete(ally);
+      AFTER_RAIN.clear(battle, ally, unit);
     }
     for (const ally of eligible) {
-      if (affected.has(ally) && ally.buffs.includes(affected.get(ally))) continue;
-      changeCap(ally, () => affected.set(ally, battle.addBuff(ally, {
-        key: 'hyacine:afterRain:' + unit.id, source: unit, mods: { hpMul: 1 + bb.cap },
-      })));
+      affected.add(ally);
+      AFTER_RAIN.set(battle, ally, unit, bb.cap);
     }
   }
   return {
     install(battle, unit) {
       battle.on('deploy', ({ unit: deployed }) => {
-        if (deployed !== unit || ica?.alive) return;
-        ica = battle.spawnToken(unit, ICA, unit.tileR, unit.tileC, { companion: true, untargetable: true, position: { x: unit.x + 0.32, y: unit.y - 0.22 },
-          kit: { trait: { noAttack: true } } });
+        if (deployed !== unit) return;
+        if (ica?.alive) {
+          ica.tileR = unit.tileR;
+          ica.tileC = unit.tileC;
+          ica.x = unit.x + 0.32;
+          ica.y = unit.y - 0.22;
+          return;
+        }
+        ica = battle.spawnToken(unit, ICA, unit.tileR, unit.tileC, {
+          companion: true, untargetable: true, position: { x: unit.x + 0.32, y: unit.y - 0.22 },
+          kit: {
+            trait: { noAttack: true },
+            install(b, token) {
+              b.addBuff(token, {
+                key: 'hyacine:ica:companion',
+                // Attached companion cannot die independently: immune to damage, hostile statuses, and HP loss.
+                flags: {
+                  invulnerable: true,
+                  untargetable: true,
+                  noHpLoss: true,
+                  noBlock: true,
+                  isolated: true,
+                  noHeal: true,
+                  healFree: true,
+                },
+                persist: true,
+                allowDead: true,
+              });
+            },
+          },
+        });
       }, { owner: unit });
       battle.on('death', ({ unit: departed }) => {
-        if (departed === unit && ica?.alive) battle.retreat(ica, { permanent: true, reason: 'expired' });
+        if (departed === unit) {
+          syncAura(battle, unit, []);
+          if (ica?.alive) battle.retreat(ica, { permanent: true, reason: 'expired' });
+        } else if (affected.has(departed)) {
+          affected.delete(departed);
+          AFTER_RAIN.drop(departed, unit);
+        }
       }, { owner: unit });
       battle.on('tick', () => {
-        if (!ica?.alive) return;
-        ica.tileR = unit.tileR;
-        ica.tileC = unit.tileC;
-        ica.x = unit.x + 0.32;
-        ica.y = unit.y - 0.22;
-        if (unit.skill.active) syncAura(battle, unit, battle.alliesInGrid(unit).filter(a => a !== ica));
+        if (ica?.alive && unit.alive && unit.deployed) {
+          ica.tileR = unit.tileR;
+          ica.tileC = unit.tileC;
+          ica.x = unit.x + 0.32;
+          ica.y = unit.y - 0.22;
+        }
+        if (unit.alive && unit.deployed && unit.skill.active) {
+          syncAura(battle, unit, battle.alliesInGrid(unit).filter(a => a !== ica));
+        } else if (affected.size) {
+          syncAura(battle, unit, []);
+        }
       }, { owner: unit });
       battle.on('damageApplied', ({ source, credit, target, hpRemoved }) => {
         if (!ica?.alive || !unit.alive || (source ?? credit)?.side !== 'enemy' || target.side !== 'ally'
