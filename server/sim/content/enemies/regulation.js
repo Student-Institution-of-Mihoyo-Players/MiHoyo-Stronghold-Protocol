@@ -7,7 +7,7 @@
 
 import { hypot, sin, cos } from '../../detmath.js';
 import {
-  hurt, elem, areaAllies, auraAllies, remainingRoute, stayRoute, spawnChildren, nthOf, canCast, BOOM_RADIUS, auraBuff, watchDeaths,
+  hurt, elem, allTargets, areaAllies, auraAllies, remainingRoute, stayRoute, spawnChildren, nthOf, canCast, BOOM_RADIUS, auraBuff, watchDeaths,
   unbalancedNow,
 } from './helpers.js';
 import { skill, stealth, ep, refraction, reborn } from './archetypes.js';
@@ -189,8 +189,7 @@ function kitBdguad(ab) {
       const scale = bb(sk, 'atk_scale', 0.5);
       let best = null;
       let bd = Infinity;
-      for (const u of b.allies()) {
-        if (!u.alive) continue;
+      for (const u of allTargets(b, e)) {
         const line = Math.abs(u.y - e.y) < 0.5 || Math.abs(u.x - e.x) < 0.5;
         if (!line) continue;
         const d = hypot(u.x - e.x, u.y - e.y);
@@ -205,8 +204,7 @@ function kitBdguad(ab) {
       sil: true,
       cond: (b, e) => {
         const range = bb(sk, 'projectile_range', 1.1);
-        for (const u of b.allies()) {
-          if (!u.alive) continue;
+        for (const u of allTargets(b, e)) {
           const line = Math.abs(u.y - e.y) < 0.5 || Math.abs(u.x - e.x) < 0.5;
           if (line && hypot(u.x - e.x, u.y - e.y) <= range + 1e-9) return true;
         }
@@ -403,10 +401,9 @@ function kitLfkght(ab) {
   const sk = ab.sk.AtkDesWeaken;
   return [
     reborn({ dur: tv(ab, 'reborn.duration', 5) }),
-    timed(sk, (b) => {
+    timed(sk, (b, e) => {
       let best = null;
-      for (const u of b.allies()) {
-        if (!u.alive) continue;
+      for (const u of allTargets(b, e)) {
         if (!best || u.s.atk > best.s.atk || (u.s.atk === best.s.atk && u.id < best.id)) best = u;
       }
       if (!best) return;

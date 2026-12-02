@@ -129,7 +129,7 @@ export function applyHpDecrease(battle, ctx, amount, mark) {
   if (dead && target.alive) battle.kill(target, credit);
   // A native conditional rider follows successful settlement, even if special HP removed zero points.
   if (kind === 'damage' && amount > 0 && ctx.onApplied) battle._safe(() => ctx.onApplied({ ...result }), 'damage.onApplied', source ?? credit ?? target);
-  // Ordinary damage returns gameplay HP removed so takeover replays match the original simulation;
-  // explicit HP loss returns the newly credited pool drop (`dealt`), preserving leader-hits accounting.
-  return kind === 'damage' ? hpRemoved : dealt;
+  // Gameplay-facing HP decreases (`dealDamage` and `dealHPLose`) both return gameplay HP removed (`hpRemoved`),
+  // while shared-pool deductions (`SharedBossPool`, `bossDamage`, `leaderHits`) separately use `dealt`.
+  return hpRemoved;
 }

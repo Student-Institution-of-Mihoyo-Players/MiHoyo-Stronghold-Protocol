@@ -18,7 +18,9 @@ import { CreditPool, SharedBossPool } from '../../server/match/finalAssault.js';
 import { budgetUsed } from '../../server/sim/content/dsl/budget.js';
 import { makeRuntime, runActions } from '../../server/sim/content/dsl/vocab.js';
 import { kitOf, selectSkillSpec } from '../../server/sim/content/index.js';
-import { getData } from '../../server/data.js';
+import * as enemiesMod from '../../server/sim/content/enemies.js';
+import * as bossesMod from '../../server/sim/content/bosses.js';
+import { getData, getVersionData } from '../../server/data.js';
 import { rememberOfficialBounds } from '../../shared/plugins/officialBounds.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} != ${b}`);
@@ -1220,4 +1222,195 @@ test('overlapping Cipher marks and Hyacine After Rain caps take the strongest ef
     close(ally.maxHp, base * 1.20);
     assert.deepEqual(h.b.errors, []);
   }
+});
+
+test('Little Ica is skipped by regulation enemy selectors (CrossBomb and strikeCrowd)', t => {
+  const reg = getVersionData('act3autochess@V3_1');
+  const hyacineSet = characterContent(t, 'hsr-hyacine');
+  const mergedData = { ...hyacineSet.data, enemies: { ...hyacineSet.data.enemies, ...reg.enemies } };
+  const waitAt = (r, c) => ({ motion: 'WALK', start: [r, c], end: [r, c], steps: [{ t: 'wait', s: 99999 }] });
+
+  // 1) CrossBomb (enemy_1409_bdguad_2): Little Ica at (x + 0.32, y - 0.22) is closer to the enemy at [10, 6]
+  // than Hyacine at [10, 5], yet CrossBomb must skip the untargetable companion and strike Hyacine instead.
+  {
+    const h = makeBattle({
+      data: new DataSource(mergedData),
+      extraContent: [enemiesMod],
+      autoFinish: false,
+      units: [{ chessId: 'chess_x_hsr_hyacine_one_b', row: 10, col: 5, dir: 'RIGHT' }],
+    });
+    h.b.start();
+    const hyacine = h.unit('chess_x_hsr_hyacine_one_b');
+    hyacine.atkCd = 100;
+    const ica = h.b.allyUnits.find(a => a.ownerUnit === hyacine && a.alive);
+    assert.ok(ica, 'Little Ica spawned');
+    const enemy = h.spawn('enemy_1409_bdguad_2', { pos: [10, 6], route: waitAt(10, 6) });
+    assert.ok(enemy, 'enemy_1409_bdguad_2 spawned');
+    enemy.profile.noAttack = true;
+    const dIca = Math.hypot(ica.x - enemy.x, ica.y - enemy.y);
+    const dHyacine = Math.hypot(hyacine.x - enemy.x, hyacine.y - enemy.y);
+    assert.ok(dIca < dHyacine, `Little Ica (${dIca.toFixed(3)}) should be closer than Hyacine (${dHyacine.toFixed(3)})`);
+    const hpBefore = hyacine.hp;
+    h.run(12);
+    assert.ok(hyacine.hp < hpBefore, `CrossBomb should damage Hyacine (${hyacine.hp} < ${hpBefore})`);
+    assert.equal(ica.hp, ica.maxHp);
+    assert.deepEqual(h.b.errors, []);
+  }
+
+  // 2) strikeCrowd (enemy_9037_aceel): Hyacine and Little Ica share the same tile, but a lone Hyacine
+  // must not be miscounted as >= 2 allies on that tile.
+  {
+    const h = makeBattle({
+      data: new DataSource(mergedData),
+      extraContent: [enemiesMod, bossesMod],
+      autoFinish: false,
+      units: [{ chessId: 'chess_x_hsr_hyacine_one_b', row: 10, col: 5, dir: 'RIGHT' }],
+    });
+    h.b.start();
+    const hyacine = h.unit('chess_x_hsr_hyacine_one_b');
+    hyacine.atkCd = 100;
+    const eel = h.spawn('enemy_9037_aceel', { pos: [10, 9], route: waitAt(10, 9) });
+    assert.ok(eel, 'enemy_9037_aceel spawned');
+    eel.profile.noAttack = true;
+    h.run(15);
+    assert.equal(hyacine.hp, hyacine.maxHp, 'lone Hyacine + Little Ica should not trigger strikeCrowd');
+    assert.deepEqual(h.b.errors, []);
+  }
+});
+
+test('CreditPool straddling-acked hits return gameplay hpRemoved for dealDamage/dealHPLose while crediting only excess', t => {
+  const cipherSet = characterContent(t, 'hsr-cipher');
+  const pool = new SharedBossPool(20000);
+  const credit = new CreditPool(pool, { acked: 500 });
+  const h = makeBattle({
+    kind: 'boss',
+    data: new DataSource(cipherSet.data),
+    sharedBoss: credit,
+    autoFinish: false,
+    units: [{ chessId: 'chess_x_hsr_cipher_one_b', uid: 21, row: 3, col: 5, dir: 'RIGHT' }],
+  });
+  h.b.start();
+  const cipher = h.unit(21);
+  cipher.atkCd = 100;
+  const boss = h.spawn('dummy', {
+    pos: [3, 7],
+    tag: 'boss',
+    routeIndex: 0,
+    def: enemyRec({ key: 'dummy', hp: 20000, def: 0, res: 0, speed: 0, atk: 0 }),
+  });
+  assert.ok(boss && boss.bossPool);
+  h.step();
+
+  // 1) Fully inside acked (0 -> 230 <= 500): returns gameplay hpRemoved (230), pool untouched.
+  close(h.b.dealDamage({ source: cipher, target: boss, amount: 200, type: 'phys' }), 230);
+  assert.equal(pool.hp, 20000);
+  assert.deepEqual(h.b.leaderHits(), []);
+
+  // 2) Straddles acked (230 < 500 < 690): returns full hpRemoved (460), pool drops by 190.
+  close(h.b.dealDamage({ source: cipher, target: boss, amount: 400, type: 'phys' }), 460);
+  close(pool.hp, 19810);
+  close(h.b.leaderHits()[0].dmg, 190);
+  close(h.b.result().perPlayer.p1.bossDamage, 190);
+
+  // 3) Past acked via dealHPLose (690 -> 940): returns hpRemoved (250), pool drops by 250.
+  close(h.b.dealHPLose({ source: cipher, target: boss, amount: 250, type: 'true' }), 250);
+  close(pool.hp, 19560);
+  close(h.b.leaderHits()[0].dmg, 440);
+  close(h.b.result().perPlayer.p1.bossDamage, 440);
+  close(cipher.stats.dmg, 940);
+
+  // Trigger Cipher's skill: Patron tally (230 + 460 = 690 from damageApplied) detonates for 12% * 690 = 82.8 true damage.
+  cipher.skill.gainSp(18, 'talent');
+  h.step();
+  assert.equal(cipher.skill.activations, 1);
+  close(pool.hp, 19560 - 82.8);
+  close(h.b.result().perPlayer.p1.bossDamage, 440 + 82.8);
+  assert.deepEqual(h.b.errors, []);
+});
+
+test('Cipher multiplayer authority handover preserves Patron damage while another field contributes to the shared pool', t => {
+  const cipherSet = characterContent(t, 'hsr-cipher');
+  const ds = new DataSource(cipherSet.data);
+  const poolMax = 500000;
+  const stageId = Object.keys(cipherSet.data.stages)[0];
+  const bossRoute = { motion: 'WALK', start: [3, 6], end: [3, 6], steps: [{ t: 'wait', s: 99999 }] };
+  const specB1 = buildBattleSpec({
+    kind: 'boss',
+    fieldId: 'b1',
+    round: 1,
+    seed: 2801,
+    stageId,
+    timeLimit: 25,
+    boss: { poolMax },
+    players: [{
+      playerId: 'p1',
+      colOffset: 0,
+      units: [{ chessId: 'chess_x_hsr_cipher_one_b', uid: 1, row: 3, col: 4, dir: 'RIGHT' }],
+      bonds: {},
+      playerEffects: [],
+    }],
+    spawns: [{ at: 0, enemyKey: 'enemy_1422_lrsldr', tag: 'boss', routeIndex: 0 }],
+    routes: [bossRoute],
+  });
+  const rangedPeer = Object.entries(cipherSet.data.chess)
+    .find(([id, c]) => c && c.position === 'RANGED' && c.profession === 'SNIPER' && !id.startsWith('chess_x_'))?.[0]
+    || 'chess_x_hsr_cipher_one_a';
+  const specB2 = buildBattleSpec({
+    kind: 'boss',
+    fieldId: 'b2',
+    round: 1,
+    seed: 2802,
+    stageId,
+    timeLimit: 25,
+    boss: { poolMax },
+    players: [{
+      playerId: 'p2',
+      colOffset: 0,
+      units: [{ chessId: rangedPeer, uid: 2, row: 3, col: 4, dir: 'RIGHT' }],
+      bonds: {},
+      playerEffects: [],
+    }],
+    spawns: [{ at: 0, enemyKey: 'enemy_1422_lrsldr', tag: 'boss', routeIndex: 0 }],
+    routes: [bossRoute],
+  });
+
+  // Unbroken baseline: both fields fight concurrently against the same shared pool for 25s without handover.
+  const runFor = (b, seconds) => {
+    b.start();
+    while (!b.finished && b.time < seconds) b.step();
+    return b;
+  };
+  const basePool = new SharedBossPool(poolMax);
+  const baseB1 = runFor(createBattleFromSpec(specB1, ds, { sharedBoss: basePool, recordEvents: false, quiet: true }), 25);
+  const baseB2 = runFor(createBattleFromSpec(specB2, ds, { sharedBoss: basePool, recordEvents: false, quiet: true }), 25);
+  const baseResB1 = baseB1.result();
+  const baseResB2 = baseB2.result();
+  const baseCipher = baseB1.allyUnits.find(u => u.defId === 'chess_x_hsr_cipher_one_b');
+  assert.ok(baseCipher.skill.activations >= 1, 'Cipher should activate her skill within 25s');
+  assert.ok(baseResB1.perPlayer.p1.bossDamage > 0, 'field b1 damaged boss');
+  assert.ok(baseResB2.perPlayer.p2.bossDamage > 0, 'field b2 damaged boss');
+
+  // Handover run: client simulates b1 up to mid-combat (before skill detonation completes) and reports acked damage;
+  // b2 concurrently damages the shared pool; then b1 authority disconnects and server replays b1 with CreditPool.
+  const serverPool = new SharedBossPool(poolMax);
+  const clientPool = new LocalBossPool(poolMax, poolMax);
+  runFor(createBattleFromSpec(specB1, ds, { sharedBoss: clientPool, recordEvents: false, quiet: true }), 12);
+  const acked = poolMax - clientPool.hp;
+  assert.ok(acked > 0 && acked < baseResB1.perPlayer.p1.bossDamage, `partial acked damage (${acked})`);
+  serverPool.damage('p1', acked);
+
+  const liveB2 = runFor(createBattleFromSpec(specB2, ds, { sharedBoss: serverPool, recordEvents: false, quiet: true }), 25);
+
+  const takeoverB1 = runFor(createBattleFromSpec(specB1, ds, { sharedBoss: new CreditPool(serverPool, { acked }), recordEvents: false, quiet: true }), 25);
+  const takeoverResB1 = takeoverB1.result();
+  const takeoverCipher = takeoverB1.allyUnits.find(u => u.defId === 'chess_x_hsr_cipher_one_b');
+
+  // Gameplay accounting (Cipher's skill activations and total damage including Patron true damage) matches baseline.
+  assert.equal(takeoverCipher.skill.activations, baseCipher.skill.activations);
+  close(takeoverResB1.perPlayer.p1.damageDealt, baseResB1.perPlayer.p1.damageDealt);
+  // Shared pool reflects b1 (acked + post-handover excess, no double counting) + b2, matching baseline exactly.
+  close(acked + takeoverResB1.perPlayer.p1.bossDamage, baseResB1.perPlayer.p1.bossDamage);
+  close(serverPool.hp, basePool.hp);
+  assert.deepEqual(takeoverB1.errors, []);
+  assert.deepEqual(liveB2.errors, []);
 });

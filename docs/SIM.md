@@ -972,7 +972,7 @@ stages; gauge intake has its own pipeline.
 Final HP handling includes special-HP mapping, `fatal` prevention, statistics, `hpChanged` for nonzero HP loss,
 `modifierApplied`/`damageApplied` for positive ordinary damage, legacy `damaged`, hurt-SP and death handling.
 `amount` and `hpRemoved` are different quantities: a positive damage instance can remove zero HP under special
-HP rules. During boss-field server takeover (`CreditPool.applyDamage`), `hpRemoved` and gameplay damage accounting
+HP rules. During boss-field server takeover (`CreditPool.applyDamage`), `hpRemoved`, gameplay damage/HP-loss return values (`dealDamage`, `dealHPLose`), and gameplay damage accounting
 (`damageApplied`, `hpChanged`, `modifierApplied`, `onApplied`, `credit.stats.dmg`, `damageDealt`, `taken`) reflect the
 hit's actual gameplay HP removal (acknowledged replay slice plus newly credited pool drop), while shared-pool credit
 (`SharedBossPool.damage`, `bossDamage`, `leaderHits`) records only the newly credited drop past `acked`. The client's damage number shows `amount`, and its red mark compares that final damage — after barriers,
