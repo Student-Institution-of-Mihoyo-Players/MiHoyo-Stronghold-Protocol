@@ -30,6 +30,8 @@
 //   are resolved by Battle (getToken(id, owner.defId, owner.def.loadout)), not here.
 // registerAllMeta(registry) — calls each domain module's registerMeta(registry) (prep side, server boot).
 
+import { cipherKit } from './hsr/cipher.js';
+import { hyacineKit } from './hsr/hyacine.js';
 import { genericKit, genericTalents } from './generic.js';
 import { EXTENSIONS, installExtensions } from './extensions.js';
 import { compileDsl } from './dsl/compile.js';
@@ -146,6 +148,8 @@ function registeredKit(def, reg) {
 
 /** Official kit key or file stem; no path supplied by a plugin is ever imported. */
 export function officialKit(ref) {
+  if (ref === 'char_x_hsr_cipher_one') return cipherKit;
+  if (ref === 'char_x_hsr_hyacine_one') return hyacineKit;
   if (Object.hasOwn(KITS, ref)) return KITS[ref];
   const file = Object.values(KIT_REGISTRY.KIT_FILES || {}).flat().concat(
     KIT_REGISTRY.STANDIN_KIT_FILES || [], KIT_REGISTRY.OPERATOR_KIT_FILES || [],

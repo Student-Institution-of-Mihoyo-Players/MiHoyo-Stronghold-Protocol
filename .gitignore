@@ -116,3 +116,12 @@ public/dev/simcheck/data/
 !plugins/currency-protocol/
 plugins/currency-protocol/assets/
 plugins/currency-protocol/.studio.json
+
+!plugins/hsr-cipher/
+plugins/hsr-cipher/.*
+plugins/hsr-cipher/assets/
+plugins/hsr-cipher/voice/
+!plugins/hsr-hyacine/
+plugins/hsr-hyacine/.*
+plugins/hsr-hyacine/assets/
+plugins/hsr-hyacine/voice/

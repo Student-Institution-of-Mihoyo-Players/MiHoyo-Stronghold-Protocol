@@ -816,7 +816,9 @@ permission. A bad spec refuses the whole content set. Explicit test kits still t
 a JSON SkillSpec or with `kit.dsl`. A record that carries both
 `kit.ref` / `kitRef` and `talentMods` is `PLUGIN_SKILL_SPEC` at expansion and again in `validateData`; the schema file
 still allows the pair, and the runtime rejects it. File stems resolve only against the official registry, never an
-import path. A referenced kit's numbers come from the new record. Keep official skill ids to use its named alternate
+import path. This fork also ships the named first-party kit references `char_x_hsr_cipher_one` and
+`char_x_hsr_hyacine_one`. Their shop records, blackboards and media come from their respective content plugins.
+A referenced kit's numbers come from the new record. Keep official skill ids to use its named alternate
 skills; a one-skill DIY clone can reuse a chess kit's default skill [ASSUMED]. A one-skill DSL kit uses the same
 `bindDefaultSkill` helper, so a 自选 piece and a 补位 stand-in take that default spec as `skills[id]`
 (`skillSource: 'skills'`). A shop chess keeps `kit.skill`. Multi-skill clones are not auto-bound. `extensions.js` stays empty for vanilla; P3a registers

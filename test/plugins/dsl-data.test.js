@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { enemyRec, makeBattle } from '../helpers/battleHarness.js';
 import { fixture } from '../helpers/contentFixtures.js';
 import { buildContentSet, contentSetFiles } from '../../server/plugins/contentSet.js';
+import { COLS } from '../../server/sim/constants.js';
 import { DataSource } from '../../server/sim/simdata.js';
 import { setGameData } from '../../server/sim/content/support/index.js';
 import { DATA_SHIM_JS } from '../../server/http/static.js';
@@ -132,8 +133,8 @@ function characterContent(t, id) {
   f.put('currency-protocol', currency, Object.fromEntries(files.map(file => [file, read('../currency-protocol/' + file)])));
   const plugin = read('plugin.json');
   delete plugin.assets;
-  plugin.permissions = ['data.add', 'dsl'];
-  const docs = [...plugin.operators, ...Object.values(plugin.i18n || {})];
+  plugin.permissions = plugin.permissions.filter(p => p !== 'assets.add');
+  const docs = [...plugin.operators, ...(plugin.data ?? []), ...Object.values(plugin.i18n || {})];
   f.put(id, plugin, Object.fromEntries(docs.map(file => [file, read(file)])));
   const set = buildContentSet({ registry: f.registry, ids: ['currency-protocol', id] });
   assert.deepEqual(set.problems, []);
@@ -779,4 +780,95 @@ test('a DSL literal that reaches kit setup is a content fault, not a fight', () 
   assert.ok(bad.battle.errors.some((e) => e.label === 'content:dsl' && String(e.message).includes('PLUGIN_DATA_BOUND')));
   assert.equal(bad.result().reason, 'forced');
   assert.ok(bad.result().errors > 0);
+});
+
+test('Cipher banks actual allied HP damage and divides one payout among the Patron and neighbors', t => {
+  const set = characterContent(t, 'hsr-cipher');
+  for (const elite of [false, true]) {
+    const id = 'chess_x_hsr_cipher_one_' + (elite ? 'b' : 'a');
+    const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+      units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' }] });
+    h.b.start();
+    const unit = h.unit(id);
+    const spawn = (col, hp) => h.spawn('dummy', { pos: [10, col], routeIndex: 0,
+      def: enemyRec({ key: 'dummy', hp, res: 0, def: 0, speed: 0 }) });
+    const main = spawn(7, 50000), neighbor = spawn(8, 10000);
+    const hit = (target, amount, type) => h.b.dealDamage({ source: unit, target, type, amount });
+    const multiplier = elite ? 1.15 : 1.1, rate = elite ? 0.12 : 0.10;
+    unit.atkCd = 20;
+    h.step();
+    close(hit(main, 1000, 'arts'), 1000 * multiplier);
+    close(hit(main, 1000, 'true'), 1000);
+    close(hit(neighbor, 1000, 'arts'), 1000);
+    const ledger = 1000 * multiplier * rate;
+    const payout = [];
+    h.b.on('damageApplied', ctx => { if (ctx.dmg.type === 'true') payout.push(ctx.hpRemoved); });
+    unit.skill.gainSp(18, 'talent');
+    h.step();
+    assert.equal(unit.skill.activations, 1);
+    assert.equal(payout.length, 2);
+    close(payout[0], ledger * 0.625);
+    close(payout[1], ledger * 0.375);
+    close(neighbor.s.dmgDealtMul, elite ? 0.85 : 0.90);
+    // The finishing blow records the HP left. Its credit survives retargeting.
+    main.hp = 100;
+    close(hit(main, 5000, 'phys'), 100);
+    assert.ok(neighbor.buffs.some(b => b.key.includes('patronMark')));
+    unit.skill.gainSp(18, 'talent');
+    assert.ok(h.runUntil(() => unit.skill.activations === 2, 3));
+    assert.equal(payout.length, 3);
+    close(payout[2], 100 * rate);
+    assert.deepEqual(h.b.errors, []);
+  }
+});
+
+test('Little Ica follows without taking a tile, heals per target, and After Rain preserves current HP', t => {
+  const set = characterContent(t, 'hsr-hyacine');
+  for (const elite of [false, true]) {
+    const id = 'chess_x_hsr_hyacine_one_' + (elite ? 'b' : 'a');
+    const h = makeBattle({ data: new DataSource(set.data), autoFinish: false,
+      units: [{ chessId: id, row: 10, col: 5, dir: 'RIGHT' },
+        { chessId: 'chess_char_1_02_a', row: 10, col: 6, dir: 'RIGHT' }] });
+    h.b.start();
+    const unit = h.unit(id), ally = h.unit('chess_char_1_02_a');
+    const ica = h.b.allyUnits.find(a => a.ownerUnit === unit);
+    assert.equal(ica.defId, 'token_x_hsr_hyacine_ica');
+    assert.equal(ica.s.blockCnt, 0);
+    assert.equal(h.b._occ[10 * COLS + 5], unit);
+    assert.equal(h.b.relocate(unit, 9, 5), true);
+    h.step();
+    assert.equal(ica.tileR, 9);
+    assert.equal(h.b.relocate(unit, 10, 5), true);
+    h.step();
+    const foe = h.spawn('dummy', { pos: [10, 9], routeIndex: 0, def: enemyRec({ key: 'dummy', speed: 0, atk: 0 }) });
+    const hit = target => h.b.dealDamage({ source: foe, target, amount: 550, type: 'true' });
+    const selfPaid = h.b.dealHPLose({ source: ally, target: ally, amount: 50 });
+    close(ally.hp, ally.maxHp - selfPaid);
+    h.b.heal({ source: unit, target: ally, amount: selfPaid });
+    const rescue = unit.maxHp * (elite ? 0.05 : 0.04);
+    const base = ally.maxHp, speed = ally.s.aspd;
+    hit(ally);
+    close(ally.hp, base - 550 + rescue);
+    hit(ally);
+    close(ally.hp, base - 1100 + rescue);
+    hit(unit);
+    close(unit.hp, unit.maxHp - 550 + rescue);
+    const before = ally.hp;
+    unit.atkCd = 20;
+    unit.skill.gainSp(24, 'talent');
+    h.step();
+    assert.equal(unit.skill.activations, 1);
+    close(ally.maxHp, base * (elite ? 1.20 : 1.15));
+    close(ally.hp, before + unit.maxHp * (elite ? 0.08 : 0.06));
+    h.run(2.1);
+    hit(ally);
+    close(ally.s.aspd, speed + (elite ? 30 : 20));
+    const saved = ally.hp;
+    unit.skill.end('test');
+    close(ally.maxHp, base);
+    close(ally.hp, Math.min(saved, base));
+    h.b.retreat(unit);
+    assert.equal(ica.alive, false);
+    assert.deepEqual(h.b.errors, []);
+  }
 });

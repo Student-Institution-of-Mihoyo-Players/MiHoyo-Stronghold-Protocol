@@ -16,7 +16,7 @@ export class BattleDeploy {
   _deploy(u, { initial = false, carry = null, tile = null, keepSp = null, preBattleAggroSeq = null, mobilePosition = null } = {}) {
     if ((u.alive && u.deployed) || u._removing) return false;
     const R0 = tile ? tile[0] : u.homeR, C0 = tile ? tile[1] : u.homeC;
-    const mobile = u.kind === 'token' && u.mem?.lethaniaPursuit === true;
+    const mobile = u.kind === 'token' && (u.mem?.lethaniaPursuit === true || u.mem?.companion === true);
     if (mobile && (!mobilePosition || !Number.isFinite(mobilePosition.x) || !Number.isFinite(mobilePosition.y))) {
       this.log(`mobile token ${u} needs an explicit position; not deployed`);
       return false;
