@@ -76,6 +76,14 @@ html:not([data-sp-official]) .lo-list__head { background: linear-gradient(180deg
 html:not([data-sp-official]) .lo .lo-card { background: rgb(var(--bg-0-rgb) / .62); border-color: var(--rim); border-left-color: var(--rim); }
 html:not([data-sp-official]) .lo .lo-card:hover { background: rgb(var(--bg-0-rgb) / .74); border-color: var(--rim-hi); border-left-color: var(--rim-hi); }
 html:not([data-sp-official]) .lo .lo-card.is-sel { background: rgb(var(--bg-1-rgb) / .82); border-color: var(--paper); border-left-color: var(--paper); box-shadow: inset 0 0 0 1px var(--paper); }
+/* the ring's tier: the base's default (`.lo .lo-card { --tc: tier 1 }`) outranks its own `.lo-card--tN`, so every row kept
+   tier 1's colour — harmless while the stripe was the only user, but the ring is the tier here; restated above it */
+html:not([data-sp-official]) .lo .lo-card--t1 { --tc: var(--tier-1); }
+html:not([data-sp-official]) .lo .lo-card--t2 { --tc: var(--tier-2); }
+html:not([data-sp-official]) .lo .lo-card--t3 { --tc: var(--tier-3); }
+html:not([data-sp-official]) .lo .lo-card--t4 { --tc: var(--tier-4); }
+html:not([data-sp-official]) .lo .lo-card--t5 { --tc: var(--tier-5); }
+html:not([data-sp-official]) .lo .lo-card--t6 { --tc: var(--tier-6); }
 /* (the round clip is the picture's own: the frame lets its corner badge out — the tier chip sits on the ring's corner) */
 html:not([data-sp-official]) .lo-card__art { overflow: visible; border-radius: 50%; border-color: var(--tc); background: rgb(var(--bg-2-rgb) / .9); box-shadow: 0 0 0 2px var(--tc); }
 html:not([data-sp-official]) .lo-card__art > img { border-radius: 50%; }

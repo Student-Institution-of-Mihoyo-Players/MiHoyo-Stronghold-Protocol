@@ -7,7 +7,8 @@
 // Chrome: test/ui/loadout-astral.browser.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { G, read, strip, rulesOf, THEMES, colour, contrast, variantCollisions, ungatedColorMix } from '../helpers/astralLayer.js';
+import { G, read, strip, rulesOf, THEMES, colour, contrast, variantCollisions, ungatedColorMix, split, outranks, oklab } from '../helpers/astralLayer.js';
+import { DIFFICULTY_COLORS } from '../../shared/constants.js';
 
 const LO = 'public/css/screens/loadout-astral.css';
 const ST = 'public/css/screens/stats-astral.css';
@@ -132,6 +133,70 @@ test('the round portrait clips only its picture: the tier chip in its corner is 
   // the chip lives in the frame; the customized flag is the row's own (not clipped by the frame)
   const src = read('public/js/screens/loadout.js');
   assert.match(src, /<span class="lo-card__art">\s*<\$\{OperatorImage\}[^\n]*\n\s*<\$\{TierChip\}[^\n]*class="lo-card__tier" \/>\s*<\/span>/);
+});
+
+/** The base sheets' tier defaults (`--tc` on an element) that outrank the element's own tier variants (`.x--tN`), each with
+ *  whether the layer restates that variant above the default: [{ at, restated }]. */
+const tierShadows = (layer) => {
+  const base = ['public/css/screens/loadout.css', 'public/css/screens/stats.css'].flatMap((f) => rulesOf(f)).filter((r) => r.decls['--tc']);
+  const out = [];
+  base.forEach((V, vi) => {
+    const v = /^\.([\w-]+)--t(\d)$/.exec(V.sel);
+    if (!v || V.decls['--tc'] !== `var(--tier-${v[2]})`) return;
+    const [, k, t] = v;
+    base.forEach((D, di) => {
+      if (/--t\d/.test(D.sel) || !split(D.sel).cls.includes(`.${k}`)) return;
+      // (equal specificity: the later rule wins)
+      if (!outranks(D.sel, V.sel) && (outranks(V.sel, D.sel) || di < vi)) return;
+      out.push({ at: `${D.sel} over ${V.sel}`, restated: layer.some((L) => L.sel.endsWith(`.${k}--t${t}`) && L.decls['--tc'] === `var(--tier-${t})` && outranks(L.sel, D.sel)) });
+    });
+  });
+  return out;
+};
+test('every row rings in its own tier: a base default that outranks its tier variants (`.lo .lo-card`) is restated above it', () => {
+  const found = tierShadows(LO_RULES);
+  // (the check is not blind: the list row's default is one — every ring was tier 1's grey, #29's audit)
+  assert.deepEqual(found.map((x) => x.at), [1, 2, 3, 4, 5, 6].map((t) => `.lo .lo-card over .lo-card--t${t}`));
+  assert.deepEqual(found.filter((x) => !x.restated).map((x) => x.at), [], 'the layer restates each tier above the default');
+  // and without the layer's restatement each one is flagged
+  const without = LO_RULES.filter((r) => !/\.lo \.lo-card--t\d$/.test(r.sel));
+  assert.equal(tierShadows(without).filter((x) => !x.restated).length, 6);
+  // the ring is drawn in that tier
+  assert.equal(rule(LO_RULES, '.lo-card__art')['border-color'], 'var(--tc)');
+  assert.equal(rule(LO_RULES, '.lo-card__art')['box-shadow'], '0 0 0 2px var(--tc)');
+});
+
+test('a difficulty\'s name reads on its row in both looks (4.5:1), the hues in their order, the four no closer than before', () => {
+  // the raw colour where color-mix() is missing, lifted toward the theme's white behind @supports (the last rule wins)
+  const [plain, lifted] = ST_RULES.filter((r) => r.sel === `${G}.st-table td.st-diff`).map((r) => r.decls.color);
+  assert.equal(plain, 'var(--d-color, var(--text-md))');
+  const m = /^color-mix\(in srgb, var\(--d-color, var\(--text-md\)\) ([\d.]+)%, var\(--text-hi\)\)$/.exec(lifted || '');
+  assert.ok(m, `the lifted ink: ${lifted}`);
+  assert.match(strip(read(ST)), /@supports \(color: color-mix\(in srgb, red 50%, blue\)\) \{\s*html:not\(\[data-sp-official\]\) \.st-table td\.st-diff \{[^}]*color: color-mix/);
+  // the row's face: the dark slab (bg-0 at .5; hovered bg-1 at .75) over the sky — never lighter than --bg-3 (measured in
+  // Chrome: test/ui/loadout-astral.browser.test.js), so the bound here is --bg-3 itself, opaque. The name is 14 px bold.
+  assert.equal(rule(ST_RULES, '.st-table td').background, 'rgb(var(--bg-0-rgb) / .5)');
+  assert.equal(rule(ST_RULES, '.st-table tbody tr:hover td').background, 'rgb(var(--bg-1-rgb) / .75)');
+  const hue = (c) => { const [, a, b] = oklab(c); return Math.atan2(b, a) * 180 / Math.PI; };
+  const apart = (cs) => { let min = Infinity; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const [x, y] = [oklab(cs[i]), oklab(cs[j])]; min = Math.min(min, Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100); } return min; };
+  const failures = [];
+  for (const [name, th] of Object.entries(THEMES)) {
+    const raw = Object.values(DIFFICULTY_COLORS).map((v) => colour(v, th));
+    const ink = (v) => `color-mix(in srgb, ${v} ${m[1]}%, var(--text-hi))`;
+    const inks = Object.values(DIFFICULTY_COLORS).map((v) => colour(ink(v), th));
+    // (the raw reds are the audit's finding: the check sees them)
+    assert.ok(Object.values(DIFFICULTY_COLORS).some((v) => contrast(v, 'var(--bg-3)', th) < 4.5), `${name}: the raw colours would fail`);
+    const names = Object.keys(DIFFICULTY_COLORS);
+    for (const [d, v] of Object.entries(DIFFICULTY_COLORS)) {
+      const r = contrast(ink(v), 'var(--bg-3)', th);
+      if (r < 4.5) failures.push(`${name} ${d}: ${r.toFixed(2)}:1`);
+    }
+    // amber → orange → red → crimson, in that order still (each its hue family; the four apart, below)
+    const order = (cs) => cs.map((c, j) => [hue(c), j]).sort((a, b) => b[0] - a[0]).map(([, j]) => names[j]).join(' > ');
+    if (order(inks) !== order(raw)) failures.push(`${name}: hue order ${order(inks)} (was ${order(raw)})`);
+    if (apart(inks) < apart(raw)) failures.push(`${name}: the closest two ΔE ${apart(inks).toFixed(1)} < ${apart(raw).toFixed(1)} before`);
+  }
+  assert.deepEqual(failures, []);
 });
 
 test('the light faces keep ink on them, the dark slabs white type, the states their colour (built-in look and Classic)', () => {

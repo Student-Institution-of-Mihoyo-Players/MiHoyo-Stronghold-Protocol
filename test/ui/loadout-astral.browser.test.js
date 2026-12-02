@@ -356,7 +356,7 @@ describe('the data screens\' layers in headless Chrome', { skip }, () => {
           const as = (v, within) => { const e = document.createElement('i'); e.style.color = v; within.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
           const row = (sel, want) => [...document.querySelectorAll(sel)].map((td) => ({ sel, got: getComputedStyle(td).color, want: as(want(td), td.parentElement) }));
           return [
-            ...row('.st-table td.st-diff', (td) => td.style.getPropertyValue('--d-color') || 'var(--text-md)'),
+            ...row('.st-table td.st-diff', (td) => `color-mix(in srgb, ${td.style.getPropertyValue('--d-color') || 'var(--text-md)'} 60%, var(--text-hi))`),
             ...row('.st-table td.st-t', () => 'var(--text-md)'),
             ...row('.st-table td.st-go', () => 'var(--text-md)'),
             ...row('.st-table td:not([class])', () => 'var(--text-hi)'),
@@ -371,4 +371,99 @@ describe('the data screens\' layers in headless Chrome', { skip }, () => {
     }
     assert.deepEqual(problems, []);
   });
+
+  /** In the page: every element of a tier variant the sheets state (`.x--tN { --tc }`) resolves `--tc` to tier N, and each
+   *  list row's ring is drawn in it — [] when so; with the count read. */
+  const TIERS = () => {
+    const variants = new Set();
+    const walk = (list) => { for (const r of list) { if (r instanceof CSSStyleRule) { for (const m of r.selectorText.matchAll(/\.([\w-]+--t[1-6])(?![\w-])/g)) if (r.style.getPropertyValue('--tc')) variants.add(m[1]); } else if (r.cssRules) walk(r.cssRules); } };
+    for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch { /* cross-origin */ } }
+    const as = (v, within) => { const e = document.createElement('i'); e.style.color = v; within.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+    const out = []; let n = 0;
+    for (const k of variants) {
+      const t = k.slice(-1);
+      for (const el of document.querySelectorAll(`.${k}`)) {
+        if (!el.getClientRects().length) continue; n++;
+        const got = as('var(--tc)', el); const want = as(`var(--tier-${t})`, el);
+        if (got !== want) out.push(`.${k} (${el.dataset.chess || el.className}): --tc ${got}, tier ${t} is ${want}`);
+        const art = el.matches('.lo-card') && el.querySelector('.lo-card__art');
+        if (art && getComputedStyle(art).borderTopColor !== want) out.push(`.${k} ring ${getComputedStyle(art).borderTopColor}, tier ${t} is ${want}`);
+      }
+    }
+    return { out, n, kinds: [...variants].length };
+  };
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: every operator's portrait rings in its own tier (no base default left over), built-in look and Classic`, async () => {
+      const problems = []; const seen = [];
+      for (const classic of [false, true]) {
+        for (const name of ['list', 'roster', 'diy', 'deck']) {
+          const page = await lobby({ w, h, mobile, classic });
+          await VIEWS[name](page); await settle(page);
+          const { out, n, kinds } = await page.evaluate(TIERS);
+          seen.push(`${classic ? 'classic' : 'astral'} ${name} ${n}`);
+          assert.ok(kinds >= 6 && n > 0, `${name}: reads the tier variants (${kinds} kinds, ${n} shown)`);
+          for (const p of out) problems.push(`${classic ? 'Classic' : 'built-in'} ${name}: ${p}`);
+          if (name === 'list') {
+            const rings = await page.evaluate(() => new Set([...document.querySelectorAll('.lo-card__art')].map((a) => getComputedStyle(a).borderTopColor)).size);
+            if (rings < 6) problems.push(`${classic ? 'Classic' : 'built-in'} list: ${rings} ring colours for six tiers`);
+          }
+          await page.close();
+        }
+      }
+      assert.deepEqual(problems, [], seen.join(' · '));
+    });
+  }
+
+  /** The brightest pixel behind a difficulty's name (its glyphs hidden) against the name's colour, for each name shown. */
+  const diffContrast = async (page, hover) => {
+    const out = [];
+    const n = await page.evaluate(() => document.querySelectorAll('.st-table td.st-diff').length);
+    for (let i = 0; i < n; i++) {
+      const at = await page.evaluate((i) => { const td = document.querySelectorAll('.st-table td.st-diff')[i]; td.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = td.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
+      await wait(200);
+      if (hover) { await page.mouse.move(at.x, at.y); await wait(200); } else { await page.mouse.move(1, 1); await wait(100); }
+      const info = await page.evaluate((i) => {
+        const td = document.querySelectorAll('.st-table td.st-diff')[i]; const rg = document.createRange(); rg.selectNodeContents(td); const r = rg.getBoundingClientRect();
+        const ink = getComputedStyle(td).color; td.style.color = 'transparent'; td.style.textShadow = 'none';
+        return { ink, name: td.textContent.trim(), x: r.left, y: r.top, w: r.width, h: r.height, fs: parseFloat(getComputedStyle(td).fontSize), hovered: td.parentElement.matches(':hover') };
+      }, i);
+      await wait(100);
+      const png = await page.screenshot({ clip: { x: info.x, y: info.y, width: Math.max(1, info.w), height: Math.max(1, info.h) }, captureBeyondViewport: false, encoding: 'base64' });
+      const ratio = await page.evaluate(async (png, info, i) => {
+        const td = document.querySelectorAll('.st-table td.st-diff')[i]; td.style.color = ''; td.style.textShadow = '';
+        const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, img.width, img.height).data;
+        const L = (r, gg, b) => [r, gg, b].map((c) => { const s = c / 255; return s <= .03928 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4; }).reduce((a, x, k) => a + x * [.2126, .7152, .0722][k], 0);
+        let max = 0; for (let k = 0; k < d.length; k += 4) max = Math.max(max, L(d[k], d[k + 1], d[k + 2]));
+        // (a color-mix() computes to `color(srgb r g b)` in 0–1)
+        const ch = info.ink.match(/[\d.]+/g).slice(0, 3).map(Number); const li = L(...(/^color\(srgb/.test(info.ink) ? ch.map((c) => c * 255) : ch));
+        return (Math.max(li, max) + .05) / (Math.min(li, max) + .05);
+      }, png, info, i);
+      out.push({ ...info, ratio });
+    }
+    return out;
+  };
+  for (const [w, h, mobile] of [[1600, 900, false], [844, 390, true]]) {
+    test(`${w}×${h}: every difficulty's name reads at 4.5:1 on its row, at rest and hovered, built-in look and Classic (measured)`, async () => {
+      const problems = []; const seen = [];
+      for (const classic of [false, true]) {
+        const page = await lobby({ w, h, mobile, classic });
+        await VIEWS['stats-0'](page); await settle(page);
+        for (const hover of [false, true]) {
+          const cells = await diffContrast(page, hover);
+          assert.equal(cells.length, 4, 'the four difficulties of the played history');
+          if (hover) assert.ok(cells.every((c) => c.hovered), 'the row is hovered');
+          assert.equal(new Set(cells.map((c) => c.ink)).size, 4, 'four colours');
+          for (const c of cells) {
+            seen.push(`${classic ? 'classic' : 'astral'}${hover ? ' hover' : ''} ${c.name} ${c.ratio.toFixed(2)}`);
+            if (c.ratio < 4.5) problems.push(`${classic ? 'Classic' : 'built-in'}${hover ? ' hovered' : ''} ${c.name} ${c.ink}: ${c.ratio.toFixed(2)}:1 (${c.fs.toFixed(0)} px)`);
+          }
+        }
+        await page.close();
+      }
+      assert.equal(seen.length, 16, seen.join(' · '));
+      assert.deepEqual(problems, [], seen.join(' · '));
+    });
+  }
 });

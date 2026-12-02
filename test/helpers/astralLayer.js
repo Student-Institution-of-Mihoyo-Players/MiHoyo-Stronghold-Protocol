@@ -45,6 +45,39 @@ const lum = ([r, g, b]) => [r, g, b].map((c) => { const s = c / 255; return s <=
 /** WCAG contrast of two colour values in a theme. */
 export const contrast = (ink, face, theme) => { const [x, y] = [lum(colour(ink, theme)), lum(colour(face, theme))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
+/** A colour as OKLab [L, a, b] (perceptual: hue = atan2(b, a), distance ×100 ≈ ΔE). */
+export function oklab([r, g, b]) {
+  const lin = (c) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+  const [R, Gr, B] = [r, g, b].map(lin);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * Gr + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * Gr + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * Gr + 0.6299787005 * B);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+
+/** A selector's specificity [ids, classes, elements] (:not / :is / :has count their most specific argument; :where none). */
+export function specificity(sel) {
+  const n = [0, 0, 0];
+  const close = (i) => { for (let d = 0; i < sel.length; i++) { if (sel[i] === '(') d++; else if (sel[i] === ')' && !--d) return i; } return sel.length; };
+  const ident = (i) => { while (i < sel.length && /[\w-]/.test(sel[i])) i++; return i; };
+  const args = (inner) => { const out = []; let d = 0, s = 0; for (let i = 0; i < inner.length; i++) { if (inner[i] === '(') d++; else if (inner[i] === ')') d--; else if (inner[i] === ',' && !d) { out.push(inner.slice(s, i)); s = i + 1; } } return [...out, inner.slice(s)]; };
+  const cmp = (x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  for (let i = 0; i < sel.length;) {
+    const c = sel[i];
+    if (c === '#') { n[0]++; i = ident(i + 1); } else if (c === '.') { n[1]++; i = ident(i + 1); } else if (c === '[') { n[1]++; i = sel.indexOf(']', i) + 1; } else if (c === ':') {
+      if (sel[i + 1] === ':') { n[2]++; i = ident(i + 2); continue; }
+      const s = i + 1; i = ident(s); const name = sel.slice(s, i);
+      if (sel[i] === '(') {
+        const e = close(i); const inner = sel.slice(i + 1, e); i = e + 1;
+        if (name === 'where') continue;
+        if (['not', 'is', 'has'].includes(name)) { const best = args(inner).map((x) => specificity(x.trim())).sort(cmp).pop(); for (let k = 0; k < 3; k++) n[k] += best[k]; } else n[1]++;
+      } else n[1]++;
+    } else if (/[a-z*]/i.test(c)) { if (c !== '*') n[2]++; i = c === '*' ? i + 1 : ident(i); } else i++;
+  }
+  return n;
+}
+export const outranks = (x, y) => { const a = specificity(x); const b = specificity(y); return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0; };
+
 /** Every rule of the base stylesheets (not the Astral layers): { file, sel, props }. */
 let baseCache = null;
 export function baseRules() {
