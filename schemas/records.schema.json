@@ -21,9 +21,7 @@
           "additionalProperties": false,
           "properties": {
             "op": {
-              "enum": [
-                1
-              ]
+              "enum": [1]
             },
             "charId": {
               "type": "string",
@@ -40,16 +38,7 @@
               "minLength": 1
             },
             "profession": {
-              "enum": [
-                "PIONEER",
-                "WARRIOR",
-                "TANK",
-                "SNIPER",
-                "CASTER",
-                "MEDIC",
-                "SUPPORT",
-                "SPECIAL"
-              ]
+              "enum": ["PIONEER", "WARRIOR", "TANK", "SNIPER", "CASTER", "MEDIC", "SUPPORT", "SPECIAL"]
             },
             "subProfessionId": {
               "type": "string",
@@ -59,10 +48,7 @@
               "type": "string"
             },
             "position": {
-              "enum": [
-                "MELEE",
-                "RANGED"
-              ]
+              "enum": ["MELEE", "RANGED"]
             },
             "rarity": {
               "type": "integer",
@@ -70,25 +56,15 @@
               "maximum": 6
             },
             "as": {
-              "enum": [
-                "chess",
-                "diy",
-                "both"
-              ]
+              "enum": ["chess", "diy", "both"]
             },
             "forms": {
               "type": "object",
-              "required": [
-                "normal",
-                "elite"
-              ],
+              "required": ["normal", "elite"],
               "properties": {
                 "normal": {
                   "type": "object",
-                  "required": [
-                    "stats",
-                    "rangeGrid"
-                  ],
+                  "required": ["stats", "rangeGrid"],
                   "properties": {
                     "stats": {
                       "type": "object"
@@ -115,17 +91,13 @@
                         {
                           "type": "object",
                           "not": {
-                            "required": [
-                              "dsl"
-                            ]
+                            "required": ["dsl"]
                           }
                         },
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": [
-                            "dsl"
-                          ],
+                          "required": ["dsl"],
                           "properties": {
                             "dsl": {
                               "anyOf": [
@@ -145,9 +117,7 @@
                             },
                             "text": {
                               "type": "object",
-                              "required": [
-                                "zh"
-                              ],
+                              "required": ["zh"],
                               "additionalProperties": false,
                               "properties": {
                                 "zh": {
@@ -182,14 +152,10 @@
                           },
                           "anyOf": [
                             {
-                              "required": [
-                                "desc"
-                              ]
+                              "required": ["desc"]
                             },
                             {
-                              "required": [
-                                "text"
-                              ]
+                              "required": ["text"]
                             }
                           ]
                         }
@@ -200,10 +166,7 @@
                 },
                 "elite": {
                   "type": "object",
-                  "required": [
-                    "stats",
-                    "rangeGrid"
-                  ],
+                  "required": ["stats", "rangeGrid"],
                   "properties": {
                     "stats": {
                       "type": "object"
@@ -230,17 +193,13 @@
                         {
                           "type": "object",
                           "not": {
-                            "required": [
-                              "dsl"
-                            ]
+                            "required": ["dsl"]
                           }
                         },
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": [
-                            "dsl"
-                          ],
+                          "required": ["dsl"],
                           "properties": {
                             "dsl": {
                               "anyOf": [
@@ -260,9 +219,7 @@
                             },
                             "text": {
                               "type": "object",
-                              "required": [
-                                "zh"
-                              ],
+                              "required": ["zh"],
                               "additionalProperties": false,
                               "properties": {
                                 "zh": {
@@ -297,14 +254,10 @@
                           },
                           "anyOf": [
                             {
-                              "required": [
-                                "desc"
-                              ]
+                              "required": ["desc"]
                             },
                             {
-                              "required": [
-                                "text"
-                              ]
+                              "required": ["text"]
                             }
                           ]
                         }
@@ -322,10 +275,7 @@
               "maxItems": 10,
               "items": {
                 "type": "object",
-                "required": [
-                  "skillId",
-                  "default"
-                ],
+                "required": ["skillId", "default"],
                 "properties": {
                   "skillId": {
                     "type": "string",
@@ -338,14 +288,7 @@
                     "type": "object",
                     "properties": {
                       "kind": {
-                        "enum": [
-                          "duration",
-                          "ammo",
-                          "instant",
-                          "charges",
-                          "passive",
-                          "toggle"
-                        ]
+                        "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                       },
                       "activateOnDeploy": {
                         "type": "boolean"
@@ -376,12 +319,7 @@
                         "maximum": 100
                       },
                       "spType": {
-                        "enum": [
-                          "time",
-                          "attack",
-                          "hurt",
-                          "none"
-                        ]
+                        "enum": ["time", "attack", "hurt", "none"]
                       },
                       "trigger": {
                         "anyOf": [
@@ -448,9 +386,7 @@
                                 "type": "boolean"
                               }
                             },
-                            "required": [
-                              "rule"
-                            ],
+                            "required": ["rule"],
                             "additionalProperties": false
                           }
                         ]
@@ -876,13 +812,7 @@
                         "type": "object",
                         "properties": {
                           "dmgType": {
-                            "enum": [
-                              "phys",
-                              "arts",
-                              "true",
-                              "heal",
-                              "elemental"
-                            ]
+                            "enum": ["phys", "arts", "true", "heal", "elemental"]
                           },
                           "atkScale": {
                             "type": "number",
@@ -920,17 +850,7 @@
                             "maximum": 100
                           },
                           "projectile": {
-                            "enum": [
-                              "none",
-                              "beam",
-                              "arrow",
-                              "bolt",
-                              "bomb",
-                              "lob",
-                              "orb",
-                              "drone",
-                              "boomerang"
-                            ]
+                            "enum": ["none", "beam", "arrow", "bolt", "bomb", "lob", "orb", "drone", "boomerang"]
                           },
                           "maxTargets": {
                             "type": "integer",
@@ -973,12 +893,7 @@
                             "type": "object",
                             "properties": {
                               "mode": {
-                                "enum": [
-                                  "single",
-                                  "multi",
-                                  "chain",
-                                  "all"
-                                ]
+                                "enum": ["single", "multi", "chain", "all"]
                               },
                               "count": {
                                 "type": "integer",
@@ -1042,10 +957,7 @@
                                 "maximum": 1000000000
                               }
                             },
-                            "required": [
-                              "key",
-                              "duration"
-                            ],
+                            "required": ["key", "duration"],
                             "additionalProperties": false
                           }
                         },
@@ -1053,9 +965,7 @@
                         "additionalProperties": false
                       }
                     },
-                    "required": [
-                      "kind"
-                    ],
+                    "required": ["kind"],
                     "additionalProperties": false
                   }
                 },
@@ -1064,10 +974,7 @@
             },
             "chess": {
               "type": "object",
-              "required": [
-                "tier",
-                "bonds"
-              ],
+              "required": ["tier", "bonds"],
               "properties": {
                 "tier": {
                   "type": "integer",
@@ -1087,10 +994,7 @@
                 },
                 "ids": {
                   "type": "object",
-                  "required": [
-                    "normal",
-                    "elite"
-                  ],
+                  "required": ["normal", "elite"],
                   "additionalProperties": false,
                   "properties": {
                     "normal": {
@@ -1109,15 +1013,11 @@
             "kit": {
               "anyOf": [
                 {
-                  "enum": [
-                    "generic"
-                  ]
+                  "enum": ["generic"]
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "ref"
-                  ],
+                  "required": ["ref"],
                   "properties": {
                     "ref": {
                       "type": "string",
@@ -1128,9 +1028,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "spec"
-                  ],
+                  "required": ["spec"],
                   "properties": {
                     "spec": {
                       "anyOf": [
@@ -1142,14 +1040,7 @@
                           "type": "object",
                           "properties": {
                             "kind": {
-                              "enum": [
-                                "duration",
-                                "ammo",
-                                "instant",
-                                "charges",
-                                "passive",
-                                "toggle"
-                              ]
+                              "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                             },
                             "activateOnDeploy": {
                               "type": "boolean"
@@ -1180,12 +1071,7 @@
                               "maximum": 100
                             },
                             "spType": {
-                              "enum": [
-                                "time",
-                                "attack",
-                                "hurt",
-                                "none"
-                              ]
+                              "enum": ["time", "attack", "hurt", "none"]
                             },
                             "trigger": {
                               "anyOf": [
@@ -1252,9 +1138,7 @@
                                       "type": "boolean"
                                     }
                                   },
-                                  "required": [
-                                    "rule"
-                                  ],
+                                  "required": ["rule"],
                                   "additionalProperties": false
                                 }
                               ]
@@ -1680,13 +1564,7 @@
                               "type": "object",
                               "properties": {
                                 "dmgType": {
-                                  "enum": [
-                                    "phys",
-                                    "arts",
-                                    "true",
-                                    "heal",
-                                    "elemental"
-                                  ]
+                                  "enum": ["phys", "arts", "true", "heal", "elemental"]
                                 },
                                 "atkScale": {
                                   "type": "number",
@@ -1724,17 +1602,7 @@
                                   "maximum": 100
                                 },
                                 "projectile": {
-                                  "enum": [
-                                    "none",
-                                    "beam",
-                                    "arrow",
-                                    "bolt",
-                                    "bomb",
-                                    "lob",
-                                    "orb",
-                                    "drone",
-                                    "boomerang"
-                                  ]
+                                  "enum": ["none", "beam", "arrow", "bolt", "bomb", "lob", "orb", "drone", "boomerang"]
                                 },
                                 "maxTargets": {
                                   "type": "integer",
@@ -1777,12 +1645,7 @@
                                   "type": "object",
                                   "properties": {
                                     "mode": {
-                                      "enum": [
-                                        "single",
-                                        "multi",
-                                        "chain",
-                                        "all"
-                                      ]
+                                      "enum": ["single", "multi", "chain", "all"]
                                     },
                                     "count": {
                                       "type": "integer",
@@ -1846,10 +1709,7 @@
                                       "maximum": 1000000000
                                     }
                                   },
-                                  "required": [
-                                    "key",
-                                    "duration"
-                                  ],
+                                  "required": ["key", "duration"],
                                   "additionalProperties": false
                                 }
                               },
@@ -1857,9 +1717,7 @@
                               "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "kind"
-                          ],
+                          "required": ["kind"],
                           "additionalProperties": false
                         }
                       ]
@@ -1869,9 +1727,7 @@
                 },
                 {
                   "type": "object",
-                  "required": [
-                    "dsl"
-                  ],
+                  "required": ["dsl"],
                   "properties": {
                     "dsl": {
                       "anyOf": [
@@ -1881,10 +1737,7 @@
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": [
-                            "dsl",
-                            "trait"
-                          ],
+                          "required": ["dsl", "trait"],
                           "properties": {
                             "dsl": {
                               "$ref": "dsl.schema.json#/properties/dsl"
@@ -1910,10 +1763,7 @@
                             "trait": {
                               "type": "object",
                               "additionalProperties": false,
-                              "required": [
-                                "on",
-                                "desc"
-                              ],
+                              "required": ["on", "desc"],
                               "properties": {
                                 "desc": {
                                   "type": "string",
@@ -2192,17 +2042,13 @@
                 {
                   "type": "object",
                   "not": {
-                    "required": [
-                      "dsl"
-                    ]
+                    "required": ["dsl"]
                   }
                 },
                 {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": [
-                    "dsl"
-                  ],
+                  "required": ["dsl"],
                   "properties": {
                     "dsl": {
                       "anyOf": [
@@ -2222,9 +2068,7 @@
                     },
                     "text": {
                       "type": "object",
-                      "required": [
-                        "zh"
-                      ],
+                      "required": ["zh"],
                       "additionalProperties": false,
                       "properties": {
                         "zh": {
@@ -2259,14 +2103,10 @@
                   },
                   "anyOf": [
                     {
-                      "required": [
-                        "desc"
-                      ]
+                      "required": ["desc"]
                     },
                     {
-                      "required": [
-                        "text"
-                      ]
+                      "required": ["text"]
                     }
                   ]
                 }
@@ -2422,20 +2262,14 @@
             },
             "fx": {
               "type": "object",
-              "required": [
-                "unit"
-              ],
+              "required": ["unit"],
               "additionalProperties": false,
               "properties": {
                 "unit": {
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                   "not": {
-                    "enum": [
-                      "constructor",
-                      "prototype",
-                      "__proto__"
-                    ]
+                    "enum": ["constructor", "prototype", "__proto__"]
                   }
                 },
                 "skills": {
@@ -2445,22 +2279,14 @@
                     "type": "string",
                     "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                     "not": {
-                      "enum": [
-                        "constructor",
-                        "prototype",
-                        "__proto__"
-                      ]
+                      "enum": ["constructor", "prototype", "__proto__"]
                     }
                   },
                   "additionalProperties": {
                     "type": "string",
                     "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                     "not": {
-                      "enum": [
-                        "constructor",
-                        "prototype",
-                        "__proto__"
-                      ]
+                      "enum": ["constructor", "prototype", "__proto__"]
                     }
                   }
                 }
@@ -2470,10 +2296,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "file",
-            "id"
-          ],
+          "required": ["file", "id"],
           "additionalProperties": false,
           "properties": {
             "file": {
@@ -2511,10 +2334,7 @@
               "minLength": 1
             },
             "kind": {
-              "enum": [
-                "bounty",
-                "tactic"
-              ]
+              "enum": ["bounty", "tactic"]
             },
             "effect": {
               "type": "object"
@@ -2524,10 +2344,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "op",
-            "charId"
-          ],
+          "required": ["op", "charId"],
           "properties": {
             "op": {
               "const": 1
@@ -2539,9 +2356,7 @@
             "trait": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "dsl"
-              ],
+              "required": ["dsl"],
               "properties": {
                 "dsl": {
                   "anyOf": [
@@ -2561,9 +2376,7 @@
                 },
                 "text": {
                   "type": "object",
-                  "required": [
-                    "zh"
-                  ],
+                  "required": ["zh"],
                   "additionalProperties": false,
                   "properties": {
                     "zh": {
@@ -2598,14 +2411,10 @@
               },
               "anyOf": [
                 {
-                  "required": [
-                    "desc"
-                  ]
+                  "required": ["desc"]
                 },
                 {
-                  "required": [
-                    "text"
-                  ]
+                  "required": ["text"]
                 }
               ]
             },
@@ -2615,17 +2424,13 @@
               "properties": {
                 "normal": {
                   "type": "object",
-                  "required": [
-                    "trait"
-                  ],
+                  "required": ["trait"],
                   "additionalProperties": false,
                   "properties": {
                     "trait": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": [
-                        "dsl"
-                      ],
+                      "required": ["dsl"],
                       "properties": {
                         "dsl": {
                           "anyOf": [
@@ -2645,9 +2450,7 @@
                         },
                         "text": {
                           "type": "object",
-                          "required": [
-                            "zh"
-                          ],
+                          "required": ["zh"],
                           "additionalProperties": false,
                           "properties": {
                             "zh": {
@@ -2682,14 +2485,10 @@
                       },
                       "anyOf": [
                         {
-                          "required": [
-                            "desc"
-                          ]
+                          "required": ["desc"]
                         },
                         {
-                          "required": [
-                            "text"
-                          ]
+                          "required": ["text"]
                         }
                       ]
                     }
@@ -2697,17 +2496,13 @@
                 },
                 "elite": {
                   "type": "object",
-                  "required": [
-                    "trait"
-                  ],
+                  "required": ["trait"],
                   "additionalProperties": false,
                   "properties": {
                     "trait": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": [
-                        "dsl"
-                      ],
+                      "required": ["dsl"],
                       "properties": {
                         "dsl": {
                           "anyOf": [
@@ -2727,9 +2522,7 @@
                         },
                         "text": {
                           "type": "object",
-                          "required": [
-                            "zh"
-                          ],
+                          "required": ["zh"],
                           "additionalProperties": false,
                           "properties": {
                             "zh": {
@@ -2764,14 +2557,10 @@
                       },
                       "anyOf": [
                         {
-                          "required": [
-                            "desc"
-                          ]
+                          "required": ["desc"]
                         },
                         {
-                          "required": [
-                            "text"
-                          ]
+                          "required": ["text"]
                         }
                       ]
                     }
@@ -2790,14 +2579,10 @@
           },
           "anyOf": [
             {
-              "required": [
-                "trait"
-              ]
+              "required": ["trait"]
             },
             {
-              "required": [
-                "forms"
-              ]
+              "required": ["forms"]
             }
           ]
         }
@@ -2824,9 +2609,7 @@
             "additionalProperties": false,
             "properties": {
               "op": {
-                "enum": [
-                  1
-                ]
+                "enum": [1]
               },
               "charId": {
                 "type": "string",
@@ -2843,16 +2626,7 @@
                 "minLength": 1
               },
               "profession": {
-                "enum": [
-                  "PIONEER",
-                  "WARRIOR",
-                  "TANK",
-                  "SNIPER",
-                  "CASTER",
-                  "MEDIC",
-                  "SUPPORT",
-                  "SPECIAL"
-                ]
+                "enum": ["PIONEER", "WARRIOR", "TANK", "SNIPER", "CASTER", "MEDIC", "SUPPORT", "SPECIAL"]
               },
               "subProfessionId": {
                 "type": "string",
@@ -2862,10 +2636,7 @@
                 "type": "string"
               },
               "position": {
-                "enum": [
-                  "MELEE",
-                  "RANGED"
-                ]
+                "enum": ["MELEE", "RANGED"]
               },
               "rarity": {
                 "type": "integer",
@@ -2873,25 +2644,15 @@
                 "maximum": 6
               },
               "as": {
-                "enum": [
-                  "chess",
-                  "diy",
-                  "both"
-                ]
+                "enum": ["chess", "diy", "both"]
               },
               "forms": {
                 "type": "object",
-                "required": [
-                  "normal",
-                  "elite"
-                ],
+                "required": ["normal", "elite"],
                 "properties": {
                   "normal": {
                     "type": "object",
-                    "required": [
-                      "stats",
-                      "rangeGrid"
-                    ],
+                    "required": ["stats", "rangeGrid"],
                     "properties": {
                       "stats": {
                         "type": "object"
@@ -2918,17 +2679,13 @@
                           {
                             "type": "object",
                             "not": {
-                              "required": [
-                                "dsl"
-                              ]
+                              "required": ["dsl"]
                             }
                           },
                           {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                              "dsl"
-                            ],
+                            "required": ["dsl"],
                             "properties": {
                               "dsl": {
                                 "anyOf": [
@@ -2948,9 +2705,7 @@
                               },
                               "text": {
                                 "type": "object",
-                                "required": [
-                                  "zh"
-                                ],
+                                "required": ["zh"],
                                 "additionalProperties": false,
                                 "properties": {
                                   "zh": {
@@ -2985,14 +2740,10 @@
                             },
                             "anyOf": [
                               {
-                                "required": [
-                                  "desc"
-                                ]
+                                "required": ["desc"]
                               },
                               {
-                                "required": [
-                                  "text"
-                                ]
+                                "required": ["text"]
                               }
                             ]
                           }
@@ -3003,10 +2754,7 @@
                   },
                   "elite": {
                     "type": "object",
-                    "required": [
-                      "stats",
-                      "rangeGrid"
-                    ],
+                    "required": ["stats", "rangeGrid"],
                     "properties": {
                       "stats": {
                         "type": "object"
@@ -3033,17 +2781,13 @@
                           {
                             "type": "object",
                             "not": {
-                              "required": [
-                                "dsl"
-                              ]
+                              "required": ["dsl"]
                             }
                           },
                           {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                              "dsl"
-                            ],
+                            "required": ["dsl"],
                             "properties": {
                               "dsl": {
                                 "anyOf": [
@@ -3063,9 +2807,7 @@
                               },
                               "text": {
                                 "type": "object",
-                                "required": [
-                                  "zh"
-                                ],
+                                "required": ["zh"],
                                 "additionalProperties": false,
                                 "properties": {
                                   "zh": {
@@ -3100,14 +2842,10 @@
                             },
                             "anyOf": [
                               {
-                                "required": [
-                                  "desc"
-                                ]
+                                "required": ["desc"]
                               },
                               {
-                                "required": [
-                                  "text"
-                                ]
+                                "required": ["text"]
                               }
                             ]
                           }
@@ -3125,10 +2863,7 @@
                 "maxItems": 10,
                 "items": {
                   "type": "object",
-                  "required": [
-                    "skillId",
-                    "default"
-                  ],
+                  "required": ["skillId", "default"],
                   "properties": {
                     "skillId": {
                       "type": "string",
@@ -3141,14 +2876,7 @@
                       "type": "object",
                       "properties": {
                         "kind": {
-                          "enum": [
-                            "duration",
-                            "ammo",
-                            "instant",
-                            "charges",
-                            "passive",
-                            "toggle"
-                          ]
+                          "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                         },
                         "activateOnDeploy": {
                           "type": "boolean"
@@ -3179,12 +2907,7 @@
                           "maximum": 100
                         },
                         "spType": {
-                          "enum": [
-                            "time",
-                            "attack",
-                            "hurt",
-                            "none"
-                          ]
+                          "enum": ["time", "attack", "hurt", "none"]
                         },
                         "trigger": {
                           "anyOf": [
@@ -3251,9 +2974,7 @@
                                   "type": "boolean"
                                 }
                               },
-                              "required": [
-                                "rule"
-                              ],
+                              "required": ["rule"],
                               "additionalProperties": false
                             }
                           ]
@@ -3679,13 +3400,7 @@
                           "type": "object",
                           "properties": {
                             "dmgType": {
-                              "enum": [
-                                "phys",
-                                "arts",
-                                "true",
-                                "heal",
-                                "elemental"
-                              ]
+                              "enum": ["phys", "arts", "true", "heal", "elemental"]
                             },
                             "atkScale": {
                               "type": "number",
@@ -3723,17 +3438,7 @@
                               "maximum": 100
                             },
                             "projectile": {
-                              "enum": [
-                                "none",
-                                "beam",
-                                "arrow",
-                                "bolt",
-                                "bomb",
-                                "lob",
-                                "orb",
-                                "drone",
-                                "boomerang"
-                              ]
+                              "enum": ["none", "beam", "arrow", "bolt", "bomb", "lob", "orb", "drone", "boomerang"]
                             },
                             "maxTargets": {
                               "type": "integer",
@@ -3776,12 +3481,7 @@
                               "type": "object",
                               "properties": {
                                 "mode": {
-                                  "enum": [
-                                    "single",
-                                    "multi",
-                                    "chain",
-                                    "all"
-                                  ]
+                                  "enum": ["single", "multi", "chain", "all"]
                                 },
                                 "count": {
                                   "type": "integer",
@@ -3845,10 +3545,7 @@
                                   "maximum": 1000000000
                                 }
                               },
-                              "required": [
-                                "key",
-                                "duration"
-                              ],
+                              "required": ["key", "duration"],
                               "additionalProperties": false
                             }
                           },
@@ -3856,9 +3553,7 @@
                           "additionalProperties": false
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false
                     }
                   },
@@ -3867,10 +3562,7 @@
               },
               "chess": {
                 "type": "object",
-                "required": [
-                  "tier",
-                  "bonds"
-                ],
+                "required": ["tier", "bonds"],
                 "properties": {
                   "tier": {
                     "type": "integer",
@@ -3890,10 +3582,7 @@
                   },
                   "ids": {
                     "type": "object",
-                    "required": [
-                      "normal",
-                      "elite"
-                    ],
+                    "required": ["normal", "elite"],
                     "additionalProperties": false,
                     "properties": {
                       "normal": {
@@ -3912,15 +3601,11 @@
               "kit": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "generic"
-                    ]
+                    "enum": ["generic"]
                   },
                   {
                     "type": "object",
-                    "required": [
-                      "ref"
-                    ],
+                    "required": ["ref"],
                     "properties": {
                       "ref": {
                         "type": "string",
@@ -3931,9 +3616,7 @@
                   },
                   {
                     "type": "object",
-                    "required": [
-                      "spec"
-                    ],
+                    "required": ["spec"],
                     "properties": {
                       "spec": {
                         "anyOf": [
@@ -3945,14 +3628,7 @@
                             "type": "object",
                             "properties": {
                               "kind": {
-                                "enum": [
-                                  "duration",
-                                  "ammo",
-                                  "instant",
-                                  "charges",
-                                  "passive",
-                                  "toggle"
-                                ]
+                                "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                               },
                               "activateOnDeploy": {
                                 "type": "boolean"
@@ -3983,12 +3659,7 @@
                                 "maximum": 100
                               },
                               "spType": {
-                                "enum": [
-                                  "time",
-                                  "attack",
-                                  "hurt",
-                                  "none"
-                                ]
+                                "enum": ["time", "attack", "hurt", "none"]
                               },
                               "trigger": {
                                 "anyOf": [
@@ -4055,9 +3726,7 @@
                                         "type": "boolean"
                                       }
                                     },
-                                    "required": [
-                                      "rule"
-                                    ],
+                                    "required": ["rule"],
                                     "additionalProperties": false
                                   }
                                 ]
@@ -4483,13 +4152,7 @@
                                 "type": "object",
                                 "properties": {
                                   "dmgType": {
-                                    "enum": [
-                                      "phys",
-                                      "arts",
-                                      "true",
-                                      "heal",
-                                      "elemental"
-                                    ]
+                                    "enum": ["phys", "arts", "true", "heal", "elemental"]
                                   },
                                   "atkScale": {
                                     "type": "number",
@@ -4580,12 +4243,7 @@
                                     "type": "object",
                                     "properties": {
                                       "mode": {
-                                        "enum": [
-                                          "single",
-                                          "multi",
-                                          "chain",
-                                          "all"
-                                        ]
+                                        "enum": ["single", "multi", "chain", "all"]
                                       },
                                       "count": {
                                         "type": "integer",
@@ -4649,10 +4307,7 @@
                                         "maximum": 1000000000
                                       }
                                     },
-                                    "required": [
-                                      "key",
-                                      "duration"
-                                    ],
+                                    "required": ["key", "duration"],
                                     "additionalProperties": false
                                   }
                                 },
@@ -4660,9 +4315,7 @@
                                 "additionalProperties": false
                               }
                             },
-                            "required": [
-                              "kind"
-                            ],
+                            "required": ["kind"],
                             "additionalProperties": false
                           }
                         ]
@@ -4672,9 +4325,7 @@
                   },
                   {
                     "type": "object",
-                    "required": [
-                      "dsl"
-                    ],
+                    "required": ["dsl"],
                     "properties": {
                       "dsl": {
                         "anyOf": [
@@ -4684,10 +4335,7 @@
                           {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                              "dsl",
-                              "trait"
-                            ],
+                            "required": ["dsl", "trait"],
                             "properties": {
                               "dsl": {
                                 "$ref": "dsl.schema.json#/properties/dsl"
@@ -4713,10 +4361,7 @@
                               "trait": {
                                 "type": "object",
                                 "additionalProperties": false,
-                                "required": [
-                                  "on",
-                                  "desc"
-                                ],
+                                "required": ["on", "desc"],
                                 "properties": {
                                   "desc": {
                                     "type": "string",
@@ -4995,17 +4640,13 @@
                   {
                     "type": "object",
                     "not": {
-                      "required": [
-                        "dsl"
-                      ]
+                      "required": ["dsl"]
                     }
                   },
                   {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": [
-                      "dsl"
-                    ],
+                    "required": ["dsl"],
                     "properties": {
                       "dsl": {
                         "anyOf": [
@@ -5025,9 +4666,7 @@
                       },
                       "text": {
                         "type": "object",
-                        "required": [
-                          "zh"
-                        ],
+                        "required": ["zh"],
                         "additionalProperties": false,
                         "properties": {
                           "zh": {
@@ -5062,14 +4701,10 @@
                     },
                     "anyOf": [
                       {
-                        "required": [
-                          "desc"
-                        ]
+                        "required": ["desc"]
                       },
                       {
-                        "required": [
-                          "text"
-                        ]
+                        "required": ["text"]
                       }
                     ]
                   }
@@ -5225,20 +4860,14 @@
               },
               "fx": {
                 "type": "object",
-                "required": [
-                  "unit"
-                ],
+                "required": ["unit"],
                 "additionalProperties": false,
                 "properties": {
                   "unit": {
                     "type": "string",
                     "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                     "not": {
-                      "enum": [
-                        "constructor",
-                        "prototype",
-                        "__proto__"
-                      ]
+                      "enum": ["constructor", "prototype", "__proto__"]
                     }
                   },
                   "skills": {
@@ -5248,22 +4877,14 @@
                       "type": "string",
                       "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                       "not": {
-                        "enum": [
-                          "constructor",
-                          "prototype",
-                          "__proto__"
-                        ]
+                        "enum": ["constructor", "prototype", "__proto__"]
                       }
                     },
                     "additionalProperties": {
                       "type": "string",
                       "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                       "not": {
-                        "enum": [
-                          "constructor",
-                          "prototype",
-                          "__proto__"
-                        ]
+                        "enum": ["constructor", "prototype", "__proto__"]
                       }
                     }
                   }
@@ -5273,10 +4894,7 @@
           },
           {
             "type": "object",
-            "required": [
-              "file",
-              "id"
-            ],
+            "required": ["file", "id"],
             "additionalProperties": false,
             "properties": {
               "file": {
@@ -5314,10 +4932,7 @@
                 "minLength": 1
               },
               "kind": {
-                "enum": [
-                  "bounty",
-                  "tactic"
-                ]
+                "enum": ["bounty", "tactic"]
               },
               "effect": {
                 "type": "object"
@@ -5327,10 +4942,7 @@
           {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "op",
-              "charId"
-            ],
+            "required": ["op", "charId"],
             "properties": {
               "op": {
                 "const": 1
@@ -5342,9 +4954,7 @@
               "trait": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "dsl"
-                ],
+                "required": ["dsl"],
                 "properties": {
                   "dsl": {
                     "anyOf": [
@@ -5364,9 +4974,7 @@
                   },
                   "text": {
                     "type": "object",
-                    "required": [
-                      "zh"
-                    ],
+                    "required": ["zh"],
                     "additionalProperties": false,
                     "properties": {
                       "zh": {
@@ -5401,14 +5009,10 @@
                 },
                 "anyOf": [
                   {
-                    "required": [
-                      "desc"
-                    ]
+                    "required": ["desc"]
                   },
                   {
-                    "required": [
-                      "text"
-                    ]
+                    "required": ["text"]
                   }
                 ]
               },
@@ -5418,17 +5022,13 @@
                 "properties": {
                   "normal": {
                     "type": "object",
-                    "required": [
-                      "trait"
-                    ],
+                    "required": ["trait"],
                     "additionalProperties": false,
                     "properties": {
                       "trait": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": [
-                          "dsl"
-                        ],
+                        "required": ["dsl"],
                         "properties": {
                           "dsl": {
                             "anyOf": [
@@ -5448,9 +5048,7 @@
                           },
                           "text": {
                             "type": "object",
-                            "required": [
-                              "zh"
-                            ],
+                            "required": ["zh"],
                             "additionalProperties": false,
                             "properties": {
                               "zh": {
@@ -5485,14 +5083,10 @@
                         },
                         "anyOf": [
                           {
-                            "required": [
-                              "desc"
-                            ]
+                            "required": ["desc"]
                           },
                           {
-                            "required": [
-                              "text"
-                            ]
+                            "required": ["text"]
                           }
                         ]
                       }
@@ -5500,17 +5094,13 @@
                   },
                   "elite": {
                     "type": "object",
-                    "required": [
-                      "trait"
-                    ],
+                    "required": ["trait"],
                     "additionalProperties": false,
                     "properties": {
                       "trait": {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": [
-                          "dsl"
-                        ],
+                        "required": ["dsl"],
                         "properties": {
                           "dsl": {
                             "anyOf": [
@@ -5530,9 +5120,7 @@
                           },
                           "text": {
                             "type": "object",
-                            "required": [
-                              "zh"
-                            ],
+                            "required": ["zh"],
                             "additionalProperties": false,
                             "properties": {
                               "zh": {
@@ -5567,14 +5155,10 @@
                         },
                         "anyOf": [
                           {
-                            "required": [
-                              "desc"
-                            ]
+                            "required": ["desc"]
                           },
                           {
-                            "required": [
-                              "text"
-                            ]
+                            "required": ["text"]
                           }
                         ]
                       }
@@ -5593,14 +5177,10 @@
             },
             "anyOf": [
               {
-                "required": [
-                  "trait"
-                ]
+                "required": ["trait"]
               },
               {
-                "required": [
-                  "forms"
-                ]
+                "required": ["forms"]
               }
             ]
           }
@@ -5609,16 +5189,11 @@
     },
     {
       "type": "object",
-      "required": [
-        "records",
-        "entries"
-      ],
+      "required": ["records", "entries"],
       "additionalProperties": false,
       "properties": {
         "records": {
-          "enum": [
-            1
-          ]
+          "enum": [1]
         },
         "entries": {
           "type": "array",
@@ -5641,9 +5216,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "op": {
-                    "enum": [
-                      1
-                    ]
+                    "enum": [1]
                   },
                   "charId": {
                     "type": "string",
@@ -5660,16 +5233,7 @@
                     "minLength": 1
                   },
                   "profession": {
-                    "enum": [
-                      "PIONEER",
-                      "WARRIOR",
-                      "TANK",
-                      "SNIPER",
-                      "CASTER",
-                      "MEDIC",
-                      "SUPPORT",
-                      "SPECIAL"
-                    ]
+                    "enum": ["PIONEER", "WARRIOR", "TANK", "SNIPER", "CASTER", "MEDIC", "SUPPORT", "SPECIAL"]
                   },
                   "subProfessionId": {
                     "type": "string",
@@ -5679,10 +5243,7 @@
                     "type": "string"
                   },
                   "position": {
-                    "enum": [
-                      "MELEE",
-                      "RANGED"
-                    ]
+                    "enum": ["MELEE", "RANGED"]
                   },
                   "rarity": {
                     "type": "integer",
@@ -5690,25 +5251,15 @@
                     "maximum": 6
                   },
                   "as": {
-                    "enum": [
-                      "chess",
-                      "diy",
-                      "both"
-                    ]
+                    "enum": ["chess", "diy", "both"]
                   },
                   "forms": {
                     "type": "object",
-                    "required": [
-                      "normal",
-                      "elite"
-                    ],
+                    "required": ["normal", "elite"],
                     "properties": {
                       "normal": {
                         "type": "object",
-                        "required": [
-                          "stats",
-                          "rangeGrid"
-                        ],
+                        "required": ["stats", "rangeGrid"],
                         "properties": {
                           "stats": {
                             "type": "object"
@@ -5735,17 +5286,13 @@
                               {
                                 "type": "object",
                                 "not": {
-                                  "required": [
-                                    "dsl"
-                                  ]
+                                  "required": ["dsl"]
                                 }
                               },
                               {
                                 "type": "object",
                                 "additionalProperties": false,
-                                "required": [
-                                  "dsl"
-                                ],
+                                "required": ["dsl"],
                                 "properties": {
                                   "dsl": {
                                     "anyOf": [
@@ -5765,9 +5312,7 @@
                                   },
                                   "text": {
                                     "type": "object",
-                                    "required": [
-                                      "zh"
-                                    ],
+                                    "required": ["zh"],
                                     "additionalProperties": false,
                                     "properties": {
                                       "zh": {
@@ -5802,14 +5347,10 @@
                                 },
                                 "anyOf": [
                                   {
-                                    "required": [
-                                      "desc"
-                                    ]
+                                    "required": ["desc"]
                                   },
                                   {
-                                    "required": [
-                                      "text"
-                                    ]
+                                    "required": ["text"]
                                   }
                                 ]
                               }
@@ -5820,10 +5361,7 @@
                       },
                       "elite": {
                         "type": "object",
-                        "required": [
-                          "stats",
-                          "rangeGrid"
-                        ],
+                        "required": ["stats", "rangeGrid"],
                         "properties": {
                           "stats": {
                             "type": "object"
@@ -5850,17 +5388,13 @@
                               {
                                 "type": "object",
                                 "not": {
-                                  "required": [
-                                    "dsl"
-                                  ]
+                                  "required": ["dsl"]
                                 }
                               },
                               {
                                 "type": "object",
                                 "additionalProperties": false,
-                                "required": [
-                                  "dsl"
-                                ],
+                                "required": ["dsl"],
                                 "properties": {
                                   "dsl": {
                                     "anyOf": [
@@ -5880,9 +5414,7 @@
                                   },
                                   "text": {
                                     "type": "object",
-                                    "required": [
-                                      "zh"
-                                    ],
+                                    "required": ["zh"],
                                     "additionalProperties": false,
                                     "properties": {
                                       "zh": {
@@ -5917,14 +5449,10 @@
                                 },
                                 "anyOf": [
                                   {
-                                    "required": [
-                                      "desc"
-                                    ]
+                                    "required": ["desc"]
                                   },
                                   {
-                                    "required": [
-                                      "text"
-                                    ]
+                                    "required": ["text"]
                                   }
                                 ]
                               }
@@ -5942,10 +5470,7 @@
                     "maxItems": 10,
                     "items": {
                       "type": "object",
-                      "required": [
-                        "skillId",
-                        "default"
-                      ],
+                      "required": ["skillId", "default"],
                       "properties": {
                         "skillId": {
                           "type": "string",
@@ -5958,14 +5483,7 @@
                           "type": "object",
                           "properties": {
                             "kind": {
-                              "enum": [
-                                "duration",
-                                "ammo",
-                                "instant",
-                                "charges",
-                                "passive",
-                                "toggle"
-                              ]
+                              "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                             },
                             "activateOnDeploy": {
                               "type": "boolean"
@@ -5996,12 +5514,7 @@
                               "maximum": 100
                             },
                             "spType": {
-                              "enum": [
-                                "time",
-                                "attack",
-                                "hurt",
-                                "none"
-                              ]
+                              "enum": ["time", "attack", "hurt", "none"]
                             },
                             "trigger": {
                               "anyOf": [
@@ -6068,9 +5581,7 @@
                                       "type": "boolean"
                                     }
                                   },
-                                  "required": [
-                                    "rule"
-                                  ],
+                                  "required": ["rule"],
                                   "additionalProperties": false
                                 }
                               ]
@@ -6496,13 +6007,7 @@
                               "type": "object",
                               "properties": {
                                 "dmgType": {
-                                  "enum": [
-                                    "phys",
-                                    "arts",
-                                    "true",
-                                    "heal",
-                                    "elemental"
-                                  ]
+                                  "enum": ["phys", "arts", "true", "heal", "elemental"]
                                 },
                                 "atkScale": {
                                   "type": "number",
@@ -6540,17 +6045,7 @@
                                   "maximum": 100
                                 },
                                 "projectile": {
-                                  "enum": [
-                                    "none",
-                                    "beam",
-                                    "arrow",
-                                    "bolt",
-                                    "bomb",
-                                    "lob",
-                                    "orb",
-                                    "drone",
-                                    "boomerang"
-                                  ]
+                                  "enum": ["none", "beam", "arrow", "bolt", "bomb", "lob", "orb", "drone", "boomerang"]
                                 },
                                 "maxTargets": {
                                   "type": "integer",
@@ -6593,12 +6088,7 @@
                                   "type": "object",
                                   "properties": {
                                     "mode": {
-                                      "enum": [
-                                        "single",
-                                        "multi",
-                                        "chain",
-                                        "all"
-                                      ]
+                                      "enum": ["single", "multi", "chain", "all"]
                                     },
                                     "count": {
                                       "type": "integer",
@@ -6662,10 +6152,7 @@
                                       "maximum": 1000000000
                                     }
                                   },
-                                  "required": [
-                                    "key",
-                                    "duration"
-                                  ],
+                                  "required": ["key", "duration"],
                                   "additionalProperties": false
                                 }
                               },
@@ -6673,9 +6160,7 @@
                               "additionalProperties": false
                             }
                           },
-                          "required": [
-                            "kind"
-                          ],
+                          "required": ["kind"],
                           "additionalProperties": false
                         }
                       },
@@ -6684,10 +6169,7 @@
                   },
                   "chess": {
                     "type": "object",
-                    "required": [
-                      "tier",
-                      "bonds"
-                    ],
+                    "required": ["tier", "bonds"],
                     "properties": {
                       "tier": {
                         "type": "integer",
@@ -6707,10 +6189,7 @@
                       },
                       "ids": {
                         "type": "object",
-                        "required": [
-                          "normal",
-                          "elite"
-                        ],
+                        "required": ["normal", "elite"],
                         "additionalProperties": false,
                         "properties": {
                           "normal": {
@@ -6729,15 +6208,11 @@
                   "kit": {
                     "anyOf": [
                       {
-                        "enum": [
-                          "generic"
-                        ]
+                        "enum": ["generic"]
                       },
                       {
                         "type": "object",
-                        "required": [
-                          "ref"
-                        ],
+                        "required": ["ref"],
                         "properties": {
                           "ref": {
                             "type": "string",
@@ -6748,9 +6223,7 @@
                       },
                       {
                         "type": "object",
-                        "required": [
-                          "spec"
-                        ],
+                        "required": ["spec"],
                         "properties": {
                           "spec": {
                             "anyOf": [
@@ -6762,14 +6235,7 @@
                                 "type": "object",
                                 "properties": {
                                   "kind": {
-                                    "enum": [
-                                      "duration",
-                                      "ammo",
-                                      "instant",
-                                      "charges",
-                                      "passive",
-                                      "toggle"
-                                    ]
+                                    "enum": ["duration", "ammo", "instant", "charges", "passive", "toggle"]
                                   },
                                   "activateOnDeploy": {
                                     "type": "boolean"
@@ -6800,12 +6266,7 @@
                                     "maximum": 100
                                   },
                                   "spType": {
-                                    "enum": [
-                                      "time",
-                                      "attack",
-                                      "hurt",
-                                      "none"
-                                    ]
+                                    "enum": ["time", "attack", "hurt", "none"]
                                   },
                                   "trigger": {
                                     "anyOf": [
@@ -6872,9 +6333,7 @@
                                             "type": "boolean"
                                           }
                                         },
-                                        "required": [
-                                          "rule"
-                                        ],
+                                        "required": ["rule"],
                                         "additionalProperties": false
                                       }
                                     ]
@@ -7300,13 +6759,7 @@
                                     "type": "object",
                                     "properties": {
                                       "dmgType": {
-                                        "enum": [
-                                          "phys",
-                                          "arts",
-                                          "true",
-                                          "heal",
-                                          "elemental"
-                                        ]
+                                        "enum": ["phys", "arts", "true", "heal", "elemental"]
                                       },
                                       "atkScale": {
                                         "type": "number",
@@ -7397,12 +6850,7 @@
                                         "type": "object",
                                         "properties": {
                                           "mode": {
-                                            "enum": [
-                                              "single",
-                                              "multi",
-                                              "chain",
-                                              "all"
-                                            ]
+                                            "enum": ["single", "multi", "chain", "all"]
                                           },
                                           "count": {
                                             "type": "integer",
@@ -7466,10 +6914,7 @@
                                             "maximum": 1000000000
                                           }
                                         },
-                                        "required": [
-                                          "key",
-                                          "duration"
-                                        ],
+                                        "required": ["key", "duration"],
                                         "additionalProperties": false
                                       }
                                     },
@@ -7477,9 +6922,7 @@
                                     "additionalProperties": false
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false
                               }
                             ]
@@ -7489,9 +6932,7 @@
                       },
                       {
                         "type": "object",
-                        "required": [
-                          "dsl"
-                        ],
+                        "required": ["dsl"],
                         "properties": {
                           "dsl": {
                             "anyOf": [
@@ -7501,10 +6942,7 @@
                               {
                                 "type": "object",
                                 "additionalProperties": false,
-                                "required": [
-                                  "dsl",
-                                  "trait"
-                                ],
+                                "required": ["dsl", "trait"],
                                 "properties": {
                                   "dsl": {
                                     "$ref": "dsl.schema.json#/properties/dsl"
@@ -7530,10 +6968,7 @@
                                   "trait": {
                                     "type": "object",
                                     "additionalProperties": false,
-                                    "required": [
-                                      "on",
-                                      "desc"
-                                    ],
+                                    "required": ["on", "desc"],
                                     "properties": {
                                       "desc": {
                                         "type": "string",
@@ -7812,17 +7247,13 @@
                       {
                         "type": "object",
                         "not": {
-                          "required": [
-                            "dsl"
-                          ]
+                          "required": ["dsl"]
                         }
                       },
                       {
                         "type": "object",
                         "additionalProperties": false,
-                        "required": [
-                          "dsl"
-                        ],
+                        "required": ["dsl"],
                         "properties": {
                           "dsl": {
                             "anyOf": [
@@ -7842,9 +7273,7 @@
                           },
                           "text": {
                             "type": "object",
-                            "required": [
-                              "zh"
-                            ],
+                            "required": ["zh"],
                             "additionalProperties": false,
                             "properties": {
                               "zh": {
@@ -7879,14 +7308,10 @@
                         },
                         "anyOf": [
                           {
-                            "required": [
-                              "desc"
-                            ]
+                            "required": ["desc"]
                           },
                           {
-                            "required": [
-                              "text"
-                            ]
+                            "required": ["text"]
                           }
                         ]
                       }
@@ -8042,20 +7467,14 @@
                   },
                   "fx": {
                     "type": "object",
-                    "required": [
-                      "unit"
-                    ],
+                    "required": ["unit"],
                     "additionalProperties": false,
                     "properties": {
                       "unit": {
                         "type": "string",
                         "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                         "not": {
-                          "enum": [
-                            "constructor",
-                            "prototype",
-                            "__proto__"
-                          ]
+                          "enum": ["constructor", "prototype", "__proto__"]
                         }
                       },
                       "skills": {
@@ -8065,22 +7484,14 @@
                           "type": "string",
                           "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                           "not": {
-                            "enum": [
-                              "constructor",
-                              "prototype",
-                              "__proto__"
-                            ]
+                            "enum": ["constructor", "prototype", "__proto__"]
                           }
                         },
                         "additionalProperties": {
                           "type": "string",
                           "pattern": "^[a-z0-9][a-z0-9_-]{0,95}$",
                           "not": {
-                            "enum": [
-                              "constructor",
-                              "prototype",
-                              "__proto__"
-                            ]
+                            "enum": ["constructor", "prototype", "__proto__"]
                           }
                         }
                       }
@@ -8090,10 +7501,7 @@
               },
               {
                 "type": "object",
-                "required": [
-                  "file",
-                  "id"
-                ],
+                "required": ["file", "id"],
                 "additionalProperties": false,
                 "properties": {
                   "file": {
@@ -8131,10 +7539,7 @@
                     "minLength": 1
                   },
                   "kind": {
-                    "enum": [
-                      "bounty",
-                      "tactic"
-                    ]
+                    "enum": ["bounty", "tactic"]
                   },
                   "effect": {
                     "type": "object"
@@ -8144,10 +7549,7 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "op",
-                  "charId"
-                ],
+                "required": ["op", "charId"],
                 "properties": {
                   "op": {
                     "const": 1
@@ -8159,9 +7561,7 @@
                   "trait": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": [
-                      "dsl"
-                    ],
+                    "required": ["dsl"],
                     "properties": {
                       "dsl": {
                         "anyOf": [
@@ -8181,9 +7581,7 @@
                       },
                       "text": {
                         "type": "object",
-                        "required": [
-                          "zh"
-                        ],
+                        "required": ["zh"],
                         "additionalProperties": false,
                         "properties": {
                           "zh": {
@@ -8218,14 +7616,10 @@
                     },
                     "anyOf": [
                       {
-                        "required": [
-                          "desc"
-                        ]
+                        "required": ["desc"]
                       },
                       {
-                        "required": [
-                          "text"
-                        ]
+                        "required": ["text"]
                       }
                     ]
                   },
@@ -8235,17 +7629,13 @@
                     "properties": {
                       "normal": {
                         "type": "object",
-                        "required": [
-                          "trait"
-                        ],
+                        "required": ["trait"],
                         "additionalProperties": false,
                         "properties": {
                           "trait": {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                              "dsl"
-                            ],
+                            "required": ["dsl"],
                             "properties": {
                               "dsl": {
                                 "anyOf": [
@@ -8265,9 +7655,7 @@
                               },
                               "text": {
                                 "type": "object",
-                                "required": [
-                                  "zh"
-                                ],
+                                "required": ["zh"],
                                 "additionalProperties": false,
                                 "properties": {
                                   "zh": {
@@ -8302,14 +7690,10 @@
                             },
                             "anyOf": [
                               {
-                                "required": [
-                                  "desc"
-                                ]
+                                "required": ["desc"]
                               },
                               {
-                                "required": [
-                                  "text"
-                                ]
+                                "required": ["text"]
                               }
                             ]
                           }
@@ -8317,17 +7701,13 @@
                       },
                       "elite": {
                         "type": "object",
-                        "required": [
-                          "trait"
-                        ],
+                        "required": ["trait"],
                         "additionalProperties": false,
                         "properties": {
                           "trait": {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": [
-                              "dsl"
-                            ],
+                            "required": ["dsl"],
                             "properties": {
                               "dsl": {
                                 "anyOf": [
@@ -8347,9 +7727,7 @@
                               },
                               "text": {
                                 "type": "object",
-                                "required": [
-                                  "zh"
-                                ],
+                                "required": ["zh"],
                                 "additionalProperties": false,
                                 "properties": {
                                   "zh": {
@@ -8384,14 +7762,10 @@
                             },
                             "anyOf": [
                               {
-                                "required": [
-                                  "desc"
-                                ]
+                                "required": ["desc"]
                               },
                               {
-                                "required": [
-                                  "text"
-                                ]
+                                "required": ["text"]
                               }
                             ]
                           }
@@ -8410,14 +7784,10 @@
                 },
                 "anyOf": [
                   {
-                    "required": [
-                      "trait"
-                    ]
+                    "required": ["trait"]
                   },
                   {
-                    "required": [
-                      "forms"
-                    ]
+                    "required": ["forms"]
                   }
                 ]
               }

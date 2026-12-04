@@ -1531,13 +1531,9 @@
         "Skill_1": 0.85,
         "Die": 0.55
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.27
-        ]
+        "Attack": [0.27]
       },
       "bounds": {
         "x": -222.822,

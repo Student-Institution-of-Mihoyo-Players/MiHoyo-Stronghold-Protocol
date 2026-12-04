@@ -7,17 +7,10 @@
     "englishName": "Japanese",
     "version": "0.2.0",
     "app": ">=0.2.0",
-    "authors": [
-      "the Stronghold Protocol contributors"
-    ],
+    "authors": ["the Stronghold Protocol contributors"],
     "credits": "Game texts (data/i18n/ja.json): the official JP client data (© Hypergryph / Yostar) via ArknightsAssets/ArknightsGamedata. Interface strings machine-translated on 2026-10-07 using the official Japanese game terms of the JP client; corrections are welcome on GitHub.",
-    "fallback": [
-      "en"
-    ],
-    "numberUnits": [
-      "万",
-      "億"
-    ],
+    "fallback": ["en"],
+    "numberUnits": ["万", "億"],
     "complete": true,
     "machineTranslated": true
   },

@@ -5,9 +5,7 @@
   "title": "Operator trait DSL",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "dsl"
-  ],
+  "required": ["dsl"],
   "properties": {
     "dsl": {
       "const": 1
@@ -66,20 +64,7 @@
       ]
     },
     "action": {
-      "enum": [
-        "buff",
-        "status",
-        "damage",
-        "heal",
-        "sp",
-        "dp",
-        "push",
-        "pull",
-        "spawnToken",
-        "layers",
-        "shield",
-        "fx"
-      ]
+      "enum": ["buff", "status", "damage", "heal", "sp", "dp", "push", "pull", "spawnToken", "layers", "shield", "fx"]
     },
     "target": {
       "enum": [
@@ -94,70 +79,22 @@
       ]
     },
     "metaTrigger": {
-      "enum": [
-        "gain",
-        "deploy",
-        "roundStart",
-        "buy",
-        "sell",
-        "merge",
-        "levelUp",
-        "battleResult"
-      ]
+      "enum": ["gain", "deploy", "roundStart", "buy", "sell", "merge", "levelUp", "battleResult"]
     },
     "metaAction": {
-      "enum": [
-        "funds",
-        "layers",
-        "gainItem"
-      ]
+      "enum": ["funds", "layers", "gainItem"]
     },
     "valueOp": {
-      "enum": [
-        "bb",
-        "talent",
-        "trait",
-        "stat",
-        "batMod",
-        "mul",
-        "add",
-        "sub",
-        "div",
-        "min",
-        "max"
-      ]
+      "enum": ["bb", "talent", "trait", "stat", "batMod", "mul", "add", "sub", "div", "min", "max"]
     },
     "skillKind": {
-      "enum": [
-        "instant",
-        "duration",
-        "ammo",
-        "charges",
-        "toggle",
-        "passive"
-      ]
+      "enum": ["instant", "duration", "ammo", "charges", "toggle", "passive"]
     },
     "stat": {
-      "enum": [
-        "atk",
-        "maxHp",
-        "hp",
-        "def",
-        "res"
-      ]
+      "enum": ["atk", "maxHp", "hp", "def", "res"]
     },
     "forbidden": {
-      "enum": [
-        "loop",
-        "while",
-        "for",
-        "code",
-        "js",
-        "eval",
-        "external",
-        "script",
-        "import"
-      ]
+      "enum": ["loop", "while", "for", "code", "js", "eval", "external", "script", "import"]
     },
     "limits": {
       "type": "object",
@@ -180,12 +117,7 @@
       }
     },
     "ofName": {
-      "enum": [
-        "self",
-        "target",
-        "source",
-        "lastSpawn"
-      ]
+      "enum": ["self", "target", "source", "lastSpawn"]
     },
     "value": {
       "oneOf": [
@@ -236,9 +168,7 @@
     "valueBb": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "bb"
-      ],
+      "required": ["bb"],
       "properties": {
         "bb": {
           "type": "string"
@@ -254,9 +184,7 @@
     "valueTalent": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "talent"
-      ],
+      "required": ["talent"],
       "properties": {
         "talent": {
           "type": "array",
@@ -282,9 +210,7 @@
     "valueTrait": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "trait"
-      ],
+      "required": ["trait"],
       "properties": {
         "trait": {
           "type": "string"
@@ -300,9 +226,7 @@
     "valueStat": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "stat"
-      ],
+      "required": ["stat"],
       "properties": {
         "stat": {
           "$ref": "#/definitions/stat"
@@ -318,9 +242,7 @@
     "valueBat": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "batMod"
-      ],
+      "required": ["batMod"],
       "properties": {
         "batMod": {
           "$ref": "#/definitions/value"
@@ -336,9 +258,7 @@
     "valueMul": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "mul"
-      ],
+      "required": ["mul"],
       "properties": {
         "mul": {
           "type": "array",
@@ -358,9 +278,7 @@
     "valueAdd": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "add"
-      ],
+      "required": ["add"],
       "properties": {
         "add": {
           "type": "array",
@@ -380,9 +298,7 @@
     "valueSub": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "sub"
-      ],
+      "required": ["sub"],
       "properties": {
         "sub": {
           "type": "array",
@@ -402,9 +318,7 @@
     "valueDiv": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "div"
-      ],
+      "required": ["div"],
       "properties": {
         "div": {
           "type": "array",
@@ -438,9 +352,7 @@
     "valueMin": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "min"
-      ],
+      "required": ["min"],
       "properties": {
         "min": {
           "type": "array",
@@ -460,9 +372,7 @@
     "valueMax": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "max"
-      ],
+      "required": ["max"],
       "properties": {
         "max": {
           "type": "array",
@@ -487,9 +397,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "enemiesInRadius"
-          ],
+          "required": ["enemiesInRadius"],
           "properties": {
             "enemiesInRadius": {
               "$ref": "#/definitions/value"
@@ -498,10 +406,7 @@
               "$ref": "#/definitions/ofName"
             },
             "shape": {
-              "enum": [
-                "radius",
-                "chebyshev"
-              ]
+              "enum": ["radius", "chebyshev"]
             },
             "includeStealth": {
               "type": "boolean"
@@ -559,9 +464,7 @@
     "actBuff": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "buff"
-      ],
+      "required": ["buff"],
       "properties": {
         "buff": {
           "$ref": "#/definitions/buffBody"
@@ -571,16 +474,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "buff"
-        ],
+        "required": ["then", "buff"],
         "properties": {
           "buff": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -588,9 +486,7 @@
     "actStatus": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "status"
-      ],
+      "required": ["status"],
       "properties": {
         "status": {
           "$ref": "#/definitions/statusBody"
@@ -600,16 +496,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "status"
-        ],
+        "required": ["then", "status"],
         "properties": {
           "status": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -617,9 +508,7 @@
     "actDamage": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "damage"
-      ],
+      "required": ["damage"],
       "properties": {
         "damage": {
           "$ref": "#/definitions/damageBody"
@@ -629,16 +518,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "damage"
-        ],
+        "required": ["then", "damage"],
         "properties": {
           "damage": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -646,9 +530,7 @@
     "actHeal": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "heal"
-      ],
+      "required": ["heal"],
       "properties": {
         "heal": {
           "$ref": "#/definitions/amountBody"
@@ -658,16 +540,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "heal"
-        ],
+        "required": ["then", "heal"],
         "properties": {
           "heal": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -675,9 +552,7 @@
     "actSp": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "sp"
-      ],
+      "required": ["sp"],
       "properties": {
         "sp": {
           "$ref": "#/definitions/amountBody"
@@ -687,16 +562,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "sp"
-        ],
+        "required": ["then", "sp"],
         "properties": {
           "sp": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -704,9 +574,7 @@
     "actDp": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "dp"
-      ],
+      "required": ["dp"],
       "properties": {
         "dp": {
           "$ref": "#/definitions/dpBody"
@@ -716,16 +584,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "dp"
-        ],
+        "required": ["then", "dp"],
         "properties": {
           "dp": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -733,9 +596,7 @@
     "actPush": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "push"
-      ],
+      "required": ["push"],
       "properties": {
         "push": {
           "$ref": "#/definitions/pushBody"
@@ -745,16 +606,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "push"
-        ],
+        "required": ["then", "push"],
         "properties": {
           "push": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -762,9 +618,7 @@
     "actPull": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "pull"
-      ],
+      "required": ["pull"],
       "properties": {
         "pull": {
           "$ref": "#/definitions/forceBody"
@@ -774,16 +628,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "pull"
-        ],
+        "required": ["then", "pull"],
         "properties": {
           "pull": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -791,9 +640,7 @@
     "actSpawn": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "spawnToken"
-      ],
+      "required": ["spawnToken"],
       "properties": {
         "spawnToken": {
           "$ref": "#/definitions/spawnBody"
@@ -803,16 +650,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "spawnToken"
-        ],
+        "required": ["then", "spawnToken"],
         "properties": {
           "spawnToken": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -820,9 +662,7 @@
     "actLayers": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "layers"
-      ],
+      "required": ["layers"],
       "properties": {
         "layers": {
           "$ref": "#/definitions/layersBody"
@@ -832,16 +672,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "layers"
-        ],
+        "required": ["then", "layers"],
         "properties": {
           "layers": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -849,9 +684,7 @@
     "actShield": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "shield"
-      ],
+      "required": ["shield"],
       "properties": {
         "shield": {
           "$ref": "#/definitions/shieldBody"
@@ -861,16 +694,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "shield"
-        ],
+        "required": ["then", "shield"],
         "properties": {
           "shield": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -878,9 +706,7 @@
     "actFx": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "fx"
-      ],
+      "required": ["fx"],
       "properties": {
         "fx": {
           "$ref": "#/definitions/fxBody"
@@ -890,16 +716,11 @@
         }
       },
       "not": {
-        "required": [
-          "then",
-          "fx"
-        ],
+        "required": ["then", "fx"],
         "properties": {
           "fx": {
             "type": "object",
-            "required": [
-              "then"
-            ]
+            "required": ["then"]
           }
         }
       }
@@ -937,9 +758,7 @@
     "statusBody": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "key"
-      ],
+      "required": ["key"],
       "properties": {
         "target": {
           "$ref": "#/definitions/targetSpec"
@@ -1116,10 +935,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "r",
-                "c"
-              ],
+              "required": ["r", "c"],
               "properties": {
                 "r": {
                   "type": "integer"
@@ -1171,23 +987,16 @@
           "maximum": 1000000
         }
       },
-      "required": [
-        "bond",
-        "amount"
-      ],
+      "required": ["bond", "amount"],
       "allOf": [
         {
           "if": {
             "anyOf": [
               {
-                "required": [
-                  "maxPerBattle"
-                ]
+                "required": ["maxPerBattle"]
               },
               {
-                "required": [
-                  "bond"
-                ],
+                "required": ["bond"],
                 "properties": {
                   "bond": {
                     "const": "selfActive"
@@ -1238,9 +1047,7 @@
     "fxBody": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind"
-      ],
+      "required": ["kind"],
       "properties": {
         "target": {
           "$ref": "#/definitions/targetSpec"
@@ -1284,9 +1091,7 @@
     "onHitStatus": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "key"
-      ],
+      "required": ["key"],
       "properties": {
         "key": {
           "type": "string"
@@ -1303,10 +1108,7 @@
         "rangeGrid": {
           "oneOf": [
             {
-              "enum": [
-                "skill",
-                "own"
-              ]
+              "enum": ["skill", "own"]
             },
             {
               "type": "array",
@@ -1471,9 +1273,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "id"
-              ],
+              "required": ["id"],
               "properties": {
                 "id": {
                   "type": "string",
@@ -1487,19 +1287,10 @@
           ]
         },
         "skillActive": {
-          "type": [
-            "boolean",
-            "string"
-          ]
+          "type": ["boolean", "string"]
         },
         "element": {
-          "enum": [
-            "burn",
-            "neural",
-            "necrosis",
-            "apoptosis",
-            "erosion"
-          ]
+          "enum": ["burn", "neural", "necrosis", "apoptosis", "erosion"]
         },
         "targetOnField": {
           "type": "boolean"
@@ -1512,9 +1303,7 @@
     "talent": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "when"
-      ],
+      "required": ["when"],
       "properties": {
         "when": {
           "$ref": "#/definitions/trigger"
@@ -1543,14 +1332,10 @@
                 "const": "every"
               }
             },
-            "required": [
-              "when"
-            ]
+            "required": ["when"]
           },
           "then": {
-            "required": [
-              "seconds"
-            ],
+            "required": ["seconds"],
             "properties": {
               "seconds": {
                 "type": "number",
@@ -1566,14 +1351,10 @@
                 "const": "hpBelow"
               }
             },
-            "required": [
-              "when"
-            ]
+            "required": ["when"]
           },
           "then": {
-            "required": [
-              "below"
-            ],
+            "required": ["below"],
             "properties": {
               "below": {
                 "type": "number",
@@ -1602,19 +1383,13 @@
                 "not": {
                   "anyOf": [
                     {
-                      "required": [
-                        "element"
-                      ]
+                      "required": ["element"]
                     },
                     {
-                      "required": [
-                        "targetOnField"
-                      ]
+                      "required": ["targetOnField"]
                     },
                     {
-                      "required": [
-                        "selfOnField"
-                      ]
+                      "required": ["selfOnField"]
                     }
                   ]
                 }
@@ -1655,9 +1430,7 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "id"
-              ],
+              "required": ["id"],
               "properties": {
                 "id": {
                   "type": "string",
@@ -1687,10 +1460,7 @@
     "prepLayersBody": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "bond",
-        "amount"
-      ],
+      "required": ["bond", "amount"],
       "properties": {
         "amount": {
           "$ref": "#/definitions/value"
@@ -1707,9 +1477,7 @@
     "gainBody": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "item"
-      ],
+      "required": ["item"],
       "properties": {
         "item": {
           "type": "string",
@@ -1727,9 +1495,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "funds"
-          ],
+          "required": ["funds"],
           "properties": {
             "funds": {
               "$ref": "#/definitions/fundsBody"
@@ -1739,9 +1505,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "layers"
-          ],
+          "required": ["layers"],
           "properties": {
             "layers": {
               "$ref": "#/definitions/prepLayersBody"
@@ -1751,9 +1515,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "gainItem"
-          ],
+          "required": ["gainItem"],
           "properties": {
             "gainItem": {
               "$ref": "#/definitions/gainBody"
@@ -1771,9 +1533,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "when"
-            ],
+            "required": ["when"],
             "properties": {
               "when": {
                 "$ref": "#/definitions/metaTrigger"
@@ -1791,9 +1551,7 @@
           }
         }
       },
-      "required": [
-        "on"
-      ]
+      "required": ["on"]
     }
   }
 }

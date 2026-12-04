@@ -151,13 +151,9 @@
         "Move_Stand_Mirror_Idle": 3.333,
         "Attack": 0.66
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.31
-        ]
+        "Attack": [0.31]
       },
       "bounds": {
         "x": -635.644,

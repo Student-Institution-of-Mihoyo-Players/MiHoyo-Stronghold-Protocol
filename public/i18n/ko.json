@@ -7,13 +7,9 @@
     "englishName": "Korean",
     "version": "0.2.0",
     "app": ">=0.2.0",
-    "authors": [
-      "the Stronghold Protocol contributors"
-    ],
+    "authors": ["the Stronghold Protocol contributors"],
     "credits": "Game texts (data/i18n/ko.json): the official KR client data (© Hypergryph / Yostar) via ArknightsAssets/ArknightsGamedata. Interface strings machine-translated on 2026-10-07 using the official Korean game terms of the KR client; corrections are welcome on GitHub.",
-    "fallback": [
-      "en"
-    ],
+    "fallback": ["en"],
     "complete": true,
     "machineTranslated": true
   },

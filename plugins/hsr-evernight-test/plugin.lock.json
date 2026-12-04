@@ -228,16 +228,10 @@
         "AttackAim": 0.72,
         "Skill": 0.72
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.32
-        ],
-        "AttackAim": [
-          0.32
-        ]
+        "Attack": [0.32],
+        "AttackAim": [0.32]
       },
       "bounds": {
         "x": -150,
@@ -273,13 +267,9 @@
         "Idle": 1,
         "Attack": 0.42
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.16
-        ]
+        "Attack": [0.16]
       },
       "bounds": {
         "x": -260,

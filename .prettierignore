@@ -1,0 +1,25 @@
+# Dependencies & lockfiles
+node_modules/
+package-lock.json
+.npm-cache/
+
+# Vendored & generated assets / caches
+public/vendor/
+public/assets/
+public/fonts/
+public/dev/simcheck/data/
+public/dev/recordings/
+public/dev/perf/
+.cache/
+coverage/
+out/
+reference/
+logs/
+test/e2e/out/
+plugin-zips/
+.work/
+
+# Generated data & golden snapshots (never hand-edit)
+data/
+test/golden/
+packs/index.json
