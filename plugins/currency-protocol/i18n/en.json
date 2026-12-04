@@ -44,6 +44,10 @@
       "bond_x_currency_protocol_combo": {
         "name": "Combo",
         "desc": "Combo bond."
+      },
+      "bond_x_currency_protocol_healing": {
+        "name": "Healing",
+        "desc": "Healing style bond."
       }
     }
   }

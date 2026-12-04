@@ -160,15 +160,34 @@ export class CreditPool {
   set hp(v) { /* the sim's fallback path writes hp only when damage() threw; the real pool is never written here */ void v; }
   get maxHp() { return this.pool.maxHp; }
 
-  damage(playerId, amount) {
+  /**
+   * Replay-aware hit accounting for server takeover: `credited` is the new damage applied to the
+   * shared pool beyond `acked` (duplicate-credit protected); `removed` is the actual gameplay HP
+   * loss represented by the hit (`ackedSlice + credited`), clamped when the pool empties.
+   * @param {string|null} playerId
+   * @param {number} amount
+   * @returns {{ credited: number, removed: number }}
+   */
+  applyDamage(playerId, amount) {
     const a = Number(amount);
-    if (!Number.isFinite(a) || a <= 0) return 0;
+    if (!Number.isFinite(a) || a <= 0 || this.pool.hp <= 0) return { credited: 0, removed: 0 };
     const before = this.cum;
-    this.cum += a;
-    const credit = Math.max(0, this.cum - Math.max(before, this.acked));
-    if (credit <= 0) return 0;
-    const dealt = this.pool.damage(playerId, credit);
+    const ackedSlice = Math.max(0, Math.min(before + a, this.acked) - before);
+    const credit = Math.max(0, a - ackedSlice);
+    let dealt = 0;
+    if (credit > 0) {
+      const poolBefore = this.pool.hp;
+      const raw = this.pool.damage(playerId, credit);
+      dealt = Number.isFinite(raw) ? Math.max(0, raw)
+        : (Number.isFinite(this.pool.hp) ? Math.max(0, poolBefore - this.pool.hp) : 0);
+    }
+    const removed = ackedSlice + dealt;
+    this.cum = before + removed;
     if (dealt > 0 && this.onCredit) { try { this.onCredit(playerId, dealt); } catch { /* reported by the caller */ } }
-    return dealt;
+    return { credited: dealt, removed };
+  }
+
+  damage(playerId, amount) {
+    return this.applyDamage(playerId, amount).credited;
   }
 }

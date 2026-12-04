@@ -23,8 +23,8 @@ test('CreditPool: leaderHits records the pool drop, not the hit asked for', () =
   const pool = new SharedBossPool(10000);
   const credit = new CreditPool(pool, { acked: 400 });
   const { h, boss, ally } = bossBattle(credit);
-  const dealt = dealHPLose(h.battle, { target: boss, amount: 1000, source: ally });
-  assert.equal(dealt, 600);
+  const removed = dealHPLose(h.battle, { target: boss, amount: 1000, source: ally });
+  assert.equal(removed, 1000);
   assert.equal(pool.hp, 9400);
   const hits = h.battle.leaderHits();
   assert.equal(hits.length, 1);
@@ -42,10 +42,10 @@ test('damage still inside the acknowledged total adds no row; the next hit recor
   const pool = new SharedBossPool(10000);
   const credit = new CreditPool(pool, { acked: 400 });
   const { h, boss, ally } = bossBattle(credit);
-  assert.equal(dealHPLose(h.battle, { target: boss, amount: 100, source: ally }), 0);
+  assert.equal(dealHPLose(h.battle, { target: boss, amount: 100, source: ally }), 100);
   assert.deepEqual(h.battle.leaderHits(), []);
   assert.equal(pool.hp, 10000);
-  assert.equal(dealHPLose(h.battle, { target: boss, amount: 500, source: ally }), 200);
+  assert.equal(dealHPLose(h.battle, { target: boss, amount: 500, source: ally }), 500);
   assert.equal(h.battle.leaderHits()[0].dmg, 200);
   assert.equal(h.battle.result().perPlayer.p1.bossDamage, 200);
 });

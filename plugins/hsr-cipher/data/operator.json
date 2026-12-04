@@ -1,0 +1,171 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_cipher_one",
+  "name": "赛飞儿",
+  "profession": "CASTER",
+  "subProfessionId": "corecaster",
+  "subProfessionName": "中坚术师",
+  "position": "RANGED",
+  "rarity": 5,
+  "as": "chess",
+  "chess": {
+    "tier": 3,
+    "bonds": [
+      "bond_x_currency_protocol_chimera_garden",
+      "bond_x_currency_protocol_area_attack"
+    ]
+  },
+  "forms": {
+    "normal": {
+      "stats": {
+        "maxHp": 2050,
+        "atk": 525,
+        "def": 125,
+        "res": 10,
+        "bat": 1.65,
+        "cost": 18,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "elite": {
+      "stats": {
+        "maxHp": 2650,
+        "atk": 680,
+        "def": 160,
+        "res": 10,
+        "bat": 1.65,
+        "cost": 18,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "skills": [
+        {
+          "skillId": "skx_hsr_cipher_ultimate",
+          "name": "猫咪怪盗，敬上！",
+          "desc": "射程内生命上限最高的敌人成为「老主顾」，受到的物理和法术伤害提高15%，记录全队对其实际造成的物理、法术生命损失的12%。施放时对主目标及周围1格敌人施加6秒虚弱，使其造成的伤害降低15%。将账本的25%结算给主目标，75%由所有命中者均分，造成真实伤害并清空账本。",
+          "skillType": "AUTO",
+          "duration": 0,
+          "spCost": 18,
+          "initSp": 6,
+          "bb": {
+            "vulnerability": 0.15,
+            "weak": 0.15,
+            "record": 0.12
+          },
+          "default": true
+        }
+      ]
+    }
+  },
+  "art": {
+    "assets": {
+      "voice": "char_x_hsr_cipher_one"
+    }
+  },
+  "kit": {
+    "ref": "char_x_hsr_cipher_one"
+  },
+  "skills": [
+    {
+      "skillId": "skx_hsr_cipher_ultimate",
+      "name": "猫咪怪盗，敬上！",
+      "desc": "射程内生命上限最高的敌人成为「老主顾」，受到的物理和法术伤害提高10%，记录全队对其实际造成的物理、法术生命损失的10%。施放时对主目标及周围1格敌人施加6秒虚弱，使其造成的伤害降低10%。将账本的25%结算给主目标，75%由所有命中者均分，造成真实伤害并清空账本。",
+      "skillType": "AUTO",
+      "duration": 0,
+      "spCost": 18,
+      "initSp": 6,
+      "bb": {
+        "vulnerability": 0.1,
+        "weak": 0.1,
+        "record": 0.1
+      },
+      "default": true
+    }
+  ],
+  "trait": {
+    "desc": "普攻造成法术伤害，并对周围1格内的其他敌人造成50%溅射伤害。"
+  }
+}

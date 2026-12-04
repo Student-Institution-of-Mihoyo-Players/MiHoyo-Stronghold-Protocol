@@ -1,0 +1,190 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_hyacine_one",
+  "name": "风堇",
+  "profession": "MEDIC",
+  "subProfessionId": "physician",
+  "subProfessionName": "医师",
+  "position": "RANGED",
+  "rarity": 6,
+  "as": "chess",
+  "chess": {
+    "tier": 4,
+    "bonds": [
+      "bond_x_currency_protocol_chimera_garden",
+      "bond_x_currency_protocol_summon",
+      "bond_x_currency_protocol_healing"
+    ]
+  },
+  "forms": {
+    "normal": {
+      "stats": {
+        "maxHp": 2450,
+        "atk": 460,
+        "def": 140,
+        "res": 10,
+        "bat": 2.85,
+        "cost": 20,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          -1,
+          3
+        ]
+      ]
+    },
+    "elite": {
+      "stats": {
+        "maxHp": 3200,
+        "atk": 595,
+        "def": 185,
+        "res": 10,
+        "bat": 2.85,
+        "cost": 20,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          -1,
+          3
+        ]
+      ],
+      "skills": [
+        {
+          "skillId": "skx_hsr_hyacine_ultimate",
+          "name": "飞入晨昏的我们",
+          "desc": "受到敌方伤害并存活的范围内友军由小伊卡回复风堇生命上限的5%，每名友军独立冷却2秒。开启「雨过天晴」8秒，范围内友军生命上限提高20%，开启时群体回复风堇生命上限的8%。期间小伊卡的补治另加30攻速，持续4秒。",
+          "skillType": "AUTO",
+          "duration": 8,
+          "spCost": 24,
+          "initSp": 10,
+          "bb": {
+            "cap": 0.2,
+            "burst": 0.08,
+            "rescue": 0.05,
+            "haste": 30
+          },
+          "default": true
+        }
+      ]
+    }
+  },
+  "art": {
+    "assets": {
+      "voice": "char_x_hsr_hyacine_one"
+    }
+  },
+  "kit": {
+    "ref": "char_x_hsr_hyacine_one"
+  },
+  "skills": [
+    {
+      "skillId": "skx_hsr_hyacine_ultimate",
+      "name": "飞入晨昏的我们",
+      "desc": "受到敌方伤害并存活的范围内友军由小伊卡回复风堇生命上限的4%，每名友军独立冷却2秒。开启「雨过天晴」8秒，范围内友军生命上限提高15%，开启时群体回复风堇生命上限的6%。期间小伊卡的补治另加20攻速，持续4秒。",
+      "skillType": "AUTO",
+      "duration": 8,
+      "spCost": 24,
+      "initSp": 10,
+      "bb": {
+        "cap": 0.15,
+        "burst": 0.06,
+        "rescue": 0.04,
+        "haste": 20
+      },
+      "default": true
+    }
+  ],
+  "trait": {
+    "desc": "常规治疗优先选择生命比例最低的受伤友军。部署时召唤跟随的小伊卡，不占部署格。"
+  }
+}

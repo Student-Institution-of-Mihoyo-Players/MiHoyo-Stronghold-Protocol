@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "lang": "en",
+  "files": {
+    "chess": {
+      "chess_x_hsr_hyacine_one_a": {
+        "name": "Hyacine",
+        "subProfessionName": "Medic",
+        "trait": {
+          "desc": "Heal the injured ally with the lowest HP percentage. Little Ica follows Hyacine without occupying a tile.",
+          "descRaw": "Heal the injured ally with the lowest HP percentage. Little Ica follows Hyacine without occupying a tile."
+        },
+        "skill": {
+          "name": "We Who Fly Into Twilight",
+          "desc": "When an ally in range survives enemy damage, Little Ica heals them for 4% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 15% for 8s and immediately heals all allies in range for 6% of Hyacine’s Max HP. Little Ica’s rescue also grants +20 ASPD for 4s during After Rain.",
+          "descRaw": "When an ally in range survives enemy damage, Little Ica heals them for 4% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 15% for 8s and immediately heals all allies in range for 6% of Hyacine’s Max HP. Little Ica’s rescue also grants +20 ASPD for 4s during After Rain."
+        },
+        "skills": [
+          {
+            "name": "We Who Fly Into Twilight",
+            "desc": "When an ally in range survives enemy damage, Little Ica heals them for 4% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 15% for 8s and immediately heals all allies in range for 6% of Hyacine’s Max HP. Little Ica’s rescue also grants +20 ASPD for 4s during After Rain.",
+            "descRaw": "When an ally in range survives enemy damage, Little Ica heals them for 4% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 15% for 8s and immediately heals all allies in range for 6% of Hyacine’s Max HP. Little Ica’s rescue also grants +20 ASPD for 4s during After Rain."
+          }
+        ]
+      },
+      "chess_x_hsr_hyacine_one_b": {
+        "name": "Hyacine",
+        "subProfessionName": "Medic",
+        "trait": {
+          "desc": "Heal the injured ally with the lowest HP percentage. Little Ica follows Hyacine without occupying a tile.",
+          "descRaw": "Heal the injured ally with the lowest HP percentage. Little Ica follows Hyacine without occupying a tile."
+        },
+        "skill": {
+          "name": "We Who Fly Into Twilight",
+          "desc": "When an ally in range survives enemy damage, Little Ica heals them for 5% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 20% for 8s and immediately heals all allies in range for 8% of Hyacine’s Max HP. Little Ica’s rescue also grants +30 ASPD for 4s during After Rain.",
+          "descRaw": "When an ally in range survives enemy damage, Little Ica heals them for 5% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 20% for 8s and immediately heals all allies in range for 8% of Hyacine’s Max HP. Little Ica’s rescue also grants +30 ASPD for 4s during After Rain."
+        },
+        "skills": [
+          {
+            "name": "We Who Fly Into Twilight",
+            "desc": "When an ally in range survives enemy damage, Little Ica heals them for 5% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 20% for 8s and immediately heals all allies in range for 8% of Hyacine’s Max HP. Little Ica’s rescue also grants +30 ASPD for 4s during After Rain.",
+            "descRaw": "When an ally in range survives enemy damage, Little Ica heals them for 5% of Hyacine’s Max HP, once per ally every 2s. After Rain raises Max HP in range by 20% for 8s and immediately heals all allies in range for 8% of Hyacine’s Max HP. Little Ica’s rescue also grants +30 ASPD for 4s during After Rain."
+          }
+        ]
+      }
+    },
+    "tokens": {
+      "token_x_hsr_hyacine_ica": {
+        "name": "Little Ica"
+      }
+    }
+  }
+}
