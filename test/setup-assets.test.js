@@ -12,7 +12,7 @@ import { MARCH7_LOCK, MARCH7_RELEASE_LOCK, packageMarch7, setupMarch7 } from '..
 import { packageCurrencyProtocol, refreshCurrencyProtocolReleaseLock } from '../tools/assets/currency-protocol.mjs';
 import {
   checkPluginAssetsStatus, listLockedMediaPlugins, packagePluginAssets,
-  resolvePluginAssetInputs, setupPluginAssets,
+  parseArchiveVersion, resolvePluginAssetInputs, setupPluginAssets,
 } from '../tools/assets/plugin-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -281,4 +281,117 @@ test('unified plugin-assets verifies SHA-256, rejects bad archives, supports dir
   const again = runSetup(['--no-assets', '--no-local', '--no-scenes', '--plugin-assets', bundleDir]);
   assert.equal(again.status, 0, `${again.stdout}\n${again.stderr}`);
   assert.match(again.stdout, /插件素材 hsr-alpha\s+已安装/);
+});
+
+test('unified plugin-assets relaxes archive version limits and warns on version mismatch', async (t) => {
+  const { root, put } = await fixture(t, 'file');
+  const pin = (buf) => ({ bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex') });
+
+  const artA = Buffer.from('alpha-avatar-png');
+  const voiceA = Buffer.from('alpha-voice-ogg');
+  put('plugins/hsr-alpha/plugin.json', JSON.stringify({ id: 'hsr-alpha', version: '1.2.0' }));
+  put('plugins/hsr-alpha/plugin.lock.json', JSON.stringify({
+    lock: 1,
+    id: 'hsr-alpha',
+    version: '1.2.0',
+    files: {
+      'assets/art/alpha/avatar.png': pin(artA),
+      'voice/attack.ogg': pin(voiceA),
+    },
+  }));
+  put('plugins/hsr-alpha/assets/art/alpha/avatar.png', artA);
+  put('plugins/hsr-alpha/voice/attack.ogg', voiceA);
+
+  assert.equal(parseArchiveVersion('hsr-alpha-1.1.0-assets.zip', 'hsr-alpha'), '1.1.0');
+  assert.equal(parseArchiveVersion('hsr-alpha-1.2.0-rc.1-assets.zip', 'hsr-alpha'), '1.2.0-rc.1');
+  assert.equal(parseArchiveVersion('hsr-alpha-extra-1.1.0-assets.zip', 'hsr-alpha'), '');
+  assert.equal(parseArchiveVersion('renamed-alpha.zip', 'hsr-alpha'), '');
+
+  const validZip = zipFiles([
+    { name: 'assets/art/alpha/avatar.png', data: artA },
+    { name: 'voice/attack.ogg', data: voiceA },
+  ]);
+  const oldPartialZip = zipFiles([{ name: 'assets/art/alpha/avatar.png', data: artA }]);
+
+  // Remove installed media before testing mismatched-version installs.
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/assets'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/voice'), { recursive: true, force: true });
+
+  // Directory with multiple non-exact versions selects the highest semver and flags versionMismatch.
+  const multiDir = path.join(root, 'multi-zips');
+  fs.mkdirSync(multiDir, { recursive: true });
+  fs.writeFileSync(path.join(multiDir, 'hsr-alpha-1.1.0-assets.zip'), oldPartialZip);
+  fs.writeFileSync(path.join(multiDir, 'hsr-alpha-1.10.0-assets.zip'), validZip);
+  fs.writeFileSync(path.join(multiDir, 'hsr-alpha-1.2.0-beta.1-assets.zip'), oldPartialZip);
+  const resolvedMulti = resolvePluginAssetInputs(root, [multiDir]);
+  assert.equal(resolvedMulti.length, 1);
+  assert.equal(path.basename(resolvedMulti[0].archive), 'hsr-alpha-1.10.0-assets.zip');
+  assert.equal(resolvedMulti[0].archiveVersion, '1.10.0');
+  assert.equal(resolvedMulti[0].versionMismatch, true);
+
+  // Exact version in the directory always takes priority over newer/older versions.
+  fs.writeFileSync(path.join(multiDir, 'hsr-alpha-1.2.0-assets.zip'), validZip);
+  const resolvedExact = resolvePluginAssetInputs(root, [multiDir]);
+  assert.equal(path.basename(resolvedExact[0].archive), 'hsr-alpha-1.2.0-assets.zip');
+  assert.equal(resolvedExact[0].archiveVersion, '1.2.0');
+  assert.equal(resolvedExact[0].versionMismatch, false);
+
+  // Single-file and explicit <id>=<zip> resolution detect mismatched archive versions.
+  const olderValid = path.join(root, 'hsr-alpha-1.1.0-assets.zip');
+  fs.writeFileSync(olderValid, validZip);
+  const singleJob = resolvePluginAssetInputs(root, [olderValid])[0];
+  assert.equal(singleJob.id, 'hsr-alpha');
+  assert.equal(singleJob.archiveVersion, '1.1.0');
+  assert.equal(singleJob.versionMismatch, true);
+  const explicitJob = resolvePluginAssetInputs(root, [`hsr-alpha=${olderValid}`])[0];
+  assert.equal(explicitJob.archiveVersion, '1.1.0');
+  assert.equal(explicitJob.versionMismatch, true);
+
+  // An older archive whose contents do not match the current lock is still rejected with version details.
+  const olderPartial = path.join(root, 'hsr-alpha-1.0.0-assets.zip');
+  fs.writeFileSync(olderPartial, oldPartialZip);
+  const partialJob = resolvePluginAssetInputs(root, [olderPartial])[0];
+  assert.equal(partialJob.id, 'hsr-alpha');
+  assert.equal(partialJob.versionMismatch, true);
+  assert.throws(
+    () => setupPluginAssets(root, { id: 'hsr-alpha', archive: olderPartial }),
+    /hsr-alpha-1\.0\.0-assets\.zip \(version 1\.0\.0, expected 1\.2\.0\) does not match hsr-alpha@1\.2\.0 media lock \(missing: voice\/attack\.ogg\)/,
+  );
+  assert.equal(fs.existsSync(path.join(root, 'plugins/hsr-alpha/assets/art/alpha/avatar.png')), false);
+
+  // setupPluginAssets installs a valid mismatched-version archive and reports a warning via onWarn.
+  const warnings = [];
+  assert.equal(setupPluginAssets(root, {
+    id: 'hsr-alpha',
+    archive: olderValid,
+    onWarn: (info) => warnings.push(info),
+  }), 'installed');
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].archiveVersion, '1.1.0');
+  assert.equal(warnings[0].expectedVersion, '1.2.0');
+  assert.deepEqual(fs.readFileSync(path.join(root, 'plugins/hsr-alpha/assets/art/alpha/avatar.png')), artA);
+
+  // Setup CLI installs from a directory with only an older matching ZIP, exits 0, and prints a warning.
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/assets'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/voice'), { recursive: true, force: true });
+  const olderDir = path.join(root, 'older-zips');
+  fs.mkdirSync(olderDir, { recursive: true });
+  fs.copyFileSync(olderValid, path.join(olderDir, 'hsr-alpha-1.1.0-assets.zip'));
+
+  const runSetup = (args) => spawnSync(process.execPath, [path.join(root, 'tools/setup.mjs'), ...args], {
+    cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, NO_COLOR: '1' },
+  });
+  const warnRun = runSetup(['--no-assets', '--no-local', '--no-scenes', '--plugin-assets', olderDir]);
+  assert.equal(warnRun.status, 0, `${warnRun.stdout}\n${warnRun.stderr}`);
+  assert.match(warnRun.stdout, /^!\s+插件素材 hsr-alpha\s+已校验并从 ZIP 安装（警告：素材包版本 1\.1\.0 与插件版本 1\.2\.0 不一致）/m);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'plugins/hsr-alpha/voice/attack.ogg')), voiceA);
+
+  // Direct plugin-assets CLI also prints a warning on stderr while succeeding.
+  fs.rmSync(path.join(root, 'plugins/hsr-alpha/assets'), { recursive: true, force: true });
+  const cliRun = spawnSync(process.execPath, [path.join(root, 'tools/assets/plugin-assets.mjs'), 'install', olderValid], {
+    cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, NO_COLOR: '1' },
+  });
+  assert.equal(cliRun.status, 0, `${cliRun.stdout}\n${cliRun.stderr}`);
+  assert.match(cliRun.stderr, /Warning: hsr-alpha: asset pack version \(1\.1\.0\) differs from plugin version \(1\.2\.0\)/);
+  assert.match(cliRun.stdout, /hsr-alpha: installed/);
 });

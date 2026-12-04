@@ -983,9 +983,18 @@ async function main() {
       for (const job of jobs) {
         const label = `插件素材 ${job.id}`;
         try {
-          const state = setupPluginAssets(ROOT, { id: job.id, archive: job.archive, check: opts.check });
-          if (state === 'missing') add('warn', label, '素材缺失；检查模式未写入 ZIP 内容');
-          else add('ok', label, state === 'installed' ? '已校验并从 ZIP 安装' : '已安装');
+          let versionWarning = null;
+          const state = setupPluginAssets(ROOT, {
+            id: job.id,
+            archive: job.archive,
+            check: opts.check,
+            onWarn: (info) => { versionWarning = info; },
+          });
+          const versionNote = versionWarning
+            ? `（警告：素材包版本 ${versionWarning.archiveVersion} 与插件版本 ${versionWarning.expectedVersion} 不一致）`
+            : '';
+          if (state === 'missing') add('warn', label, `素材缺失；检查模式未写入 ZIP 内容${versionNote}`);
+          else add(versionWarning ? 'warn' : 'ok', label, `${state === 'installed' ? '已校验并从 ZIP 安装' : '已安装'}${versionNote}`);
         } catch (error) {
           add(opts.check ? 'warn' : 'err', label, `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
           if (!opts.check) fatal = true;

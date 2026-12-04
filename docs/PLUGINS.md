@@ -223,7 +223,10 @@ All current and future first-party plugins use the unified hash-verified tool (`
   caches the verified ZIP in `.cache/plugin-assets/`. The flag is repeatable, accepts `<id>=<zip>` if a ZIP was
   renamed, and accepts a flat directory containing `<id>-<version>-assets.zip` files (unrelated files in the directory
   are ignored; each ZIP contains plugin-relative paths such as `assets/`, `fx/`, `voice/` with no outer wrapper
-  folder). Do not add bespoke per-plugin setup flags or rely on unverified manual `unzip`. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
+  folder). When the exact `<id>-<plugin-version>-assets.zip` is absent, another `<id>-<version>-assets.zip` for that
+  plugin is also accepted (preferring the exact version, then the highest semver version in a directory), still
+  verified against the current lock, and installed with a version-mismatch warning. Do not add bespoke per-plugin setup
+  flags or rely on unverified manual `unzip`. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
 
 ### Plugin release checklist
 

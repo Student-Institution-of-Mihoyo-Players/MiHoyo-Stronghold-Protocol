@@ -53,7 +53,9 @@ Setup verifies every file in the ZIP against the plugin's `plugin.lock.json` (or
 before extracting into `plugins/<id>/`, caches the verified ZIP in `.cache/plugin-assets/`, and preserves locally
 customized files that match the local plugin lock (such as replacement voice clips). Pass `--plugin-assets` multiple
 times, use `<id>=<zip>` for a renamed archive, or point `--plugin-assets` at a flat folder containing the downloaded
-`<id>-<version>-assets.zip` files.
+`<id>-<version>-assets.zip` files. If an archive's `<version>` differs from the plugin's current version, setup still
+accepts it (preferring an exact version match, then the highest semver version in a directory), verifies its files
+against the current lock, and prints a version-mismatch warning.
 
 **Official Tables Needed for Plugins (0.3.1):** Neither Full nor Lite bundles ship the cached Excel data tables. Only when Forge import resolves out-of-roster official operators, or setup detects an installed plugin referencing one, does setup fetch `character_table.json`, `skill_table.json`, `range_table.json`, `uniequip_table.json`, `battle_equip_table.json`, and `activity_table.json` into `.cache/gamedata/excel/` (~50 MB uncompressed, sourced from `Kengxxiao/ArknightsGameData` zh_CN via direct/jsDelivr/configured mirror). Existing tables are cached unless `--refresh-index` is passed; `--check`, `--no-assets`, and `--offline` / `--no-network` skip network requests completely. Failed downloads never block setup/import cleanly. See [§34.33](https://github.com/Student-Institution-of-Mihoyo-Players/Mihoyo-Stronghold-Protocol/blob/2327d818d8d9a126cb72225d9bba099e99e4bdcd/docs/history/0.3.1.md#3433-official-tables-for-plugin-operators-outside-the-roster-downloaded-when-needed) (owner decision 2026-10-17).
 
