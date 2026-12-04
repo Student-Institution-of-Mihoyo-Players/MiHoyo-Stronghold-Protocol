@@ -1,0 +1,86 @@
+{
+  "op": 1,
+  "charId": "char_x_hsr_aglaea_one",
+  "name": "阿格莱雅",
+  "profession": "PIONEER",
+  "subProfessionId": "charger",
+  "position": "MELEE",
+  "rarity": 5,
+  "as": "chess",
+  "chess": {
+    "tier": 5,
+    "bonds": [
+      "bond_x_currency_protocol_chimera_garden",
+      "bond_x_currency_protocol_combo"
+    ]
+  },
+  "forms": {
+    "normal": {
+      "stats": {
+        "maxHp": 1820,
+        "atk": 465,
+        "def": 295,
+        "res": 0,
+        "aspd": 100,
+        "bat": 0.9,
+        "cost": 11,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "elite": {
+      "stats": {
+        "maxHp": 2250,
+        "atk": 565,
+        "def": 345,
+        "res": 0,
+        "aspd": 100,
+        "bat": 0.9,
+        "cost": 11,
+        "blockCnt": 1
+      },
+      "rangeGrid": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "skills": [
+    {
+      "skillId": "skx_hsr_aglaea_thousandfold",
+      "name": "孤锋千吻",
+      "desc": "持续8秒。每对已标记的敌人完成两次有效主击，衣匠追加一次相当于自身攻击力50%的法术伤害。",
+      "duration": 8,
+      "spCost": 16,
+      "initSp": 8,
+      "spType": "INCREASE_WITH_TIME",
+      "skillType": "MANUAL",
+      "default": true
+    }
+  ],
+  "trait": {
+    "desc": "击杀敌人回复1点部署费用。首次主击扣血后标记目标；再次主击同一目标并扣血时攻速+6，最多6层。换敌、目标死亡、3秒未续线或自身退场时清空。"
+  },
+  "kit": "generic",
+  "art": {
+    "assets": {
+      "voice": "char_x_hsr_aglaea_one"
+    }
+  },
+  "subProfessionName": "冲锋手"
+}

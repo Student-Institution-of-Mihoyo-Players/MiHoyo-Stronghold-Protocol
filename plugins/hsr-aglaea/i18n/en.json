@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "lang": "en",
+  "files": {
+    "chess": {
+      "chess_x_hsr_aglaea_one_a": {
+        "name": "Aglaea",
+        "subProfessionName": "Charger",
+        "skill": {
+          "name": "Slash by a Thousandfold Kiss",
+          "desc": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage.",
+          "descRaw": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage."
+        },
+        "skills": [
+          {
+            "name": "Slash by a Thousandfold Kiss",
+            "desc": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage.",
+            "descRaw": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage."
+          }
+        ],
+        "trait": {
+          "desc": "Kills grant 1 DP. A primary strike that removes HP marks one enemy. Further such strikes grant +6 ASPD each, up to six stacks. Switching targets, losing the target, going three seconds without renewing the mark, or leaving the field resets the thread.",
+          "descRaw": "Kills grant 1 DP. A primary strike that removes HP marks one enemy. Further such strikes grant +6 ASPD each, up to six stacks. Switching targets, losing the target, going three seconds without renewing the mark, or leaving the field resets the thread."
+        }
+      },
+      "chess_x_hsr_aglaea_one_b": {
+        "name": "Aglaea",
+        "subProfessionName": "Charger",
+        "skill": {
+          "name": "Slash by a Thousandfold Kiss",
+          "desc": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage.",
+          "descRaw": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage."
+        },
+        "skills": [
+          {
+            "name": "Slash by a Thousandfold Kiss",
+            "desc": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage.",
+            "descRaw": "For 8 seconds, every two successful primary strikes against the marked enemy trigger a Garmentmaker slash dealing 50% of ATK as Arts damage."
+          }
+        ],
+        "trait": {
+          "desc": "Kills grant 1 DP. A primary strike that removes HP marks one enemy. Further such strikes grant +6 ASPD each, up to six stacks. Switching targets, losing the target, going three seconds without renewing the mark, or leaving the field resets the thread.",
+          "descRaw": "Kills grant 1 DP. A primary strike that removes HP marks one enemy. Further such strikes grant +6 ASPD each, up to six stacks. Switching targets, losing the target, going three seconds without renewing the mark, or leaving the field resets the thread."
+        }
+      }
+    }
+  }
+}
