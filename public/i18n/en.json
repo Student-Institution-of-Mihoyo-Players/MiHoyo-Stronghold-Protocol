@@ -7,10 +7,7 @@
     "englishName": "English",
     "version": "0.2.0",
     "app": ">=0.2.0",
-    "authors": [
-      "@YuriRestia (GitHub PR #70, the seed of these strings)",
-      "the Stronghold Protocol contributors"
-    ],
+    "authors": ["@YuriRestia (GitHub PR #70, the seed of these strings)", "the Stronghold Protocol contributors"],
     "credits": "Game texts (data/i18n/en.json): the official EN client data (© Hypergryph / Yostar) via ArknightsAssets/ArknightsGamedata.",
     "complete": true
   },

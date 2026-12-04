@@ -22,7 +22,10 @@ export function createWindUpLookahead({ views, woundUp, castStart }) {
   const upCast = new Map();
   const rates = new Map();
   function onUpcoming(e, t) {
-    if (e[0] === 'skill') { upSkill.set(e[1], !!e[2]); return; }
+    if (e[0] === 'skill') {
+      upSkill.set(e[1], !!e[2]);
+      return;
+    }
     if (e[0] === 'cast') {
       upCast.set(e[1], { slot: e[2] | 0, t });
       if (e.length > 4 && !woundUp.has(e)) {

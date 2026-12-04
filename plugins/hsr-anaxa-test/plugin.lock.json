@@ -133,13 +133,9 @@
         "emoji_5": 3.333,
         "Attack": 0.733
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.2
-        ]
+        "Attack": [0.2]
       },
       "bounds": {
         "x": -145.1,

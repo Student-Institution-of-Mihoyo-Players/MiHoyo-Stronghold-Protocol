@@ -138,13 +138,9 @@
         "Attack": 0.733,
         "Skill": 1.3
       },
-      "events": [
-        "OnAttack"
-      ],
+      "events": ["OnAttack"],
       "hits": {
-        "Attack": [
-          0.267
-        ]
+        "Attack": [0.267]
       },
       "bounds": {
         "x": -176,

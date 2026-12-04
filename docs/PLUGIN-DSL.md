@@ -7,12 +7,17 @@ Vanilla matches never touch these files. Data plugins attach battle specs under 
 ## 1. Spec Shape
 
 ```json
-{ "dsl": 1,
+{
+  "dsl": 1,
   "pluginId": "my-plugin",
   "budget": 8000,
   "skill": { "kind": "duration", "mods": { "atkPct": { "bb": "atk" } } },
-  "talents": [ { "when": "battleStart", "do": [ { "dp": { "amount": 1, "fx": false } } ] } ],
-  "meta": { "key": "effect:my-plugin:income", "on": [ { "when": "income", "if": { "round": 3 }, "do": [ { "funds": { "amount": 15, "setIncome": true } } ] } ] } }
+  "talents": [{ "when": "battleStart", "do": [{ "dp": { "amount": 1, "fx": false } }] }],
+  "meta": {
+    "key": "effect:my-plugin:income",
+    "on": [{ "when": "income", "if": { "round": 3 }, "do": [{ "funds": { "amount": 15, "setIncome": true } }] }]
+  }
+}
 ```
 
 - `dsl` must be `1`.
@@ -67,6 +72,7 @@ Each `meta.on` entry supports `when`: `roundStart`, `income`, `buy`, `sell`, `re
 ## 7. OfficialParity Examples
 
 Verified bit-for-bit in tests against official kits (without modifying vanilla kits):
+
 - **Duration**: Earthspirit (+ATK% over default 25s).
 - **Ammo**: Insider default skill (`ammo` + `batMod` + `taunt: -1` + ranged priority).
 - **Talent Trigger**: Texas S2 (Sword Rain: +DP + Fx -> 2× Arts damage + Stun, opening talent +1 DP silent, `targeting.rangeGrid: "skill"`, `noRangeExtend: true`).
@@ -87,10 +93,11 @@ Attach combat specs under compact operator `kit.dsl` (`permissions: ["data.add",
 Data plugins may declare `trait: { "desc": "...", "dsl": "data/trait.json", "translations": { "en": "..." } }` (or inline object / `kit.dsl.trait`, never both; forms inherit unless `forms.normal.trait` / `forms.elite.trait` overrides; `schemas/operator-trait.schema.json`). Existing operators only need `{ "op": 1, "charId": "char_4145_ulpia", "trait": { … } }` with `data.add`, `data.patch`, `dsl`; add `"overrides": ["trait:char_4145_ulpia"]` to replace rather than stack atop official Garrison Attributes (`[ASSUMED]`).
 
 ```json
-{ "dsl": 1, "meta": { "on": [
-  { "when": "gain", "do": [{ "gainItem": { "item": "chess_item_3_07_e_a", "count": 1 } }] }
-] } }
+{
+  "dsl": 1,
+  "meta": { "on": [{ "when": "gain", "do": [{ "gainItem": { "item": "chess_item_3_07_e_a", "count": 1 } }] }] }
+}
 ```
 
-- **Prep Triggers**: `gain` (per obtained copy; not Promotion output), `deploy` (Bench/temp-Bench -> board only), plus `roundStart`, `buy`, `sell` (fires once per sold piece's form `[ASSUMED]`), `merge`, `levelUp`, `battleResult` (once per held character prioritizing Elite). Suzuran / *SERVER_GAIN* respects forced-trigger Investor multipliers cleanly (`gainItem.count`: `1..64` `[ASSUMED]`).
+- **Prep Triggers**: `gain` (per obtained copy; not Promotion output), `deploy` (Bench/temp-Bench -> board only), plus `roundStart`, `buy`, `sell` (fires once per sold piece's form `[ASSUMED]`), `merge`, `levelUp`, `battleResult` (once per held character prioritizing Elite). Suzuran / _SERVER_GAIN_ respects forced-trigger Investor multipliers cleanly (`gainItem.count`: `1..64` `[ASSUMED]`).
 - **`elementBurst` & Per-Battle Caps**: supports `element` (`neural`, `erosion`, `burn`, `apoptosis`, `necrosis`), `targetOnField`, `selfOnField`, and `layers.bond: "selfActive"` with `maxPerBattle` (`1..1000000` `[ASSUMED]`; Thief/Theresa bonus stacks outside node cap, capped globally at `999`). `[ASSUMED]` Battles deploying units with stack-granting combat Traits simulate server-side from `BattleSpec` even when `SP_VERIFY=off`. Cross-plugin references validate against sibling plugin folders via `check --strict`.
