@@ -61,6 +61,20 @@ for (const kind of ['directory', 'empty', 'missing', 'file']) {
   });
 }
 
+test('default setup check ignores installed plugin media', async (t) => {
+  const { root, put } = await fixture(t, 'file');
+  put('plugins/hsr-march-test/plugin.lock.json', '{}');
+  // A call to the legacy downloader must fail loudly, even if its output changes.
+  put('tools/assets/march7.mjs', "throw new Error('unexpected March media check');");
+  const result = spawnSync(process.execPath, [path.join(root, 'tools/setup.mjs'), '--check'], {
+    cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, NO_COLOR: '1' },
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /三月七插件素材|unexpected March media check/);
+  assert.equal(fs.existsSync(path.join(root, 'plugins/hsr-march-test/assets')), false);
+});
+
 for (const [script, flags] of [['setup', ['--check', '--no-local', '--no-scenes']], ['doctor', ['--port', '0', '--host', '127.0.0.1']]]) {
   test(`${script} CLI warns when manifest files are directories`, async (t) => {
     const { root, put } = await fixture(t, 'directory');

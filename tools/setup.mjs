@@ -10,7 +10,7 @@
 //   4. Game data (data/*.json, committed) present and parseable.
 //   5. Art/audio (tools/fetch-assets.mjs, ~720 MB into public/assets, resumable, mirror fallback) when public/assets
 //      is missing or data/assets.json lists files that are not on disk. A failure is a warning: the game still runs
-//      with fallback visuals and the next run resumes. March 7th plugin media is installed from a release ZIP.
+//      with fallback visuals and the next run resumes. Plugin media is installed only when explicitly requested.
 //   6. Optional: official board/UI art from a locally installed Arknights client (Windows native install, CrossOver
 //      bottle or PlayCover on macOS, or --game <dir>) with tools/local-extract/extract.py in a project-local Python
 //      venv (.venv-extract), then the board tile crops (tools/crop-board-atlas.mjs → tiles.json). Asked once on a
@@ -32,7 +32,7 @@
 // Options:
 //   --check          report only, change nothing (exit 1 when something essential is missing)
 //   --offline        same read-only checks as --check; --no-network is an alias
-//   --no-assets      skip art/audio and optional plugin asset downloads
+//   --no-assets      skip art/audio downloads
 //   --plugin-assets <zip|dir>  install hash-verified first-party plugin media from a local ZIP, <id>=<zip>, or directory of *-assets.zip (repeatable)
 //   --refresh-index  re-download needed official tables (otherwise existing tables are reused)
 //   --asset-source=M direct (default) or mirror (opt-in; no public-IP lookup)
@@ -934,7 +934,7 @@ async function main() {
     let r = run(npm.cmd, [...npm.pre, 'ci', '--no-audit', '--no-fund'], { shell: npm.shell });
     if (!r.ok) {
       log(c.warn('  npm ci 失败，改用 npm install …'));
-      r = run(npm.cmd, [...npm.pre, 'install', '--no-audit', '--no-fund'], { shell: npm.shell });
+      run(npm.cmd, [...npm.pre, 'install', '--no-audit', '--no-fund'], { shell: npm.shell });
     }
     deps = checkDeps();
   }
@@ -976,13 +976,11 @@ async function main() {
     else add('warn', '美术/音频 public/assets', `缺 ${assets.missing}/${assets.total} 个文件 → 重新运行 setup 续传`);
   }
 
-  const handledPluginAssets = new Set();
   if (opts.pluginAssets.length) {
     try {
       const { resolvePluginAssetInputs, setupPluginAssets } = await import('./assets/plugin-assets.mjs');
       const jobs = resolvePluginAssetInputs(ROOT, opts.pluginAssets);
       for (const job of jobs) {
-        handledPluginAssets.add(job.id);
         const label = `插件素材 ${job.id}`;
         try {
           const state = setupPluginAssets(ROOT, { id: job.id, archive: job.archive, check: opts.check });
@@ -996,18 +994,6 @@ async function main() {
     } catch (error) {
       add(opts.check ? 'warn' : 'err', '插件素材', `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
       if (!opts.check) fatal = true;
-    }
-  }
-
-  if (opts.assets && !handledPluginAssets.has('hsr-march-test') && fs.existsSync(path.join(ROOT, 'plugins/hsr-march-test/plugin.lock.json'))) {
-    const label = '三月七插件素材';
-    try {
-      const { setupMarch7 } = await import('./assets/march7.mjs');
-      const state = await setupMarch7(ROOT, { check: opts.check });
-      if (state === 'missing') add('warn', label, '缺少素材 → 重新运行 npm run setup');
-      else add('ok', label, state === 'installed' ? '已从 ZIP 安装' : '已安装');
-    } catch (error) {
-      add('warn', label, `${error.message} → npm run setup -- --plugin-assets <ZIP|目录>`);
     }
   }
 
