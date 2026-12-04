@@ -1018,7 +1018,8 @@ continue to use 第二期下半; this change adds no version-specific authoring 
 | `public/js/content.js` | the page's copy of the room's content set: downloaded, checked, handed to `data.js` and the battle runner, `room.contentReady` |
 
 **Switching** (`room.setPlugins { plugins: [{ id, settings? }] }`). Before a match, the host can use **Enable all room plugins**
-in the Plugins panel to turn on every available room switch in one request. This keeps existing settings and leaves
+in the Plugins panel to turn on every available room switch in one request. Once all available switches are on,
+the same button reads **Disable all room plugins** and clears the room's plugin selection in one click. Enabling keeps existing settings and leaves
 conflict and dependency checks to the server, just like a single switch. The host chooses plugins by id. The server adds what
 they require (shown as 「自动」), orders them (`shared/plugins/order.js`) and splits them by class: the cosmetic ones, and
 a content plugin's own `assets`, form the room's visual set `vs`; the content ones form its content set. `settings` are

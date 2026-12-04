@@ -129,6 +129,7 @@ export function PluginPanel({ open, room, myId, onClose }) {
   const version = roomVersion(room);
   const enableable = offered.filter(p => !f.on.has(p.id) && pluginSupportsVersion(p, version)
     && (p.class === 'cosmetic' || p.compatible !== false)).map(p => p.id);
+  const allEnabled = f.count > 0 && enableable.length === 0;
   // a plugin the room has that the catalogue no longer offers (removed, skipped, another scope now) still shows, by its
   // id: its switch only turns it off
   const rows = [...offered, ...f.plugins.filter((p) => !offered.some((o) => o.id === p.id)).map((p) => ({ id: p.id, version: p.version, missing: true }))];
@@ -149,7 +150,7 @@ export function PluginPanel({ open, room, myId, onClose }) {
     }
   };
   const toggle = (id, on) => send(nextChoice(f.chosen, id, on, offeredIds), id);
-  const enableAll = () => send([...f.chosen.filter(id => offeredIds.has(id)), ...enableable], 'enable-all');
+  const toggleAll = () => send(allEnabled ? [] : [...f.chosen.filter(id => offeredIds.has(id)), ...enableable], 'toggle-all');
   // the room's mode (room.setMode, DESIGN §32.6)
   const pickMode = async (modeId) => {
     if (inFlight.current || !f.editable) return;
@@ -179,7 +180,8 @@ export function PluginPanel({ open, room, myId, onClose }) {
       ${installed && cat.status === 'failed' && !rows.length ? html`<p class="set-hint is-warn">${t('无法读取插件列表')}</p>` : null}
       ${(!installed || cat.status === 'ready') && !rows.length ? html`<p class="set-hint">${t('本服务器没有可在房间中使用的插件')}</p>` : null}
       ${f.editable && offeredIds?.size ? html`<${Button} size="sm" data-testid="plugin-enable-all"
-        disabled=${!!busy || !enableable.length} onClick=${enableAll}>${t('启用所有房间插件')}<//>` : null}
+        disabled=${!!busy || (!allEnabled && !enableable.length)} onClick=${toggleAll}>
+        ${allEnabled ? t('禁用所有房间插件') : t('启用所有房间插件')}<//>` : null}
       ${rows.length ? html`<ul class="plugpanel__list">
         ${rows.map((p) => {
           const on = f.on.has(p.id);
