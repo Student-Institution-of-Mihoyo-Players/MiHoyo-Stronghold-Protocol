@@ -14,14 +14,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('#892 static: the pen view hides the bond strip and effects column with visibility after the fade', () => {
   const css = readFileSync(new URL('../../public/css/screens/game.css', import.meta.url), 'utf8');
-  const rule = css.match(/\.gm\.is-pen \.gm__bonds, \.gm\.is-pen \.gm__effects \{([^}]*)\}/);
+  const rule = css.match(/\.gm\.is-pen \.gm__bonds,\s*\.gm\.is-pen \.gm__effects\s*\{([^}]*)\}/);
   assert.ok(rule, 'the pen rule exists');
   assert.match(rule[1], /visibility: hidden/);
   assert.match(rule[1], /pointer-events: none/);
   assert.match(rule[1], /visibility 0s linear var\(--t-med\)/, 'visibility flips only after the fade');
   assert.match(
     css,
-    /\.gm__bonds, \.gm__effects \{ transition: opacity var\(--t-med\) var\(--ease-out\), visibility 0s linear 0s; \}/,
+    /\.gm__bonds,\s*\.gm__effects\s*\{\s*transition:\s*opacity var\(--t-med\) var\(--ease-out\),\s*visibility 0s linear 0s;\s*\}/,
     'and comes back at once when the pen closes',
   );
 });

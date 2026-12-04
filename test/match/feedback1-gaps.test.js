@@ -419,7 +419,7 @@ test('match behavior is documented in META, DATA and CHANGELOG', () => {
   const doc = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
   assert.match(
     doc('docs/DATA.md'),
-    /\| `bondIds` \| `\["lateranoShip"\]` \(潘格尼尼\) \/ `\[\]` \|/,
+    /\|\s*`bondIds`\s*\|\s*`\["lateranoShip"\]` \(潘格尼尼\) \/ `\[\]`\s*\|/,
     'DATA.md bands.json bondIds',
   );
   const META = doc('docs/META.md');
