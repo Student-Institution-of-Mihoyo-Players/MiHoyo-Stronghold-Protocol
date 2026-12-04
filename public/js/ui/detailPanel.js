@@ -48,7 +48,7 @@ import { equipmentCapacity } from '../../../shared/itemRules.js';
 import { attackRangeGrid } from '../../../shared/loadoutRecord.js';
 import { SKILL_SUMMON_START_DEPLOY } from '../../../shared/constants.js';
 import { moduleBadge, fullTraitText } from './loadoutModel.js';
-import { t, tc, N_ } from '../../../shared/i18n.js';
+import { t, tc, N_, getLang } from '../../../shared/i18n.js';
 import { morphSlotPolicy } from '../../../shared/plugins/rules.js';
 import { audio } from '../audio.js';
 import { tokenVariantFor } from './gameLogic/loadout.js';
@@ -207,6 +207,36 @@ function Section({ title, micro, children, class: cls }) {
   </section>`;
 }
 
+function ChimeraDetail({ chimera }) {
+  const en = getLang().startsWith('en');
+  const name = en ? chimera.nameEn || chimera.name : chimera.name;
+  const description = en ? chimera.descriptionEn || chimera.description : chimera.description;
+  const battle = chimera.battle || {};
+  const effect = battle.effect || {};
+  const radius = battle.area?.radius;
+  const area = battle.area?.shape === 'square' && Number.isFinite(radius)
+    ? `${2 * radius + 1}×${2 * radius + 1}` : Number.isFinite(radius) ? t('半径 {n} 格', { n: radius }) : null;
+  const stats = [
+    [t('施放间隔'), Number.isFinite(battle.cadence) ? `${battle.cadence}s` : null],
+    [t('持续时间'), Number.isFinite(effect.duration) ? `${effect.duration}s` : null],
+    [t('作用范围'), area],
+    [t('效果数值'), Number.isFinite(effect.value) ? `${effect.kind === 'buff' && effect.value > 0 ? '+' : ''}${effect.value}${effect.stat === 'aspd' ? ` ${t('攻击速度')}` : effect.stat ? ` ${effect.stat}` : ''}` : null],
+  ].filter(([, value]) => value != null);
+  return html`
+    <div class="dhead dhead--chimera">
+      <div class="dhead__art dhead__art--chimera"><${Img} src=${chimera.visual?.spriteKey ? uiUrl(data.get('assets'), `${chimera.visual.spriteKey}/0`) : null} /></div>
+      <div class="dhead__info">
+        <div class="dhead__chips"><span class="dtag-kind">${t('奇美拉')}</span></div>
+        <h3 class="dhead__name">${name}</h3>
+        ${chimera.nameEn && !en ? html`<span class="dhead__en">${chimera.nameEn}</span>` : null}
+      </div>
+    </div>
+    ${stats.length ? html`<div class="dstats dstats--chimera">${stats.map(([label, value]) => html`<div class="dstat" key=${label}>
+      <span class="dstat__k">${label}</span><span class="dstat__v">${value}</span></div>`)}</div>` : null}
+    ${description ? html`<${Section} title=${t('技能')} micro="SKILL"><p class="dtext">${description}</p><//>` : null}
+    <p class="dhint"><${Icon} name="info" />${t('再次点击商店卡片领取')}</p>`;
+}
+
 const isOffIn = (off, bondId) => !!(off && typeof off.has === 'function' && off.has(bondId));
 
 /**
@@ -354,7 +384,7 @@ export function GarrisonBlock({ garrison, m, piece = null }) {
       <span class="dgarrison__k">${t('特质')}</span>
       <span class="dgarrison__type">
         <${Img} src=${uiUrl(m, `garrisonTypeIcon/${garrisonTypeIconKey(garrison)}`)} class="dgarrison__icon" />
-        ${garrison.eventTypeDesc || ''}
+        ${garrison.eventTypeDesc ? t(garrison.eventTypeDesc) : ''}
       </span>
     </div>
     <${RichText} as="p" text=${garrisonText(garrison, piece)} class="dgarrison__text" />
@@ -783,6 +813,8 @@ function DeviceDetail({ device, snapHp = null, live = null }) {
  */
 export function resolveDetail(target, pieces, { priv = null, backups = data.get('backups') } = {}) {
   if (!target) return null;
+  if (target.kind === 'chimera') return target.chimera && typeof target.chimera === 'object'
+    ? { type: 'chimera', chimera: target.chimera } : null;
   // a special terrain tile (issue #184): the screen resolved the stage's own numbers already (gameLogic.terrainInfo)
   if (target.kind === 'terrain') return target.terrain && typeof target.terrain === 'object' ? { type: 'terrain', terrain: target.terrain } : null;
   // a stage device (#228): the screen resolved the device's stage entry (gameLogic.deviceInfo / deviceTipAt); in a battle
@@ -929,6 +961,7 @@ export function DetailPanel({ detail, editable, snapHp, onClose, onSell, onDestr
         bonds=${bonds} offBonds=${offBonds} loadout=${loadout} onBond=${onBond} live=${liveNow} hint=${detail.hint || null} unitItems=${detail.unitItems || null} unitItemProgress=${detail.unitItemProgress || null}
         standIn=${detail.standIn || null} diy=${detail.diy || null} cultOpts=${detail.cultOpts || { ops }} morphMode=${morphMode} onUnequip=${onUnequip} />` : null}
       ${detail.type === 'item' ? html`<${ItemDetail} item=${detail.item} progress=${detail.progress || detail.piece?.progress} piece=${detail.piece} editable=${editable} onDestroy=${destroyIt} offBonds=${offBonds} morphMode=${morphMode} unequipAllowed=${unequipAllowed} />` : null}
+      ${detail.type === 'chimera' ? html`<${ChimeraDetail} chimera=${detail.chimera} />` : null}
       ${detail.type === 'enemy' ? html`<${EnemyDetail} enemy=${detail.enemy} snapHp=${snapHp} count=${detail.count} live=${liveNow} />` : null}
       ${detail.type === 'token' ? html`<${TokenDetail} token=${detail.token} piece=${detail.piece} ownerId=${detail.ownerId ?? null} skin=${detail.skin ?? null} snapHp=${snapHp} live=${liveNow} />` : null}
       ${detail.type === 'terrain' ? html`<${TerrainDetail} terrain=${detail.terrain} />` : null}

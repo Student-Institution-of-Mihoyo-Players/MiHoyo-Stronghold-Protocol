@@ -30,7 +30,7 @@ const REQUIRED = ['tools/plugin.mjs', 'test/helpers/battleHarness.js', 'schemas/
   'plugins/hsr-mydei/data/operator.json', 'plugins/hsr-mydei/i18n/en.json',
   'plugins/currency-protocol/modules/bonds/grand-restaurant/bond.json', 'plugins/currency-protocol/modules/bonds/counter/bond.json',
   'plugins/currency-protocol/i18n/en.json',
-  'plugins/currency-protocol/modules/bonds/chimera-garden/README.md', 'plugins/currency-protocol/modules/bonds/chimera-garden/bond.json',
+  'plugins/currency-protocol/modules/bonds/beast-garden/README.md', 'plugins/currency-protocol/modules/bonds/beast-garden/bond.json',
   'plugins/currency-protocol/modules/bonds/damage-over-time/bond.json',
   'plugins/currency-protocol/modules/bonds/area-attack/bond.json',
   'plugins/currency-protocol/modules/bonds/guard/bond.json',

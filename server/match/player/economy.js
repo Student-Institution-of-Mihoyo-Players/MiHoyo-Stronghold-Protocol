@@ -10,6 +10,7 @@ import { freeSlot } from '../board.js';
 import { computeBonds } from '../bondsMeta.js';
 import { OK, fail } from './common.js';
 import { syncCommand } from '../bandCommands.js';
+import { claimGarden, drawGardenOverlays, gardenEntries } from '../beastGarden.js';
 
 export class PlayerEconomy {
   addFunds(n, { reason = '' } = {}) {
@@ -112,6 +113,7 @@ export class PlayerEconomy {
     this.shop.slots = slots;
     this.shop.layout = { chess: nChess, item: nItem };
     this._applyBondRefresh(fresh, nChess);
+    drawGardenOverlays(this, { rolled: true });
     for (const s of slots) if (s) s.frozen = this.shop.frozen;
     this.dirty();
   }
@@ -221,6 +223,7 @@ export class PlayerEconomy {
   buy(slotIdx) {
     const g = this._gate(); if (g) return g;
     if (!Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= this.shop.slots.length) return fail(ERR.BAD_TARGET);
+    if (gardenEntries(this.gd).some(({ bondId }) => this.gardens[bondId]?.overlays[slotIdx])) return fail(ERR.BAD_TARGET);
     const slot = this.shop.slots[slotIdx];
     if (!slot) return fail(ERR.BAD_TARGET);
     if (slot.sold) return fail(ERR.SOLD_OUT);
@@ -254,6 +257,11 @@ export class PlayerEconomy {
     this._afterSpend(price, 'buy');
     this.recompute();
     return OK;
+  }
+
+  claimChimera(bondId, slot) {
+    const g = this._gate(); if (g) return g;
+    return claimGarden(this, bondId, slot) ? OK : fail(ERR.BAD_TARGET);
   }
 
   refresh() {

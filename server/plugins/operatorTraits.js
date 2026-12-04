@@ -8,7 +8,7 @@ import { ELEMENTS } from '../sim/constants.js';
 
 const runtime = new URL('../../public/js/battle/operatorTraits.js', import.meta.url);
 export const operatorTraitRuntimeDigest = () => createHash('sha256').update(fs.readFileSync(runtime)).digest('hex');
-export const TRAIT_EVENTS = Object.freeze(['gain', 'deploy', 'roundStart', 'buy', 'sell', 'merge', 'levelUp', 'battleResult']);
+export const TRAIT_EVENTS = Object.freeze(['gain', 'deploy', 'roundStart', 'buy', 'buySelf', 'sell', 'merge', 'levelUp', 'battleResult']);
 export const TRAIT_SURFACE = Object.freeze([
   'record.operator.trait.dsl', 'record.operator.overrides.trait', 'dsl.trait.on',
   'dsl.trigger.elementBurst', 'dsl.condition.element', 'dsl.condition.targetOnField', 'dsl.condition.selfOnField',
@@ -156,7 +156,11 @@ export function expandTraitRecords(data, records, options, expand) {
         const elite = which === 'elite';
         const id = `garrison_x_${pluginId.replace(/-/g, '_')}_${createHash('sha256').update(r.charId + which).digest('hex').slice(0, 16)}`;
         if (out.garrisons[id]) fail('trait', 'duplicate operator trait', 'PLUGIN_RECORD_EXISTS');
-        out.garrisons[id] = { garrisonId: id, effectKey: 'NONE', eventType: tr.spec.meta?.on?.some(e => e.when === 'gain') ? 'SERVER_GAIN' : 'NONE', bb: {}, bbStr: {}, desc: tr.desc, descRaw: tr.desc,
+        const gainEntries = (tr.spec.meta?.on ?? []).filter(e => e.when === 'gain');
+        const stacksOnGain = gainEntries.some(e => e.do?.some(action => action.layers));
+        out.garrisons[id] = { garrisonId: id, effectKey: 'NONE', eventType: gainEntries.length ? 'SERVER_GAIN' : 'NONE',
+          ...(stacksOnGain ? { eventTypeDesc: '单次叠加', eventTypeIcon: 'icon_bond' } : {}),
+          bb: {}, bbStr: {}, desc: tr.desc, descRaw: tr.desc,
           operatorTrait: { pluginId, charId: r.charId, elite, spec: tr.spec, translations: tr.translations, runtime: operatorTraitRuntimeDigest() } };
         for (const c of Object.values(out.chess)) if (c.charId === r.charId && c.isGolden === elite) {
           // [ASSUMED] Replaces mode garrisons only, never the class/module trait or combat talents.

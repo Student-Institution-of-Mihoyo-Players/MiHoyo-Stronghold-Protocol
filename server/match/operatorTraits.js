@@ -38,7 +38,7 @@ export function operatorTraitLayerAllowance(player, gd) {
 export const requiresTraitLayerAuthority = (spec, gd) => spec?.flags?.layerGainsEnabled !== false
   && (spec?.players ?? []).some(p => operatorTraitLayerAllowance(p, gd).size > 0);
 
-const EVENTS = { onTraitGain: 'gain', onTraitDeploy: 'deploy', onRoundStart: 'roundStart', onBuy: 'buy', onSold: 'sell',
+const EVENTS = { onTraitGain: 'gain', onTraitDeploy: 'deploy', onRoundStart: 'roundStart', onBuy: 'buy', onBuySelf: 'buySelf', onSold: 'sell',
   onMerge: 'merge', onLevelUp: 'levelUp', onBattleResult: 'battleResult' };
 
 export function operatorTraitHandler(tr, hook) {
@@ -56,9 +56,9 @@ export function dispatchOperatorTraits(dispatcher, ps, hook, ev) {
   if (!EVENTS[hook] || !ps.alive) return;
   const table = traitsOf(ps.gd);
   if (!table.length) return;
-  // [ASSUMED] Gain/deploy concern only that copy. Other hooks run once per owned character;
+  // [ASSUMED] Gain/deploy and buySelf concern only that copy. Other hooks run once per owned character;
   // an elite copy takes precedence. A self-sale uses the removed copy's form once. Bench/temp count as owned.
-  const pieces = hook === 'onTraitGain' || hook === 'onTraitDeploy' ? [ev.piece] : ps.allChess();
+  const pieces = hook === 'onTraitGain' || hook === 'onTraitDeploy' || hook === 'onBuySelf' ? [ev.piece] : ps.allChess();
   const holders = new Map();
   for (const piece of pieces) {
     if (piece?.kind !== 'chess') continue;
@@ -76,4 +76,5 @@ export function dispatchOperatorTraits(dispatcher, ps, hook, ev) {
     const key = `trait:${g.garrisonId}`;
     dispatcher._call(ps, key, operatorTraitHandler(tr, hook), hook, { kind: 'garrison', key, piece: holder.piece, garrison: g }, ev);
   }
+  if (hook === 'onBuy' && ev?.piece?.kind === 'chess') dispatchOperatorTraits(dispatcher, ps, 'onBuySelf', ev);
 }

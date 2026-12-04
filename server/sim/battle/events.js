@@ -118,6 +118,9 @@ export class BattleEvents {
       // `killed` above counts every counted knock-out (runtime splits / summons too) and may exceed `total`.
       resolved: this.resolved,
     };
+    if (this.chimeraAgents?.length) snap.chimeras = this.chimeraAgents.filter((a) => a.ready)
+      .map((a) => [a.key, a.ownerId, a.visual, Math.round(a.x * 100) / 100, Math.round(a.y * 100) / 100,
+        !!a.path, a.path?.[0]?.[1] - a.x, a.path?.[0]?.[0] - a.y]);
     if (this._blackHoleFields?.length) {
       this._blackHoleFields = this._blackHoleFields.filter((field) => field[5] > this.time);
       if (this._blackHoleFields.length) snap.blackHoles = this._blackHoleFields.map((field) => field.slice());
