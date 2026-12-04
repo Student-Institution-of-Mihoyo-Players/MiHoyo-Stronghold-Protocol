@@ -126,6 +126,9 @@ export function PluginPanel({ open, room, myId, onClose }) {
   const uiList = installed ? uiPluginEntries(cat.plugins) : [];
   const offered = installed ? roomPlugins(cat.plugins) : [];
   const offeredIds = cat.status === 'ready' ? new Set(offered.map((p) => p.id)) : null;
+  const version = roomVersion(room);
+  const enableable = offered.filter(p => !f.on.has(p.id) && pluginSupportsVersion(p, version)
+    && (p.class === 'cosmetic' || p.compatible !== false)).map(p => p.id);
   // a plugin the room has that the catalogue no longer offers (removed, skipped, another scope now) still shows, by its
   // id: its switch only turns it off
   const rows = [...offered, ...f.plugins.filter((p) => !offered.some((o) => o.id === p.id)).map((p) => ({ id: p.id, version: p.version, missing: true }))];
@@ -146,6 +149,7 @@ export function PluginPanel({ open, room, myId, onClose }) {
     }
   };
   const toggle = (id, on) => send(nextChoice(f.chosen, id, on, offeredIds), id);
+  const enableAll = () => send([...f.chosen.filter(id => offeredIds.has(id)), ...enableable], 'enable-all');
   // the room's mode (room.setMode, DESIGN §32.6)
   const pickMode = async (modeId) => {
     if (inFlight.current || !f.editable) return;
@@ -174,17 +178,18 @@ export function PluginPanel({ open, room, myId, onClose }) {
       ${installed && cat.status === 'loading' && !rows.length ? html`<p class="set-hint">${t('正在读取插件列表…')}</p>` : null}
       ${installed && cat.status === 'failed' && !rows.length ? html`<p class="set-hint is-warn">${t('无法读取插件列表')}</p>` : null}
       ${(!installed || cat.status === 'ready') && !rows.length ? html`<p class="set-hint">${t('本服务器没有可在房间中使用的插件')}</p>` : null}
+      ${f.editable && offeredIds?.size ? html`<${Button} size="sm" data-testid="plugin-enable-all"
+        disabled=${!!busy || !enableable.length} onClick=${enableAll}>${t('启用所有房间插件')}<//>` : null}
       ${rows.length ? html`<ul class="plugpanel__list">
         ${rows.map((p) => {
           const on = f.on.has(p.id);
           const auto = f.auto.has(p.id);
           const content = ['content','script','trusted'].includes(p.class || classOf(p.id));
           // a gameplay plugin made for other game versions is refused (PLUGIN_INCOMPATIBLE): its switch only turns it off
-          const versionBlocked = content && !pluginSupportsVersion({ ...p, class: p.class || classOf(p.id) }, roomVersion(room));
-          const blocked = content && ((p.compatible === false) || versionBlocked) && !on;
+          const versionBlocked = content && !pluginSupportsVersion({ ...p, class: p.class || classOf(p.id) }, version);
           return html`<li key=${p.id} class=${cx('plugrow', on && 'is-on', content && 'is-content')} data-plugin=${p.id}>
             <button type="button" role="switch" aria-checked=${on ? 'true' : 'false'} class=${cx('set-toggle plugrow__switch', on && 'is-on')}
-              disabled=${!f.editable || !!busy || (p.missing && !on) || (auto && on && !p.missing) || blocked} aria-label=${pluginName(p)}
+              disabled=${!f.editable || !!busy || (!on && !enableable.includes(p.id)) || (auto && on && !p.missing)} aria-label=${pluginName(p)}
               onClick=${() => toggle(p.id, !on)}><i></i><span>${on ? tc('toggle', '开启') : tc('toggle', '关闭')}</span></button>
             <div class="plugrow__body">
               <div class="plugrow__name"><b>${pluginName(p)}</b>${p.version ? html`<span class="num t-dim">v${p.version}</span>` : null}

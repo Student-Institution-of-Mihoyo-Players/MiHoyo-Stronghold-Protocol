@@ -14,6 +14,12 @@ test('room settings form changes both clients content compositions', { skip: !en
     class: 'content', scope: ['room'], permissions: ['data.patch'], data: ['p.json'],
     settings: { defense: { type: 'number', min: 0, max: 1, step: 0.1, default: 0.1, label: 'DEF' } } },
   { 'p.json': { patch: 1, ops: [['bb','base_def'],['buffs',0,'bb','base_def']].map(p => ({ op:'set', file:'bonds', id:'deputShip', path:p, value:{ $setting:'defense' } })) } });
+  for (const id of ['extra-one', 'extra-two', 'regulation-only']) {
+    writePlugin(path.join(tmp, id), { manifest: 2, name: id, version: '1.0.0', app: '*', api: 1,
+      class: 'content', scope: ['room'], permissions: ['data.patch'], data: ['p.json'],
+      ...(id === 'regulation-only' ? { versions: ['act3autochess@V3_1'] } : {}) },
+    { 'p.json': { patch: 1, ops: [] } });
+  }
   const { startServer } = await import('../../server/index.js');
   const srv = await startServer({ port:0, host:'127.0.0.1', quiet:true, pluginsDir:tmp, assetIndex:false });
   const P = (await import('puppeteer-core')).default;
@@ -38,5 +44,13 @@ test('room settings form changes both clients content compositions', { skip: !en
     await guest.click('[data-testid="plugin-tag"]');
     await guest.page.waitForSelector(selector);
     assert.equal(await guest.page.$eval(selector, e => e.disabled), true);
+    const bulk = '[data-testid="plugin-enable-all"]';
+    assert.equal(await guest.page.$(bulk), null);
+    await host.click(bulk);
+    await guest.page.waitForSelector('[data-plugin="extra-two"] [aria-checked="true"]');
+    const plugins = await guest.page.evaluate(() => globalThis.__SP__.store.get().room.content.plugins);
+    assert.deepEqual(plugins.map(p => p.id).sort(), ['extra-one', 'extra-two', 'settings-test']);
+    assert.equal(plugins.find(p => p.id === 'settings-test').settings.defense, 0.4);
+    assert.equal(await host.page.$eval(bulk, el => el.disabled), true);
   } finally { await host.close(); await guest.close(); await srv.close(); fs.rmSync(tmp, { recursive:true, force:true }); }
 });

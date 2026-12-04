@@ -1017,7 +1017,9 @@ continue to use 第二期下半; this change adds no version-specific authoring 
 | `server/match/host/` | the match hosts: `index.js` (one worker or child process per `cs`, the watchdog, the limits), `entry.js` (inside the worker: the bytes checked against `cs`, the data installed before the match code is imported), `proxy.js` (the lobby's room.match for a hosted match: Promise answers) |
 | `public/js/content.js` | the page's copy of the room's content set: downloaded, checked, handed to `data.js` and the battle runner, `room.contentReady` |
 
-**Switching** (`room.setPlugins { plugins: [{ id, settings? }] }`). The host chooses plugins by id. The server adds what
+**Switching** (`room.setPlugins { plugins: [{ id, settings? }] }`). Before a match, the host can use **Enable all room plugins**
+in the Plugins panel to turn on every available room switch in one request. This keeps existing settings and leaves
+conflict and dependency checks to the server, just like a single switch. The host chooses plugins by id. The server adds what
 they require (shown as 「自动」), orders them (`shared/plugins/order.js`) and splits them by class: the cosmetic ones, and
 a content plugin's own `assets`, form the room's visual set `vs`; the content ones form its content set. `settings` are
 normalised by the manifest's declared settings (§3) and are part of `cs`. Refused, with the room unchanged:
