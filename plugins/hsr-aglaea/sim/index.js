@@ -1,41 +1,112 @@
+const TOKEN = 'token_x_hsr_aglaea_garmentmaker';
 const SPEED = 'plugin:hsr-aglaea:weave-speed';
-const SLASH = 'plugin:hsr-aglaea:garmentmaker';
+const THREAD = 'plugin:hsr-aglaea:thread';
+const PLUS = [[0, 0], [0, 1], [1, 0], [0, -1], [-1, 0]];
+const FORWARD = { RIGHT: [0, 1], UP: [1, 0], LEFT: [0, -1], DOWN: [-1, 0] };
 
-function clearThread(thread) {
-  thread.target = null;
-  thread.stacks = 0;
-  thread.pair = 0;
+function resetPair(state) {
+  state.pair = 0;
+  state.ready = false;
 }
 
-function cutThread(battle, unit) {
-  clearThread(unit.mem.aglaea);
-  battle.removeBuff(unit, SPEED);
+function markedInReach(battle, sprite, target) {
+  return target && battle.enemiesInKeys(sprite.rangeKeys, sprite, sprite.profile).includes(target);
 }
 
 function weave(battle, unit, target, hit) {
-  const thread = unit.mem.aglaea;
-  // The attack loop aggregates body hits after HP settlement, then reports splash,
-  // chains and any extra targets separately. Only its first body target can weave.
-  if (hit.kind !== 'main' || hit.attackId === thread.lastAttack || !unit.alive) return;
-  thread.lastAttack = hit.attackId;
-  if (thread.target && thread.target !== target) {
-    cutThread(battle, unit);
+  const state = unit.mem.aglaea;
+  if (!unit.alive || hit.kind !== 'main' || state.lastAttack === hit.attackId) return;
+  state.lastAttack = hit.attackId;
+  const continuing = state.target === target;
+  if (!continuing) {
+    state.target = null;
+    resetPair(state);
   }
   if (hit.dealt <= 0 || !target.alive || target.side !== 'enemy') return;
-  const continuing = thread.target === target;
-  thread.target = target;
-  if (continuing) thread.stacks = Math.min(6, thread.stacks + 1);
-  battle.addBuff(unit, {
-    key: SPEED, duration: 3, mods: { aspd: 6 * thread.stacks },
-    onExpire() { clearThread(thread); },
-  });
-  if (!continuing || !unit.skill.active) return;
-  thread.pair++;
-  if (thread.pair < 2) return;
-  thread.pair = 0;
-  battle.fx('plugin', { x: target.x, y: target.y, id: target.id, skill: SLASH });
-  battle.dealDamage({ source: unit, target, type: 'arts', amount: unit.s.atk * 0.5,
-    isSkill: true, isAttack: false, tags: ['skill', 'aglaea:garmentmaker'] });
+  if (!continuing) battle.fx('sandChainsCharged', { x: target.x, y: target.y, from: unit.id, to: target.id });
+  state.target = target;
+  battle.addBuff(unit, { key: THREAD, duration: 3, onExpire() {
+    state.target = null;
+    resetPair(state);
+  } });
+  if (!continuing || !unit.skill.active || !state.sprite?.alive || state.ready) return;
+  if (++state.pair === 2) {
+    state.ready = !!markedInReach(battle, state.sprite, target);
+    state.pair = 0;
+  }
+}
+
+function spriteKit(owner, state) {
+  let jointSwing = false;
+  let markedAtStart = null;
+  return {
+    trait: { onEachHit(battle, sprite, victim, hit) {
+      if (jointSwing && hit.kind === 'main') {
+        jointSwing = false;
+        // Attack-turn cast, same display tuple as castSlot. The ordinary swing already settled.
+        battle._ev(['cast', sprite.id, 0, 0, 0.55]);
+      }
+      if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || state.stacks >= 4) return;
+      state.stacks++;
+      const boost = { key: SPEED, mods: { aspd: state.stacks * 6 } };
+      battle.addBuff(sprite, boost);
+      if (owner.skill.active) battle.addBuff(owner, boost);
+    } },
+    install(battle, sprite) {
+      battle.on('beforeAttack', ctx => {
+        if (ctx.attacker.id !== sprite.id) return;
+        const marked = markedInReach(battle, sprite, state.target);
+        markedAtStart = state.target?.id;
+        if (marked) ctx.targets = [state.target];
+        const joint = marked && state.ready && owner.skill.active;
+        jointSwing = joint;
+        ctx.profile.dmgType = joint ? 'arts' : 'phys';
+        ctx.profile.atkScale = owner.s.atk * (joint ? 0.60 : 0.35) / Math.max(1, sprite.s.atk);
+        if (joint) {
+          resetPair(state);
+          battle.fx('plugin', { x: state.target.x, y: state.target.y, id: state.target.id,
+            skill: 'plugin:hsr-aglaea:garmentmaker' });
+        }
+      }, { owner: sprite });
+    },
+  };
+}
+
+function summon(battle, unit) {
+  const state = unit.mem.aglaea;
+  if (!unit.alive || state.sprite?.alive || state.retry) return;
+  const [dr, dc] = FORWARD[unit.dir];
+  const targets = battle.enemiesInKeys(unit.rangeKeys, unit, unit.profile);
+  const candidates = [];
+  for (const [r, c] of [[dr, dc], [dc, -dr], [-dc, dr], [-dr, -dc]]) {
+    const row = unit.tileR + r, col = unit.tileC + c;
+    if (battle.isReservedTile(row, col) || !battle.grid.canStand(row, col, { ranged: false })) continue;
+    const foes = battle.unitsInGrid({ x: col, y: row, dir: unit.dir, side: 'ally' }, PLUS);
+    candidates.push({ row, col, shared: foes.some(e => targets.includes(e)) });
+  }
+  const tile = candidates.find(t => t.shared) || candidates[0];
+  if (tile) {
+    state.sprite = battle.spawnToken(unit, TOKEN, tile.row, tile.col, {
+      def: {
+        name: '衣匠 · Garmentmaker', position: 'MELEE', rangeGrid: PLUS, attackKind: 'melee', canHitFly: false,
+        spine: 'char_x_hsr_aglaea_garmentmaker', avatar: 'char_x_hsr_aglaea_garmentmaker',
+        stats: { maxHp: unit.base.maxHp * 0.45, def: unit.base.def * 0.60, atk: unit.s.atk * 0.35,
+          blockCnt: 0, bat: 1.2, aspd: 100 },
+      },
+      kit: spriteKit(unit, state),
+    });
+  }
+  if (state.sprite) {
+    battle.fx('sandChainsCharged', { x: unit.x, y: unit.y, from: unit.id, to: state.sprite.id });
+  } else {
+    const ticket = {};
+    state.retry = ticket;
+    battle.after(1, () => {
+      if (state.retry !== ticket) return;
+      state.retry = null;
+      summon(battle, unit);
+    }, { owner: unit });
+  }
 }
 
 export default function setup(sp) {
@@ -43,12 +114,36 @@ export default function setup(sp) {
     trait: { onEachHit: weave },
     skill: {
       kind: 'duration', allyTargets: false,
-      onEnd({ unit }) { unit.mem.aglaea.pair = 0; },
+      onStart({ battle, unit }) {
+        summon(battle, unit);
+        battle.addBuff(unit, { key: SPEED, mods: { aspd: 6 * unit.mem.aglaea.stacks } });
+      },
+      onEnd({ battle, unit }) {
+        resetPair(unit.mem.aglaea);
+        battle.removeBuff(unit, SPEED);
+      },
     },
     install(battle, unit) {
-      const thread = unit.mem.aglaea = { target: null, stacks: 0, pair: 0, lastAttack: 0 };
+      const state = unit.mem.aglaea = { sprite: null, target: null, retry: null, stacks: 0, lastAttack: 0 };
+      resetPair(state);
+      battle.on('deploy', ({ unit: arrived, move }) => {
+        if (arrived.id === unit.id && !move) summon(battle, unit);
+      }, { owner: unit });
       battle.on('death', ({ unit: departed }) => {
-        if (departed === unit || departed === thread.target) cutThread(battle, unit);
+        if (departed === state.target || departed.id === unit.id) {
+          state.target = null;
+          resetPair(state);
+        }
+        if (departed.id === unit.id) {
+          state.retry = null;
+          if (state.sprite?.alive) battle.retreat(state.sprite, { permanent: true });
+        }
+        if (departed.id === state.sprite?.id) {
+          state.sprite = null;
+          state.stacks = 0;
+          resetPair(state);
+          battle.removeBuff(unit, SPEED);
+        }
       }, { owner: unit });
     },
   }));

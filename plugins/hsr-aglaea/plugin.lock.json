@@ -1,12 +1,12 @@
 {
   "lock": 1,
   "id": "hsr-aglaea",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generator": "tools/plugin.mjs pack",
   "files": {
     "README.md": {
-      "sha256": "00fe985ddddab9bb082498acf4aac0de363bab13d32d3ba6a3ebd799fe583253",
-      "bytes": 1848
+      "sha256": "b97cf0130c11078beb2ff1345a484e62a118ade86f6379d3c88fb73a5ad6ecec",
+      "bytes": 2509
     },
     "assets/art/aglaea/avatar.png": {
       "sha256": "6930f984632e211c31e944021c00e1e4a5339939387aa89067ac18645bcf316b",
@@ -33,36 +33,52 @@
       "bytes": 271214
     },
     "assets/spine/aglaea/1402.skel": {
-      "sha256": "5968811f875a2fec735113b2eb8db57b183b3f9cbc7eb6245c20b1d8c71951db",
-      "bytes": 194149
+      "sha256": "0b7af4f9beb93921412da4d9db77d990d7a286862494d682f7f3789ab13c7ab0",
+      "bytes": 194232
     },
     "assets/spine/aglaea/rapier.png": {
       "sha256": "84ebb4c340001098c9914328a84526dc7ba0b97dc106d5ef8f9ce8eafc5e214a",
       "bytes": 175
     },
+    "assets/spine/garmentmaker/avatar.png": {
+      "sha256": "6460d3542b92f95f373a31e6adb4ca09aaa446cee2fe741182c003b81c4efbbe",
+      "bytes": 19656
+    },
+    "assets/spine/garmentmaker/puppet.atlas": {
+      "sha256": "43bbabcd66088760dafa729929e167423cbdc8912bd34aad1192d7c10812d17d",
+      "bytes": 448
+    },
+    "assets/spine/garmentmaker/puppet.png": {
+      "sha256": "f465c3432c90b6b31293b1c39c8d802cc23f160c6655ade79cacf913f0299203",
+      "bytes": 442304
+    },
+    "assets/spine/garmentmaker/puppet.skel": {
+      "sha256": "51ec8e2e5001be57f2e98a7f124d19214c41e541e1c137dd65074d71315d64b1",
+      "bytes": 2891
+    },
     "data/operator.json": {
-      "sha256": "a217c1193c7a910020998b7413b0c5eb34874f945cb522f91793dfc5d015f8ca",
-      "bytes": 1781
+      "sha256": "6b0c13bcbd5c5fab9da58d846a44e6c8d7250a4d75c75d5f15d26de6c42393f0",
+      "bytes": 1973
     },
     "fx/garmentmaker.png": {
       "sha256": "c152a865f725ba08d68573a5b5f863507d9b579c85a4fc83969ccb9178bf9074",
       "bytes": 5841
     },
     "i18n/en.json": {
-      "sha256": "099e541adea2ddf97d086601490371f344637274fd52cfcf53c8aafc56254fef",
-      "bytes": 3135
+      "sha256": "907f5299c9cae651a96839611224e4e84c6fb62a9de38cdb4bea06b1761db028",
+      "bytes": 4299
     },
     "plugin.json": {
-      "sha256": "08694677e90cafffe707097e06dea60b4aa2882e9fc42f0af09897f54b08c5e9",
-      "bytes": 3250
+      "sha256": "0fbe079eef833e6f0bc36df59b087f408402a32e8d07967a449db36f59b65756",
+      "bytes": 3638
     },
     "sim/index.js": {
-      "sha256": "f747c77b410ddcbf6bd361ac73a099fe45d1915b34a5152415541a38411782c5",
-      "bytes": 2004
+      "sha256": "2b40905c421fea884a453147c388222e9d0431c2ad959284b8030c561194efbd",
+      "bytes": 5783
     },
     "test/aglaea.test.js": {
-      "sha256": "31de19e0fe24dbb032dc0c164cfbecd911f325f4700f8b20d2b30203ca592efd",
-      "bytes": 5275
+      "sha256": "7ff5068befbc97dec0e82396b379c44878431976932fc3fc64337d1cb176f2a7",
+      "bytes": 7159
     },
     "voice/cn/attack.mp3": {
       "sha256": "dc639e173cd40e9e10fb52a6b37758e6da8187ac8a242b7edc1beb9cb348ced7",
@@ -179,10 +195,10 @@
   },
   "spine": {
     "assets/spine/aglaea/1402.skel": {
-      "sha256": "5968811f875a2fec735113b2eb8db57b183b3f9cbc7eb6245c20b1d8c71951db",
+      "sha256": "0b7af4f9beb93921412da4d9db77d990d7a286862494d682f7f3789ab13c7ab0",
       "anims": {
         "idle": "Idle",
-        "deploy": "Idle",
+        "deploy": "Start",
         "attack": {
           "begin": null,
           "loop": "Attack",
@@ -236,6 +252,7 @@
         "Attack": 0.44,
         "Skill_1_Loop": 0.44,
         "Skill_1_Begin": 0.55,
+        "Start": 0.55,
         "Die": 0.5
       },
       "events": [
@@ -254,6 +271,78 @@
         "y": 0,
         "width": 243.182,
         "height": 384.908
+      }
+    },
+    "assets/spine/garmentmaker/puppet.skel": {
+      "sha256": "51ec8e2e5001be57f2e98a7f124d19214c41e541e1c137dd65074d71315d64b1",
+      "anims": {
+        "idle": "Idle",
+        "deploy": "Start",
+        "attack": {
+          "begin": null,
+          "loop": "Attack",
+          "end": null
+        },
+        "attackDown": null,
+        "skill": {
+          "begin": null,
+          "loop": "Skill_1_Loop",
+          "end": null,
+          "index": 0,
+          "idle": null
+        },
+        "die": "Die",
+        "move": null,
+        "stun": null,
+        "skills": {
+          "0": {
+            "begin": null,
+            "loop": "Skill_1_Loop",
+            "end": null,
+            "index": 0,
+            "idle": null
+          },
+          "1": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 1,
+            "idle": null
+          },
+          "2": {
+            "begin": null,
+            "loop": "Attack",
+            "end": null,
+            "via": "attack",
+            "index": 2,
+            "idle": null
+          }
+        }
+      },
+      "animations": {
+        "Start": 0.6,
+        "Idle": 1.6,
+        "Attack": 0.48,
+        "Skill_1_Loop": 0.55,
+        "Die": 0.45
+      },
+      "events": [
+        "OnAttack"
+      ],
+      "hits": {
+        "Attack": [
+          0.2
+        ],
+        "Skill_1_Loop": [
+          0.22
+        ]
+      },
+      "bounds": {
+        "x": -130,
+        "y": 0,
+        "width": 276,
+        "height": 326
       }
     }
   }

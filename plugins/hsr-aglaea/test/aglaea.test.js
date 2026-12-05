@@ -32,69 +32,102 @@ test('both shop forms use the approved stats, ground attacks, bonds and default 
   assert.deepEqual(set.data.bonds.bond_x_currency_protocol_combo.thresholds, [1]);
 });
 
-test('only effective primary attacks advance once, cap at six, and switching or timing out resets', options, () => {
-  const h = arena(true), u = h.unit('normal'), partner = h.unit('elite');
-  const a = h.spawn(dummy, { pos: [10, 9] }), b = h.spawn(dummy, { pos: [11, 9] });
-  u.profile.hits = 2;
-  h.b.addBuff(a, { key: 'shield', shield: 10000 });
-  h.b.forceAttack(u, [a, b]);
-  assert.equal(u.mem.aglaea.target, null);
-  h.b.removeBuff(a, 'shield');
-  for (let i = 0; i < 9; i++) {
-    h.b.forceAttack(u, [a, b]);
-    assert.equal(u.s.aspd, 100 + 6 * Math.min(i, 6));
-    assert.equal(partner.s.aspd, 100);
-  }
-  h.b.forceAttack(u, [b]);
-  assert.equal(u.s.aspd, 100);
-  h.b.forceAttack(u, [b]);
-  h.run(2.9);
-  assert.equal(u.s.aspd, 106);
-  h.run(0.1);
-  assert.equal(u.s.aspd, 100);
-  assert.equal(u.mem.aglaea.target, null);
-});
-
-test('in-range skill opens on SP, pairs persist only during the cast, extra damage applies RES once', options, () => {
-  const h = arena(), u = h.unit('normal');
-  h.run(9);
-  assert.equal(u.skill.active, false);
+test('the independent, zero-block Garmentmaker accelerates on marked hits and survives a change of thread', options, () => {
+  const h = arena(), u = h.unit('normal'), g = u.mem.aglaea.sprite;
+  assert.ok(g?.alive && g.kind === 'token');
+  assert.deepEqual([g.tileR, g.tileC, g.base.blockCnt, g.base.maxHp, g.base.def], [10, 6, 0, 819, 177]);
   const e = h.spawn(dummy, { pos: [10, 6] });
-  h.runUntil(() => u.skill.active, 2);
-  assert.ok(u.skill.active);
-  h.runUntil(() => u.mem.aglaea.target === e, 2);
-  assert.equal(u.mem.aglaea.target, e);
-  const hits = [];
-  h.b.on('damageApplied', (c) => hits.push([c.dmg.type, c.hpRemoved]));
-  h.b.forceAttack(u, [e]);
-  h.b.forceAttack(u, [e]);
-  assert.deepEqual(hits, [['phys', 465], ['phys', 465], ['arts', 186]]);
-  assert.equal(u.s.aspd, 112);
-  assert.equal(u.mem.aglaea.pair, 0);
-  h.b.forceAttack(u, [e]);
-  assert.equal(u.mem.aglaea.pair, 1);
-  h.runUntil(() => !u.skill.active, 9);
-  assert.equal(u.mem.aglaea.pair, 0);
-  assert.ok(h.eventsOf('fx').some(ev => ev.includes('plugin')));
-});
-
-test('killing the marked enemy grants charger DP, and withdrawal clears speed on redeployment', options, () => {
-  const h = arena(), u = h.unit('normal'), e = h.spawn(dummy, { pos: [10, 9] });
-  h.b.forceAttack(u, [e]);
-  h.b.forceAttack(u, [e]);
-  assert.equal(u.s.aspd, 106);
+  h.runUntil(() => g.stats.attacks > 0 && u.stats.attacks > 0, 3);
+  assert.ok(g.stats.attacks && u.stats.attacks);
+  h.b.addBuff(e, { key: 'shield', shield: 100000 });
+  const stacks = u.mem.aglaea.stacks;
+  h.b.forceAttack(g, [e]);
+  assert.equal(u.mem.aglaea.stacks, stacks);
+  h.b.removeBuff(e, 'shield');
+  for (let i = 0; i < 5; i++) h.b.forceAttack(g, [e]);
+  assert.deepEqual([g.s.aspd, u.s.aspd], [124, 100]);
+  const other = h.spawn(dummy, { pos: [11, 4] });
+  h.b.forceAttack(u, [other]);
+  assert.equal(u.mem.aglaea.target.id, other.id);
+  assert.equal(g.s.aspd, 124);
   e.hp = 1;
   const dp = u.player.dp;
-  h.b.forceAttack(u, [e]);
+  h.b.forceAttack(g, [e]);
+  assert.equal(u.player.dp, dp);
+  other.hp = 1;
+  h.b.forceAttack(u, [other]);
   assert.equal(u.player.dp, dp + 1);
+});
+
+test('a lethal sprite hit gains a stack before losing the thread and never grants charger DP', options, () => {
+  const h = arena(), u = h.unit('normal'), g = u.mem.aglaea.sprite;
+  const e = h.spawn(dummy, { pos: [10, 6] });
+  h.b.forceAttack(u, [e]);
+  e.hp = 1;
+  const dp = u.player.dp;
+  h.b.forceAttack(g, [e]);
   assert.equal(u.mem.aglaea.target, null);
-  const next = h.spawn(dummy, { pos: [10, 9] });
-  h.b.forceAttack(u, [next]);
-  h.b.forceAttack(u, [next]);
-  h.b.retreat(u);
-  assert.ok(h.b.redeploy(u, { free: true }));
-  h.b.forceAttack(u, [next]);
+  assert.equal(g.s.aspd, 106);
+  assert.equal(u.player.dp, dp);
+});
+
+test('joint attacks replace one scheduled sprite strike, share speed, and end with the stance', options, () => {
+  const h = arena(), u = h.unit('normal'), state = u.mem.aglaea, g = state.sprite;
+  const e = h.spawn(dummy, { pos: [10, 6] });
+  h.runUntil(() => u.skill.active, 12);
+  assert.ok(u.skill.active);
+  assert.equal(u.s.aspd, g.s.aspd);
+  h.b.forceAttack(u, [e]);
+  h.b.forceAttack(u, [e]);
+  assert.ok(state.ready);
+  const hits = [];
+  h.b.on('damageApplied', c => hits.push([c.dmg.type, c.hpRemoved]));
+  h.b.forceAttack(g, [e]);
+  h.b.forceAttack(g, [e]);
+  assert.deepEqual(hits.map(h => h[0]), ['arts', 'phys']);
+  assert.ok(Math.abs(hits[0][1] - 465 * 0.6 * 0.8) < 1);
+  h.runUntil(() => !u.skill.active, 9);
   assert.equal(u.s.aspd, 100);
+  assert.equal(state.ready, false);
+});
+
+test('the sprite returns on the next skill after defeat and leaves with its owner', options, () => {
+  const h = arena(), u = h.unit('normal'), state = u.mem.aglaea;
+  const first = state.sprite;
+  h.b.retreat(first, { permanent: true });
+  h.run(4);
+  assert.equal(state.sprite, null);
+  h.spawn(dummy, { pos: [10, 6] });
+  h.runUntil(() => u.skill.active, 12);
+  const second = state.sprite;
+  assert.ok(second.alive && second.id !== first.id);
+  h.b.retreat(u);
+  assert.equal(second.alive, false);
+  assert.ok(h.b.redeploy(u, { free: true }));
+  assert.ok(state.sprite?.alive);
+  assert.equal(state.stacks, 0);
+});
+
+test('an occupied cross retries once a tile opens, and a pending pair expires with its thread', options, () => {
+  const h = arena(), u = h.unit('normal'), state = u.mem.aglaea;
+  h.b.retreat(u);
+  const devices = [[10, 6], [11, 5], [9, 5], [10, 4]].map(([r, c]) =>
+    h.b.spawnDevice('crate', r, c));
+  assert.ok(h.b.redeploy(u, { free: true }));
+  h.run(1.1);
+  assert.equal(state.sprite, null);
+  h.b.retreat(devices[1], { permanent: true });
+  h.run(1);
+  assert.deepEqual([state.sprite.tileR, state.sprite.tileC], [11, 5]);
+  const e = h.spawn(dummy, { pos: [10, 5] });
+  h.runUntil(() => u.skill.active, 14);
+  for (let i = 0; i < 3; i++) h.b.forceAttack(u, [e]);
+  assert.ok(state.ready);
+  u.atkCd = 10;
+  state.sprite.atkCd = 10;
+  h.run(3.1);
+  assert.equal(state.target, null);
+  assert.equal(state.ready, false);
 });
 
 test('locked model, artwork, skill effect and four voice banks resolve', options, () => {
@@ -110,6 +143,14 @@ test('locked model, artwork, skill effect and four voice banks resolve', options
   const model = lock.spine[spine.front.skel];
   assert.deepEqual(model.hits.Attack, [0.2]);
   assert.ok(model.anims.idle && model.anims.skill.loop && model.anims.die && model.bounds.height > 0);
+  const summon = assets.chars.char_x_hsr_aglaea_garmentmaker.spine.front;
+  const puppet = lock.spine[summon.skel];
+  assert.deepEqual(puppet.hits.Attack, [0.2]);
+  assert.deepEqual(puppet.hits.Skill_1_Loop, [0.22]);
+  assert.deepEqual(puppet.animations, { Start: 0.6, Idle: 1.6, Attack: 0.48, Skill_1_Loop: 0.55, Die: 0.45 });
+  for (const path of [summon.skel, summon.atlas, ...summon.textures]) {
+    assert.equal(file(path).length, lock.files[path].bytes);
+  }
   for (const bank of ['voice', 'voiceJp', 'voiceEn', 'voiceKr']) {
     for (const slot of ['select', 'place', 'start', 'attack', 'skill1', 'die', 'resultThree', 'resultFour']) {
       const path = assets.audio[bank][char][slot];
