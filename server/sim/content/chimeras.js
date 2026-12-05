@@ -45,6 +45,7 @@ function route(grid, from, goal) {
     if (tileKey(r, c) === end) {
       const path = [];
       let k = end;
+      // loop-cap: each predecessor was visited once on the finite board.
       while (k !== start) { const [y, x] = k.split(',').map(Number); path.push([y, x]); k = prev.get(k); }
       return path.reverse();
     }
@@ -152,6 +153,7 @@ function roamGoal(battle, agent) {
     (visibleStop(battle.grid, r, c) ? visible : obscured).push([r, c]);
   }
   for (const choices of [visible, obscured]) {
+    // loop-cap: one candidate is removed on every iteration.
     while (choices.length) {
       // Cosmetic travel uses its own sequence and never advances the battle's gameplay RNG.
       agent.roamSeed = (Math.imul(agent.roamSeed, 1664525) + 1013904223) >>> 0;
@@ -187,6 +189,7 @@ function tick(battle, agent, dt) {
     agent.nextRoamAt = battle.time + agent.spec.idleRoam.pause;
   }
   let budget = Math.max(0, Math.min(8, Number(agent.spec.moveSpeed) || 2)) * dt;
+  // loop-cap: each completed step removes one entry from the finite path.
   while (agent.path?.length && budget > 0) {
     const [r, c] = agent.path[0];
     if (!canEnter(battle.grid, r, c)) { agent.path = null; break; }

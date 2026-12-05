@@ -5,6 +5,7 @@ import { clone, object, problem } from '../../shared/plugins/dataUtils.js';
 import { canonicalJson } from '../../shared/plugins/identity.js';
 import { validateDsl } from '../sim/content/dsl/validate.js';
 import { ELEMENTS } from '../sim/constants.js';
+import { N_ } from '../../shared/i18n.js';
 
 const runtime = new URL('../../public/js/battle/operatorTraits.js', import.meta.url);
 export const operatorTraitRuntimeDigest = () => createHash('sha256').update(fs.readFileSync(runtime)).digest('hex');
@@ -159,7 +160,7 @@ export function expandTraitRecords(data, records, options, expand) {
         const gainEntries = (tr.spec.meta?.on ?? []).filter(e => e.when === 'gain');
         const stacksOnGain = gainEntries.some(e => e.do?.some(action => action.layers));
         out.garrisons[id] = { garrisonId: id, effectKey: 'NONE', eventType: gainEntries.length ? 'SERVER_GAIN' : 'NONE',
-          ...(stacksOnGain ? { eventTypeDesc: '单次叠加', eventTypeIcon: 'icon_bond' } : {}),
+          ...(stacksOnGain ? { eventTypeDesc: N_('单次叠加'), eventTypeIcon: 'icon_bond' } : {}),
           bb: {}, bbStr: {}, desc: tr.desc, descRaw: tr.desc,
           operatorTrait: { pluginId, charId: r.charId, elite, spec: tr.spec, translations: tr.translations, runtime: operatorTraitRuntimeDigest() } };
         for (const c of Object.values(out.chess)) if (c.charId === r.charId && c.isGolden === elite) {

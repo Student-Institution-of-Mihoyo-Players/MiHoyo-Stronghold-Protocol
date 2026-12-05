@@ -156,6 +156,7 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `record.operator.talentMods` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.talents` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.trait` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
+| `record.operator.traitBase` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.origin` | stable | 0.3.1 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.art` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
 | `record.operator.nationId` | stable | 0.3.0 | `shared/plugins/recordsSchema.js#RECORD_SCHEMA` |
@@ -599,6 +600,7 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `dsl.trait.meta.deploy` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.roundStart` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.buy` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
+| `dsl.trait.meta.buySelf` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.sell` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.merge` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.levelUp` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |

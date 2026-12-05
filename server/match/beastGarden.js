@@ -38,6 +38,7 @@ export function drawGardenOverlays(ps, { rolled = false } = {}) {
       for (const { bondId } of gardenEntries(ps.gd)) {
         const state = gardenState(ps, bondId);
         let limit = 128;
+        // loop-cap: at most 128 automatic claims for this bond.
         while (limit-- > 0) {
           const slot = state.overlays.findIndex(Boolean);
           if (slot < 0 || !claimGarden(ps, bondId, slot)) break;
