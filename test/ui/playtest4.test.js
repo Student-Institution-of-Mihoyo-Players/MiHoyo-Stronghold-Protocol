@@ -257,6 +257,18 @@ describe('7: the detail card shows live stats against the base', () => {
     assert.ok(!textOf(pstats).includes('实时') && !textOf(pstats).includes('开战时'));
   });
 
+  test('the character trait displays Garmentmaker stacks, including zero', async () => {
+    await data.loadAll('chess', 'garrisons', 'assets', 'bonds', 'items');
+    const chess = { ...data.lookup('chess', 'chess_char_1_01_a'), trait: { desc: 'Garmentmaker' } };
+    const card = (traitStacks) => ChessDetail({ chess, piece: null, editable: false, bonds: [], loadout: null, traitStacks });
+    const readout = (blocks) => [...walk(blocks)].find((node) => node.props?.['data-trait-stacks'] === 'garmentmaker-speed');
+    assert.equal(readout(card(null)), undefined);
+    for (const count of [0, 3]) {
+      const blocks = card([[1, 'garmentmaker-speed', count, 4]]);
+      assert.equal(textOf(readout(blocks.filter((block) => block.key === 'trait'))), `衣匠攻速：${count}/4 层`);
+    }
+  });
+
   test('the game screen feeds it: g.unitStats for an own board unit in prep (newest answer only), the local sim in battle', () => {
     const src = read('public/js/screens/game.js');
     assert.match(src, /net\.on\('m\.unitStats'/);
@@ -265,7 +277,8 @@ describe('7: the detail card shows live stats against the base', () => {
     assert.match(src, /battleRunner\.unitStats\(uid, fid\)/);
     assert.match(src, /live=\$\{liveStats\}/);
     const panel = read('public/js/ui/detailPanel.js');
-    assert.match(panel, /useTicker\(detail && \(getter \|\| bondTimers\) \? 250 : 0\)/, 'a getter is re-read 4× a second');
+    assert.match(panel, /useTicker\(detail && \(getter \|\| bondTimers \|\| traitStacks\) \? 250 : 0\)/,
+      'all live detail getters are re-read 4× a second');
     // an own board piece's card opened in prep and left open into the battle turns live (its unit found by uid)
     assert.match(src, /battleRunner\.unitIdOf\(pieceUid, myId, fid\)/);
   });
