@@ -600,7 +600,6 @@ replacement. No route or frozen plugin grammar member is added; the stable surfa
 | `dsl.trait.meta.deploy` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.roundStart` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.buy` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
-| `dsl.trait.meta.buySelf` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.sell` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.merge` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |
 | `dsl.trait.meta.levelUp` | stable | 0.3.1 | `server/plugins/operatorTraits.js#TRAIT_SURFACE` |

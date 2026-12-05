@@ -10,7 +10,7 @@ import { freeSlot } from '../board.js';
 import { computeBonds } from '../bondsMeta.js';
 import { OK, fail } from './common.js';
 import { syncCommand } from '../bandCommands.js';
-import { claimGarden, drawGardenOverlays, gardenEntries } from '../beastGarden.js';
+import { claimGarden, clearGardenRollOverlays, drawGardenOverlays, gardenEntries, resizeGardenOverlays } from '../beastGarden.js';
 
 export class PlayerEconomy {
   addFunds(n, { reason = '' } = {}) {
@@ -206,11 +206,13 @@ export class PlayerEconomy {
     while (items.length < nItem) items.push(null);
     this.shop.slots = [...chess, ...items];
     this.shop.layout = { chess: chess.length, item: items.length };
+    resizeGardenOverlays(this, layout.chess, chess.length, old.length, this.shop.slots.length);
   }
 
   /** Combat start: unfrozen slots are emptied (research 01 A1). */
   clearUnfrozenShop() {
     this.shop.slots = this.shop.slots.map((s) => (s && s.frozen && !s.sold ? s : null));
+    clearGardenRollOverlays(this);
     this.dirty();
   }
 

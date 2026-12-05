@@ -102,7 +102,6 @@
         "deploy",
         "roundStart",
         "buy",
-        "buySelf",
         "sell",
         "merge",
         "levelUp",

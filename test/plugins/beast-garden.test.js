@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { claimGarden, drawGardenOverlays, gardenBattleInput, gardenState, gardenView, syncGardens } from '../../server/match/beastGarden.js';
+import { claimGarden, clearGardenRollOverlays, drawGardenOverlays, gardenBattleInput, gardenState, gardenView, resizeGardenOverlays, syncGardens } from '../../server/match/beastGarden.js';
 import { createRng } from '../../server/sim/rng.js';
 import { installChimeras } from '../../server/sim/content/chimeras.js';
 import { DATA, makeMatch, give, legalTileFor } from '../match/harness.js';
@@ -192,6 +192,45 @@ test('tier-two covers are independent and inventory enters battle only while act
   assert.equal(gardenState(ps, bondId).inventory.talker, 1);
 });
 
+test('a newly earned full-shop pick preserves existing roll covers until every free pick is claimed', () => {
+  const ps = player();
+  ps.bonds[bondId] = { active: true, tier: 2 };
+  drawGardenOverlays(ps, { rolled: true });
+  const state = gardenState(ps, bondId);
+  assert.deepEqual(state.rollOverlays, ['talker', 'talker']);
+  state.overlays[1] = null;
+  state.rollOverlays[1] = null;
+  ps.layers[bondId] = 40;
+  state.firstGranted = true;
+  syncGardens(ps);
+  assert.equal(state.pending, 1);
+  assert.deepEqual(state.overlays, ['talker', 'talker'], 'the reward covers the previously uncovered slot too');
+  assert.equal(claimGarden(ps, bondId, 0), true);
+  assert.equal(state.pending, 0);
+  assert.deepEqual(state.overlays, ['talker', null], 'the untouched roll cover returns');
+  assert.equal(claimGarden(ps, bondId, 0), true);
+  assert.equal(state.inventory.talker, 2);
+});
+
+test('level-up shifts item covers and fills new reward slots; combat clears only unfrozen roll covers', () => {
+  const ps = player();
+  ps.shop.slots = [{ id: 'chess' }, { id: 'item' }];
+  ps.bonds[bondId] = { active: true, tier: 2 };
+  drawGardenOverlays(ps, { rolled: true });
+  const state = gardenState(ps, bondId);
+  state.pending = 1;
+  drawGardenOverlays(ps);
+  ps.shop.slots = [{ id: 'chess' }, null, { id: 'item' }, null];
+  resizeGardenOverlays(ps, 1, 2, 2, 4);
+  assert.deepEqual(state.overlays, ['talker', 'talker', 'talker', 'talker']);
+  assert.deepEqual(state.rollOverlays, ['talker', null, 'talker', null]);
+  assert.equal(claimGarden(ps, bondId, 1), true);
+  assert.deepEqual(state.overlays, ['talker', null, 'talker', null]);
+  ps.shop.slots = [null, null, { id: 'item', frozen: true }, null];
+  clearGardenRollOverlays(ps);
+  assert.deepEqual(state.overlays, [null, null, 'talker', null]);
+});
+
 test('bots claim covers before their ordinary shop logic runs', () => {
   const ps = player();
   ps.isBot = true;
@@ -224,6 +263,12 @@ test('battle companion crosses occupied tiles and applies a refreshable 3x3 buff
   events.tick({ dt: 1 });
   assert.ok(buffs.some(({ unit, buff }) => unit === target && buff.mods.aspd === 10 && buff.refresh === 'replace'));
   assert.equal(battle.chimeraAgents[0].path, null);
+  const agent = battle.chimeraAgents[0];
+  agent.spec = { ...agent.spec, effect: { ...agent.spec.effect, stack: 'independent', maxStacks: 3 } };
+  Object.assign(agent, { path: [], target, nextAt: Infinity, nextSpeechAt: Infinity });
+  events.tick({ dt: 0 });
+  assert.ok(buffs.some(({ unit, buff }) => unit === target && buff.refresh === 'independent' && buff.maxStacks === 3));
+  agent.nextAt = 0;
   target.findBuff = () => ({});
   battle.time = 9.5;
   events.tick({ dt: 0 });
@@ -354,7 +399,9 @@ test('multiple battle companions spawn separately and roam while waiting for the
 test('the field interpolates companion positions between authoritative snapshots', () => {
   const buffer = new SnapshotBuffer({ delay: 0 });
   buffer.push({ fieldId: 'test', t: 0, units: [], chimeras: [['a', 'p1', config.species[0].visual, 2, 2, true, 1, 0]] }, 0);
-  buffer.push({ fieldId: 'test', t: 1, units: [], chimeras: [['a', 'p1', config.species[0].visual, 4, 2, false]] }, 1);
+  buffer.push({ fieldId: 'test', t: 1, units: [], chimeras: [['a', 'p1', null, 4, 2, false, null, null]] }, 1);
   assert.deepEqual(buffer.chimerasAt(0.5).map((c) => [c.x, c.y]), [[3, 2]]);
   assert.deepEqual(buffer.chimerasAt(0.5)[0].heading, [1, 0]);
+  assert.deepEqual(buffer.chimerasAt(1)[0].visual, config.species[0].visual);
+  assert.equal(buffer.chimerasAt(1)[0].heading, null);
 });

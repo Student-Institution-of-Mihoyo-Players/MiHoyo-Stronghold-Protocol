@@ -547,7 +547,7 @@ function useRegFit(clusterRef, on) {
 }
 
 function ChimeraStock({ garden }) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const holdings = Object.entries(garden.inventory || {}).filter(([, count]) => Number.isInteger(count) && count > 0);
   const total = holdings.reduce((sum, [, count]) => sum + count, 0);
   const english = getLang().startsWith('en');
@@ -600,7 +600,7 @@ export function ShopBar({ priv, editable, collapsed, refreshBusy = false, onColl
   const chimeraDescription = (s) => getLang().startsWith('en') ? s.descriptionEn || s.description : s.description;
   const chimeraAt = (i) => gardens.map((g) => ({ garden: g, card: g.overlays?.[i] })).find((x) => x.card);
   const chimeraKey = (i, x) => armKey('g', i, { id: `${x.garden.bondId}:${x.card.id}` });
-  const chimeraCard = (i, x) => html`<button type="button" class=${cx('scard', 'scard--chimera', armed === chimeraKey(i, x) && 'is-armed')} key=${`chimera:${x.garden.bondId}:${i}`}
+  const chimeraCard = (i, x) => html`<button type="button" class=${cx('scard', 'scard--chimera', armed === chimeraKey(i, x) && 'is-armed')} key=${`chimera:${x.garden.bondId}:${i}`} data-shop-slot=${i}
     onClick=${() => {
       const key = chimeraKey(i, x);
       if (armed !== key || !editable) { if (editable) setArmed(key); onDetail(x.card, 'chimera'); return; }

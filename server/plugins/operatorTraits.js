@@ -9,7 +9,7 @@ import { N_ } from '../../shared/i18n.js';
 
 const runtime = new URL('../../public/js/battle/operatorTraits.js', import.meta.url);
 export const operatorTraitRuntimeDigest = () => createHash('sha256').update(fs.readFileSync(runtime)).digest('hex');
-export const TRAIT_EVENTS = Object.freeze(['gain', 'deploy', 'roundStart', 'buy', 'buySelf', 'sell', 'merge', 'levelUp', 'battleResult']);
+export const TRAIT_EVENTS = Object.freeze(['gain', 'deploy', 'roundStart', 'buy', 'sell', 'merge', 'levelUp', 'battleResult']);
 export const TRAIT_SURFACE = Object.freeze([
   'record.operator.trait.dsl', 'record.operator.overrides.trait', 'dsl.trait.on',
   'dsl.trigger.elementBurst', 'dsl.condition.element', 'dsl.condition.targetOnField', 'dsl.condition.selfOnField',

@@ -10,7 +10,9 @@ export function gardenEntries(gd) {
 }
 
 export function gardenState(ps, bondId) {
-  return ps.gardens[bondId] ||= { rewardsGranted: 0, pending: 0, firstGranted: false, inventory: {}, overlays: [] };
+  const state = ps.gardens[bondId] ||= { rewardsGranted: 0, pending: 0, firstGranted: false, inventory: {}, overlays: [], rollOverlays: [] };
+  state.rollOverlays ??= [];
+  return state;
 }
 
 function pickSpecies(config, rng) {
@@ -23,13 +25,16 @@ export function drawGardenOverlays(ps, { rolled = false } = {}) {
   for (const { bondId, config } of gardenEntries(ps.gd)) {
     const state = gardenState(ps, bondId);
     const count = ps.shop.slots.length;
-    if (state.pending > 0) {
-      state.overlays = Array.from({ length: count }, () => pickSpecies(config, ps.m.rngShop));
-    } else if (rolled && (ps.bonds[bondId]?.tier ?? 0) >= (config.overlayTier ?? 2)) {
-      state.overlays = Array.from({ length: count }, () =>
+    if (rolled && (ps.bonds[bondId]?.tier ?? 0) >= (config.overlayTier ?? 2)) {
+      state.rollOverlays = Array.from({ length: count }, () =>
         ps.m.rngShop.chance(config.overlayChance ?? 0) ? pickSpecies(config, ps.m.rngShop) : null);
     } else if (rolled) {
-      state.overlays = Array(count).fill(null);
+      state.rollOverlays = Array(count).fill(null);
+    }
+    if (state.pending > 0) {
+      state.overlays = Array.from({ length: count }, () => pickSpecies(config, ps.m.rngShop));
+    } else if (rolled) {
+      state.overlays = [...state.rollOverlays];
     }
   }
   if ((ps.isBot || ps.autoplay) && !ps._claimingChimeras) {
@@ -53,15 +58,18 @@ export function syncGardens(ps) {
   for (const { bondId, config } of gardenEntries(ps.gd)) {
     const state = gardenState(ps, bondId);
     const earned = Math.floor((ps.layers[bondId] ?? 0) / config.progressGoal);
+    let added = 0;
     if (ps.bonds[bondId]?.active && earned > state.rewardsGranted) {
+      added += earned - state.rewardsGranted;
       state.pending += earned - state.rewardsGranted;
       state.rewardsGranted = earned;
     }
     if (ps.bonds[bondId]?.active && !state.firstGranted) {
       state.firstGranted = true;
       state.pending++;
+      added++;
     }
-    if (state.pending && !state.overlays.some(Boolean)) drawGardenOverlays(ps);
+    if (state.pending && (added || !state.overlays.some(Boolean))) drawGardenOverlays(ps);
   }
 }
 
@@ -75,12 +83,45 @@ export function claimGarden(ps, bondId, slot) {
   if (state.pending > 0) {
     state.pending--;
     if (state.pending) drawGardenOverlays(ps);
-    else state.overlays = Array(ps.shop.slots.length).fill(null);
+    else state.overlays = [...state.rollOverlays];
   } else {
     state.overlays[slot] = null;
+    state.rollOverlays[slot] = null;
   }
   ps.dirty();
   return true;
+}
+
+/** Keep covers aligned when shop level-ups insert chess slots before item slots. */
+export function resizeGardenOverlays(ps, oldChess, newChess, oldCount, count) {
+  for (const { bondId, config } of gardenEntries(ps.gd)) {
+    const state = gardenState(ps, bondId);
+    for (const name of ['overlays', 'rollOverlays']) {
+      const before = state[name];
+      state[name] = [...before.slice(0, oldChess),
+        ...Array(newChess - oldChess).fill(null), ...before.slice(oldChess)];
+      state[name].length = count;
+      for (let i = 0; i < count; i++) state[name][i] ??= null;
+    }
+    if (state.pending) {
+      for (let i = oldChess; i < newChess; i++) state.overlays[i] = pickSpecies(config, ps.m.rngShop);
+      for (let i = oldCount + newChess - oldChess; i < count; i++) {
+        state.overlays[i] = pickSpecies(config, ps.m.rngShop);
+      }
+    }
+  }
+}
+
+/** A combat-start clear removes only roll covers whose underlying cards were cleared. */
+export function clearGardenRollOverlays(ps) {
+  for (const { bondId } of gardenEntries(ps.gd)) {
+    const state = gardenState(ps, bondId);
+    for (let i = 0; i < state.rollOverlays.length; i++) {
+      if (ps.shop.slots[i]) continue;
+      state.rollOverlays[i] = null;
+      if (!state.pending) state.overlays[i] = null;
+    }
+  }
 }
 
 export function gardenView(ps) {

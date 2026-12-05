@@ -109,6 +109,7 @@ function release(battle, agent) {
     if (!inArea(unit, agent.x, agent.y, spec.area)) continue;
     if (effect.kind === 'buff' && effect.duration > 0 && typeof effect.stat === 'string') {
       battle.addBuff(unit, { key, duration: effect.duration, refresh: effect.stack === 'refresh' ? 'replace' : 'independent',
+        maxStacks: effect.stack === 'independent' ? effect.maxStacks ?? 32 : 1,
         mods: { [effect.stat]: effect.value } });
     } else if (effect.kind === 'damage' && effect.value > 0) {
       battle.dealDamage({ source: null, target: unit, amount: effect.value, type: effect.type || 'arts' });

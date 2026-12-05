@@ -69,7 +69,8 @@ function validGarden(g) {
       || e.value <= 0 || e.value > 1000000 || b.speech != null && !validChimeraSpeech(b.speech)
       || b.moveSpeed != null && (!Number.isFinite(b.moveSpeed) || b.moveSpeed <= 0 || b.moveSpeed > 8)) return false;
     if (e.kind === 'buff' && (!MOD_KEYS.includes(e.stat) || !Number.isFinite(e.duration) || e.duration <= 0
-      || e.duration > 120 || !['refresh', 'independent'].includes(e.stack))) return false;
+      || e.duration > 120 || !['refresh', 'independent'].includes(e.stack)
+      || e.maxStacks != null && (e.stack !== 'independent' || !Number.isInteger(e.maxStacks) || e.maxStacks < 1 || e.maxStacks > 32))) return false;
     if (e.kind === 'damage' && !['phys', 'arts', 'true'].includes(e.type)) return false;
   }
   return true;

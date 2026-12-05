@@ -2036,10 +2036,6 @@
     "anchor": "server/plugins/operatorTraits.js#TRAIT_SURFACE"
   },
   {
-    "name": "dsl.trait.meta.buySelf",
-    "anchor": "server/plugins/operatorTraits.js#TRAIT_SURFACE"
-  },
-  {
     "name": "dsl.trait.meta.sell",
     "anchor": "server/plugins/operatorTraits.js#TRAIT_SURFACE"
   },

@@ -47,7 +47,7 @@ import { data } from '../data.js';
 import { equipmentCapacity } from '../../../shared/itemRules.js';
 import { attackRangeGrid } from '../../../shared/loadoutRecord.js';
 import { SKILL_SUMMON_START_DEPLOY } from '../../../shared/constants.js';
-import { moduleBadge, fullTraitText } from './loadoutModel.js';
+import { ATTR_LABEL, moduleBadge, fullTraitText } from './loadoutModel.js';
 import { t, tc, N_, getLang } from '../../../shared/i18n.js';
 import { morphSlotPolicy } from '../../../shared/plugins/rules.js';
 import { audio } from '../audio.js';
@@ -207,7 +207,7 @@ function Section({ title, micro, children, class: cls }) {
   </section>`;
 }
 
-function ChimeraDetail({ chimera }) {
+function ChimeraDetail({ chimera, claimable = false }) {
   const en = getLang().startsWith('en');
   const name = en ? chimera.nameEn || chimera.name : chimera.name;
   const description = en ? chimera.descriptionEn || chimera.description : chimera.description;
@@ -216,11 +216,15 @@ function ChimeraDetail({ chimera }) {
   const radius = battle.area?.radius;
   const area = battle.area?.shape === 'square' && Number.isFinite(radius)
     ? `${2 * radius + 1}×${2 * radius + 1}` : Number.isFinite(radius) ? t('半径 {n} 格', { n: radius }) : null;
+  const statBase = /^(atk|def|hp|res)(?:Flat|Pct|Final|Mul)$/.exec(effect.stat || '')?.[1];
+  const statName = ATTR_LABEL[effect.stat]?.[0] || ({ atk: t('攻击力'), def: t('防御力'), hp: t('生命值'), res: t('法术抗性') })[statBase]
+    || ({ dmgDealtMul: t('伤害'), healingDealtMul: t('治疗'), moveMul: t('移动速度') })[effect.stat] || t('属性');
+  const effectName = effect.kind === 'damage' ? t('伤害') : effect.kind === 'heal' ? t('治疗') : statName;
   const stats = [
     [t('施放间隔'), Number.isFinite(battle.cadence) ? `${battle.cadence}s` : null],
     [t('持续时间'), Number.isFinite(effect.duration) ? `${effect.duration}s` : null],
     [t('作用范围'), area],
-    [t('效果数值'), Number.isFinite(effect.value) ? `${effect.kind === 'buff' && effect.value > 0 ? '+' : ''}${effect.value}${effect.stat === 'aspd' ? ` ${t('攻击速度')}` : effect.stat ? ` ${effect.stat}` : ''}` : null],
+    [t('效果数值'), Number.isFinite(effect.value) ? `${effect.kind === 'buff' && effect.value > 0 ? '+' : ''}${effect.value} ${t(effectName)}` : null],
   ].filter(([, value]) => value != null);
   return html`
     <div class="dhead dhead--chimera">
@@ -234,7 +238,7 @@ function ChimeraDetail({ chimera }) {
     ${stats.length ? html`<div class="dstats dstats--chimera">${stats.map(([label, value]) => html`<div class="dstat" key=${label}>
       <span class="dstat__k">${label}</span><span class="dstat__v">${value}</span></div>`)}</div>` : null}
     ${description ? html`<${Section} title=${t('技能')} micro="SKILL"><p class="dtext">${description}</p><//>` : null}
-    <p class="dhint"><${Icon} name="info" />${t('再次点击商店卡片领取')}</p>`;
+    ${claimable ? html`<p class="dhint"><${Icon} name="info" />${t('再次点击商店卡片领取')}</p>` : null}`;
 }
 
 const isOffIn = (off, bondId) => !!(off && typeof off.has === 'function' && off.has(bondId));
@@ -924,7 +928,7 @@ export function selectVoiceKey(detail) {
  *   (the owner's request of 2026-10-08 「添加一下干员点击上去的语气一样的语音」 lifted 2026-10-03's 「整备阶段不需要干员语音」
  *   for this line only; [ASSUMED] the official prep tap says 选中干员 like the battle's FOCUS_CHAR)
  */
-export function DetailPanel({ detail, editable, snapHp, onClose, onSell, onDestroy, bonds = [], offBonds = null, loadout = null, ops = null, onBond = null, side = 'left', shopOpen = false, live = null, bondTimers = null, voice = false, morphMode = 'official', onUnequip = null, unequipAllowed = false }) {
+export function DetailPanel({ detail, editable, claimable = false, snapHp, onClose, onSell, onDestroy, bonds = [], offBonds = null, loadout = null, ops = null, onBond = null, side = 'left', shopOpen = false, live = null, bondTimers = null, voice = false, morphMode = 'official', onUnequip = null, unequipAllowed = false }) {
   const getter = typeof live === 'function' ? live : null;
   useTicker(detail && (getter || bondTimers) ? 250 : 0);
   // 选中干员 voice (audio.voice 'select'): once per opened operator — the panel stays mounted while the target changes,
@@ -961,7 +965,7 @@ export function DetailPanel({ detail, editable, snapHp, onClose, onSell, onDestr
         bonds=${bonds} offBonds=${offBonds} loadout=${loadout} onBond=${onBond} live=${liveNow} hint=${detail.hint || null} unitItems=${detail.unitItems || null} unitItemProgress=${detail.unitItemProgress || null}
         standIn=${detail.standIn || null} diy=${detail.diy || null} cultOpts=${detail.cultOpts || { ops }} morphMode=${morphMode} onUnequip=${onUnequip} />` : null}
       ${detail.type === 'item' ? html`<${ItemDetail} item=${detail.item} progress=${detail.progress || detail.piece?.progress} piece=${detail.piece} editable=${editable} onDestroy=${destroyIt} offBonds=${offBonds} morphMode=${morphMode} unequipAllowed=${unequipAllowed} />` : null}
-      ${detail.type === 'chimera' ? html`<${ChimeraDetail} chimera=${detail.chimera} />` : null}
+      ${detail.type === 'chimera' ? html`<${ChimeraDetail} chimera=${detail.chimera} claimable=${claimable} />` : null}
       ${detail.type === 'enemy' ? html`<${EnemyDetail} enemy=${detail.enemy} snapHp=${snapHp} count=${detail.count} live=${liveNow} />` : null}
       ${detail.type === 'token' ? html`<${TokenDetail} token=${detail.token} piece=${detail.piece} ownerId=${detail.ownerId ?? null} skin=${detail.skin ?? null} snapHp=${snapHp} live=${liveNow} />` : null}
       ${detail.type === 'terrain' ? html`<${TerrainDetail} terrain=${detail.terrain} />` : null}
