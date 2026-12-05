@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { Client, OUT, hasChrome } from '../e2e/client.mjs';
+import { Client, OUT, hasChrome, sleep } from '../e2e/client.mjs';
+import { NET_DEFAULTS } from '../../server/net.js';
 import { writePlugin } from '../helpers/pluginFixtures.js';
 const enabled = process.env.SP_E2E === '1' && hasChrome();
 
@@ -14,6 +15,12 @@ test('room settings form changes both clients content compositions', { skip: !en
     class: 'content', scope: ['room'], permissions: ['data.patch'], data: ['p.json'],
     settings: { defense: { type: 'number', min: 0, max: 1, step: 0.1, default: 0.1, label: 'DEF' } } },
   { 'p.json': { patch: 1, ops: [['bb','base_def'],['buffs',0,'bb','base_def']].map(p => ({ op:'set', file:'bonds', id:'deputShip', path:p, value:{ $setting:'defense' } })) } });
+  for (const id of ['extra-one', 'extra-two', 'regulation-only']) {
+    writePlugin(path.join(tmp, id), { manifest: 2, name: id, version: '1.0.0', app: '*', api: 1,
+      class: 'content', scope: ['room'], permissions: ['data.patch'], data: ['p.json'],
+      ...(id === 'regulation-only' ? { versions: ['act3autochess@V3_1'] } : {}) },
+    { 'p.json': { patch: 1, ops: [] } });
+  }
   const { startServer } = await import('../../server/index.js');
   const srv = await startServer({ port:0, host:'127.0.0.1', quiet:true, pluginsDir:tmp, assetIndex:false });
   const P = (await import('puppeteer-core')).default;
@@ -38,5 +45,24 @@ test('room settings form changes both clients content compositions', { skip: !en
     await guest.click('[data-testid="plugin-tag"]');
     await guest.page.waitForSelector(selector);
     assert.equal(await guest.page.$eval(selector, e => e.disabled), true);
+    const bulk = '[data-testid="plugin-enable-all"]';
+    const clickBulk = async label => {
+      // Plugin changes share the socket's heavy-request budget with other room settings.
+      await sleep(1000 / NET_DEFAULTS.heavyPerSec);
+      await host.click(bulk, label);
+    };
+    assert.equal(await guest.page.$(bulk), null);
+    await clickBulk('启用所有房间插件');
+    await guest.page.waitForSelector('[data-plugin="extra-two"] [aria-checked="true"]');
+    const plugins = await guest.page.evaluate(() => globalThis.__SP__.store.get().room.content.plugins);
+    assert.deepEqual(plugins.map(p => p.id).sort(), ['extra-one', 'extra-two', 'settings-test']);
+    assert.equal(plugins.find(p => p.id === 'settings-test').settings.defense, 0.4);
+    await clickBulk('禁用所有房间插件');
+    for (const client of [host, guest]) {
+      await client.page.waitForFunction(() => globalThis.__SP__.store.get().room.content.plugins.length === 0);
+      assert.equal(await client.page.$('[data-testid="plugin-panel"] [aria-checked="true"]'), null);
+    }
+    await clickBulk('启用所有房间插件');
+    await guest.page.waitForSelector('[data-plugin="extra-two"] [aria-checked="true"]');
   } finally { await host.close(); await guest.close(); await srv.close(); fs.rmSync(tmp, { recursive:true, force:true }); }
 });

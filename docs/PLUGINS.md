@@ -223,7 +223,10 @@ All current and future first-party plugins use the unified hash-verified tool (`
   caches the verified ZIP in `.cache/plugin-assets/`. The flag is repeatable, accepts `<id>=<zip>` if a ZIP was
   renamed, and accepts a flat directory containing `<id>-<version>-assets.zip` files (unrelated files in the directory
   are ignored; each ZIP contains plugin-relative paths such as `assets/`, `fx/`, `voice/` with no outer wrapper
-  folder). Do not add bespoke per-plugin setup flags or rely on unverified manual `unzip`. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
+  folder). When the exact `<id>-<plugin-version>-assets.zip` is absent, another `<id>-<version>-assets.zip` for that
+  plugin is also accepted (preferring the exact version, then the highest semver version in a directory), still
+  verified against the current lock, and installed with a version-mismatch warning. Do not add bespoke per-plugin setup
+  flags or rely on unverified manual `unzip`. [Release packaging](DEPLOY.md#7-release-packaging-maintainers)
 
 ### Plugin release checklist
 
@@ -1017,7 +1020,10 @@ continue to use 第二期下半; this change adds no version-specific authoring 
 | `server/match/host/` | the match hosts: `index.js` (one worker or child process per `cs`, the watchdog, the limits), `entry.js` (inside the worker: the bytes checked against `cs`, the data installed before the match code is imported), `proxy.js` (the lobby's room.match for a hosted match: Promise answers) |
 | `public/js/content.js` | the page's copy of the room's content set: downloaded, checked, handed to `data.js` and the battle runner, `room.contentReady` |
 
-**Switching** (`room.setPlugins { plugins: [{ id, settings? }] }`). The host chooses plugins by id. The server adds what
+**Switching** (`room.setPlugins { plugins: [{ id, settings? }] }`). Before a match, the host can use **Enable all room plugins**
+in the Plugins panel to turn on every available room switch in one request. Once all available switches are on,
+the same button reads **Disable all room plugins** and clears the room's plugin selection in one click. Enabling keeps existing settings and leaves
+conflict and dependency checks to the server, just like a single switch. The host chooses plugins by id. The server adds what
 they require (shown as 「自动」), orders them (`shared/plugins/order.js`) and splits them by class: the cosmetic ones, and
 a content plugin's own `assets`, form the room's visual set `vs`; the content ones form its content set. `settings` are
 normalised by the manifest's declared settings (§3) and are part of `cs`. Refused, with the room unchanged:

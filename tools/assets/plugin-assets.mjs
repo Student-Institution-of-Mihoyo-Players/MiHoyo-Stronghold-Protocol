@@ -42,10 +42,62 @@ function writeAtomic(file, data) {
   }
 }
 
-function readBounded(file, maxBytes) {
+function readBounded(file, maxBytes, versionInfo = null) {
   const st = fs.statSync(file);
-  if (!st.isFile() || st.size > maxBytes) throw new Error(`Invalid plugin asset archive: ${path.basename(file)}`);
+  if (!st.isFile() || st.size > maxBytes) {
+    const versionNote = versionInfo?.archiveVersion && versionInfo.archiveVersion !== versionInfo.expectedVersion
+      ? ` (version ${versionInfo.archiveVersion}, expected ${versionInfo.expectedVersion})`
+      : '';
+    throw new Error(`Invalid plugin asset archive: ${path.basename(file)}${versionNote}`);
+  }
   return fs.readFileSync(file);
+}
+
+/** Extract `<version>` from `<id>-<version>-assets.zip` when it matches a valid semver string, or `''`. */
+export function parseArchiveVersion(filename, id) {
+  const base = path.basename(String(filename || ''));
+  const prefix = `${id}-`;
+  const suffix = '-assets.zip';
+  if (!base.startsWith(prefix) || !base.endsWith(suffix)) return '';
+  if (base.length <= prefix.length + suffix.length) return '';
+  const version = base.slice(prefix.length, -suffix.length);
+  return validVersion(version) ? version : '';
+}
+
+function compareSemver(a, b) {
+  const parse = (v) => {
+    const dash = v.indexOf('-');
+    const core = (dash === -1 ? v : v.slice(0, dash)).split('.').map(Number);
+    const pre = dash === -1 ? [] : v.slice(dash + 1).split('.');
+    return { core, pre };
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < 3; i++) {
+    if (pa.core[i] !== pb.core[i]) return pa.core[i] - pb.core[i];
+  }
+  if (!pa.pre.length && !pb.pre.length) return 0;
+  if (!pa.pre.length) return 1;
+  if (!pb.pre.length) return -1;
+  const len = Math.max(pa.pre.length, pb.pre.length);
+  for (let i = 0; i < len; i++) {
+    const ia = pa.pre[i];
+    const ib = pb.pre[i];
+    if (ia === undefined) return -1;
+    if (ib === undefined) return 1;
+    const na = /^\d+$/.test(ia) ? Number(ia) : null;
+    const nb = /^\d+$/.test(ib) ? Number(ib) : null;
+    if (na !== null && nb !== null && na !== nb) return na - nb;
+    if (na !== null && nb === null) return -1;
+    if (na === null && nb !== null) return 1;
+    if (ia !== ib) return ia < ib ? -1 : 1;
+  }
+  return 0;
+}
+
+/** Format a human-readable warning when an asset archive's filename version differs from the plugin's version. */
+export function formatVersionMismatchWarning(id, archiveVersion, expectedVersion) {
+  return `${id}: asset pack version (${archiveVersion}) differs from plugin version (${expectedVersion}); verified against ${expectedVersion} lock`;
 }
 
 /** Optional dedicated release lock path relative to root, or '' when the plugin's own plugin.lock.json is authoritative. */
@@ -160,7 +212,7 @@ function missingAssets(spec, localFiles) {
 }
 
 /** Verify every entry in a ZIP matches the plugin's locked media set (count, paths, bytes, sha256). */
-export function verifyPluginAssetArchive(zip, spec) {
+export function verifyPluginAssetArchive(zip, spec, { archiveName = '', archiveVersion = '' } = {}) {
   const entries = readPluginZip(zip, { maxBytes: spec.bytes, maxFiles: spec.maxEntries });
   const seen = new Set();
   const extra = [];
@@ -178,7 +230,11 @@ export function verifyPluginAssetArchive(zip, spec) {
       extra.length ? `unexpected: ${extra.slice(0, 4).join(', ')}${extra.length > 4 ? '…' : ''}` : '',
       mismatch.length ? `sha256 mismatch: ${mismatch.slice(0, 4).join(', ')}${mismatch.length > 4 ? '…' : ''}` : '',
     ].filter(Boolean).join('; ');
-    throw new Error(`${spec.name} does not match ${spec.id}@${spec.version} media lock (${details})`);
+    const label = archiveName || spec.name;
+    const versionNote = archiveVersion && archiveVersion !== spec.version
+      ? ` (version ${archiveVersion}, expected ${spec.version})`
+      : '';
+    throw new Error(`${label}${versionNote} does not match ${spec.id}@${spec.version} media lock (${details})`);
   }
   return entries;
 }
@@ -200,8 +256,14 @@ export function parsePluginAssetArg(raw) {
 function inferSpecForArchive(archive, specs) {
   const base = path.basename(archive);
   const byName = specs.find((s) => s.name === base);
-  if (byName) return byName;
+  if (byName) return { spec: byName, archiveVersion: byName.version };
   if (!specs.length) throw new Error(`No plugins with locked media found under plugins/ for ${base}`);
+  // Relax version matching: accept `<id>-<other-version>-assets.zip` for a known plugin (longest id first).
+  const byLongestId = [...specs].sort((a, b) => b.id.length - a.id.length);
+  for (const spec of byLongestId) {
+    const archiveVersion = parseArchiveVersion(base, spec.id);
+    if (archiveVersion) return { spec, archiveVersion };
+  }
   const maxZipBytes = Math.max(...specs.map((s) => s.zipBytes));
   const maxFiles = Math.max(...specs.map((s) => s.maxEntries));
   const maxBytes = Math.max(...specs.map((s) => s.bytes));
@@ -209,13 +271,28 @@ function inferSpecForArchive(archive, specs) {
   const entries = readPluginZip(zip, { maxBytes, maxFiles });
   const names = new Set(entries.map((e) => e.name));
   const candidates = specs.filter((s) => s.files.size === names.size && [...s.files.keys()].every((k) => names.has(k)));
-  if (candidates.length === 1) return candidates[0];
+  if (candidates.length === 1) return { spec: candidates[0], archiveVersion: '' };
   throw new Error(`Cannot identify plugin for ${base}; name it <id>-<version>-assets.zip or pass <id>=<zip>`);
+}
+
+function findArchiveInDirectory(target, dirFiles, spec) {
+  const exact = path.join(target, spec.name);
+  if (fs.existsSync(exact) && fs.statSync(exact).isFile()) {
+    return { archive: exact, archiveVersion: spec.version };
+  }
+  const alternates = [];
+  for (const file of dirFiles) {
+    const version = parseArchiveVersion(file, spec.id);
+    if (version) alternates.push({ file, version });
+  }
+  if (!alternates.length) return null;
+  alternates.sort((a, b) => compareSemver(b.version, a.version));
+  return { archive: path.join(target, alternates[0].file), archiveVersion: alternates[0].version };
 }
 
 /**
  * Resolve one or more `--plugin-assets` arguments (ZIP paths, `<id>=<zip>`, or directories of `*-assets.zip`)
- * into deduplicated `{ id, archive, spec }` install jobs.
+ * into deduplicated `{ id, archive, spec, archiveVersion, versionMismatch }` install jobs.
  */
 export function resolvePluginAssetInputs(root, rawArgs) {
   const specs = listLockedMediaPlugins(root);
@@ -228,11 +305,20 @@ export function resolvePluginAssetInputs(root, rawArgs) {
     }
     if (st.isDirectory()) {
       if (id) throw new Error(`Cannot pair plugin id "${id}" with a directory: ${target}`);
+      const dirFiles = fs.readdirSync(target, { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name);
       let matched = 0;
       for (const spec of specs) {
-        const candidate = path.join(target, spec.name);
-        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-          byId.set(spec.id, { id: spec.id, archive: candidate, spec });
+        const found = findArchiveInDirectory(target, dirFiles, spec);
+        if (found) {
+          byId.set(spec.id, {
+            id: spec.id,
+            archive: found.archive,
+            spec,
+            archiveVersion: found.archiveVersion,
+            versionMismatch: Boolean(found.archiveVersion && found.archiveVersion !== spec.version),
+          });
           matched++;
         }
       }
@@ -243,8 +329,19 @@ export function resolvePluginAssetInputs(root, rawArgs) {
       continue;
     }
     if (!st.isFile()) throw new Error(`Invalid plugin asset path: ${target}`);
-    const spec = id ? pluginAssetSpec(root, id) : inferSpecForArchive(target, specs);
-    byId.set(spec.id, { id: spec.id, archive: target, spec });
+    const resolved = id
+      ? (() => {
+        const spec = pluginAssetSpec(root, id);
+        return { spec, archiveVersion: parseArchiveVersion(path.basename(target), spec.id) };
+      })()
+      : inferSpecForArchive(target, specs);
+    byId.set(resolved.spec.id, {
+      id: resolved.spec.id,
+      archive: target,
+      spec: resolved.spec,
+      archiveVersion: resolved.archiveVersion,
+      versionMismatch: Boolean(resolved.archiveVersion && resolved.archiveVersion !== resolved.spec.version),
+    });
   }
   return [...byId.values()];
 }
@@ -253,15 +350,28 @@ export function resolvePluginAssetInputs(root, rawArgs) {
  * Verify a local plugin media ZIP against the plugin's SHA-256 lock and install missing/changed files atomically.
  * Validates the entire archive before writing any file.
  */
-export function setupPluginAssets(root, { id, archive, check = false, cache = true } = {}) {
+export function setupPluginAssets(root, { id, archive, check = false, cache = true, onWarn = null } = {}) {
   const spec = pluginAssetSpec(root, id);
   const localFiles = readLocalLockFiles(spec);
   if (!archive) {
     if (!check) throw new Error(`Pass a local media ZIP with --plugin-assets <zip|dir> for ${spec.id}`);
     return missingAssets(spec, localFiles).length ? 'missing' : 'ready';
   }
-  const zip = readBounded(archive, spec.zipBytes);
-  const entries = verifyPluginAssetArchive(zip, spec);
+  const archiveName = path.basename(archive);
+  const archiveVersion = parseArchiveVersion(archiveName, spec.id);
+  const versionMismatch = Boolean(archiveVersion && archiveVersion !== spec.version);
+  const zip = readBounded(archive, spec.zipBytes, versionMismatch ? { archiveVersion, expectedVersion: spec.version } : null);
+  const entries = verifyPluginAssetArchive(zip, spec, { archiveName, archiveVersion });
+  if (versionMismatch && typeof onWarn === 'function') {
+    onWarn({
+      id: spec.id,
+      archive,
+      archiveName,
+      archiveVersion,
+      expectedVersion: spec.version,
+      message: formatVersionMismatchWarning(spec.id, archiveVersion, spec.version),
+    });
+  }
   const missing = new Set(missingAssets(spec, localFiles));
   if (check) return missing.size ? 'missing' : 'ready';
   for (const { name, data } of entries) {
@@ -320,7 +430,7 @@ export function packagePluginAssets(root, id, outputDir = '', { force = false } 
   return file;
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+if (process.argv[1] && pathToFileURL(fs.realpathSync(process.argv[1])).href === import.meta.url) {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -331,7 +441,11 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     } else if (command === 'install') {
       if (!rest.length) throw new Error('Usage: node tools/assets/plugin-assets.mjs install <zip|dir|id=zip> [...]');
       for (const job of resolvePluginAssetInputs(root, rest)) {
-        const state = setupPluginAssets(root, { id: job.id, archive: job.archive });
+        const state = setupPluginAssets(root, {
+          id: job.id,
+          archive: job.archive,
+          onWarn: ({ message }) => console.warn(`Warning: ${message}`),
+        });
         console.log(`${job.id}: ${state}`);
       }
     } else if (command === 'check') {
