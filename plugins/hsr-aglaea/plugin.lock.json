@@ -73,12 +73,12 @@
       "bytes": 3638
     },
     "sim/index.js": {
-      "sha256": "2b40905c421fea884a453147c388222e9d0431c2ad959284b8030c561194efbd",
-      "bytes": 5783
+      "sha256": "e2a3d33deebc7f369b0fd5e6e9c0cf5c57ef519851d81da8d16eace2600cdb71",
+      "bytes": 5669
     },
     "test/aglaea.test.js": {
-      "sha256": "7ff5068befbc97dec0e82396b379c44878431976932fc3fc64337d1cb176f2a7",
-      "bytes": 7159
+      "sha256": "6ddaf785e2f93b44d6869e6bf5c1e3a8d4471c937d86232b8b4a9f368ae41ef0",
+      "bytes": 8511
     },
     "voice/cn/attack.mp3": {
       "sha256": "dc639e173cd40e9e10fb52a6b37758e6da8187ac8a242b7edc1beb9cb348ced7",

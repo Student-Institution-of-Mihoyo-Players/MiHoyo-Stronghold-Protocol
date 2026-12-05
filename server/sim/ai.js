@@ -285,9 +285,10 @@ function targetCount(u, prof) {
 /** Perform an attack/heal with profile `prof` against `targets`. opts: { noAmmo } (Battle.forceAttack). */
 export function performAttack(b, u, prof, targets, opts = null) {
   const isSkill = !!prof.isSkill;
-  if (b._hooks.beforeAttack) {
+  if (prof.beforeAttack || b._hooks.beforeAttack) {
     const ctx = { attacker: u, targets, isSkill, profile: prof };
-    b.emit('beforeAttack', ctx);
+    if (prof.beforeAttack) b._safe(() => prof.beforeAttack(b, u, ctx), 'profile.beforeAttack', u);
+    if (b._hooks.beforeAttack) b.emit('beforeAttack', ctx);
     targets = (ctx.targets || []).filter((t) => t && t.alive);
     if (!targets.length || !u.alive) return;
   }

@@ -17,13 +17,12 @@ function weave(battle, unit, target, hit) {
   const state = unit.mem.aglaea;
   if (!unit.alive || hit.kind !== 'main' || state.lastAttack === hit.attackId) return;
   state.lastAttack = hit.attackId;
+  if (hit.dealt <= 0 || !target.alive || target.side !== 'enemy') return;
   const continuing = state.target === target;
   if (!continuing) {
-    state.target = null;
     resetPair(state);
+    battle.fx('sandChainsCharged', { x: target.x, y: target.y, from: unit.id, to: target.id });
   }
-  if (hit.dealt <= 0 || !target.alive || target.side !== 'enemy') return;
-  if (!continuing) battle.fx('sandChainsCharged', { x: target.x, y: target.y, from: unit.id, to: target.id });
   state.target = target;
   battle.addBuff(unit, { key: THREAD, duration: 3, onExpire() {
     state.target = null;
@@ -40,21 +39,8 @@ function spriteKit(owner, state) {
   let jointSwing = false;
   let markedAtStart = null;
   return {
-    trait: { onEachHit(battle, sprite, victim, hit) {
-      if (jointSwing && hit.kind === 'main') {
-        jointSwing = false;
-        // Attack-turn cast, same display tuple as castSlot. The ordinary swing already settled.
-        battle._ev(['cast', sprite.id, 0, 0, 0.55]);
-      }
-      if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || state.stacks >= 4) return;
-      state.stacks++;
-      const boost = { key: SPEED, mods: { aspd: state.stacks * 6 } };
-      battle.addBuff(sprite, boost);
-      if (owner.skill.active) battle.addBuff(owner, boost);
-    } },
-    install(battle, sprite) {
-      battle.on('beforeAttack', ctx => {
-        if (ctx.attacker.id !== sprite.id) return;
+    trait: {
+      beforeAttack(battle, sprite, ctx) {
         const marked = markedInReach(battle, sprite, state.target);
         markedAtStart = state.target?.id;
         if (marked) ctx.targets = [state.target];
@@ -67,7 +53,19 @@ function spriteKit(owner, state) {
           battle.fx('plugin', { x: state.target.x, y: state.target.y, id: state.target.id,
             skill: 'plugin:hsr-aglaea:garmentmaker' });
         }
-      }, { owner: sprite });
+      },
+      onEachHit(battle, sprite, victim, hit) {
+        if (jointSwing && hit.kind === 'main') {
+          jointSwing = false;
+          // Attack-turn cast, same display tuple as castSlot. The ordinary swing already settled.
+          battle._ev(['cast', sprite.id, 0, 0, 0.55]);
+        }
+        if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || state.stacks >= 4) return;
+        state.stacks++;
+        const boost = { key: SPEED, mods: { aspd: state.stacks * 6 } };
+        battle.addBuff(sprite, boost);
+        if (owner.skill.active) battle.addBuff(owner, boost);
+      },
     },
   };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { enemyRec, makeBattle } from '../../../test/helpers/battleHarness.js';
+import { chessRec, enemyRec, makeBattle } from '../../../test/helpers/battleHarness.js';
 
 const options = { skip: !process.env.SP_PLUGIN_TEST_SET && 'use tools/plugin.mjs test hsr-aglaea' };
 const chess = 'chess_x_hsr_aglaea_one_';
@@ -80,6 +80,13 @@ test('joint attacks replace one scheduled sprite strike, share speed, and end wi
   h.b.forceAttack(u, [e]);
   h.b.forceAttack(u, [e]);
   assert.ok(state.ready);
+  const shielded = h.spawn(dummy, { pos: [10, 5] });
+  h.b.addBuff(shielded, { key: 'shield', shield: 10000 });
+  const hp = shielded.hp;
+  h.b.forceAttack(u, [shielded]);
+  assert.equal(shielded.hp, hp);
+  assert.equal(state.target, e);
+  assert.ok(state.ready, 'a fully absorbed attack preserves the pending joint strike');
   const hits = [];
   h.b.on('damageApplied', c => hits.push([c.dmg.type, c.hpRemoved]));
   h.b.forceAttack(g, [e]);
@@ -89,6 +96,30 @@ test('joint attacks replace one scheduled sprite strike, share speed, and end wi
   h.runUntil(() => !u.skill.active, 9);
   assert.equal(u.s.aspd, 100);
   assert.equal(state.ready, false);
+});
+
+test('four Garmentmakers keep fighting through a full two-player Unite wave', options, () => {
+  const guard = 'test_guard_a';
+  const players = [0, 1].map(seat => ({
+    playerId: 'p' + seat, seat, colOffset: 8 * seat,
+    units: [4, 7].flatMap(col => [9, 10, 11, 12].map(row => ({
+      kind: 'chess', uid: [seat, row, col].join('-'), row, col,
+      chessId: col === 4 && row <= 10 ? chess + 'a' : guard,
+    }))),
+  }));
+  const h = makeBattle({ kind: 'unite', players, timeLimit: 170, defs: {
+    chess: { [guard]: chessRec({ id: guard, stats: { atk: 20, bat: 0.8 } }) },
+    enemies: { [dummy]: enemyRec({ key: dummy, hp: 200000, def: 0, speed: 0, atk: 0 }) },
+  } });
+  h.step();
+  for (const p of players) {
+    for (const u of p.units) h.spawn(dummy, { pos: [u.row, u.col + p.colOffset + 1] });
+  }
+  h.run(170);
+  const sprites = h.allies().filter(u => u.kind === 'token');
+  assert.equal(sprites.length, 4);
+  assert.ok(sprites.every(u => u.stats.attacks > 100));
+  assert.deepEqual(h.b.errors, []);
 });
 
 test('the sprite returns on the next skill after defeat and leaves with its owner', options, () => {
