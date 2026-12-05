@@ -19,8 +19,11 @@
           }
         ],
         "trait": {
-          "desc": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging hit on that enemy grants Garmentmaker +6 ASPD, up to four stacks.",
-          "descRaw": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging hit on that enemy grants Garmentmaker +6 ASPD, up to four stacks."
+          "desc": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging primary hit from Garmentmaker against that enemy grants it +6 ASPD, up to four stacks.",
+          "descRaw": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging primary hit from Garmentmaker against that enemy grants it +6 ASPD, up to four stacks.",
+          "stacks": {
+            "garmentmaker-speed": "Garmentmaker ASPD: {count}/{max} stacks"
+          }
         }
       },
       "chess_x_hsr_aglaea_one_b": {
@@ -39,8 +42,11 @@
           }
         ],
         "trait": {
-          "desc": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging hit on that enemy grants Garmentmaker +6 ASPD, up to four stacks.",
-          "descRaw": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging hit on that enemy grants Garmentmaker +6 ASPD, up to four stacks."
+          "desc": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging primary hit from Garmentmaker against that enemy grants it +6 ASPD, up to four stacks.",
+          "descRaw": "Summon Garmentmaker onto adjacent ground on deployment. Aglaea gains 1 DP per kill and threads one enemy for 3 seconds with a damaging primary hit. Garmentmaker independently deals 35% of Aglaea’s ATK as Physical damage, prioritizing the threaded enemy in reach. Each damaging primary hit from Garmentmaker against that enemy grants it +6 ASPD, up to four stacks.",
+          "stacks": {
+            "garmentmaker-speed": "Garmentmaker ASPD: {count}/{max} stacks"
+          }
         }
       }
     }

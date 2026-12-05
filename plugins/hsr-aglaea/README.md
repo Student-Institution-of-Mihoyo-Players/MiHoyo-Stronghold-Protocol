@@ -8,7 +8,7 @@ Supreme Stance starts at 8/16 SP and lasts eight seconds. Aglaea inherits Garmen
 
 ## Media and testing
 
-The separate Garmentmaker Spine 3.8 rig uses cut layers from the approved concept sheet. The token identifies its own character-model asset so rooms and studio trials both load its rig. The summon avatar is from [BWiki](https://wiki.biligame.com/sr/「衣匠」).
+The separate Garmentmaker Spine 3.8 rig uses cut layers from the approved concept sheet and is bundled in the release media archive (`puppet.skel`). The token identifies its own character-model asset so rooms and studio trials both load its rig. The summon avatar is from [BWiki](https://wiki.biligame.com/sr/「衣匠」).
 
 The supplied 1402 chibi rig supplies the idle and expressions. The combat clips, rapier and golden slash are authored for this plugin. Rebuild the original owner attack rig with `python3 local-art/aglaea-spine-3.8/build-media.py <1402-directory>`. The avatar, portrait, illustration and enhanced basic attack icon come from the [BWiki character page](https://wiki.biligame.com/sr/阿格莱雅). The four dubs use the character's turn start, return, danger alert, basic attack, ultimate activation, downed and victory recordings from the [BWiki voice catalogue](https://wiki.biligame.com/sr/阿格莱雅/语音). Original game materials belong to their respective rights holders.
 

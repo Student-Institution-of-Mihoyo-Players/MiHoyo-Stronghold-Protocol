@@ -522,11 +522,17 @@ export function ChessDetail({ chess, piece, unit, snapHp, editable, onSell, bond
   blocks.garrison = garrisons.length > 1
     ? garrisons.map(garrison => html`<${GarrisonBlock} key=${garrison.garrisonId} garrison=${garrison} m=${m} piece=${piece} />`)
     : garrisons[0] ? html`<${GarrisonBlock} key="garrison" garrison=${garrisons[0]} m=${m} piece=${piece} />` : null;
-  const garmentmakerSpeed = traitStacks?.find((row) => row[1] === 'garmentmaker-speed');
+  const stackLabels = body.trait?.stacks;
+  const stackRows = Array.isArray(traitStacks) && stackLabels && typeof stackLabels === 'object'
+    ? traitStacks.flatMap((row) => {
+        const id = Array.isArray(row) && typeof row[1] === 'string' ? row[1] : null;
+        const tpl = id && typeof stackLabels[id] === 'string' ? stackLabels[id] : null;
+        return tpl ? [{ id, text: tpl.replace(/\{count\}/g, String(row[2] ?? '')).replace(/\{max\}/g, String(row[3] ?? '')) }] : [];
+      })
+    : [];
   blocks.trait = body.trait?.desc ? html`<p key="trait" class="dtrait"><${Icon} name="info" />
     <span><${RichText} text=${traitText(body, golden, lo)} />
-      ${garmentmakerSpeed ? html`<br /><strong data-trait-stacks="garmentmaker-speed">${t('衣匠攻速：{count}/{max} 层',
-        { count: garmentmakerSpeed[2], max: garmentmakerSpeed[3] })}</strong>` : null}
+      ${stackRows.map((row) => html`<br key=${row.id} /><strong data-trait-stacks=${row.id}>${row.text}</strong>`)}
     </span>
   </p>` : null;
   // (`fr` is the body the unit fights with — a stand-in's record for a 补位 chess; `chess` is only the range's fallback)

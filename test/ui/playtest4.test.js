@@ -257,16 +257,30 @@ describe('7: the detail card shows live stats against the base', () => {
     assert.ok(!textOf(pstats).includes('实时') && !textOf(pstats).includes('开战时'));
   });
 
-  test('the character trait displays Garmentmaker stacks, including zero', async () => {
+  test('the character trait displays declared traitStacks counters, including zero, without hardcoding ids in game.js', async () => {
     await data.loadAll('chess', 'garrisons', 'assets', 'bonds', 'items');
-    const chess = { ...data.lookup('chess', 'chess_char_1_01_a'), trait: { desc: 'Garmentmaker' } };
+    const chess = {
+      ...data.lookup('chess', 'chess_char_1_01_a'),
+      trait: {
+        desc: 'Garmentmaker',
+        stacks: {
+          'garmentmaker-speed': '衣匠攻速：{count}/{max} 层',
+          'custom-stack': '自定义：{count}/{max}',
+        },
+      },
+    };
     const card = (traitStacks) => ChessDetail({ chess, piece: null, editable: false, bonds: [], loadout: null, traitStacks });
-    const readout = (blocks) => [...walk(blocks)].find((node) => node.props?.['data-trait-stacks'] === 'garmentmaker-speed');
-    assert.equal(readout(card(null)), undefined);
+    const readout = (blocks, id) => [...walk(blocks)].find((node) => node.props?.['data-trait-stacks'] === id);
+    assert.equal(readout(card(null), 'garmentmaker-speed'), undefined);
+    assert.equal(readout(card([[1, 'undeclared-stack', 2, 4]]), 'undeclared-stack'), undefined);
     for (const count of [0, 3]) {
-      const blocks = card([[1, 'garmentmaker-speed', count, 4]]);
-      assert.equal(textOf(readout(blocks.filter((block) => block.key === 'trait'))), `衣匠攻速：${count}/4 层`);
+      const blocks = card([[1, 'garmentmaker-speed', count, 4], [1, 'custom-stack', count, 6]]);
+      const traitBlocks = blocks.filter((block) => block.key === 'trait');
+      assert.equal(textOf(readout(traitBlocks, 'garmentmaker-speed')), `衣匠攻速：${count}/4 层`);
+      assert.equal(textOf(readout(traitBlocks, 'custom-stack')), `自定义：${count}/6`);
     }
+    const gameSrc = read('public/js/screens/game.js');
+    assert.match(gameSrc, /trait\?\.stacks/);
   });
 
   test('the game screen feeds it: g.unitStats for an own board unit in prep (newest answer only), the local sim in battle', () => {

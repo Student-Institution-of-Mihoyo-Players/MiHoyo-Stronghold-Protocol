@@ -138,13 +138,13 @@ test('four Garmentmakers keep fighting through a full two-player Unite wave', op
   assert.deepEqual(h.b.errors, []);
 });
 
-test('the sprite returns on the next skill after defeat and leaves with its owner', options, () => {
+test('the sprite returns on the next skill after defeat (including out-of-owner-range threats) and leaves with its owner', options, () => {
   const h = arena(), u = h.unit('normal'), state = u.mem.aglaea;
   const first = state.sprite;
   h.b.retreat(first, { permanent: true });
   h.run(4);
   assert.equal(state.sprite, null);
-  h.spawn(dummy, { pos: [10, 6] });
+  h.spawn(dummy, { pos: [11, 5] });
   h.runUntil(() => u.skill.active, 12);
   const second = state.sprite;
   assert.ok(second.alive && second.id !== first.id);
@@ -153,6 +153,37 @@ test('the sprite returns on the next skill after defeat and leaves with its owne
   assert.ok(h.b.redeploy(u, { free: true }));
   assert.ok(state.sprite?.alive);
   assert.equal(state.speedStacks.count, 0);
+});
+
+test('zero sprite ATK debuffs keep owner ATK scaling, out-of-rect summon tiles are skipped, and joint strike emits strike cast before atk', options, () => {
+  const h = makeBattle({
+    rect: { r0: 9, r1: 12, c0: 2, c1: 5 },
+    units: [{ uid: 'normal', chessId: chess + 'a', row: 10, col: 5 }],
+    defs: { enemies: { [dummy]: enemyRec({ key: dummy, hp: 200000, def: 0, res: 0, speed: 0, atk: 0 }) } },
+  });
+  h.step();
+  const u = h.unit('normal'), state = u.mem.aglaea, g = state.sprite;
+  assert.ok(g?.alive, 'skips out-of-rect col 6 and picks an in-rect tile instead');
+  assert.ok(g.tileC <= 5);
+  const e = h.spawn(dummy, { pos: [g.tileR, g.tileC] });
+  h.b.addBuff(g, { key: 'atk-zero', mods: { atkMul: 0 } });
+  assert.equal(g.s.atk, 0);
+  const hpBefore = e.hp;
+  h.b.forceAttack(g, [e]);
+  assert.ok(Math.abs((hpBefore - e.hp) - 465 * 0.35) < 1, 'normal strike still scales off owner ATK');
+
+  h.b.drainEvents();
+  h.b.giveSp(u, 16);
+  u.skill.activate('test', { free: true });
+  h.b.forceAttack(u, [e]);
+  h.b.forceAttack(u, [e]);
+  assert.ok(state.ready);
+  h.b.drainEvents();
+  h.b.forceAttack(g, [e]);
+  const evs = h.b.drainEvents();
+  const castIdx = evs.findIndex(ev => ev[0] === 'cast' && ev[1] === g.id && ev[2] === 0 && ev[3] === 'strike');
+  const atkIdx = evs.findIndex(ev => ev[0] === 'atk' && ev[1] === g.id);
+  assert.ok(castIdx >= 0 && atkIdx > castIdx, `expected strike cast before atk, got ${JSON.stringify(evs)}`);
 });
 
 test('an occupied cross retries once a tile opens, and a pending pair expires with its thread', options, () => {

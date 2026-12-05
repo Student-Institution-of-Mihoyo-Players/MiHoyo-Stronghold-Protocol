@@ -89,6 +89,7 @@ def build(source):
         '身体6': rotation([(0, 0), (.16, 42), (.33, 64), (.55, 0)]),
         'ZC_L_正常左大臂': rotation([(0, 0), (.22, -28), (.55, 0)]),
     }}
+    animations['Start'] = animations['Skill_1_Begin']
     animations['Die'] = {'bones': {'身体': rotation([(0, 0), (.15, 8), (.50, 73)])}}
     rig['events'] = {'OnAttack': {}}
     with tempfile.TemporaryDirectory() as temp:

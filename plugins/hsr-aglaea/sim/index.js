@@ -1,3 +1,5 @@
+import { targeting } from 'sp:sdk@1';
+
 const TOKEN = 'token_x_hsr_aglaea_garmentmaker';
 const SPEED = 'plugin:hsr-aglaea:weave-speed';
 const THREAD = 'plugin:hsr-aglaea:thread';
@@ -36,7 +38,6 @@ function weave(battle, unit, target, hit) {
 }
 
 function spriteKit(owner, state) {
-  let jointSwing = false;
   let markedAtStart = null;
   return {
     trait: {
@@ -45,21 +46,17 @@ function spriteKit(owner, state) {
         markedAtStart = state.target?.id;
         if (marked) ctx.targets = [state.target];
         const joint = marked && state.ready && owner.skill.active;
-        jointSwing = joint;
         ctx.profile.dmgType = joint ? 'arts' : 'phys';
-        ctx.profile.atkScale = owner.s.atk * (joint ? 0.60 : 0.35) / Math.max(1, sprite.s.atk);
+        ctx.profile.atk = owner.s.atk;
+        ctx.profile.atkScale = joint ? 0.60 : 0.35;
         if (joint) {
+          ctx.strikeSlot = 0;
           resetPair(state);
           battle.fx('plugin', { x: state.target.x, y: state.target.y, id: state.target.id,
             skill: 'plugin:hsr-aglaea:garmentmaker' });
         }
       },
       onEachHit(battle, sprite, victim, hit) {
-        if (jointSwing && hit.kind === 'main') {
-          jointSwing = false;
-          // Attack-turn cast, same display tuple as castSlot. The ordinary swing already settled.
-          battle._ev(['cast', sprite.id, 0, 0, 0.55]);
-        }
         const stacks = state.speedStacks;
         if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || stacks.count >= stacks.max) return;
         stacks.count++;
@@ -71,25 +68,33 @@ function spriteKit(owner, state) {
   };
 }
 
+function adjacentTiles(battle, unit) {
+  const [dr, dc] = FORWARD[unit.dir];
+  const out = [];
+  for (const [r, c] of [[dr, dc], [dc, -dr], [-dc, dr], [-dr, -dc]]) {
+    const row = unit.tileR + r, col = unit.tileC + c;
+    if (!battle.grid.inRect(row, col) || battle.isReservedTile(row, col)
+      || !battle.grid.canStand(row, col, { ranged: false })) continue;
+    out.push({ row, col });
+  }
+  return out;
+}
+
 function summon(battle, unit) {
   const state = unit.mem.aglaea;
   if (!unit.alive || state.sprite?.alive || state.retry) return;
-  const [dr, dc] = FORWARD[unit.dir];
   const targets = battle.enemiesInKeys(unit.rangeKeys, unit, unit.profile);
-  const candidates = [];
-  for (const [r, c] of [[dr, dc], [dc, -dr], [-dc, dr], [-dr, -dc]]) {
-    const row = unit.tileR + r, col = unit.tileC + c;
-    if (battle.isReservedTile(row, col) || !battle.grid.canStand(row, col, { ranged: false })) continue;
+  const candidates = adjacentTiles(battle, unit).map(({ row, col }) => {
     const foes = battle.unitsInGrid({ x: col, y: row, dir: unit.dir, side: 'ally' }, PLUS);
-    candidates.push({ row, col, shared: foes.some(e => targets.includes(e)) });
-  }
+    return { row, col, shared: foes.some(e => targets.includes(e)) };
+  });
   const tile = candidates.find(t => t.shared) || candidates[0];
   if (tile) {
     state.sprite = battle.spawnToken(unit, TOKEN, tile.row, tile.col, {
       def: {
         name: '衣匠 · Garmentmaker', position: 'MELEE', rangeGrid: PLUS, attackKind: 'melee', canHitFly: false,
         spine: 'char_x_hsr_aglaea_garmentmaker', avatar: 'char_x_hsr_aglaea_garmentmaker',
-        stats: { maxHp: unit.base.maxHp * 0.45, def: unit.base.def * 0.60, atk: unit.s.atk * 0.35,
+        stats: { maxHp: unit.s.maxHp * 0.45, def: unit.s.def * 0.60, atk: unit.s.atk * 0.35,
           blockCnt: 0, bat: 1.2, aspd: 100 },
       },
       kit: spriteKit(unit, state),
@@ -127,6 +132,16 @@ export default function setup(sp) {
       const state = unit.mem.aglaea = { sprite: null, target: null, retry: null, speedStacks, lastAttack: 0 };
       unit.mem.traitStacks = [speedStacks];
       resetPair(state);
+      unit.skill.addTriggerRange(() => {
+        if (state.sprite?.alive) return [state.sprite];
+        const keys = [];
+        for (const { row, col } of adjacentTiles(battle, unit)) {
+          for (const k of targeting.absoluteRangeKeys(PLUS, row, col, unit.dir)) {
+            if (!keys.includes(k)) keys.push(k);
+          }
+        }
+        return keys.length ? [{ keys, profile: { canHitFly: false } }] : [];
+      });
       battle.on('deploy', ({ unit: arrived, move }) => {
         if (arrived.id === unit.id && !move) summon(battle, unit);
       }, { owner: unit });

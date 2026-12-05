@@ -1726,7 +1726,8 @@ function MatchScreen() {
     ? field?.units?.find(u => u.uid === resolved.piece.uid && u.ownerId === myId)?.id : null);
   const bondTimers = playerSettings.bondTimers && battleDetail
     ? () => selectedBondTimers(detailSnapRef.current, field.fieldId, detailUnitId) : null;
-  const traitStacks = battleDetail && resolved?.type === 'chess' && detailUnitId != null ? () => {
+  const stackLabels = (resolved?.standIn || resolved?.chess)?.trait?.stacks;
+  const traitStacks = battleDetail && resolved?.type === 'chess' && detailUnitId != null && stackLabels && typeof stackLabels === 'object' ? () => {
     const snap = detailSnapRef.current;
     return snap?.fieldId === field.fieldId ? snap.traitStacks?.filter(row => row[0] === detailUnitId) : null;
   } : null;
