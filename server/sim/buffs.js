@@ -47,6 +47,8 @@ export const FLAG_KEYS = Object.freeze([
   'selfBound', 'healFree', 'stealthOff',
   // 缚地 (status `groundbind`): an enemy air unit counts as a ground unit meanwhile (Unit.isFlying)
   'groundbind',
+  // 生命流失免疫: blocks Battle.dealHPLose / loseHp (attached companions that cannot die independently)
+  'noHpLoss',
 ]);
 
 /**

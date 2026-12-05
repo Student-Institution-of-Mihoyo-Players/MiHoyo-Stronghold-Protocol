@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "lang": "en",
+  "files": {
+    "chess": {
+      "chess_x_hsr_cipher_one_a": {
+        "name": "Cipher",
+        "subProfessionName": "Core Caster",
+        "trait": {
+          "desc": "Arts attacks splash for 50% damage within one tile.",
+          "descRaw": "Arts attacks splash for 50% damage within one tile."
+        },
+        "skill": {
+          "name": "Yours Truly, Kitty Phantom Thief!",
+          "desc": "The highest-Max-HP enemy in range becomes the Patron, taking 10% more Physical and Arts damage. Record 10% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 10%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger.",
+          "descRaw": "The highest-Max-HP enemy in range becomes the Patron, taking 10% more Physical and Arts damage. Record 10% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 10%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger."
+        },
+        "skills": [
+          {
+            "name": "Yours Truly, Kitty Phantom Thief!",
+            "desc": "The highest-Max-HP enemy in range becomes the Patron, taking 10% more Physical and Arts damage. Record 10% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 10%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger.",
+            "descRaw": "The highest-Max-HP enemy in range becomes the Patron, taking 10% more Physical and Arts damage. Record 10% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 10%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger."
+          }
+        ]
+      },
+      "chess_x_hsr_cipher_one_b": {
+        "name": "Cipher",
+        "subProfessionName": "Core Caster",
+        "trait": {
+          "desc": "Arts attacks splash for 50% damage within one tile.",
+          "descRaw": "Arts attacks splash for 50% damage within one tile."
+        },
+        "skill": {
+          "name": "Yours Truly, Kitty Phantom Thief!",
+          "desc": "The highest-Max-HP enemy in range becomes the Patron, taking 15% more Physical and Arts damage. Record 12% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 15%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger.",
+          "descRaw": "The highest-Max-HP enemy in range becomes the Patron, taking 15% more Physical and Arts damage. Record 12% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 15%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger."
+        },
+        "skills": [
+          {
+            "name": "Yours Truly, Kitty Phantom Thief!",
+            "desc": "The highest-Max-HP enemy in range becomes the Patron, taking 15% more Physical and Arts damage. Record 12% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 15%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger.",
+            "descRaw": "The highest-Max-HP enemy in range becomes the Patron, taking 15% more Physical and Arts damage. Record 12% of the HP actually lost to allied Physical and Arts damage. On cast, weaken the Patron and enemies within one tile for 6s, reducing their damage by 15%. Pay 25% of the ledger to the Patron and divide the remaining 75% between all targets as True damage, then clear the ledger."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -41,8 +41,8 @@
       "bytes": 761060
     },
     "i18n/en.json": {
-      "sha256": "48bbb61fba252eeb33106e51d881deb25a283f15b77be7c47507e49265b1165b",
-      "bytes": 1640
+      "sha256": "86cf400c7eb0393588b55413c22996cb81c3642a66aed7de398b8b1715a053c0",
+      "bytes": 1758
     },
     "modules/bonds/area-attack/bond.json": {
       "sha256": "7e2e3437487b1f161fc2c8450942fff68629cc395b34cb977a4f8deb65e37a17",
@@ -85,8 +85,8 @@
       "bytes": 334
     },
     "modules/bonds/roster-bonds.json": {
-      "sha256": "3cada2adddce0283a841c25b23a08d022c215915ed998082d67003497ad637e0",
-      "bytes": 926
+      "sha256": "b0ab317d8ea92e0a0005b2ce489d4163a7a3165ce1e3bab5bf85f7e36698f784",
+      "bytes": 1218
     },
     "plugin.json": {
       "sha256": "51bbe6bd33664b284437396173ffa9dac2715efa6663f4f12be3dff74f878686",

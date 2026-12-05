@@ -10,7 +10,7 @@ import { COLS } from '../constants.js';
 import { DIR_VEC } from '../dir.js';
 import { hypot } from '../detmath.js';
 import {
-  hurt, elem, areaAllies, allTargets, remainingRoute, lpLoss, canCast, castSlot, watchDeaths,
+  hurt, elem, areaAllies, allTargets, fieldAllies, remainingRoute, lpLoss, canCast, castSlot, watchDeaths,
 } from './enemies/helpers.js';
 import { skill, blinkForward } from './enemies/archetypes.js';
 
@@ -109,10 +109,9 @@ function nearestAlly(b, src, from, range, seen) {
   return best;
 }
 
-function highestBlock(b) {
+function highestBlock(b, e) {
   let best = null;
-  for (const u of b.allies()) {
-    if (!u.alive) continue;
+  for (const u of allTargets(b, e)) {
     const blk = u.s.blockCnt;
     if (!best || blk > best.s.blockCnt || (blk === best.s.blockCnt && u.id < best.id)) best = u;
   }
@@ -195,7 +194,7 @@ function kitArmor(ab) {
         e.x += dir * speed * dt + drift;
         const seen = a.seen || (a.seen = {});
         const passed = a.passed || (a.passed = {});
-        for (const u of b.allies()) {
+        for (const u of fieldAllies(b, e)) {
           const s = Math.sign(e.x - u.x);
           const prev = seen[u.id];
           if (prev == null) { seen[u.id] = s; continue; }
@@ -308,11 +307,11 @@ function kitMech(ab) {
       spawnArmorPair(b, e);
     }),
     timed(squad, (b, e) => {
-      const ally = highestBlock(b);
+      const ally = highestBlock(b, e);
       if (!ally || !(squadN > 0)) return;
       const key = sv(squad.bs, 'enemy_key') || gearKey;
       for (let i = 0; i < squadN; i++) spawnGear(b, e, ally, key);
-    }, { cond: (b) => !!highestBlock(b) }),
+    }, { cond: (b, e) => !!highestBlock(b, e) }),
   ];
 }
 
@@ -553,8 +552,7 @@ function kitEel(ab) {
 /** A tile is struck only when at least two allies stand on it [ASSUMED]. */
 function strikeCrowd(b, e, ab) {
   const tiles = new Map();
-  for (const u of b.allies()) {
-    if (!u.alive) continue;
+  for (const u of fieldAllies(b, e)) {
     const k = `${u.tileR},${u.tileC}`;
     let list = tiles.get(k);
     if (!list) { list = []; tiles.set(k, list); }
@@ -753,8 +751,8 @@ function tailBlink(b, e, sk) {
 function tailPunish(b, e, sk) {
   let best = null;
   let bd = Infinity;
-  for (const u of b.allies()) {
-    if (!u.alive || Math.abs(u.y - e.y) >= 0.5) continue;
+  for (const u of allTargets(b, e)) {
+    if (Math.abs(u.y - e.y) >= 0.5) continue;
     const d = Math.abs(u.x - e.x);
     if (!best || d < bd || (d === bd && u.id < best.id)) { best = u; bd = d; }
   }
