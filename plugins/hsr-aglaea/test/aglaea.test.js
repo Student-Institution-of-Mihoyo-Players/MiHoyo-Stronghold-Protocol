@@ -40,9 +40,9 @@ test('the independent, zero-block Garmentmaker accelerates on marked hits and su
   h.runUntil(() => g.stats.attacks > 0 && u.stats.attacks > 0, 3);
   assert.ok(g.stats.attacks && u.stats.attacks);
   h.b.addBuff(e, { key: 'shield', shield: 100000 });
-  const stacks = u.mem.aglaea.stacks;
+  const stacks = u.mem.aglaea.speedStacks.count;
   h.b.forceAttack(g, [e]);
-  assert.equal(u.mem.aglaea.stacks, stacks);
+  assert.equal(u.mem.aglaea.speedStacks.count, stacks);
   h.b.removeBuff(e, 'shield');
   for (let i = 0; i < 5; i++) h.b.forceAttack(g, [e]);
   assert.deepEqual([g.s.aspd, u.s.aspd], [124, 100]);
@@ -69,6 +69,22 @@ test('a lethal sprite hit gains a stack before losing the thread and never grant
   assert.equal(u.mem.aglaea.target, null);
   assert.equal(g.s.aspd, 106);
   assert.equal(u.player.dp, dp);
+});
+
+test('character detail snapshots track each Garmentmaker separately and reset on retreat', options, () => {
+  const h = arena(true), normal = h.unit('normal'), elite = h.unit('elite');
+  const sprite = normal.mem.aglaea.sprite;
+  const enemy = h.spawn(dummy, { pos: [10, 6] });
+  const stacks = (unit, count) => [unit.id, 'garmentmaker-speed', count, 4];
+  const before = h.b.snapshot();
+  assert.deepEqual(before.traitStacks, [stacks(normal, 0), stacks(elite, 0)]);
+  h.b.forceAttack(normal, [enemy]);
+  for (let i = 0; i < 5; i++) h.b.forceAttack(sprite, [enemy]);
+  assert.deepEqual(h.b.snapshot().traitStacks, [stacks(normal, 4), stacks(elite, 0)]);
+  assert.deepEqual(before.traitStacks, [stacks(normal, 0), stacks(elite, 0)]);
+  assert.deepEqual(h.b._pp(normal.ownerId).layerGains, {});
+  h.b.retreat(sprite, { permanent: true });
+  assert.deepEqual(h.b.snapshot().traitStacks, [stacks(normal, 0), stacks(elite, 0)]);
 });
 
 test('joint attacks replace one scheduled sprite strike, share speed, and end with the stance', options, () => {
@@ -136,7 +152,7 @@ test('the sprite returns on the next skill after defeat and leaves with its owne
   assert.equal(second.alive, false);
   assert.ok(h.b.redeploy(u, { free: true }));
   assert.ok(state.sprite?.alive);
-  assert.equal(state.stacks, 0);
+  assert.equal(state.speedStacks.count, 0);
 });
 
 test('an occupied cross retries once a tile opens, and a pending pair expires with its thread', options, () => {

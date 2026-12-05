@@ -60,9 +60,10 @@ function spriteKit(owner, state) {
           // Attack-turn cast, same display tuple as castSlot. The ordinary swing already settled.
           battle._ev(['cast', sprite.id, 0, 0, 0.55]);
         }
-        if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || state.stacks >= 4) return;
-        state.stacks++;
-        const boost = { key: SPEED, mods: { aspd: state.stacks * 6 } };
+        const stacks = state.speedStacks;
+        if (hit.kind !== 'main' || hit.dealt <= 0 || !sprite.alive || markedAtStart !== victim.id || stacks.count >= stacks.max) return;
+        stacks.count++;
+        const boost = { key: SPEED, mods: { aspd: stacks.count * 6 } };
         battle.addBuff(sprite, boost);
         if (owner.skill.active) battle.addBuff(owner, boost);
       },
@@ -114,7 +115,7 @@ export default function setup(sp) {
       kind: 'duration', allyTargets: false,
       onStart({ battle, unit }) {
         summon(battle, unit);
-        battle.addBuff(unit, { key: SPEED, mods: { aspd: 6 * unit.mem.aglaea.stacks } });
+        battle.addBuff(unit, { key: SPEED, mods: { aspd: 6 * unit.mem.aglaea.speedStacks.count } });
       },
       onEnd({ battle, unit }) {
         resetPair(unit.mem.aglaea);
@@ -122,7 +123,9 @@ export default function setup(sp) {
       },
     },
     install(battle, unit) {
-      const state = unit.mem.aglaea = { sprite: null, target: null, retry: null, stacks: 0, lastAttack: 0 };
+      const speedStacks = { id: 'garmentmaker-speed', count: 0, max: 4 };
+      const state = unit.mem.aglaea = { sprite: null, target: null, retry: null, speedStacks, lastAttack: 0 };
+      unit.mem.traitStacks = [speedStacks];
       resetPair(state);
       battle.on('deploy', ({ unit: arrived, move }) => {
         if (arrived.id === unit.id && !move) summon(battle, unit);
@@ -138,7 +141,7 @@ export default function setup(sp) {
         }
         if (departed.id === state.sprite?.id) {
           state.sprite = null;
-          state.stacks = 0;
+          speedStacks.count = 0;
           resetPair(state);
           battle.removeBuff(unit, SPEED);
         }
